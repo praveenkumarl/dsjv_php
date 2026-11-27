@@ -245,7 +245,7 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		var PDF_FILENAME = <?php echo json_encode('panchang_' . date('Ymd', strtotime($chart_date)) . '.pdf'); ?>;
 		var PANCHANG_PDF_ERROR = <?php echo json_encode($language === 'english' ? 'Unable to download the Panchang PDF. Please try again.' : 'பஞ்சாங்கம் PDF பதிவிறக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.'); ?>;
 	</script>
-	<script src="pdf_bridge.js?v=1" type="text/javascript"></script>
+	<script src="pdf_bridge.js?v=3" type="text/javascript"></script>
 	<style>
 		#mybody1 {
 			min-height:100vh;

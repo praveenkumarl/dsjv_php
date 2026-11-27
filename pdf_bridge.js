@@ -76,7 +76,7 @@ async function generateAppPdf(customFilename) {
                     var ct = clonedDocument.getElementById('onepage') ||
                              clonedDocument.getElementById('onepage_matching') ||
                              clonedDocument.querySelector('.panchang-pdf-view');
-                    if (ct) {
+                    if (ct && !ct.classList.contains('pk-page')) {
                         ct.style.width = '820px';
                         ct.style.maxWidth = '820px';
                         ct.style.margin = '0 auto';
@@ -185,7 +185,7 @@ document.addEventListener('DOMContentLoaded', function() {
             var el = target.closest
                 ? target.closest(
                     '.app-panel-download, ' +
-                    '[onclick*="generateAppPdf"], [onclick*="generatePDF"], ' +
+                    '#onePagePanchangDownload, [onclick*="displayOnePagePanchang"], [onclick*="generateAppPdf"], [onclick*="generatePDF"], ' +
                     'a[href*="generatePDF"], ' +
                     'button[value="Download"], button[value="download"]'
                   )
