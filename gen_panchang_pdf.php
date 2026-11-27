@@ -49,7 +49,7 @@ date_default_timezone_set($TZ);
 	<script>
 		var PDF_FILENAME = <?php echo json_encode('panchang_' . $month . '_' . $year . '.pdf'); ?>;
 	</script>
-	<script src="pdf_bridge.js?v=1" type="text/javascript"></script>
+	<script src="pdf_bridge.js?v=3" type="text/javascript"></script>
 	<script src="panchang.js?<?php echo date('ymdhis'); ?>"></script>
 	<script src="my_panchang.js?<?php echo date('ymdhis'); ?>"></script>
 </head>

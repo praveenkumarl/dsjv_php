@@ -167,7 +167,7 @@ $dayofweek = date('w', strtotime($chart_date));
 	<script>
 		var PDF_FILENAME = 'matching_chart.pdf';
 	</script>
-	<script src="pdf_bridge.js?v=1" type="text/javascript"></script>
+	<script src="pdf_bridge.js?v=3" type="text/javascript"></script>
     <script type="text/javascript">
 /******** this code is to take screenshot of the chart **************	
 		var dataURL = {};  
