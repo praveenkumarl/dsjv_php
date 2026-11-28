@@ -1,6 +1,8 @@
-﻿<?php
+<?php
 header('Content-Type: application/json; charset=utf-8');
+ob_start();
 require_once __DIR__ . '/lib.php';
+ob_end_clean();
 
 $place = isset($_GET['place']) && $_GET['place'] !== ''
     ? $_GET['place']
