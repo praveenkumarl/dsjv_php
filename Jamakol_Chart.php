@@ -174,7 +174,7 @@ $dayofweek = date('w', strtotime($chart_date));
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     
-    <title>PK Astro Jamakol</title>
+    <title>PNK Astro Jamakol</title>
     <meta name="description" content="One stop website for Jamakol Prasannam">
 	
 	<link rel="stylesheet" href="css/main.css?<?php echo date('ymdhis'); ?>">
@@ -1598,10 +1598,10 @@ if($cricketMenu==1){
 echo <<<EOL
 	<div class="title"></div>
 			<div class='column-menu'>
-			<div class='desktop'>
 EOL;
 		displayUserInfo($_SESSION['userinfo']);
 echo <<<EOL
+			<div class='desktop'>
 				<button class="menu" onClick="window.open('index.php','_self')">$lbl_home</button>
 				<button class='menu' onClick='window.open("Jamakol_input.php","_self")'>$lbl_new_chart</button>
 				<button class='menu' onClick='window.open("jamaChartDisplay.php","_self")'>$lbl_jama_history</button>

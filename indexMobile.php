@@ -14,7 +14,7 @@ $isEnglish = $currentLanguage === 'english';
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="theme-color" content="#1a0b2e">
-	<title>PK Astro</title>
+	<title>PNK Astro</title>
 	<meta name="description" content="Astrology tools and insights from PkAstro">
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 	<link href="https://fonts.googleapis.com/css2?family=Catamaran:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -30,11 +30,11 @@ $isEnglish = $currentLanguage === 'english';
 	<div class="aurora" aria-hidden="true"></div>
 	<main class="wrap">
 		<header class="topbar app-topbar mobile-welcome-topbar">
-			<div class="mobile-welcome-brand" aria-label="PK Astro">
+			<div class="mobile-welcome-brand" aria-label="PNK Astro">
 				<span class="mobile-welcome-brand-mark"><i class="fa fa-star-o" aria-hidden="true"></i></span>
 				<span class="mobile-welcome-brand-copy">
 					<small><?php echo $isEnglish ? 'ASTROLOGY TOOLS' : 'ஜோதிடக் கருவிகள்'; ?></small>
-					<strong>PK Astro</strong>
+					<strong>PNK Astro</strong>
 				</span>
 			</div>
 			<?php renderLanguageSwitch($currentLanguage); ?>

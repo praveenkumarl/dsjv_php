@@ -12,7 +12,7 @@ $phone = isset($_COOKIE["phone"]) ? $_COOKIE["phone"] : 1;
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="canonical" href="https://html5-templates.com/" />
-    <title>PK Astro Login</title>
+    <title>PNK Astro Login</title>
     <meta name="description" content="One stop website for Jamakol Prasannam">
 	
 	<link rel="stylesheet" href="css/main.css?<?php echo date('ymdhis'); ?>">

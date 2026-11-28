@@ -42,7 +42,7 @@ if(isset($_SESSION["phone"])) {
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-    <title>PK Astro Jamakol</title>
+    <title>PNK Astro Jamakol</title>
     <meta name="description" content="One stop website for Jamakol Prasannam">
 	
 	<link rel="stylesheet" href="css/main.css?<?php echo date('ymdhis'); ?>">
@@ -177,8 +177,8 @@ function updateNow() {
 <div class="title"></div>
 	<div class='row'>
 			<div class='column-menu'>
+				<?php displayUserInfo($_SESSION['userinfo']); ?>
 					<div class='desktop'>
-					<?php displayUserInfo($_SESSION['userinfo']); ?>
 						<button class="menu" onClick="window.open('index.php','_self')">Home</button>
 						<button class='menu' onClick='window.open("jamaChartDisplay.php","_self")'>Jama Chart history</button>
 					</div>

@@ -20,7 +20,7 @@ init_language($language);
 
 $LANG = ($language === 'english') ? 2 : 1; //1 tamil  2 english
 
-$phone = isset($_COOKIE["phone"]) ? $_COOKIE["phone"] : $_SESSION['phone'];
+$phone = isset($_COOKIE["phone"]) ? $_COOKIE["phone"] : (isset($_SESSION['phone']) ? $_SESSION['phone'] : '');
 
 $in_place = $_GET["place"];
 $in_name = $_GET["name"];
@@ -31,11 +31,11 @@ $TZ=strtok("|");
 
 $g_rowid = $_GET["rowid"];
 
-$father_name=$_POST['father'];
-$mother_name=$_POST['mother'];
-$caste=$_POST['caste'];
-$office_name=$_POST['office_name'];
-$office_phone=$_POST['office_phone'];
+$father_name=isset($_POST['father']) ? $_POST['father'] : '';
+$mother_name=isset($_POST['mother']) ? $_POST['mother'] : '';
+$caste=isset($_POST['caste']) ? $_POST['caste'] : '';
+$office_name=isset($_POST['office_name']) ? $_POST['office_name'] : '';
+$office_phone=isset($_POST['office_phone']) ? $_POST['office_phone'] : '';
 
 $DEBUG= (int) isset($_SESSION['debug']) ? $_SESSION['debug'] : 0;
 $conn="";
@@ -143,71 +143,21 @@ function parseTimezoneOffsetHours($offsetText) {
 ?>
 
 <!DOCTYPE html>
-<html lang="en" class="no-js">
+<html lang="ta" class="no-js">
 <head>
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="canonical" href="https://html5-templates.com/" />
-    <title>PK Astro Birth Chart</title>
+    <title>PNK Astro Birth Chart</title>
     <meta name="description" content="One stop website for Astrology">
 	<meta name="pdf-exportable" content="true">
-	
-	<link rel="stylesheet" href="css/main.css?<?php echo date('ymdhis'); ?>">
-	<link rel="stylesheet" href="css/onepage_birth_style.css?<?php echo date('ymdhis'); ?>">
-   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-   <script src="html2pdf.bundle.min.js" type="text/javascript"></script>
+    <link rel="stylesheet" href="css/birthchart-pdf.css?v=5">
+    <script src="html2pdf.bundle.min.js" type="text/javascript"></script>
 	<script>
 		var PDF_FILENAME = <?php echo json_encode('birth_chart_' . preg_replace('/[^a-zA-Z0-9_-]/', '_', (string)$in_name) . '.pdf'); ?>;
 	</script>
-	<script src="pdf_bridge.js?v=3" type="text/javascript"></script>
-	<script>
-		
-		/*window.addEventListener('load', function () {
-			setTimeOut(window.close(),5000);
-		});*/
-		
-		$(document).ready(function() 
-		{
-			$('#loader').hide();
-			updateDateTime(); // Update only once when the page loads
-			hideAll();
-		});
-		
-		function updateDateTime() {
-			var now = new Date();
-			var options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
-			var formattedDateTime = now.toLocaleString('en-IN', options);
-			document.getElementById('currentDateTime').textContent = " | " + formattedDateTime;
-		}
-		
-		function hideAll()
-		{
-			var x = document.getElementById("DasaMatable");
-			var y = document.getElementById("BukthiMatable");
-			var z1 = document.getElementById("starlordHeadMutable");
-			var z2 = document.getElementById("starlordBodyMutable");
-			document.getElementById("thithiYogamKaranamHeadMutable").style.display='none';
-			document.getElementById("thithiYogamKaranamBodyMutable").style.display='none';
-			
-			
-			//document.getElementById("DasaMatable_boy").style.display='none';
-			//document.getElementById("BukthiMatable_boy").style.display='none';
-			//document.getElementById("starlordHeadMutable_boy").style.display='none';
-			//document.getElementById("starlordBodyMutable_boy").style.display='none';
-			//var btns = document.getElementById("buttons");
-			
-			//btns.style.display='none';
-			x.style.display='none';
-			y.style.display='none';
-			z1.style.display='none';
-			z2.style.display='none';
-			//btns.style.visibility='none';
-		}
-		
-		
-   </script>
-
+	<script src="pdf_bridge.js?v=5" type="text/javascript"></script>
+    <script src="js/birthchart-pdf.js?v=3" defer></script>
 </head>
 
 <?php
@@ -1934,55 +1884,17 @@ else{
 }
 
 $pdf_header_text = __('pdf_birth_horoscope').' ('.$in_name.', '.$birth_date.', '.$birth_time.', '.$place.')';
-$pdf_footer_text = __('pdf_naadi_chart').' & Periyanayaki Astro Solutions';
+$pdf_footer_text = 'DSJV & PNK Astro Labs';
 $pdf_sloka = __('pdf_sloka');
 
 ?>
 
 
-<body>
-<div id="loader" class="center"></div>
-
-<div id='onepage' style="width: min-content">
-	<div class="header-parent">
-	  <!-- <div class="header-left"><img src='images/dsjv_title.png' height="35px"></div> -->
-	  <div class="header-center"><div class='divTableTextOfficeName'>&#3059; &#2384; &#21328; &#10017;<BR><?php echo $office_name.'<BR>&#128241;'.$office_phone; ?></div></div>
-	  <!-- <div class="header-right"><img src='images/periyanayaki_astro_solutions.png' height="35px"></div> -->
-	</div>
-	<div class="header-image"></div>
-<center><div class='divTableTextSloka' style='font-family: Verdana, Raavi, sans-serif;font-size:8px;width:100%;line-height:10px'>&#2384; <?php echo $pdf_sloka; ?></div></center>
-	<center>
-		<div class="header"><?php echo $pdf_header_text; ?></div>
-		<!-- <div class="divTableBody"> -->
-		<div class='divTable blueTable' style='width:90%'> 
-			<div class="divTableRow">
-				<div class="divHoroDetailCell" style="border:none;"><?php displayDetailsCol1(); ?></div>
-				<div class="divHoroDetailCell" style="border:none;"><?php displayDetailsCol2(); ?></div>
-				<div class="divHoroDetailCell" style="border:none;"><?php displayDetailsCol3(); ?></div>
-			</div>
-		</div>	
-			
-		<div class="divTable blueTable">
-				<div class="divTableRow">
-					<div class="divHoroDetailCell" style="border:none; padding:5px"><?php displayChart1(); ?></div>
-					<div class="divHoroDetailCell" style="border:none; padding:5px"><?php displayNavamsam(); ?></div>
-				</div>
-		</div>
-
-			<div class="divTableRow">
-				<div class="divStarDetailCell" style="border:none;"><?php displayStarLord_pdf(); ?></div>
-				<div class="divStarDetailCell" style="border:none;"><?php displayDasa(); ?></div>
-				<div class="divStarDetailCell" style="border:none;"><?php displayBukthi(); ?></div>
-			</div>
-			
-			
-	</center>
-	
-</div>
-
-<div class="PageFooter" style="width:-webkit-fill-available"><?php echo $pdf_footer_text; ?>
-	<span id="currentDateTime"></span>
-</div>
+<body class="bc-report-body">
+<?php
+include_once __DIR__ . '/birthchart_pdf_components.php';
+renderBirthChartPdf();
+?>
 					
 <?php
 

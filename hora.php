@@ -605,7 +605,7 @@ if (isset($place_from_post) && $place_from_post) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="canonical" href="https://html5-templates.com/" />
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <title>PK Astro - <?php echo htmlspecialchars(__('horai'), ENT_QUOTES, 'UTF-8'); ?></title>
+    <title>PNK Astro - <?php echo htmlspecialchars(__('horai'), ENT_QUOTES, 'UTF-8'); ?></title>
     <meta name="description" content="One stop website for Jamakol Prasannam">
 	
 	<link rel="stylesheet" href="css/main.css?<?php echo date('ymdhis'); ?>">

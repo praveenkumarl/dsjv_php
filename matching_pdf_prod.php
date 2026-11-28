@@ -152,12 +152,14 @@ $dayofweek = date('w', strtotime($chart_date));
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="canonical" href="https://html5-templates.com/" />
-    <title>PK Astro</title>
+    <title>PNK Astro</title>
     <meta name="description" content="One stop website for Jamakol Prasannam">
 	<meta name="pdf-exportable" content="true">
 	
 	<link rel="stylesheet" href="css/main.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/onepage_matching_style.css?<?php echo date('ymdhis'); ?>">
+	<link rel="stylesheet" href="css/panchang-pdf.css?<?php echo date('ymdhis'); ?>">
+	<link rel="stylesheet" href="css/astro-report-pdf.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">    
 	
@@ -167,7 +169,7 @@ $dayofweek = date('w', strtotime($chart_date));
 	<script>
 		var PDF_FILENAME = 'matching_chart.pdf';
 	</script>
-	<script src="pdf_bridge.js?v=1" type="text/javascript"></script>
+	<script src="pdf_bridge.js?v=4" type="text/javascript"></script>
     <script type="text/javascript">
 /******** this code is to take screenshot of the chart **************	
 		var dataURL = {};  
@@ -354,7 +356,7 @@ $dayofweek = date('w', strtotime($chart_date));
 	</script>
 </head>
 
-<body onLoad="init();">
+<body class="astro-pdf-report astro-pdf-report--matching theme-panchang-light" onLoad="init();">
 
 <?php
 

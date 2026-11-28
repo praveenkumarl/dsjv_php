@@ -47,21 +47,23 @@ date_default_timezone_set($TZ);
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="canonical" href="https://html5-templates.com/" />
-    <title>PK Astro Birth Chart</title>
+    <title>PNK Astro Birth Chart</title>
     <meta name="description" content="One stop website for Astrology">
 	<meta name="pdf-exportable" content="true">
 	
 	<link rel="stylesheet" href="css/main.css">
 	<link rel="stylesheet" href="css/onepage_panchang_style.css">
+	<link rel="stylesheet" href="css/panchang-pdf.css">
+	<link rel="stylesheet" href="css/astro-report-pdf.css">
    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
    <script src="html2pdf.bundle.min.js" type="text/javascript"></script>
 	<script>
 		var PDF_FILENAME = <?php echo json_encode('panchang_' . $month . '_' . $year . '.pdf'); ?>;
 	</script>
-	<script src="pdf_bridge.js?v=1" type="text/javascript"></script>
+	<script src="pdf_bridge.js?v=4" type="text/javascript"></script>
 	<script src="panchang.js"></script>
 </head>
-<body>
+<body class="astro-pdf-report astro-pdf-report--monthly-panchang theme-panchang-light">
 
 <div id='onepage' style="width: min-content">
 <div class="header-parent">

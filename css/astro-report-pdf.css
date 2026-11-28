@@ -1,0 +1,679 @@
+@page {
+	size: A4 portrait;
+	margin: 0;
+}
+
+.astro-pdf-report.theme-panchang-light {
+	--theme-bg-1: #fffaf0 !important;
+	--theme-bg-2: #f6f1ff !important;
+	--theme-bg-3: #eef6fb !important;
+	--theme-glow-warm: rgba(255, 170, 110, .30) !important;
+	--theme-glow-cool: rgba(150, 130, 255, .20) !important;
+	--theme-glow-teal: rgba(60, 200, 220, .16) !important;
+	--theme-card: rgba(255, 255, 255, .78) !important;
+	--theme-card-border: rgba(160, 115, 40, .30) !important;
+	--theme-gold: #b8791f !important;
+	--theme-gold-strong: #8a5a10 !important;
+	--theme-title: #9a5b0f !important;
+	--theme-text: #1d1b4b !important;
+	--theme-text-2: #4a4e7a !important;
+	--theme-muted: #6b6f93 !important;
+	--theme-row-alt: rgba(184, 121, 31, .06) !important;
+	--theme-bad-strong: #b52f35 !important;
+	--theme-planet-lagna-text: #00717f !important;
+	--theme-planet-sun-text: #a64400 !important;
+	--theme-chart-line: rgba(160, 115, 40, .45) !important;
+	--theme-chart-center: rgba(255, 255, 255, .32) !important;
+	--theme-line: rgba(160, 115, 40, .26) !important;
+	--theme-pill-text: #1d1b4b !important;
+	background: linear-gradient(170deg, #fffaf0 0%, #f6f1ff 55%, #eef6fb 100%) !important;
+	color: #1d1b4b !important;
+}
+
+.astro-pdf-report {
+	box-sizing: border-box;
+	width: 210mm;
+	min-height: 297mm;
+	margin: 0 auto;
+	padding: 0;
+	background-color: #fffaf0;
+	color: #1d1b4b;
+	color: var(--theme-text, #1d1b4b);
+	font-family: "Noto Sans Tamil", "Mukta Malar", "Latha", system-ui, sans-serif;
+	font-size: 8.6pt;
+	line-height: 1.35;
+	-webkit-print-color-adjust: exact;
+	print-color-adjust: exact;
+}
+
+.astro-pdf-report *,
+.astro-pdf-report *::before,
+.astro-pdf-report *::after {
+	box-sizing: border-box;
+}
+
+.astro-pdf-report #onepage {
+	display: block;
+	width: 210mm !important;
+	min-width: 0 !important;
+	max-width: 210mm !important;
+	min-height: 297mm;
+	margin: 0 auto !important;
+	padding: 7mm 9mm 5mm !important;
+	background-color: #fffaf0;
+	background:
+		radial-gradient(800px 500px at 88% -6%, var(--theme-glow-warm, rgba(255, 170, 110, .30)), transparent 60%),
+		radial-gradient(700px 560px at -8% 32%, var(--theme-glow-cool, rgba(150, 130, 255, .20)), transparent 60%),
+		radial-gradient(700px 500px at 100% 96%, var(--theme-glow-teal, rgba(60, 200, 220, .16)), transparent 60%),
+		linear-gradient(170deg, var(--theme-bg-1, #fffaf0) 0%, var(--theme-bg-2, #f6f1ff) 55%, var(--theme-bg-3, #eef6fb) 100%);
+	color: #1d1b4b;
+	color: var(--theme-text, #1d1b4b);
+}
+
+.astro-pdf-report #onepage .divTableTextHeading {
+	padding: 1.2mm !important;
+	border: 1px solid #bd9a5d !important;
+	border-color: var(--theme-chart-line, rgba(160, 115, 40, .45)) !important;
+	background-color: #f5e8c8 !important;
+	background-image: linear-gradient(140deg, #fff2d3, rgba(255, 255, 255, .72)) !important;
+	color: #674510 !important;
+	font-family: inherit !important;
+	font-size: 7.2pt !important;
+	font-weight: 800 !important;
+	line-height: 1.25 !important;
+}
+
+.astro-pdf-report #onepage .divTableTextMainHeading {
+	padding: 1.5mm !important;
+	color: #8a5a10 !important;
+	color: var(--theme-gold-strong, #8a5a10) !important;
+	font-family: inherit !important;
+	font-size: 8.5pt !important;
+	font-weight: 800 !important;
+}
+
+.astro-pdf-report #onepage > .header-parent {
+	display: flex !important;
+	width: 100% !important;
+	min-height: 15mm;
+	height: auto !important;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4mm;
+	margin: 0 0 2.4mm !important;
+	padding: 3mm 4mm;
+	border: 1px solid #d8c49b !important;
+	border-color: var(--theme-card-border, rgba(160, 115, 40, .30)) !important;
+	border-radius: 3.4mm;
+	background-color: #fff;
+	background-color: var(--theme-card, rgba(255, 255, 255, .78));
+}
+
+.astro-pdf-report #onepage .header-left,
+.astro-pdf-report #onepage .header-center,
+.astro-pdf-report #onepage .header-right {
+	float: none !important;
+	width: auto !important;
+	height: auto !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+.astro-pdf-report #onepage .header-left,
+.astro-pdf-report #onepage .header-right {
+	flex: 1 1 0;
+}
+
+.astro-pdf-report #onepage .header-center {
+	flex: 2 1 auto;
+	text-align: center !important;
+}
+
+.astro-pdf-report #onepage .header-left img,
+.astro-pdf-report #onepage .header-right img {
+	display: block;
+	max-width: 100%;
+	max-height: 10mm;
+	object-fit: contain;
+}
+
+.astro-pdf-report #onepage .divTableTextOfficeName {
+	width: auto !important;
+	padding: 0 !important;
+	color: #9a5b0f !important;
+	color: var(--theme-title, #9a5b0f) !important;
+	font-family: inherit !important;
+	font-size: 10pt !important;
+	font-weight: 800 !important;
+	line-height: 1.3 !important;
+}
+
+.astro-pdf-report #onepage .header-image {
+	display: none !important;
+}
+
+.astro-pdf-report #onepage .divTableTextSloka {
+	display: block;
+	width: 100%;
+	margin: 1mm 0 2mm;
+	padding: 0 2mm;
+	color: #6b6f93 !important;
+	color: var(--theme-muted, #6b6f93) !important;
+	font-family: inherit !important;
+	font-size: 7.2pt !important;
+	font-weight: 500 !important;
+	line-height: 1.4 !important;
+}
+
+.astro-pdf-report #onepage .header {
+	margin: 2mm 0 3mm;
+	padding: 2.5mm 3mm;
+	border-left: 1.2mm solid #b8791f;
+	border-left-color: var(--theme-gold, #b8791f);
+	border-radius: 1.5mm;
+	background-color: #fff3d8;
+	background: linear-gradient(100deg, var(--theme-date-gradient, #fff3d8), rgba(255, 255, 255, .55));
+	color: #9a5b0f !important;
+	color: var(--theme-title, #9a5b0f) !important;
+	font-family: inherit !important;
+	font-size: 14pt !important;
+	font-weight: 800 !important;
+	line-height: 1.25;
+	text-align: left;
+}
+
+.astro-pdf-report #onepage .divTable.blueTable {
+	border: 0 !important;
+	background: transparent !important;
+}
+
+.astro-pdf-report #onepage .divHoroDetailCell,
+.astro-pdf-report #onepage .divStarDetailCell {
+	padding: 2.5mm !important;
+	border: 1px solid #d8c49b !important;
+	border-color: var(--theme-card-border, rgba(160, 115, 40, .30)) !important;
+	border-radius: 3mm;
+	background-color: #fff;
+	background-color: var(--theme-card, rgba(255, 255, 255, .78));
+	color: #1d1b4b;
+	color: var(--theme-text, #1d1b4b);
+	font-family: inherit !important;
+	font-size: 8pt !important;
+	line-height: 1.35 !important;
+	vertical-align: top;
+}
+
+.astro-pdf-report #onepage .divTableCell,
+.astro-pdf-report #onepage .divTableOuterCell,
+.astro-pdf-report #onepage .divTableCenterCell,
+.astro-pdf-report #onepage .divTableCenterCell1,
+.astro-pdf-report #onepage .divTableCenterCell2,
+.astro-pdf-report #onepage .divTableCenterCell3,
+.astro-pdf-report #onepage .divTableCenterCell4 {
+	border: 1px solid #bd9a5d !important;
+	border-color: var(--theme-chart-line, rgba(160, 115, 40, .45)) !important;
+	background-color: #fff;
+	background-color: var(--theme-card, rgba(255, 255, 255, .78));
+	color: #1d1b4b !important;
+	color: var(--theme-text, #1d1b4b) !important;
+	font-family: inherit !important;
+}
+
+.astro-pdf-report #onepage .divTableCenterCell,
+.astro-pdf-report #onepage .divTableCenterCell1,
+.astro-pdf-report #onepage .divTableCenterCell2,
+.astro-pdf-report #onepage .divTableCenterCell3,
+.astro-pdf-report #onepage .divTableCenterCell4 {
+	background-color: #fff;
+	background-color: var(--theme-chart-center, rgba(255, 255, 255, .32));
+}
+
+.astro-pdf-report #onepage .divTableDummyCell {
+	border: 0 !important;
+	background: transparent !important;
+}
+
+.astro-pdf-report #onepage .divTableTextMedium,
+.astro-pdf-report #onepage .divTableTextMediumBold,
+.astro-pdf-report #onepage .divTableTextBig,
+.astro-pdf-report #onepage .divTablePanchangMedium {
+	border-color: #d8c49b !important;
+	border-color: var(--theme-card-border, rgba(160, 115, 40, .30)) !important;
+	background-color: #fff;
+	background-color: var(--theme-card, rgba(255, 255, 255, .78));
+	color: #1d1b4b !important;
+	color: var(--theme-text, #1d1b4b) !important;
+	font-family: inherit !important;
+}
+
+.astro-pdf-report #onepage .divTablePanchangHeading {
+	border-color: #bd9a5d !important;
+	border-color: var(--theme-chart-line, rgba(160, 115, 40, .45)) !important;
+	background-color: #f5e8c8 !important;
+	background-color: var(--theme-date-gradient, #f5e8c8) !important;
+	color: #674510 !important;
+	color: var(--theme-gold-strong, #674510) !important;
+	font-family: inherit !important;
+}
+
+.astro-pdf-report #onepage .retro {
+	color: #a64400 !important;
+	color: var(--theme-planet-sun-text, #a64400) !important;
+}
+
+.astro-pdf-report #onepage .thithi_soonyam,
+.astro-pdf-report #onepage .thithi_soonyam_main,
+.astro-pdf-report #onepage .thithi_soonyam_main_txt {
+	color: #b52f35 !important;
+	color: var(--theme-bad-strong, #b52f35) !important;
+}
+
+.astro-pdf-report #onepage .indhu {
+	color: #00717f !important;
+	color: var(--theme-planet-lagna-text, #00717f) !important;
+}
+
+.astro-pdf-report .table-card,
+.astro-pdf-report .info-box,
+.astro-pdf-report .header-box,
+.astro-pdf-report .div-table-wrapper {
+	border: 1px solid #d8c49b;
+	border-color: var(--theme-card-border, rgba(160, 115, 40, .30));
+	border-radius: 3.4mm;
+	background-color: #fff;
+	background-color: var(--theme-card, rgba(255, 255, 255, .78));
+	box-shadow: 0 1px 6px rgba(80, 60, 120, .10);
+	break-inside: avoid;
+	page-break-inside: avoid;
+}
+
+.astro-pdf-report .table-card,
+.astro-pdf-report .info-box,
+.astro-pdf-report .div-table-wrapper {
+	padding: 2.5mm;
+}
+
+.astro-pdf-report .table-heading,
+.astro-pdf-report .header-top {
+	padding: 2mm 3mm;
+	border-radius: 2mm;
+	background-color: #f5e8c8;
+	background: linear-gradient(140deg, var(--theme-gold, #b8791f), var(--theme-gold-strong, #8a5a10));
+	color: #fff;
+	color: var(--theme-pill-text, #fff);
+	font-family: inherit;
+	font-size: 9pt;
+	font-weight: 800;
+	line-height: 1.3;
+}
+
+.astro-pdf-report .section-title,
+.astro-pdf-report .info-title {
+	margin: 0 0 2mm;
+	padding: 0 0 1.5mm 2mm;
+	border-bottom: 1px solid #d8c49b;
+	border-color: var(--theme-card-border, rgba(160, 115, 40, .30));
+	border-left: 1.2mm solid #b8791f;
+	border-left-color: var(--theme-gold, #b8791f);
+	color: #8a5a10;
+	color: var(--theme-gold-strong, #8a5a10);
+	font-size: 9pt;
+	font-weight: 800;
+}
+
+.astro-pdf-report .info-row,
+.astro-pdf-report .dasa-range {
+	color: #1d1b4b;
+	color: var(--theme-text, #1d1b4b);
+}
+
+.astro-pdf-report .info-row span:first-child,
+.astro-pdf-report .header-label {
+	color: #6b6f93;
+	color: var(--theme-muted, #6b6f93);
+}
+
+.astro-pdf-report .info-row span:last-child,
+.astro-pdf-report .header-value {
+	color: #1d1b4b;
+	color: var(--theme-text, #1d1b4b);
+	font-weight: 800;
+}
+
+.astro-pdf-report table {
+	border-collapse: collapse;
+}
+
+.astro-pdf-report .table-card table,
+.astro-pdf-report .divStarDetailCell table,
+.astro-pdf-report .div-table-wrapper table {
+	width: 100%;
+	color: #1d1b4b;
+	color: var(--theme-text, #1d1b4b);
+	font-family: inherit;
+}
+
+.astro-pdf-report .table-card th,
+.astro-pdf-report .divStarDetailCell th,
+.astro-pdf-report .div-table-wrapper th {
+	padding: 1.2mm 1mm;
+	border-bottom: 1px solid #bd9a5d;
+	border-color: var(--theme-chart-line, rgba(160, 115, 40, .45));
+	background-color: #fff3d8;
+	background-color: var(--theme-date-gradient, #fff3d8);
+	color: #674510;
+	color: var(--theme-gold-strong, #674510);
+	font-size: 7pt;
+	font-weight: 800;
+	text-align: left;
+}
+
+.astro-pdf-report .table-card td,
+.astro-pdf-report .divStarDetailCell td,
+.astro-pdf-report .div-table-wrapper td {
+	padding: 1mm;
+	border-bottom: 1px solid #e8dfcd;
+	border-color: var(--theme-line, rgba(160, 115, 40, .26));
+	color: #1d1b4b;
+	color: var(--theme-text, #1d1b4b);
+	font-size: 7.4pt;
+}
+
+.astro-pdf-report .table-card tbody tr:nth-child(even) td,
+.astro-pdf-report .divStarDetailCell tbody tr:nth-child(even) td,
+.astro-pdf-report .div-table-wrapper tbody tr:nth-child(even) td {
+	background-color: #faf6ed;
+	background-color: var(--theme-row-alt, rgba(184, 121, 31, .06));
+}
+
+.astro-pdf-report .chart-box {
+	padding: 2.5mm;
+	border: 1px solid #d8c49b;
+	border-color: var(--theme-card-border, rgba(160, 115, 40, .30));
+	border-radius: 3.4mm;
+	background-color: #fff;
+	background-color: var(--theme-card, rgba(255, 255, 255, .78));
+	break-inside: avoid;
+	page-break-inside: avoid;
+}
+
+.astro-pdf-report .chart-table {
+	border-collapse: separate;
+	border-spacing: 0;
+}
+
+.astro-pdf-report .chart-cell {
+	border: 1px solid #bd9a5d;
+	border-color: var(--theme-chart-line, rgba(160, 115, 40, .45));
+	background-color: #fff;
+	background-color: var(--theme-card, rgba(255, 255, 255, .78));
+	color: #1d1b4b;
+	color: var(--theme-text, #1d1b4b);
+}
+
+.astro-pdf-report .chart-center {
+	border: 1px solid #bd9a5d;
+	border-color: var(--theme-chart-line, rgba(160, 115, 40, .45));
+	background-color: #fff;
+	background-color: var(--theme-chart-center, rgba(255, 255, 255, .32));
+	color: #674510;
+	color: var(--theme-gold-strong, #674510);
+}
+
+.astro-pdf-report .chart-cell-content,
+.astro-pdf-report .chart-center-text {
+	color: #1d1b4b;
+	color: var(--theme-text, #1d1b4b);
+	font-family: inherit;
+}
+
+.astro-pdf-report--matching #onepage .divTableCell {
+	background-color: #fff4f8 !important;
+}
+
+.astro-pdf-report--matching #onepage .divTableOuterCell {
+	background-color: #eff8fb !important;
+}
+
+.astro-pdf-report #onepage #panchangContainer {
+	width: 100%;
+	margin: 0;
+}
+
+.astro-pdf-report #panchangContainer > br {
+	display: none;
+}
+
+.astro-pdf-report #panchangContainer > center {
+	display: block;
+	width: 100%;
+}
+
+.astro-pdf-report #panchangContainer .divTable.blueTable {
+	display: table;
+	width: 100% !important;
+	height: auto !important;
+	margin: 0;
+	border: 1px solid #d8c49b !important;
+	border-color: var(--theme-card-border, rgba(160, 115, 40, .30)) !important;
+	border-collapse: separate;
+	border-spacing: 0;
+	border-radius: 3.4mm;
+	background-color: #fff;
+	background-color: var(--theme-card, rgba(255, 255, 255, .78)) !important;
+	table-layout: fixed;
+	overflow: hidden;
+}
+
+.astro-pdf-report #panchangContainer .divTableRow {
+	break-inside: avoid;
+	page-break-inside: avoid;
+}
+
+.astro-pdf-report #panchangContainer .divTablePanchangHeading,
+.astro-pdf-report #panchangContainer .divTablePanchangMedium {
+	width: auto !important;
+	padding: 1.4mm 1mm;
+	border: 0;
+	border-right: 1px solid #e8dfcd;
+	border-right-color: var(--theme-line, rgba(160, 115, 40, .26));
+	border-bottom: 1px solid #e8dfcd;
+	border-bottom-color: var(--theme-line, rgba(160, 115, 40, .26));
+	font-family: inherit !important;
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+	vertical-align: middle;
+}
+
+.astro-pdf-report #panchangContainer .divTablePanchangHeading {
+	background-color: #f5e8c8 !important;
+	background: linear-gradient(140deg, var(--theme-gold, #b8791f), var(--theme-gold-strong, #8a5a10)) !important;
+	color: #fff !important;
+	color: var(--theme-pill-text, #fff) !important;
+	font-size: 7.6pt;
+	font-weight: 800;
+	text-align: center;
+}
+
+.astro-pdf-report #panchangContainer .divTablePanchangMedium {
+	background-color: #fff;
+	background-color: var(--theme-card, rgba(255, 255, 255, .78));
+	color: #1d1b4b;
+	color: var(--theme-text, #1d1b4b);
+	font-size: 7.2pt;
+	text-align: left;
+}
+
+.astro-pdf-report #panchangContainer .divTableRow:nth-child(even) .divTablePanchangMedium {
+	background-color: #faf6ed;
+	background-color: var(--theme-row-alt, rgba(184, 121, 31, .06));
+}
+
+.astro-pdf-report #panchangContainer .divTablePanchangHeading:nth-child(1),
+.astro-pdf-report #panchangContainer .divTablePanchangMedium:nth-child(1),
+.astro-pdf-report #panchangContainer .divTablePanchangHeading:nth-child(2),
+.astro-pdf-report #panchangContainer .divTablePanchangMedium:nth-child(2) {
+	width: 10% !important;
+	text-align: center;
+}
+
+.astro-pdf-report #panchangContainer .divTablePanchangHeading:nth-child(3),
+.astro-pdf-report #panchangContainer .divTablePanchangMedium:nth-child(3),
+.astro-pdf-report #panchangContainer .divTablePanchangHeading:nth-child(4),
+.astro-pdf-report #panchangContainer .divTablePanchangMedium:nth-child(4) {
+	width: 18% !important;
+}
+
+.astro-pdf-report #panchangContainer .divTablePanchangHeading:nth-child(5),
+.astro-pdf-report #panchangContainer .divTablePanchangMedium:nth-child(5),
+.astro-pdf-report #panchangContainer .divTablePanchangHeading:nth-child(6),
+.astro-pdf-report #panchangContainer .divTablePanchangMedium:nth-child(6) {
+	width: 22% !important;
+}
+
+.astro-pdf-report .PageFooter,
+.astro-pdf-report .footer {
+	position: static !important;
+	width: 100% !important;
+	margin: 4mm 0 0 !important;
+	padding: 2mm 0 0 !important;
+	border: 0 !important;
+	border-top: 1px solid #d8c49b !important;
+	border-top-color: var(--theme-card-border, rgba(160, 115, 40, .30)) !important;
+	background: transparent !important;
+	color: #6b6f93 !important;
+	color: var(--theme-muted, #6b6f93) !important;
+	font-family: inherit !important;
+	font-size: 7pt !important;
+	font-weight: 500 !important;
+	line-height: 1.4;
+	text-align: center;
+}
+
+.astro-pdf-report--api .page-container,
+.astro-pdf-report--dompdf .page-container {
+	width: 210mm;
+	max-width: 210mm;
+	margin: 0 auto;
+	padding: 7mm 9mm 5mm;
+	background-color: #fffaf0;
+	background:
+		radial-gradient(800px 500px at 88% -6%, var(--theme-glow-warm, rgba(255, 170, 110, .30)), transparent 60%),
+		radial-gradient(700px 560px at -8% 32%, var(--theme-glow-cool, rgba(150, 130, 255, .20)), transparent 60%),
+		radial-gradient(700px 500px at 100% 96%, var(--theme-glow-teal, rgba(60, 200, 220, .16)), transparent 60%),
+		linear-gradient(170deg, var(--theme-bg-1, #fffaf0) 0%, var(--theme-bg-2, #f6f1ff) 55%, var(--theme-bg-3, #eef6fb) 100%);
+	color: #1d1b4b;
+	color: var(--theme-text, #1d1b4b);
+}
+
+.astro-pdf-report--api .header-box,
+.astro-pdf-report--api .table-card {
+	border: 1px solid #d8c49b;
+	border-color: var(--theme-card-border, rgba(160, 115, 40, .30));
+	border-radius: 3.4mm;
+	background-color: #fff;
+	background-color: var(--theme-card, rgba(255, 255, 255, .78));
+	box-shadow: 0 1px 6px rgba(80, 60, 120, .10);
+}
+
+.astro-pdf-report--api .header-top,
+.astro-pdf-report--api .table-card .table-heading {
+	background-color: #f5e8c8;
+	background: linear-gradient(140deg, var(--theme-gold, #b8791f), var(--theme-gold-strong, #8a5a10));
+	color: #fff;
+	color: var(--theme-pill-text, #fff);
+}
+
+.astro-pdf-report--api .chart-cell,
+.astro-pdf-report--api .chart-center {
+	border-color: #bd9a5d;
+	border-color: var(--theme-chart-line, rgba(160, 115, 40, .45));
+	background-color: #fff;
+	background-color: var(--theme-card, rgba(255, 255, 255, .78));
+	color: #1d1b4b;
+	color: var(--theme-text, #1d1b4b);
+}
+
+.astro-pdf-report--api .header-bottom td,
+.astro-pdf-report--api .table-card th,
+.astro-pdf-report--api .table-card td {
+	border-color: #e8dfcd;
+	border-color: var(--theme-line, rgba(160, 115, 40, .26));
+}
+
+.astro-pdf-report--api .header-bottom td div:first-child {
+	color: #6b6f93 !important;
+	color: var(--theme-muted, #6b6f93) !important;
+}
+
+.astro-pdf-report--api .header-bottom td div:last-child {
+	color: #1d1b4b !important;
+	color: var(--theme-text, #1d1b4b) !important;
+}
+
+.astro-pdf-report--dompdf .page-container,
+.astro-pdf-report--dompdf .div-table-wrapper,
+.astro-pdf-report--dompdf .chart-image {
+	border: 1px solid #d8c49b;
+	border-color: var(--theme-card-border, rgba(160, 115, 40, .30));
+	border-radius: 3.4mm;
+	background-color: #fff;
+	background-color: var(--theme-card, rgba(255, 255, 255, .78));
+}
+
+.astro-pdf-report--dompdf {
+	font-family: "DejaVu Sans", "Noto Sans Tamil", sans-serif;
+}
+
+.astro-pdf-report--dompdf .section-title {
+	color: #8a5a10;
+	color: var(--theme-gold-strong, #8a5a10);
+	border-bottom: 1px solid #d8c49b;
+	border-color: var(--theme-card-border, rgba(160, 115, 40, .30));
+}
+
+.astro-pdf-report--dompdf th {
+	background-color: #f5e8c8;
+	background-color: var(--theme-date-gradient, #f5e8c8);
+	color: #674510;
+	color: var(--theme-gold-strong, #674510);
+}
+
+.astro-pdf-report--dompdf th,
+.astro-pdf-report--dompdf td {
+	border-color: #d8c49b;
+	border-color: var(--theme-card-border, rgba(160, 115, 40, .30));
+	color: #1d1b4b;
+	color: var(--theme-text, #1d1b4b);
+}
+
+.astro-pdf-report--dompdf tr:nth-child(even) td {
+	background-color: #faf6ed;
+	background-color: var(--theme-row-alt, rgba(184, 121, 31, .06));
+}
+
+@media print {
+	.astro-pdf-report,
+	.astro-pdf-report #onepage,
+	.astro-pdf-report .page-container {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+	}
+
+	.astro-pdf-report *,
+	.astro-pdf-report *::before,
+	.astro-pdf-report *::after {
+		backdrop-filter: none !important;
+		-webkit-backdrop-filter: none !important;
+	}
+
+	.astro-pdf-report #onepage .divHoroDetailCell,
+	.astro-pdf-report #onepage .divStarDetailCell,
+	.astro-pdf-report .table-card,
+	.astro-pdf-report .chart-box,
+	.astro-pdf-report .div-table-wrapper,
+	.astro-pdf-report .chart-image {
+		break-inside: avoid;
+		page-break-inside: avoid;
+	}
+}

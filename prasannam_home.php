@@ -15,7 +15,7 @@ $key = isset($_COOKIE['key']) ? $_COOKIE['key'] : "";
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="canonical" href="https://html5-templates.com/" />
-    <title>PK Astro - <?php echo htmlspecialchars(__('prasannam'), ENT_QUOTES, 'UTF-8'); ?></title>
+    <title>PNK Astro - <?php echo htmlspecialchars(__('prasannam'), ENT_QUOTES, 'UTF-8'); ?></title>
     <meta name="description" content="One stop website for Jamakol Prasannam">
 	
 	<link href="https://fonts.googleapis.com/css2?family=Catamaran:wght@500;600;700;800&display=swap" rel="stylesheet">

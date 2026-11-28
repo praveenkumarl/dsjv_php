@@ -174,3 +174,10 @@ Prefix all new classes with `pk-` to avoid clashing with existing styles. Sectio
 ## 7. Reference
 
 The target visual is the attached `panchang_20261127_light.pdf` (light) and `panchang_20261127_modern.pdf` (dark). Attach both to the Copilot chat as visual references, and ask Copilot to compare its screenshot against them before finishing.
+
+## 8. Applying the visual language to other PDF reports
+
+- Reuse `css/panchang-pdf.css` and `css/astro-report-pdf.css` for report pages that export through the browser. The report root uses `astro-pdf-report theme-panchang-light` plus a report-specific class.
+- Keep each report's existing content, calculations, and chart/table structure. Adapt card and table styling to the report instead of forcing the daily Panchang layout onto it.
+- Keep reports light by default for printing. Server-generated PDF paths should use the same palette with static fallbacks where their renderer does not support CSS custom properties.
+- Ensure generated report content is inside the element selected for PDF export; content appended elsewhere on the page will be omitted from the PDF.

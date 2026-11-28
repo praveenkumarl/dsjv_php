@@ -996,44 +996,175 @@ function getApplicationOverlayConfig($scriptName, $currentLanguage)
 		'prasannams.php',
 		'planet_kaaragam.php'
 	);
+	$currentModules = array(
+		'new_panchang.php' => 'panchang',
+		'gen_panchang_form.php' => 'panchang',
+		'Birth_input.php' => 'birth',
+		'Birth_Chart.php' => 'birth',
+		'birthChartDisplay.php' => 'birth',
+		'onepage_form.php' => 'birth',
+		'Jamakol_input.php' => 'jamakol',
+		'Jamakol_Chart.php' => 'jamakol',
+		'jamaChartDisplay.php' => 'jamakol',
+		'current_jamakol_chart.php' => 'jamakol',
+		'Matching_input.php' => 'matching',
+		'Matching_Chart.php' => 'matching',
+		'matchingChartDisplay.php' => 'matching',
+		'matchBirthChart.php' => 'matching',
+		'numerology.php' => 'numerology',
+		'numerologyCalc.php' => 'numerology',
+		'star_thaara_palan.php' => 'tara',
+		'start_thaara_palan.php' => 'tara',
+		'hora.php' => 'hora',
+		'prasannam_home.php' => 'prasannam',
+		'prasannams.php' => 'prasannam',
+		'planet_kaaragam.php' => 'planet',
+		'raasi_kaaragam.php' => 'rasi'
+	);
 
 	return array(
 		'cleanNavigation' => in_array($scriptName, $cleanNavigationPages, true),
-		'actions' => isset($actions[$scriptName]) ? $actions[$scriptName] : array()
+		'actions' => isset($actions[$scriptName]) ? $actions[$scriptName] : array(),
+		'currentModule' => isset($currentModules[$scriptName]) ? $currentModules[$scriptName] : ''
 	);
 }
 
-function renderApplicationOverlayPanel($currentLanguage, $scriptName = '')
+function getApplicationFavoriteModules($currentLanguage)
+{
+	$isEnglish = ($currentLanguage === 'english');
+	return array(
+		'panchang' => array('href' => 'new_panchang.php', 'icon' => 'fa-calendar', 'label' => $isEnglish ? 'Panchangam' : 'பஞ்சாங்கம்'),
+		'birth' => array('href' => 'Birth_input.php', 'icon' => 'fa-user', 'label' => $isEnglish ? 'Birth Horoscope' : 'பிறப்பு ஜாதகம்'),
+		'jamakol' => array('href' => 'Jamakol_input.php', 'icon' => 'fa-th', 'label' => $isEnglish ? 'Jamakol' : 'ஜாமக்கோள்'),
+		'numerology' => array('href' => 'numerology.php', 'icon' => 'fa-calculator', 'label' => $isEnglish ? 'Numerology' : 'எண் கணிதம்'),
+		'matching' => array('href' => 'Matching_input.php', 'icon' => 'fa-link', 'label' => $isEnglish ? 'Marriage Matching' : 'திருமண பொருத்தம்'),
+		'tara' => array('href' => 'star_thaara_palan.php', 'icon' => 'fa-star', 'label' => $isEnglish ? 'Tara Palan' : 'தாரா பலன்'),
+		'hora' => array('href' => 'hora.php', 'icon' => 'fa-clock-o', 'label' => $isEnglish ? 'Hora' : 'ஓரை'),
+		'prasannam' => array('href' => 'prasannam_home.php', 'icon' => 'fa-question-circle', 'label' => $isEnglish ? 'Prasannam' : 'பிரசன்னம்'),
+		'planet' => array('href' => 'planet_kaaragam.php', 'icon' => 'fa-globe', 'label' => $isEnglish ? 'Planet Indicator' : 'கிரக காரகம்'),
+		'rasi' => array('href' => 'raasi_kaaragam.php', 'icon' => 'fa-compass', 'label' => ($currentLanguage === 'english') ? 'Rasi Kaaragam' : 'ராசி காரகம்')
+	);
+}
+
+function getApplicationFavoritesStorageKey($userinfo)
+{
+	$identity = isset($userinfo['imei']) && trim((string)$userinfo['imei']) !== ''
+		? trim((string)$userinfo['imei'])
+		: (isset($userinfo['phone']) && trim((string)$userinfo['phone']) !== '' ? trim((string)$userinfo['phone']) : 'guest');
+
+	return 'dsjv-index-favorites-v1-' . hash('sha256', $identity);
+}
+
+function renderApplicationOverlayPanel($currentLanguage, $scriptName = '', $userinfo = array())
 {
 	$homeLabel = ($currentLanguage === 'english') ? 'Home' : 'முகப்பு';
 	$panelLabel = ($currentLanguage === 'english') ? 'Page actions' : 'பக்க செயல்கள்';
+	$favoritesLabel = ($currentLanguage === 'english') ? 'Favorite modules' : 'விருப்பமான தொகுதிகள்';
 	$overlayConfig = getApplicationOverlayConfig($scriptName, $currentLanguage);
+	$favoriteModules = getApplicationFavoriteModules($currentLanguage);
+	$favoriteModulesJson = htmlspecialchars(json_encode($favoriteModules, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8');
+	$favoritesStorageKey = htmlspecialchars(getApplicationFavoritesStorageKey($userinfo), ENT_QUOTES, 'UTF-8');
+	$currentModule = htmlspecialchars($overlayConfig['currentModule'], ENT_QUOTES, 'UTF-8');
 	$panelClass = 'app-page-panel';
 	if ($overlayConfig['cleanNavigation']) {
 		$panelClass .= ' app-page-panel-clean-nav';
 	}
 
-	echo "<nav class='" . $panelClass . "' aria-label='" . htmlspecialchars($panelLabel, ENT_QUOTES, 'UTF-8') . "'>";
-	echo "<a class='app-panel-home' href='index.php' aria-label='" . htmlspecialchars($homeLabel, ENT_QUOTES, 'UTF-8') . "' title='" . htmlspecialchars($homeLabel, ENT_QUOTES, 'UTF-8') . "'><i class='fa fa-home' aria-hidden='true'></i></a>";
-	$userType = isset($_SESSION['user_type'])
-		? $_SESSION['user_type']
-		: (isset($_SESSION['userinfo']['user_type']) ? $_SESSION['userinfo']['user_type'] : '');
-	if ($userType === 'ADMIN' || $userType === 'SUPER') {
-		$settingsLabel = ($currentLanguage === 'english') ? 'Settings' : 'அமைப்புகள்';
-		echo "<a class='app-panel-action' href='admin.php' aria-label='" . htmlspecialchars($settingsLabel, ENT_QUOTES, 'UTF-8') . "' title='" . htmlspecialchars($settingsLabel, ENT_QUOTES, 'UTF-8') . "'><i class='fa fa-cog' aria-hidden='true'></i></a>";
-	}
+	echo "<nav class='" . $panelClass . "' aria-label='" . htmlspecialchars($panelLabel, ENT_QUOTES, 'UTF-8') . "' data-favorites-storage-key='" . $favoritesStorageKey . "' data-favorite-modules='" . $favoriteModulesJson . "' data-current-module='" . $currentModule . "'>";
+	echo "<a class='app-panel-home' href='index.php' aria-label='" . htmlspecialchars($homeLabel, ENT_QUOTES, 'UTF-8') . "' title='" . htmlspecialchars($homeLabel, ENT_QUOTES, 'UTF-8') . "'><i class='fa fa-home' aria-hidden='true'></i><span class='app-panel-label'>" . htmlspecialchars($homeLabel, ENT_QUOTES, 'UTF-8') . "</span></a>";
+	echo "<span class='app-panel-favorites' aria-label='" . htmlspecialchars($favoritesLabel, ENT_QUOTES, 'UTF-8') . "'></span>";
 	foreach ($overlayConfig['actions'] as $action) {
 		$label = htmlspecialchars($action['label'], ENT_QUOTES, 'UTF-8');
 		$href = htmlspecialchars($action['href'], ENT_QUOTES, 'UTF-8');
 		$icon = htmlspecialchars($action['icon'], ENT_QUOTES, 'UTF-8');
 		$actionId = isset($action['id']) ? " id='" . htmlspecialchars($action['id'], ENT_QUOTES, 'UTF-8') . "'" : '';
-		echo "<a class='app-panel-action'" . $actionId . " href='" . $href . "' aria-label='" . $label . "' title='" . $label . "'><i class='fa " . $icon . "' aria-hidden='true'></i></a>";
+		echo "<a class='app-panel-action'" . $actionId . " href='" . $href . "' aria-label='" . $label . "' title='" . $label . "'><i class='fa " . $icon . "' aria-hidden='true'></i><span class='app-panel-label'>" . $label . "</span></a>";
 	}
+	echo "<span class='app-panel-status' role='status' aria-live='polite'></span>";
 	echo "</nav>";
+	echo <<<'FAVORITES_SCRIPT'
+<script>
+(function() {
+	var nav = document.querySelector('.app-page-panel');
+	if (!nav) return;
+
+	var slot = nav.querySelector('.app-panel-favorites');
+	var status = nav.querySelector('.app-panel-status');
+	var modules;
+	try {
+		modules = JSON.parse(nav.getAttribute('data-favorite-modules') || '{}');
+	} catch (error) {
+		console.error(error);
+		status.textContent = 'Unable to load favorite modules.';
+		return;
+	}
+
+	var storageKey = nav.getAttribute('data-favorites-storage-key');
+	var currentModule = nav.getAttribute('data-current-module');
+	var favorites = [];
+	var defaults = ['panchang', 'birth', 'jamakol'];
+	var shouldPersistDefaults = false;
+	try {
+		var storedFavorites = window.localStorage.getItem(storageKey);
+		if (storedFavorites === null) {
+			favorites = defaults.filter(function(id) {
+				return Object.prototype.hasOwnProperty.call(modules, id);
+			});
+			shouldPersistDefaults = true;
+		} else {
+			var parsedFavorites = JSON.parse(storedFavorites);
+			if (!Array.isArray(parsedFavorites)) throw new Error('Stored favorites are not an array.');
+			favorites = parsedFavorites.filter(function(id, index) {
+				return Object.prototype.hasOwnProperty.call(modules, id) && parsedFavorites.indexOf(id) === index;
+			}).slice(0, 3);
+			if (favorites.length === 0) {
+				favorites = defaults.filter(function(id) {
+					return Object.prototype.hasOwnProperty.call(modules, id);
+				});
+				shouldPersistDefaults = true;
+			}
+		}
+	} catch (error) {
+		console.error(error);
+		favorites = defaults.filter(function(id) {
+			return Object.prototype.hasOwnProperty.call(modules, id);
+		});
+		shouldPersistDefaults = true;
+		status.textContent = 'Favorites could not be loaded or saved in this browser.';
+	}
+
+	function render() {
+		slot.textContent = '';
+		favorites.forEach(function(id) {
+			if (id === currentModule) return;
+			var module = modules[id];
+			var link = document.createElement('a');
+			link.className = 'app-panel-favorite';
+			link.href = module.href;
+			link.title = module.label;
+			link.setAttribute('aria-label', module.label);
+			link.innerHTML = '<i class="fa ' + module.icon + '" aria-hidden="true"></i><span class="app-panel-label"></span>';
+			link.querySelector('.app-panel-label').textContent = module.label;
+			slot.appendChild(link);
+		});
+	}
+
+	if (shouldPersistDefaults) {
+		try {
+			window.localStorage.setItem(storageKey, JSON.stringify(favorites));
+		} catch (error) {
+			console.error(error);
+			status.textContent = 'Favorites could not be saved in this browser.';
+		}
+	}
+	render();
+})();
+</script>
+FAVORITES_SCRIPT;
 }
 
 //To display user details
-function displayUserInfo($userinfo, $includePagePanel = true)
+function displayUserInfo($userinfo, $includePagePanel = true, $headerClass = 'envWeb app-topbar')
 {
 	$currentLanguage = isset($_COOKIE['language']) && strtolower($_COOKIE['language']) === 'english'
 		? 'english'
@@ -1121,6 +1252,7 @@ function displayUserInfo($userinfo, $includePagePanel = true)
 	$profileCanSave = $userPhone !== '' && $userPhone !== '9999999999';
 	$profileNeedsLocation = $profileCanSave && ($userPlace === '' || $userTimezone === '');
 	$profilePanelOpen = $profileNeedsLocation || isset($_GET['profile_error']) || isset($_GET['profile_saved']);
+	$profileEditOpen = $profileNeedsLocation || isset($_GET['profile_error']);
 	if ($profileCanSave && !isset($_SESSION['profile_location_token'])) {
 		$_SESSION['profile_location_token'] = bin2hex(random_bytes(32));
 	}
@@ -1131,19 +1263,29 @@ function displayUserInfo($userinfo, $includePagePanel = true)
 	$safeProfileToken = isset($_SESSION['profile_location_token'])
 		? htmlspecialchars($_SESSION['profile_location_token'], ENT_QUOTES, 'UTF-8')
 		: '';
+	$safeHeaderClass = htmlspecialchars(trim((string)$headerClass), ENT_QUOTES, 'UTF-8');
 
-	echo "<header class='envWeb app-topbar'>";
+	echo "<header class='$safeHeaderClass'>";
 	echo "<div class='topbar-user'>";
 	echo "<div class='welcome-row'>";
-	echo "<details class='app-profile'" . ($profilePanelOpen ? ' open' : '') . ">";
-	echo "<summary class='profile-trigger' aria-label='" . htmlspecialchars($profileActionLabel, ENT_QUOTES, 'UTF-8') . "'>";
+	echo "<button class='profile-trigger' id='profileTrigger' type='button' aria-controls='profilePanel' aria-expanded='" . ($profilePanelOpen ? 'true' : 'false') . "' aria-label='" . htmlspecialchars($profileActionLabel, ENT_QUOTES, 'UTF-8') . "'>";
 	echo "<i class='fa fa-user-o' aria-hidden='true'></i>";
 	echo "<span class='profile-badge'>" . ($isFree ? 'FREE' : 'PRO') . "</span>";
-	echo "</summary>";
-	echo "<section class='profile-panel' aria-label='" . htmlspecialchars($profileLabel, ENT_QUOTES, 'UTF-8') . "'>";
+	echo "</button>";
+	echo "<div class='welcome-copy'>";
+	echo "<p class='welcome'>" . htmlspecialchars($welcomeLabel, ENT_QUOTES, 'UTF-8');
+	if ($userName !== '') {
+		echo ($welcomeLabel !== '' ? ', ' : '') . $safeName;
+	}
+	echo "</p>";
+	echo "<p class='subscription-details'>$safeSubscription</p>";
+	echo "</div>";
+	echo "<section class='profile-panel' id='profilePanel' aria-label='" . htmlspecialchars($profileLabel, ENT_QUOTES, 'UTF-8') . "'" . ($profilePanelOpen ? '' : ' hidden') . ">";
 	echo "<div class='profile-heading'><h2>" . htmlspecialchars($profileLabel, ENT_QUOTES, 'UTF-8') . "</h2>";
 	if ($profileCanSave && !$profileNeedsLocation) {
-		echo "<button class='profile-edit-toggle' id='profileEditToggle' type='button' aria-controls='profileLocationForm' aria-expanded='false' aria-label='" . htmlspecialchars($editProfileLabel, ENT_QUOTES, 'UTF-8') . "' title='" . htmlspecialchars($editProfileLabel, ENT_QUOTES, 'UTF-8') . "' data-edit-label='" . htmlspecialchars($editProfileLabel, ENT_QUOTES, 'UTF-8') . "' data-cancel-label='" . htmlspecialchars($cancelEditLabel, ENT_QUOTES, 'UTF-8') . "' onclick='toggleAppProfileEdit(this)'><i class='fa fa-pencil' aria-hidden='true'></i></button>";
+		$editLabel = $profileEditOpen ? $cancelEditLabel : $editProfileLabel;
+		$editIcon = $profileEditOpen ? 'fa-times' : 'fa-pencil';
+		echo "<button class='profile-edit-toggle' id='profileEditToggle' type='button' aria-controls='profileLocationForm' aria-expanded='" . ($profileEditOpen ? 'true' : 'false') . "' aria-label='" . htmlspecialchars($editLabel, ENT_QUOTES, 'UTF-8') . "' title='" . htmlspecialchars($editLabel, ENT_QUOTES, 'UTF-8') . "' data-edit-label='" . htmlspecialchars($editProfileLabel, ENT_QUOTES, 'UTF-8') . "' data-cancel-label='" . htmlspecialchars($cancelEditLabel, ENT_QUOTES, 'UTF-8') . "' onclick='toggleAppProfileEdit(this)'><i class='fa $editIcon' aria-hidden='true'></i></button>";
 	}
 	echo "</div>";
 	echo "<dl class='profile-details'>";
@@ -1172,7 +1314,7 @@ function displayUserInfo($userinfo, $includePagePanel = true)
 		echo "<p class='profile-message' role='status'>" . htmlspecialchars($profileSavedMessage, ENT_QUOTES, 'UTF-8') . "</p>";
 	}
 	if ($profileCanSave) {
-		echo "<form class='profile-location-form' action='save_user_place.php' method='post' id='profileLocationForm'" . ($profileNeedsLocation ? '' : ' hidden') . ">";
+		echo "<form class='profile-location-form' action='save_user_place.php' method='post' id='profileLocationForm'" . ($profileEditOpen ? '' : ' hidden') . ">";
 		echo "<input type='hidden' name='csrf_token' value='$safeProfileToken'>";
 		echo "<input type='hidden' name='return_to' value='$safeProfileReturnTo'>";
 		echo "<label for='profileName'>" . htmlspecialchars($nameLabel, ENT_QUOTES, 'UTF-8') . "</label>";
@@ -1190,24 +1332,19 @@ function displayUserInfo($userinfo, $includePagePanel = true)
 		echo "</form>";
 	}
 	echo "</section>";
-	echo "</details>";
-	echo "<div class='welcome-copy'>";
-	echo "<p class='welcome'>" . htmlspecialchars($welcomeLabel, ENT_QUOTES, 'UTF-8');
-	if ($userName !== '') {
-		echo ($welcomeLabel !== '' ? ', ' : '') . $safeName;
+	echo "</div>";
+	echo "</div>";
+	$settingsUserType = isset($_SESSION['user_type']) ? strtoupper(trim((string)$_SESSION['user_type'])) : $userType;
+	if (in_array($settingsUserType, array('ADMIN', 'SUPER'), true)) {
+		$settingsLabel = ($currentLanguage === 'english') ? 'Settings' : 'அமைப்புகள்';
+		echo "<a class='topbar-settings' href='admin.php' aria-label='" . htmlspecialchars($settingsLabel, ENT_QUOTES, 'UTF-8') . "' title='" . htmlspecialchars($settingsLabel, ENT_QUOTES, 'UTF-8') . "'><i class='fa fa-cog' aria-hidden='true'></i></a>";
 	}
-	echo "</p>";
-	echo "<p class='subscription-details'>$safeSubscription</p>";
-	echo "</div>";
-	echo "</div>";
-	echo "</div>";
 	renderLanguageSwitch($currentLanguage);
 	echo "</header>";
-	if ($profileCanSave || $userKey !== '') {
-		$profileNoPlaces = json_encode(($currentLanguage === 'english') ? 'No matching places found.' : 'பொருந்தும் இடங்கள் இல்லை.', JSON_UNESCAPED_UNICODE);
-		$profileSearchError = json_encode(($currentLanguage === 'english') ? 'Unable to search places. Please try again.' : 'இடங்களைத் தேட முடியவில்லை. மீண்டும் முயற்சிக்கவும்.', JSON_UNESCAPED_UNICODE);
-		$profileSelectPlaceError = json_encode(($currentLanguage === 'english') ? 'Select a city from the suggestions.' : 'பரிந்துரைகளிலிருந்து நகரத்தைத் தேர்ந்தெடுக்கவும்.', JSON_UNESCAPED_UNICODE);
-		echo str_replace(
+	$profileNoPlaces = json_encode(($currentLanguage === 'english') ? 'No matching places found.' : 'பொருந்தும் இடங்கள் இல்லை.', JSON_UNESCAPED_UNICODE);
+	$profileSearchError = json_encode(($currentLanguage === 'english') ? 'Unable to search places. Please try again.' : 'இடங்களைத் தேட முடியவில்லை. மீண்டும் முயற்சிக்கவும்.', JSON_UNESCAPED_UNICODE);
+	$profileSelectPlaceError = json_encode(($currentLanguage === 'english') ? 'Select a city from the suggestions.' : 'பரிந்துரைகளிலிருந்து நகரத்தைத் தேர்ந்தெடுக்கவும்.', JSON_UNESCAPED_UNICODE);
+	echo str_replace(
 			array('__PROFILE_NO_PLACES__', '__PROFILE_SEARCH_ERROR__', '__PROFILE_SELECT_PLACE_ERROR__'),
 			array($profileNoPlaces, $profileSearchError, $profileSelectPlaceError),
 			<<<'PROFILE_SCRIPT'
@@ -1270,6 +1407,24 @@ window.copyAppProfileKey = function(button) {
 	}
 	showCopyResult(copyWithSelection());
 };
+
+(function() {
+	var trigger = document.getElementById('profileTrigger');
+	var panel = document.getElementById('profilePanel');
+	if (!trigger || !panel) return;
+
+	trigger.addEventListener('click', function() {
+		var opening = panel.hidden;
+		panel.hidden = !opening;
+		trigger.setAttribute('aria-expanded', opening ? 'true' : 'false');
+	});
+
+	document.addEventListener('click', function(event) {
+		if (panel.hidden || panel.contains(event.target) || trigger.contains(event.target)) return;
+		panel.hidden = true;
+		trigger.setAttribute('aria-expanded', 'false');
+	}, true);
+})();
 
 (function() {
 	var form = document.getElementById('profileLocationForm');
@@ -1340,10 +1495,9 @@ window.copyAppProfileKey = function(button) {
 })();
 </script>
 PROFILE_SCRIPT
-		);
-	}
+	);
 	if ($includePagePanel) {
-		renderApplicationOverlayPanel($currentLanguage, $scriptName);
+		renderApplicationOverlayPanel($currentLanguage, $scriptName, $userinfo);
 	}
 }
 
@@ -8080,7 +8234,7 @@ function displayBhavaChart()
 			echo '<div class="divTableRow">';
 					echo '<div class="divTableOuterCell">'.map_display_text($tr_sw_planet[10]).'</div>'; 
 					echo '<div class="divTableCell">'.map_display_text(join(' ',array_slice($g_bhava_arr[10],2))).'</div>'; 
-					echo '<div class="divTableCenterCell1" style="font-size:10px">'.__('menu_bhava_chart').'</div>';
+					echo '<div class="divTableCenterCell1 birth-chart-center-anchor"><span class="birth-chart-center-title">'.__('menu_bhava_chart').'</span></div>';
 					echo '<div class="divTableCenterCell1"></div>';
 					echo '<div class="divTableCell">'.map_display_text(join(' ',array_slice($g_bhava_arr[3],2))).'</div>'; 
 					echo '<div class="divTableOuterCell">'.map_display_text($tr_sw_planet[3]).'</div>'; 
@@ -10771,11 +10925,9 @@ function displayVarga($data,$division)
 	global $divisional_chartname_arr;
 	
 	$chartname = $divisional_chartname_arr[$division][0];
-	$chartdetail = $divisional_chartname_arr[$division][1];
 	
 	
 	echo "<center>";
-	echo "<P><B>".translate_text($chartdetail)."</B></p>";
 
 	// prepare translated cell values so they can be interpolated inside the heredoc
 	$cell11 = map_display_text($data[11]);
@@ -10815,7 +10967,7 @@ function displayVarga($data,$division)
 				<div class="divTableRow">
 						<div class="divTableDummyCell"></div>
 						<div class="divTableCell">$cell10</div>
-						<div class="divTableCenterCell" style='font-size:10px'>D$division</div>
+						<div class="divTableCenterCell"></div>
 						<div class="divTableCenterCell"></div>
 						<div class="divTableCell">$cell3</div>
 						<div class="divTableDummyCell"></div>
@@ -10824,7 +10976,7 @@ function displayVarga($data,$division)
 						<div class="divTableDummyCell"></div>
 						<div class="divTableCell">$cell9</div>
 						<div class="divTableCenterCell"></div>
-						<div class="divTableCenterCell" style='font-size:1.7vw'>$chartname_trans</div>
+						<div class="divTableCenterCell"></div>
 						<div class="divTableCell">$cell4</div>
 						<div class="divTableDummyCell"></div>
 				</div>
@@ -10845,6 +10997,10 @@ function displayVarga($data,$division)
 						<div class="divTableDummyCell"></div>
 				</div>
 			</div>	
+			<div class="varga-chart-center-title">
+				<span class="varga-chart-center-name">$chartname_trans</span>
+				<span class="varga-chart-center-division">(D$division)</span>
+			</div>
 		</div>
 
 EOL;

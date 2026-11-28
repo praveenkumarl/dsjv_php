@@ -30,6 +30,11 @@ if (empty($data)) {
 
 // Generate the HTML content for the PDF
 function generateHtmlContent($data) {
+    $reportStyles = file_get_contents(__DIR__ . '/css/astro-report-pdf.css');
+    if ($reportStyles === false) {
+        throw new RuntimeException('Unable to load PDF report theme stylesheet.');
+    }
+
     $html = '
     <!DOCTYPE html>
     <html lang="en">
@@ -97,8 +102,9 @@ function generateHtmlContent($data) {
                 column-fill: balance;
             }
         </style>
+        <style>' . $reportStyles . '</style>
     </head>
-    <body>';
+    <body class="astro-pdf-report astro-pdf-report--dompdf">';
 
     // Page 1
     $html .= '<div class="page-container" style="display: flex; flex-direction: row; gap: 15mm;">';

@@ -119,7 +119,7 @@ $_SESSION['debug'] = 0;
 $_POST['father'] = $_REQUEST['father'] ?? '';
 $_POST['mother'] = $_REQUEST['mother'] ?? '';
 $_POST['caste'] = $_REQUEST['caste'] ?? '';
-$_POST['office_name'] = $_REQUEST['office_name'] ?? 'PK Astro';
+$_POST['office_name'] = $_REQUEST['office_name'] ?? 'PNK Astro';
 $_POST['office_phone'] = $_REQUEST['office_phone'] ?? '';
 
 // Capture the HTML output from onepage_birthchart_pdf.php
@@ -505,8 +505,9 @@ $html = '
             .footer { position: fixed; bottom: 10mm; }
         }
     </style>
+    <link rel="stylesheet" href="css/astro-report-pdf.css">
 </head>
-<body>
+<body class="astro-pdf-report astro-pdf-report--api theme-panchang-light">
     <div class="page-container">
 
     <!-- Header -->

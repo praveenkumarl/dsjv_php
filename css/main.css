@@ -5966,6 +5966,7 @@ parigaraDiv{
 		gap: 6px;
 		width: max-content;
 		max-width: calc(100vw - 24px);
+		overflow-x: auto;
 		margin: 0;
 		padding: 7px;
 		transform: translateX(-50%);
@@ -5976,15 +5977,23 @@ parigaraDiv{
 		backdrop-filter: blur(14px);
 		-webkit-backdrop-filter: blur(14px);
 		box-sizing: border-box;
+		scrollbar-width: none;
+	}
+
+	body .app-page-panel::-webkit-scrollbar {
+		display: none;
 	}
 
 	body .app-page-panel a,
 	body .app-page-panel button {
-		display: grid;
-		width: 46px;
-		height: 42px;
-		flex: 0 0 46px;
-		place-items: center;
+		display: flex;
+		width: 52px;
+		min-height: 52px;
+		flex: 0 0 52px;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 4px;
 		padding: 0;
 		border: 0;
 		border-radius: 15px;
@@ -5993,6 +6002,43 @@ parigaraDiv{
 		font-size: 17px;
 		text-decoration: none;
 		cursor: pointer;
+	}
+
+	body .app-page-panel .app-panel-favorites {
+		display: contents;
+	}
+
+	body .app-page-panel .app-panel-label {
+		display: block;
+		width: 100%;
+		overflow: hidden;
+		font-size: 9px;
+		font-weight: 500;
+		line-height: 1.15;
+		text-align: center;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	body .app-page-panel .app-panel-status {
+		position: absolute;
+		bottom: calc(100% + 8px);
+		left: 50%;
+		width: max-content;
+		max-width: calc(100vw - 32px);
+		padding: 7px 10px;
+		transform: translateX(-50%);
+		border: 1px solid var(--theme-border-accent);
+		border-radius: 9px;
+		background: var(--theme-surface-panel-solid);
+		color: var(--client-text);
+		font-size: 11px;
+		line-height: 1.35;
+		text-align: center;
+	}
+
+	body .app-page-panel .app-panel-status:empty {
+		display: none;
 	}
 
 	body .app-page-panel button.app-panel-download {
@@ -6129,18 +6175,13 @@ parigaraDiv{
 		gap: 9px;
 	}
 
-	body .app-topbar .app-profile {
-		position: relative;
-		flex: 0 0 38px;
-	}
-
 	body .app-topbar .profile-trigger {
 		position: relative;
 		display: grid;
+		flex: 0 0 38px;
 		width: 38px;
 		height: 38px;
-		align-items: center;
-		justify-items: center;
+		place-items: center;
 		padding: 0;
 		border: 1.5px solid var(--client-accent, var(--theme-border-strong, rgba(232,192,122,.8)));
 		border-radius: 50%;
@@ -6148,11 +6189,32 @@ parigaraDiv{
 		color: var(--client-primary, var(--theme-text-gold, #e8c07a));
 		font-size: 18px;
 		cursor: pointer;
-		list-style: none;
 	}
 
-	body .app-topbar .profile-trigger::-webkit-details-marker {
-		display: none;
+	body .app-topbar .topbar-settings {
+		display: grid;
+		flex: 0 0 36px;
+		width: 36px;
+		height: 36px;
+		place-items: center;
+		padding: 0;
+		border: 1px solid var(--theme-border-accent, rgba(255,255,255,.2));
+		border-radius: 11px;
+		background: var(--theme-surface-field, rgba(255,255,255,.08));
+		color: var(--theme-text, #f7effa);
+		font-size: 16px;
+		text-decoration: none;
+	}
+
+	body .app-topbar .topbar-settings:hover {
+		border-color: var(--theme-border-hover, var(--client-accent, #c9a8ff));
+		background: var(--theme-accent-soft, rgba(232,192,122,.16));
+		color: var(--theme-text-gold, #e8c07a);
+	}
+
+	body .app-topbar .topbar-settings:focus-visible {
+		outline: 2px solid var(--theme-text-gold, #e8c07a);
+		outline-offset: 2px;
 	}
 
 	body .app-topbar .profile-badge {
@@ -6195,7 +6257,7 @@ parigaraDiv{
 		white-space: nowrap;
 	}
 
-	body .app-topbar .app-profile .profile-panel {
+	body .app-topbar .profile-panel {
 		position: absolute;
 		top: calc(100% + 10px);
 		left: 0;
@@ -6206,13 +6268,13 @@ parigaraDiv{
 		padding: 18px;
 		border: 1px solid var(--theme-border-accent, rgba(245,197,66,.3));
 		border-radius: 14px;
-		background: var(--theme-surface-panel-solid, rgba(25,19,43,.98));
-		color: var(--theme-text, #f7effa);
+		background: var(--client-surface, var(--theme-surface-panel-solid, linear-gradient(135deg,rgba(255,254,255,.98),rgba(249,246,255,.96) 58%,rgba(255,251,238,.95))));
+		color: var(--client-text, var(--theme-text, #38244f));
 		box-shadow: 0 16px 38px rgba(0,0,0,.42);
 		box-sizing: border-box;
 	}
 
-	body .app-topbar .app-profile:not([open]) .profile-panel {
+	body .app-topbar .profile-panel[hidden] {
 		display: none;
 	}
 
@@ -6260,7 +6322,12 @@ parigaraDiv{
 	body .app-topbar .profile-key-value span {
 		min-width: 0;
 		overflow-wrap: anywhere;
+		-webkit-user-select: text;
+		-moz-user-select: text;
+		-ms-user-select: text;
 		user-select: text;
+		-webkit-touch-callout: default;
+		cursor: text;
 	}
 
 	body .app-topbar .profile-copy-key {
@@ -6378,6 +6445,7 @@ parigaraDiv{
 	body .app-topbar .profile-details dt {
 		color: var(--client-muted, var(--theme-text-muted, rgba(247,239,250,.66)));
 		font-size: 12px;
+		text-align: left;
 	}
 
 	body .app-topbar .profile-details dd {
@@ -6385,6 +6453,7 @@ parigaraDiv{
 		overflow-wrap: anywhere;
 		color: var(--client-text, var(--theme-text, #f7effa));
 		font-size: 13px;
+		text-align: left;
 	}
 
 	body .app-topbar .profile-logout {
@@ -6535,6 +6604,7 @@ parigaraDiv{
 	}
 
 	body .app-topbar .profile-trigger {
+		flex-basis: 36px;
 		width: 36px;
 		height: 36px;
 	}

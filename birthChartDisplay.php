@@ -60,108 +60,110 @@ function getChartDetails()
 
 function displayHistory()
 {
-	global $chartInfo,$totalRecs,$usertype;
-	
+	global $chartInfo, $totalRecs, $usertype;
+	$isEnglish = isset($_COOKIE['language']) && strtolower($_COOKIE['language']) === 'english';
+	$escape = function($value) {
+		return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+	};
+
 	getChartDetails();
-	
-echo <<<EOL
-	<center><div class="divTable blueTable history-panel" id="chart">
 
-		<!-- (SHOW CHART) HIDDEN HTML FORM -->
-		<form id="hiddenViewBirthChart" action="Birth_Chart.php" method="post" style="display:none;" target="_top">
-		  <input type="hidden" id="place" name="place" required/>
-		  <input type="hidden" id="name" name="name" required/>
-		  <input type="hidden" id="sex" name="sex" required/>
-		  <input type="hidden" id="in_date" name="in_date" required/>
-		  <input type="hidden" id="in_time" name="in_time" required/>
-		  <input type="hidden" id="lang" name="lang" required/>
-		  <input type="hidden" id="rowid" name="rowid" required/>
-		  <input type="hidden" id="notes" name="notes" required/>
-		  <input type="hidden" id="num" name="num" required/>
-		</form>
-		
-		<!-- (DELETE CHART) HIDDEN HTML FORM -->
-		<form id="hiddenDeleteChart" action="deleteChart.php" method="post" style="display:none;">
-		  <input type="hidden" id="rowid" name="rowid" required/>
-		  <input type="hidden" id="charttype" name="charttype" required/>
-		</form>
-	
-		<BR>
-			<P class="history-title">சேமிக்கப்பட்ட ஜாதகங்கள்</P>
-			<!-- <input type='button' class='actionBtn' id='Download' value='download' onClick='exportBirthCharts();'> -->
-		<BR><BR>
-EOL;
 
-		// Show match button only for allowed user types
-		if($usertype == PAID || $usertype == MATCHING || $usertype == BIRTHMATCH || $usertype == BIRTHPANCHMATCH  || $usertype == SUPER || $usertype == ADMIN){
-			echo "<button class='actionBtn' onClick=\"window.open('matchBirthChart.php')\">பொருத்தம்</button><br><br>";
+	$title = $isEnglish ? 'Saved birth charts' : 'சேமித்த ஜாதகங்கள்';
+	$subtitle = $isEnglish
+		? 'Choose a chart, then select Open chart to view its details.'
+		: 'விவரங்களைப் பார்க்க ஒரு ஜாதகத்தைத் தேர்ந்தெடுத்து ஜாதகத்தைத் திற என்பதை அழுத்தவும்.';
+	$newChartLabel = $isEnglish ? 'New birth chart' : 'புதிய ஜாதகம்';
+	$searchLabel = $isEnglish ? 'Search name or place' : 'பெயர் அல்லது இடத்தைத் தேடுங்கள்';
+	$searchPlaceholder = $isEnglish ? 'Type a name or place' : 'பெயர் அல்லது இடத்தை உள்ளிடவும்';
+	$openLabel = $isEnglish ? 'Open chart' : 'ஜாதகத்தைத் திற';
+	$emptyTitle = $isEnglish ? 'No saved birth charts yet' : 'சேமித்த ஜாதகங்கள் எதுவும் இல்லை';
+	$emptyDescription = $isEnglish
+		? 'Create a birth chart to see it here.'
+		: 'புதிய ஜாதகத்தை உருவாக்கினால் அது இங்கே தோன்றும்.';
+	$downloadLabel = $isEnglish ? 'Download list' : 'பட்டியலைப் பதிவிறக்கு';
+	$chartCountLabel = $isEnglish ? 'charts' : 'ஜாதகங்கள்';
+	$previousLabel = $isEnglish ? 'Previous' : 'முந்தைய';
+	$nextLabel = $isEnglish ? 'Next' : 'அடுத்து';
+	$noResultsLabel = $isEnglish ? 'No charts match your search.' : 'இந்தத் தேடலுக்கு ஜாதகம் இல்லை.';
+	$birthDateLabel = $isEnglish ? 'Birth date' : 'பிறந்த தேதி';
+	$birthTimeLabel = $isEnglish ? 'Birth time' : 'பிறந்த நேரம்';
+	$birthPlaceLabel = $isEnglish ? 'Birth place' : 'பிறந்த இடம்';
+	$deleteLabel = $isEnglish ? 'Delete chart' : 'ஜாதகத்தை நீக்கு';
+	$matchLabel = $isEnglish ? 'Match charts' : 'ஜாதகப் பொருத்தம்';
+	$numerologyLabel = $isEnglish ? 'Numerology' : 'எண் கணிதம்';
+	$allowedToMatch = in_array($usertype, array(PAID, MATCHING, BIRTHMATCH, BIRTHPANCHMATCH, SUPER, ADMIN), true);
+	$allowedNumerology = in_array($usertype, array(PAID, ADMIN, SUPER), true);
+
+	echo "<section class='birth-history-page' aria-labelledby='birthHistoryTitle'>";
+	echo "<header class='birth-history-heading'><div class='birth-history-heading-copy'>";
+	echo "<h1 id='birthHistoryTitle'>" . $escape($title) . "</h1>";
+	echo "<p>" . $escape($subtitle) . "</p></div>";
+	echo "<div class='birth-history-heading-actions'>";
+	echo "<a class='birth-history-button birth-history-button-primary' href='Birth_input.php'><i class='fa fa-plus' aria-hidden='true'></i><span>" . $escape($newChartLabel) . "</span></a>";
+	if ($totalRecs > 0) {
+		echo "<button class='birth-history-button birth-history-button-secondary' type='button' onclick='exportBirthCharts()'><i class='fa fa-download' aria-hidden='true'></i><span>" . $escape($downloadLabel) . "</span></button>";
+	}
+	if ($allowedToMatch && $totalRecs > 0) {
+		echo "<a class='birth-history-button birth-history-button-secondary' href='matchBirthChart.php'><i class='fa fa-link' aria-hidden='true'></i><span>" . $escape($matchLabel) . "</span></a>";
+	}
+	echo "</div></header>";
+
+	if ($totalRecs > 0 && isset($chartInfo['rowid'])) {
+		echo "<div class='birth-history-toolbar'><label class='birth-history-search' for='name-filter'><span>" . $escape($searchLabel) . "</span><input id='name-filter' type='search' placeholder='" . $escape($searchPlaceholder) . "' autocomplete='off'></label>";
+		echo "<p class='birth-history-count'><strong id='chartCount'>" . intval($totalRecs) . "</strong> <span>" . $escape($chartCountLabel) . "</span></p></div>";
+		echo "<div class='birth-chart-list' id='chart_table'>";
+
+		for ($i = 0; $i < $totalRecs; $i++) {
+			$rowId = intval($chartInfo['rowid'][$i]);
+			$name = (string)$chartInfo['name'][$i];
+			$sex = (string)$chartInfo['sex'][$i];
+			$place = (string)$chartInfo['place'][$i];
+			$cityParts = explode('|', $place);
+			$city = trim($cityParts[0]);
+			$date = (string)$chartInfo['birth_date'][$i];
+			$time = (string)$chartInfo['birth_time'][$i];
+			$notes = (string)$chartInfo['notes'][$i];
+			$displayName = trim($name) !== '' ? $name : ($isEnglish ? 'Unnamed chart' : 'பெயரிடப்படாத ஜாதகம்');
+			$searchText = implode(' ', array($displayName, $sex, $city, $date, $time));
+
+			echo "<article class='birth-chart-card' data-birth-chart-row='" . $rowId . "' data-name='" . $escape($name) . "' data-sex='" . $escape($sex) . "' data-place='" . $escape($place) . "' data-date='" . $escape($date) . "' data-time='" . $escape($time) . "' data-notes='" . $escape($notes) . "' data-search='" . $escape($searchText) . "'>";
+			echo "<div class='birth-chart-identity'><div><h2>" . $escape($displayName) . "</h2><p>" . ($isEnglish ? 'Chart' : 'ஜாதகம்') . " #" . $rowId . "</p></div><span class='birth-chart-sex'>" . $escape($sex) . "</span></div>";
+			echo "<dl class='birth-chart-details'>";
+			echo "<div><dt>" . $escape($birthPlaceLabel) . "</dt><dd>" . $escape($city !== '' ? $city : '-') . "</dd></div>";
+			echo "<div><dt>" . $escape($birthDateLabel) . "</dt><dd>" . $escape($date !== '' ? $date : '-') . "</dd></div>";
+			echo "<div><dt>" . $escape($birthTimeLabel) . "</dt><dd>" . $escape($time !== '' ? $time : '-') . "</dd></div>";
+			echo "</dl><div class='birth-chart-actions'>";
+			echo "<button class='birth-history-button birth-history-button-primary' type='button' data-open-birth-chart><i class='fa fa-eye' aria-hidden='true'></i><span>" . $escape($openLabel) . "</span></button>";
+			if ($allowedNumerology) {
+				echo "<button class='birth-history-button birth-history-button-secondary' type='button' data-open-numerology><i class='fa fa-calculator' aria-hidden='true'></i><span>" . $escape($numerologyLabel) . "</span></button>";
+			}
+			echo "<button class='birth-history-button birth-history-button-delete' type='button' data-delete-birth-chart aria-label='" . $escape($deleteLabel . ': ' . $displayName) . "' title='" . $escape($deleteLabel) . "'><i class='fa fa-trash' aria-hidden='true'></i></button>";
+			echo "</div></article>";
 		}
-		
-			echo '<button class="actionBtn" id="prevButton">Prev</button>';
-			echo '<button class="actionBtn" id="nextButton">Next</button>';
-			echo "<div class='divTable blueTable chart-history-table' id='chart_table' style='height:auto'>";
-				echo "<div class='divTableRow'>";
-						echo "<div class='divChartHistoryHeading'>#</div>";
-						echo "<div class='divChartHistoryHeading'>பெயர்</div>";
-						echo "<div class='divChartHistoryHeading'>பாலினம்</div>";
-						echo "<div class='divChartHistoryHeading'>இடம்</div>";
-						echo "<div class='divChartHistoryHeading'>தேதி</div>";
-						echo "<div class='divChartHistoryHeading'>நேரம்</div>";
-		
-						// Only show NUM column header for PAID, ADMIN, SUPER users
-						if($usertype == PAID || $usertype == ADMIN || $usertype == SUPER) {
-							echo "<div class='divChartHistoryHeading'>எண் கணிதம்</div>";
-						}
-						echo "<div class='divChartHistoryHeading'>செயல்</div>";
-				echo "</div>";
-				
-				if(isset($chartInfo['rowid'])){
-					//for($i=0; $i<sizeof($chartInfo['rowid']); $i++){
-					for($i=0; $i<$totalRecs; $i++){
-						$x=$chartInfo['rowid'][$i];
-						
-						$place = $chartInfo['place'][$i];
-						
-						echo "<div class='divTableRow' id='row$x' onClick='showChart($x,\"$place\")'>";
-							echo "<div class='divChartHistory' data-label='#' id='col1$x'>".$chartInfo['rowid'][$i]."</div>";
-							echo "<div class='divChartHistory' data-label='பெயர்' id='col3$x'>".$chartInfo['name'][$i]."</div>";
-							echo "<div class='divChartHistory' data-label='பாலினம்' id='col31$x'>".$chartInfo['sex'][$i]."</div>";
-							$city = explode('|',$chartInfo['place'][$i])[0];
-							echo "<div class='divChartHistory' data-label='இடம்' id='col4$x'>".$city."</div>";
-						echo "<div class='divChartHistory' data-label='தேதி' id='col5$x'>".$chartInfo['birth_date'][$i]."</div>";
-						echo "<div class='divChartHistory' data-label='நேரம்' id='col6$x'>".$chartInfo['birth_time'][$i]."</div>";
-						echo "<div class='divHidden' id='col61$x'>".$chartInfo['notes'][$i]."</div>";
-						
-						// Only show numerology button for PAID, ADMIN, SUPER users
-						if($usertype == PAID || $usertype == ADMIN || $usertype == SUPER) {
-							echo "<div class='divChartHistory history-action' data-label='எண் கணிதம்' id='col8$x'><input type='button' id='numButton' onClick='openNumerology($x)' value='NUM' style='color:red;font-size:10px;font-weight:bold;background-color:#ffffff;border:solid 1px black'></div>";
-						}
-						
-						echo "<div class='divChartHistory history-action' data-label='செயல்' id='col7$x'><input type='button' id='delButton' onClick='deleteRecord($x)' style='color:black;font-size:10px;font-weight:bold;width:40px;background: url(images/delete.png);background-size:60%;background-repeat: no-repeat;background-position: center;color:#660000;background-color:#ffffff;'></div>";
-						echo "</div>";
-					}
-					
-					echo "</div>";
-					echo "<BR><P class='history-summary'>மொத்தம் " . "<span id='total'>" . $totalRecs . "</span>" . " ஜாதகங்கள்<BR>(திறக்க அதை தொடவும்/கிளிக் செய்யவும்)</P>";
-				}
-				else{
-					echo "</div>";
-					echo "<BR><P class='history-empty'>ஜாதகங்கள் இல்லை</P>";
-				}
-	echo "</div></center>";
+
+		echo "</div>";
+		echo "<p class='birth-history-no-results' id='noChartResults' hidden>" . $escape($noResultsLabel) . "</p>";
+		echo "<nav class='birth-history-pagination' id='chartPagination' aria-label='" . $escape($isEnglish ? 'Chart pages' : 'ஜாதகப் பக்கங்கள்') . "' hidden>";
+		echo "<button class='birth-history-page-button' type='button' id='prevButton'>" . $escape($previousLabel) . "</button>";
+		echo "<span id='pageIndicator' aria-live='polite'></span>";
+		echo "<button class='birth-history-page-button' type='button' id='nextButton'>" . $escape($nextLabel) . "</button></nav>";
+	} else {
+		echo "<div class='birth-history-empty'><span class='birth-history-empty-icon' aria-hidden='true'><i class='fa fa-book'></i></span><h2>" . $escape($emptyTitle) . "</h2><p>" . $escape($emptyDescription) . "</p><a class='birth-history-button birth-history-button-primary' href='Birth_input.php'><i class='fa fa-plus' aria-hidden='true'></i><span>" . $escape($newChartLabel) . "</span></a></div>";
+	}
+	echo "</section>";
 }
 
 ?>
 
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang="<?php echo isset($_COOKIE['language']) && strtolower($_COOKIE['language']) === 'english' ? 'en' : 'ta'; ?>" class="no-js">
 <head>
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="canonical" href="https://html5-templates.com/" />
-    <title>DSJV App</title>
-    <meta name="description" content="One stop website for Jamakol Prasannam">
+    <title><?php echo isset($_COOKIE['language']) && strtolower($_COOKIE['language']) === 'english' ? 'Saved birth charts | PNK Astro' : 'சேமித்த ஜாதகங்கள் | PNK Astro'; ?></title>
+    <meta name="description" content="<?php echo isset($_COOKIE['language']) && strtolower($_COOKIE['language']) === 'english' ? 'Find and open your saved birth charts.' : 'சேமித்த ஜாதகங்களைத் தேடி திறக்கவும்.'; ?>">
 	
 	<link rel="stylesheet" href="css/main.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/birth_chart_style.css?<?php echo date('ymdhis'); ?>">
@@ -170,209 +172,108 @@ EOL;
 	<link href='https://fonts.googleapis.com/css?family=Julius Sans One' rel='stylesheet'>
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.0/jquery.min.js"></script>
-    <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.9.1/jquery-ui.min.js"></script>
-	
- 
-
     <script src="script.js"></script>
     <script type="text/javascript">
 
-	function showChart(rownum,place)
-	{	
-		event.stopPropagation();
-		
-		//document.getElementById("place").value = document.getElementById("col4"+rownum).innerHTML;
-		document.getElementById("place").value = place;
-		document.getElementById("name").value = document.getElementById("col3"+rownum).innerHTML;
-		document.getElementById("sex").value = document.getElementById("col31"+rownum).innerHTML;
-		document.getElementById("in_date").value = document.getElementById("col5"+rownum).innerHTML;
-		document.getElementById("in_time").value = document.getElementById("col6"+rownum).innerHTML;
-		document.getElementById("lang").value = 'Tamil';
-		document.getElementById("rowid").value = rownum;
-		document.getElementById("notes").value = document.getElementById("col61"+rownum).innerHTML;
-		
-		document.getElementById("hiddenViewBirthChart").submit();
-		
-		$('#loader').show();
-	}
-	
-	function showSearchedChart()
-	{	
-		event.preventDefault();
-		event.stopPropagation();
-		
-		var str = document.getElementById('birth_detail').value;
-		document.getElementById("place").value = place;
-		document.getElementById("name").value = document.getElementById("col3"+rownum).innerHTML;
-		document.getElementById("sex").value = document.getElementById("col31"+rownum).innerHTML;
-		document.getElementById("in_date").value = document.getElementById("col5"+rownum).innerHTML;
-		document.getElementById("in_time").value = document.getElementById("col6"+rownum).innerHTML;
-		document.getElementById("lang").value = 'Tamil';
-		document.getElementById("rowid").value = rownum;
-		document.getElementById("notes").value = document.getElementById("col61"+rownum).innerHTML;
-		
-		document.getElementById("hiddenViewBirthChart").submit();
-		
-		$('#loader').show();
-	}
-	
-	function deleteRecord(rownum)
-	{
-		event.stopPropagation();
-		
-		let text = "Do you want to delete this chart?\nEither OK or Cancel.";
-		  if (confirm(text) == true) {
-			document.getElementById("rowid").value = rownum;
-			document.getElementById("charttype").value = 'b';
+	var birthHistoryMessages = {
+		deleteConfirm: <?php echo json_encode(isset($_COOKIE['language']) && strtolower($_COOKIE['language']) === 'english' ? 'Delete this birth chart?' : 'இந்த ஜாதகத்தை நீக்கவா?', JSON_UNESCAPED_UNICODE); ?>,
+		language: <?php echo json_encode(isset($_COOKIE['language']) && strtolower($_COOKIE['language']) === 'english' ? 'English' : 'Tamil'); ?>
+	};
 
-			var url = 'deleteChart.php?rowid=' + rownum + '&charttype=b';
-			//window.open(url,'_self');
-			window.location.replace(url);
-			window.refresh();
-			//document.getElementById("hiddenDeleteChart").submit();
-		  } else {
-			return;
-		  }
+	function showChart(rownum, openNumerologyView) {
+		var card = document.querySelector('[data-birth-chart-row="' + rownum + '"]');
+		if (!card) return;
+
+		document.getElementById('birthPlace').value = card.getAttribute('data-place') || '';
+		document.getElementById('birthName').value = card.getAttribute('data-name') || '';
+		document.getElementById('birthSex').value = card.getAttribute('data-sex') || '';
+		document.getElementById('birthDate').value = card.getAttribute('data-date') || '';
+		document.getElementById('birthTime').value = card.getAttribute('data-time') || '';
+		document.getElementById('birthLanguage').value = birthHistoryMessages.language;
+		document.getElementById('birthRowId').value = rownum;
+		document.getElementById('birthNotes').value = card.getAttribute('data-notes') || '';
+		document.getElementById('birthNumerology').value = openNumerologyView ? '1' : '0';
+		document.getElementById('hiddenViewBirthChart').submit();
+		document.getElementById('loader').hidden = false;
 	}
-	
-	function openNumerology(rownum)
-	{	
-		event.preventDefault();
-		//document.getElementById("place").value = document.getElementById("col4"+rownum).innerHTML;
-		document.getElementById("place").value = place;
-		document.getElementById("name").value = document.getElementById("col3"+rownum).innerHTML;
-		document.getElementById("sex").value = document.getElementById("col31"+rownum).innerHTML;
-		document.getElementById("in_date").value = document.getElementById("col5"+rownum).innerHTML;
-		document.getElementById("in_time").value = document.getElementById("col6"+rownum).innerHTML;
-		document.getElementById("lang").value = 'Tamil';
-		document.getElementById("rowid").value = rownum;
-		document.getElementById("notes").value = document.getElementById("col61"+rownum).innerHTML;
-		document.getElementById("num").value = 1;
-		
-		document.getElementById("hiddenViewBirthChart").submit();
-		
-		$('#loader').show();
+
+	function deleteRecord(rownum) {
+		if (!window.confirm(birthHistoryMessages.deleteConfirm)) return;
+		window.location.assign('deleteChart.php?rowid=' + encodeURIComponent(rownum) + '&charttype=b');
 	}
-	
-	
-	$('.confirmation').on('click', function () {
-        return confirm('Are you sure?');
-    });
-	
-	$(document).ready(function(){
-		
-		$('#loader').hide();
-		
-		$('.search-box input[type="text"]').on("keyup input", function(){
-			/* Get input value on change */
-			var inputVal = $(this).val();
-			var resultDropdown = $(this).siblings(".result");
-			
-			phone = '<?php echo $phone; ?>';
-		
-			if(inputVal.length>2){
-				$.get("backend-search_birth.php?phone="+phone, {term: inputVal}).done(function(data){
-					// Display the returned data in browser
-				   resultDropdown.html(data);
-				});
-			} else{
-				resultDropdown.empty();
-			}
-		});
-		
-		// Set search input value on click of result item
-		//$(document).on("click", ".result p", function(){
-		$(document).on("click", ".result div", function(){
-			$(this).parents(".search-box").find('input[type="text"]').val($(this).text());
-			$(this).parent(".result").empty();
-			});
-			
-			 $("#name-filter").on("keyup", function() {
-			var value = $(this).val().toLowerCase().trim().normalize('NFC');
-			$("#chart_table .divTableRow").each(function(index) {
-				if (index === 0) {
-					// Skip the header row
-					return;
-				}
-				var nameCell = $(this).find(".divChartHistory:eq(1)"); // Assuming name is the second column (index 1)
-				var nameText = nameCell.text().toLowerCase().normalize('NFC');
-				if (nameText.includes(value)) {
-					this.style.display = '';
-				} else {
-					this.style.display = 'none';
-				}
+
+	document.addEventListener('DOMContentLoaded', function() {
+		var cards = Array.prototype.slice.call(document.querySelectorAll('.birth-chart-card'));
+		var search = document.getElementById('name-filter');
+		var count = document.getElementById('chartCount');
+		var pagination = document.getElementById('chartPagination');
+		var pageIndicator = document.getElementById('pageIndicator');
+		var noResults = document.getElementById('noChartResults');
+		var previousButton = document.getElementById('prevButton');
+		var nextButton = document.getElementById('nextButton');
+		var currentPage = 1;
+		var pageSize = 10;
+
+		Array.prototype.forEach.call(document.querySelectorAll('[data-open-birth-chart]'), function(button) {
+			button.addEventListener('click', function() {
+				showChart(button.closest('.birth-chart-card').getAttribute('data-birth-chart-row'), false);
 			});
 		});
-	
+		Array.prototype.forEach.call(document.querySelectorAll('[data-open-numerology]'), function(button) {
+			button.addEventListener('click', function() {
+				showChart(button.closest('.birth-chart-card').getAttribute('data-birth-chart-row'), true);
+			});
+		});
+		Array.prototype.forEach.call(document.querySelectorAll('[data-delete-birth-chart]'), function(button) {
+			button.addEventListener('click', function() {
+				deleteRecord(button.closest('.birth-chart-card').getAttribute('data-birth-chart-row'));
+			});
+		});
+
+		if (!cards.length || !search || !count || !pagination) return;
+		function updateList() {
+			var query = search.value.trim().toLocaleLowerCase();
+			var matches = cards.filter(function(card) {
+				return (card.getAttribute('data-search') || '').toLocaleLowerCase().indexOf(query) !== -1;
+			});
+			var pageCount = Math.max(1, Math.ceil(matches.length / pageSize));
+			currentPage = Math.min(currentPage, pageCount);
+			var visibleCards = matches.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+			cards.forEach(function(card) {
+				card.hidden = visibleCards.indexOf(card) === -1;
+			});
+			count.textContent = matches.length;
+			noResults.hidden = matches.length !== 0;
+			pagination.hidden = matches.length <= pageSize;
+			pageIndicator.textContent = currentPage + ' / ' + pageCount;
+			previousButton.disabled = currentPage === 1;
+			nextButton.disabled = currentPage === pageCount;
+		}
+
+		search.addEventListener('input', function() {
+			currentPage = 1;
+			updateList();
+		});
+		previousButton.addEventListener('click', function() {
+			currentPage--;
+			updateList();
+		});
+		nextButton.addEventListener('click', function() {
+			currentPage++;
+			updateList();
+		});
+		updateList();
 	});
-	
-	//pagination for the birth records table
-	    document.addEventListener('DOMContentLoaded', function () {
-        const itemsPerPage = 50; // Number of records per page
-        let currentPage = 1; // Initialize current page
-		
-		totalRecs = parseInt(document.getElementById('total').textContent,10);
-		
-		totalPages = Math.ceil(totalRecs / itemsPerPage);
 
-        // Get all rows (excluding the header row)
-        const rows = Array.from(document.querySelectorAll('#chart_table .divTableRow')).slice(1);
-
-        // Function to display data for the current page
-        function displayPage(pageNumber) {
-            const startIndex = (pageNumber - 1) * itemsPerPage;
-            const endIndex = startIndex + itemsPerPage;
-
-            // Hide all rows
-            rows.forEach((row) => {
-                row.style.display = 'none';
-            });
-
-            // Show rows for the current page
-            for (let i = startIndex; i < endIndex; i++) {
-                if (rows[i]) {
-                    rows[i].style.display = '';
-                }
-            }
-
-            // Disable "Previous" button if on the first page
-            document.getElementById('prevButton').disabled = pageNumber === 1;
-
-            // Disable "Next" button if on the last page
-            document.getElementById('nextButton').disabled = pageNumber === totalPages;
-        }
-
-        // Initial display (you can call this when the page loads)
-        displayPage(currentPage);
-
-        // Example: Add event listeners to pagination buttons (next and previous)
-        document.getElementById('nextButton').addEventListener('click', () => {
-            currentPage++;
-            displayPage(currentPage);
-        });
-
-        document.getElementById('prevButton').addEventListener('click', () => {
-            currentPage--;
-            displayPage(currentPage);
-        });
-    });
-	
-	function old_exportBirthCharts()
-	{	
-		var url = 'exportChartData.php?charttype=b&phone='+<?php echo $phone; ?>;
-		//alert(url);
-		window.open(url,'_self');
-	}
-	
 	function exportBirthCharts() {
-		var url = 'exportChartData.php?charttype=b&phone=' + <?php echo $phone; ?>;
+		var phone = <?php echo json_encode((string)$phone); ?>;
 		var a = document.createElement('a');
-		a.href = url;
+		a.href = 'exportChartData.php?charttype=b&phone=' + encodeURIComponent(phone);
 		a.download = 'birth_charts.csv';
 		document.body.appendChild(a);
 		a.click();
-		document.body.removeChild(a);
+		a.remove();
 	}
 
 		
@@ -380,31 +281,25 @@ EOL;
 </head>
 
 <body class="module-landing module-history module-birth-history">
-<div id="loader" class="center"></div>
+<div id="loader" class="center" hidden></div>
 
-<div class="title"></div>
-	<div class='column-menu'>
-	<?php displayUserInfo($_SESSION['userinfo']);?>
-		<div class='desktop'>
-			<button class="menu" onClick="window.open('index.php','_self')">Home</button>
-			<button class='menu' onClick='window.open("Birth_input.php","_self")'>New Chart</button>
-		</div>
-		<div class='mobile'>
-			<?php include "birthHistoryMenu_mobile.php"; ?>
-		</div>
-	</div>
-	<div class='column-body'>
-	
-	<?php
-	
-	echo '<center><BR><div class="divPanchangHeading history-search">Search by Name: <input type="text" id="name-filter" placeholder="Enter name" style="display:inline;font-size: 14px; width: auto;"></div></center>';
-	
-	displayHistory(); 
-	?>
-	
-	<button class="actionBtn" onClick='exportBirthCharts();'>Download</button>
-
-	</div>
+<div class="column-menu">
+	<?php displayUserInfo($_SESSION['userinfo']); ?>
+</div>
+<main class="column-body">
+	<form id="hiddenViewBirthChart" action="Birth_Chart.php" method="post" hidden>
+		<input type="hidden" id="birthPlace" name="place">
+		<input type="hidden" id="birthName" name="name">
+		<input type="hidden" id="birthSex" name="sex">
+		<input type="hidden" id="birthDate" name="in_date">
+		<input type="hidden" id="birthTime" name="in_time">
+		<input type="hidden" id="birthLanguage" name="lang">
+		<input type="hidden" id="birthRowId" name="rowid">
+		<input type="hidden" id="birthNotes" name="notes">
+		<input type="hidden" id="birthNumerology" name="num" value="0">
+	</form>
+	<?php displayHistory(); ?>
+</main>
 </body>
 
 </html>

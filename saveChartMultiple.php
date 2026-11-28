@@ -53,7 +53,7 @@ $charttype = $_GET["charttype"];
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="canonical" href="https://html5-templates.com/" />
 	
-    <title>PK Astro</title>
+    <title>PNK Astro</title>
     <script type="text/javascript">
 	
 	function showSavedBirthCharts(){

@@ -152,7 +152,7 @@ $dayofweek = date('w', strtotime($chart_date));
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="canonical" href="https://html5-templates.com/" />
-    <title>PK Astro</title>
+    <title>PNK Astro</title>
     <meta name="description" content="One stop website for Jamakol Prasannam">
 	
 	<link rel="stylesheet" href="css/main.css?<?php echo date('ymdhis'); ?>">
@@ -4312,10 +4312,10 @@ foreach($data as $key => $value){
 echo <<<EOL
 	<div class="title"></div>
 			<div class='column-menu'>
-				<div class='desktop'>
 EOL;
 				displayUserInfo($_SESSION['userinfo']);
 echo <<<EOL
+				<div class='desktop'>
 				<button class="menu" onClick="window.open('index.php','_self')">$lbl_home</button>
 				<button class='menu' onClick='window.open("Matching_input.php","_self")'>$lbl_new_matching_chart</button>
 				<button class='menu' onClick='window.open("matchingChartDisplay.php","_self")'>$lbl_matching_chart_history</button>

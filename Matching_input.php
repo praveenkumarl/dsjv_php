@@ -42,7 +42,7 @@ $boytime = isset($_SESSION['boytime']) ? $_SESSION['boytime'] : "";
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="canonical" href="https://html5-templates.com/" />
-    <title>PK Astro</title>
+    <title>PNK Astro</title>
     <meta name="description" content="One stop website for Jamakol Prasannam">
 	
 	<link rel="stylesheet" href="css/main.css?<?php echo date('ymdhis'); ?>">
@@ -244,8 +244,8 @@ function updateNow() {
 <div class="title"></div>
 
 		<div class='column-menu'>
+			<?php displayUserInfo($_SESSION['userinfo']); ?>
 			<div class='desktop'>
-				<?php displayUserInfo($_SESSION['userinfo']); ?>
 				<button class="menu" onClick="window.open('index.php','_self')"><?php _e('back'); ?></button>
 				<button class='menu' onClick='window.open("matchingChartDisplay.php","_self")'><?php _e('history'); ?></button>
 				<button class='menu' onclick="toggleLanguage()" style="background:transparent;border:1px solid #fff;color:#fff;min-width:80px;padding:8px;margin-left:6px;">

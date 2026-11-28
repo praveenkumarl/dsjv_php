@@ -96,14 +96,20 @@ elseif(strcmp($_SESSION['user_type'],FREE)==0){
 	header("Location: freeuser.php");
 }
 
-$expiry_date = $_SESSION['userinfo']['expiry_date'];
 $currentLanguage = isset($_COOKIE['language']) ? strtolower($_COOKIE['language']) : 'tamil';
 require_once "lang/lang.php";
 init_language($currentLanguage);
 $landingUserInfo = isset($_SESSION['userinfo']) && is_array($_SESSION['userinfo'])
 	? $_SESSION['userinfo']
 	: array();
-$landingUserPhone = isset($landingUserInfo['phone']) ? trim((string)$landingUserInfo['phone']) : '';
+$landingFavoritesStorageKey = getApplicationFavoritesStorageKey($landingUserInfo);
+$landingFavoriteModulesJson = htmlspecialchars(json_encode(getApplicationFavoriteModules($currentLanguage), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8');
+$landingExpiryDate = isset($landingUserInfo['expiry_date']) ? (string)$landingUserInfo['expiry_date'] : '';
+$landingExpiryDateDisplay = '';
+if ($landingExpiryDate !== '') {
+	$landingExpiryTimestamp = strtotime($landingExpiryDate);
+	$landingExpiryDateDisplay = ($landingExpiryTimestamp !== false) ? date('d-m-Y', $landingExpiryTimestamp) : '';
+}
 $landingPlace = isset($landingUserInfo['place']) ? trim((string)$landingUserInfo['place']) : '';
 $landingTimezone = isset($landingUserInfo['tz']) ? trim((string)$landingUserInfo['tz']) : '';
 $landingPlaceParts = explode('|', $landingPlace);
@@ -112,19 +118,6 @@ if (count($landingPlaceParts) > 1) {
 		$landingTimezone = trim($landingPlaceParts[1]);
 	}
 	$landingPlace = trim($landingPlaceParts[0]);
-}
-$landingCanSaveProfile = $landingUserPhone !== '' && $landingUserPhone !== '9999999999';
-$landingProfileNeedsLocation = $landingCanSaveProfile && ($landingPlace === '' || $landingTimezone === '');
-$landingProfilePanelOpen = $landingProfileNeedsLocation || isset($_GET['profile_error']);
-$landingProfileEditOpen = $landingProfileNeedsLocation || isset($_GET['profile_error']);
-if (!isset($_SESSION['profile_location_token'])) {
-	$_SESSION['profile_location_token'] = bin2hex(random_bytes(32));
-}
-$landingProfileError = '';
-if (isset($_GET['profile_error'])) {
-	$landingProfileError = ($currentLanguage === 'english')
-		? 'Your profile could not be saved. Please select a city from the suggestions and try again.'
-		: 'உங்கள் சுயவிவரத்தைச் சேமிக்க முடியவில்லை. பரிந்துரைகளிலிருந்து நகரத்தைத் தேர்ந்தெடுத்து மீண்டும் முயற்சிக்கவும்.';
 }
 $landingPanchangPlace = ($landingPlace !== '' && $landingTimezone !== '')
 	? $landingPlace . '|' . $landingTimezone
@@ -149,51 +142,7 @@ $landingInauspiciousPeriods = array(
 	array(__('rahu_kaalam'), 'rahu_kaalam')
 );
 $landingUserType = isset($_SESSION['user_type']) ? $_SESSION['user_type'] : 'FREE';
-$landingSubscriptionNames = ($currentLanguage === 'english')
-	? array(
-		'FREE' => 'Free',
-		'PAID' => 'Premium',
-		'BIRTH' => 'Birth Horoscope',
-		'MATCH' => 'Marriage Matching',
-		'BIRTHMATCH' => 'Birth Horoscope + Marriage Matching',
-		'BIRTHPANCH' => 'Birth Horoscope + Panchangam',
-		'BIRTHPANCHMATCH' => 'Birth Horoscope + Panchangam + Matching',
-		'BIRTHTHARA' => 'Birth Horoscope + Thaara Palan',
-		'PANCHANG' => 'Panchangam',
-		'JAMAKOL' => 'Jamakol',
-		'JAMAMATCH' => 'Jamakol + Marriage Matching',
-		'JAMABIRTH' => 'Jamakol + Birth Horoscope',
-		'PRASANNAM' => 'Prasannam',
-		'NUMEROLOGY' => 'Numerology',
-		'ADMIN' => 'Admin',
-		'SUPER' => 'Super Admin'
-	)
-	: array(
-		'FREE' => 'இலவசம்',
-		'PAID' => 'பிரீமியம்',
-		'BIRTH' => 'பிறப்பு ஜாதகம்',
-		'MATCH' => 'திருமணப் பொருத்தம்',
-		'BIRTHMATCH' => 'பிறப்பு ஜாதகம் + திருமணப் பொருத்தம்',
-		'BIRTHPANCH' => 'பிறப்பு ஜாதகம் + பஞ்சாங்கம்',
-		'BIRTHPANCHMATCH' => 'பிறப்பு ஜாதகம் + பஞ்சாங்கம் + பொருத்தம்',
-		'BIRTHTHARA' => 'பிறப்பு ஜாதகம் + தாரா பலன்',
-		'PANCHANG' => 'பஞ்சாங்கம்',
-		'JAMAKOL' => 'ஜாமக்கோள்',
-		'JAMAMATCH' => 'ஜாமக்கோள் + திருமணப் பொருத்தம்',
-		'JAMABIRTH' => 'ஜாமக்கோள் + பிறப்பு ஜாதகம்',
-		'PRASANNAM' => 'பிரசன்னம்',
-		'NUMEROLOGY' => 'எண் கணிதம்',
-		'ADMIN' => 'நிர்வாகி',
-		'SUPER' => 'முதன்மை நிர்வாகி'
-	);
-$landingSubscriptionName = isset($landingSubscriptionNames[$landingUserType])
-	? $landingSubscriptionNames[$landingUserType]
-	: $landingUserType;
-$landingUserName = isset($_SESSION['userinfo']['name']) ? trim((string)$_SESSION['userinfo']['name']) : '';
-$landingExpiryTimestamp = strtotime((string)$expiry_date);
-$landingExpiryDisplay = ($landingExpiryTimestamp !== false)
-	? date('d-m-Y', $landingExpiryTimestamp)
-	: (string)$expiry_date;
+$landingIsAdmin = in_array(strtoupper(trim((string)$landingUserType)), array('ADMIN', 'SUPER'), true);
 $landingToolDescriptions = ($currentLanguage === 'english')
 	? array(
 		'Answers for the question you ask',
@@ -343,7 +292,7 @@ function handleSwipe(){
 }
 
 	function generateExpiryAlert() {
-		var expiry_date_str = '<?php echo date("d-m-Y", strtotime($expiry_date)); ?>';
+		var expiry_date_str = <?php echo json_encode($landingExpiryDateDisplay, JSON_UNESCAPED_UNICODE); ?>;
 		var expiry_date_parts = expiry_date_str.split('-');
 		var expiry_date = new Date(expiry_date_parts[2], expiry_date_parts[1] - 1, expiry_date_parts[0]);
 		var today = new Date();
@@ -438,77 +387,7 @@ function handleSwipe(){
 <canvas id="stars" aria-hidden="true"></canvas>
 
 <main class="wrap">
-	<header class="topbar app-topbar">
-		<div class="topbar-user">
-			<div class="welcome-row">
-				<button class="profile-trigger" id="profileTrigger" type="button" aria-controls="profilePanel" aria-expanded="<?php echo $landingProfilePanelOpen ? 'true' : 'false'; ?>" aria-label="<?php echo ($currentLanguage === 'english') ? 'Open user profile' : 'பயனர் சுயவிவரத்தைத் திற'; ?>">
-					<i class="fa fa-user-o" aria-hidden="true"></i>
-					<span class="profile-badge"><?php echo isFreeUser($landingUserType) ? 'FREE' : 'PRO'; ?></span>
-				</button>
-				<div class="welcome-copy">
-					<p class="welcome"><?php
-						$welcomeLabel = ($currentLanguage === 'english') ? 'Welcome' : '';
-						echo $welcomeLabel;
-						if ($landingUserName !== '') {
-							echo ($welcomeLabel !== '' ? ', ' : '') . htmlspecialchars($landingUserName, ENT_QUOTES, 'UTF-8');
-						}
-					?></p>
-					<p class="subscription-details">
-						<?php echo htmlspecialchars($landingSubscriptionName, ENT_QUOTES, 'UTF-8'); ?>
-					</p>
-				</div>
-			</div>
-			<section class="profile-panel" id="profilePanel" aria-label="<?php echo ($currentLanguage === 'english') ? 'User profile' : 'பயனர் விவரம்'; ?>" <?php echo $landingProfilePanelOpen ? '' : 'hidden'; ?>>
-				<div class="profile-heading">
-					<h2><?php echo ($currentLanguage === 'english') ? 'Profile' : 'சுயவிவரம்'; ?></h2>
-					<?php if ($landingCanSaveProfile && !$landingProfileNeedsLocation) { ?>
-					<button class="profile-edit-toggle" id="profileEditToggle" type="button" aria-controls="profileLocationForm" aria-expanded="<?php echo $landingProfileEditOpen ? 'true' : 'false'; ?>" aria-label="<?php echo $landingProfileEditOpen ? (($currentLanguage === 'english') ? 'Cancel editing' : 'திருத்தத்தை ரத்துசெய்') : (($currentLanguage === 'english') ? 'Edit profile' : 'சுயவிவரத்தைத் திருத்து'); ?>" title="<?php echo $landingProfileEditOpen ? (($currentLanguage === 'english') ? 'Cancel editing' : 'திருத்தத்தை ரத்துசெய்') : (($currentLanguage === 'english') ? 'Edit profile' : 'சுயவிவரத்தைத் திருத்து'); ?>" data-edit-label="<?php echo ($currentLanguage === 'english') ? 'Edit profile' : 'சுயவிவரத்தைத் திருத்து'; ?>" data-cancel-label="<?php echo ($currentLanguage === 'english') ? 'Cancel editing' : 'திருத்தத்தை ரத்துசெய்'; ?>" onclick="toggleProfileEdit()"><i class="fa <?php echo $landingProfileEditOpen ? 'fa-times' : 'fa-pencil'; ?>" aria-hidden="true"></i></button>
-					<?php } ?>
-				</div>
-				<dl class="profile-details">
-					<div><dt><?php echo ($currentLanguage === 'english') ? 'Name' : 'பெயர்'; ?></dt><dd><?php echo htmlspecialchars($landingUserName, ENT_QUOTES, 'UTF-8'); ?></dd></div>
-					<div><dt><?php echo ($currentLanguage === 'english') ? 'Phone' : 'தொலைபேசி'; ?></dt><dd><?php echo htmlspecialchars($landingUserPhone, ENT_QUOTES, 'UTF-8'); ?></dd></div>
-					<?php if (!empty($landingUserInfo['imei'])) { ?>
-					<div><dt><?php echo ($currentLanguage === 'english') ? 'Key' : 'அணுகு விசை'; ?></dt><dd class="profile-key-value"><span id="profileKeyValue"><?php echo htmlspecialchars($landingUserInfo['imei'], ENT_QUOTES, 'UTF-8'); ?></span><button class="profile-copy-key" type="button" onclick="copyProfileKey(this)" aria-label="<?php echo ($currentLanguage === 'english') ? 'Copy key' : 'விசையை நகலெடு'; ?>" title="<?php echo ($currentLanguage === 'english') ? 'Copy key' : 'விசையை நகலெடு'; ?>" data-copy-label="<?php echo ($currentLanguage === 'english') ? 'Copy key' : 'விசையை நகலெடு'; ?>" data-copied-label="<?php echo ($currentLanguage === 'english') ? 'Key copied' : 'விசை நகலெடுக்கப்பட்டது'; ?>" data-failed-label="<?php echo ($currentLanguage === 'english') ? 'Copy failed' : 'நகலெடுக்க முடியவில்லை'; ?>"><i class="fa fa-copy" aria-hidden="true"></i></button></dd></div>
-					<?php } ?>
-					<div><dt><?php echo ($currentLanguage === 'english') ? 'Subscription' : 'சந்தா'; ?></dt><dd><?php echo htmlspecialchars($landingSubscriptionName, ENT_QUOTES, 'UTF-8'); ?></dd></div>
-					<div><dt><?php echo ($currentLanguage === 'english') ? 'Expires' : 'காலாவதி'; ?></dt><dd><?php echo htmlspecialchars($landingExpiryDisplay, ENT_QUOTES, 'UTF-8'); ?></dd></div>
-					<?php if (!empty($landingUserInfo['office_name'])) { ?>
-					<div><dt><?php echo ($currentLanguage === 'english') ? 'Office' : 'அலுவலகம்'; ?></dt><dd><?php echo htmlspecialchars($landingUserInfo['office_name'], ENT_QUOTES, 'UTF-8'); ?></dd></div>
-					<?php } ?>
-					<?php if (!empty($landingUserInfo['office_contact'])) { ?>
-					<div><dt><?php echo ($currentLanguage === 'english') ? 'Office contact' : 'அலுவலகத் தொடர்பு'; ?></dt><dd><?php echo htmlspecialchars($landingUserInfo['office_contact'], ENT_QUOTES, 'UTF-8'); ?></dd></div>
-					<?php } ?>
-					<div><dt><?php echo ($currentLanguage === 'english') ? 'Place' : 'இடம்'; ?></dt><dd><?php echo htmlspecialchars($landingPlace, ENT_QUOTES, 'UTF-8') ?: '—'; ?></dd></div>
-					<div><dt><?php echo ($currentLanguage === 'english') ? 'Timezone' : 'நேர மண்டலம்'; ?></dt><dd><?php echo htmlspecialchars($landingTimezone, ENT_QUOTES, 'UTF-8') ?: '—'; ?></dd></div>
-				</dl>
-				<?php if ($landingProfileError !== '') { ?>
-				<p class="profile-message<?php echo isset($_GET['profile_error']) ? ' is-error' : ''; ?>" role="status"><?php echo htmlspecialchars($landingProfileError, ENT_QUOTES, 'UTF-8'); ?></p>
-				<?php } ?>
-				<?php if ($landingProfileNeedsLocation) { ?>
-				<p class="profile-location-prompt"><?php echo ($currentLanguage === 'english') ? 'Add your place and timezone to show accurate Panchang details.' : 'சரியான பஞ்சாங்க விவரங்களைக் காண உங்கள் இடத்தையும் நேர மண்டலத்தையும் சேர்க்கவும்.'; ?></p>
-				<?php } ?>
-				<?php if ($landingCanSaveProfile) { ?>
-				<form class="profile-location-form" action="save_user_place.php" method="post" id="profileLocationForm" <?php echo $landingProfileEditOpen ? '' : 'hidden'; ?>>
-					<input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['profile_location_token'], ENT_QUOTES, 'UTF-8'); ?>">
-					<label for="profileName"><?php echo ($currentLanguage === 'english') ? 'Name' : 'பெயர்'; ?></label>
-					<input id="profileName" name="name" type="text" maxlength="160" required value="<?php echo htmlspecialchars($landingUserName, ENT_QUOTES, 'UTF-8'); ?>">
-					<label for="profileOfficeName"><?php echo ($currentLanguage === 'english') ? 'Office name' : 'அலுவலகப் பெயர்'; ?></label>
-					<input id="profileOfficeName" name="office_name" type="text" maxlength="160" value="<?php echo htmlspecialchars(isset($landingUserInfo['office_name']) ? $landingUserInfo['office_name'] : '', ENT_QUOTES, 'UTF-8'); ?>">
-					<label for="profileOfficePhone"><?php echo ($currentLanguage === 'english') ? 'Office phone' : 'அலுவலகத் தொலைபேசி'; ?></label>
-					<input id="profileOfficePhone" name="office_contact" type="tel" maxlength="40" value="<?php echo htmlspecialchars(isset($landingUserInfo['office_contact']) ? $landingUserInfo['office_contact'] : '', ENT_QUOTES, 'UTF-8'); ?>">
-					<label for="profilePlace"><?php echo ($currentLanguage === 'english') ? 'Search city' : 'நகரத்தைத் தேடுங்கள்'; ?></label>
-					<input id="profilePlace" name="place" type="text" autocomplete="off" required value="<?php echo htmlspecialchars($landingPlace, ENT_QUOTES, 'UTF-8'); ?>" placeholder="<?php echo ($currentLanguage === 'english') ? 'Start typing a city' : 'நகரத்தின் பெயரை உள்ளிடுங்கள்'; ?>">
-					<div id="profilePlaceResults" class="profile-place-results" role="listbox"></div>
-					<label for="profileTimezone"><?php echo ($currentLanguage === 'english') ? 'Timezone' : 'நேர மண்டலம்'; ?></label>
-					<input id="profileTimezone" name="tz" type="text" readonly required value="<?php echo htmlspecialchars($landingTimezone, ENT_QUOTES, 'UTF-8'); ?>">
-					<button type="submit" aria-label="<?php echo ($currentLanguage === 'english') ? 'Save profile' : 'சுயவிவரத்தைச் சேமி'; ?>" title="<?php echo ($currentLanguage === 'english') ? 'Save profile' : 'சுயவிவரத்தைச் சேமி'; ?>"><i class="fa fa-floppy-o" aria-hidden="true"></i></button>
-				</form>
-				<?php } ?>
-				</section>
-		</div>
-		<?php renderLanguageSwitch($currentLanguage); ?>
-	</header>
+	<?php displayUserInfo($landingUserInfo, false, 'topbar app-topbar'); ?>
 
 	<section class="daybar" data-panchang-place="<?php echo htmlspecialchars($landingPanchangPlace, ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars(__('panchang_summary'), ENT_QUOTES, 'UTF-8'); ?>">
 		<section class="daybar-hero" aria-label="<?php echo ($currentLanguage === 'english') ? 'Date and day' : 'தேதி மற்றும் கிழமை'; ?>">
@@ -573,23 +452,23 @@ function handleSwipe(){
 	</a>
 
 	<nav class="quick-links" aria-label="<?php echo ($currentLanguage === 'english') ? 'Quick links' : 'விரைவு இணைப்புகள்'; ?>">
-		<a href="Jamakol_input.php"><i class="fa fa-th" aria-hidden="true"></i><?php echo htmlspecialchars(__('jamakol'), ENT_QUOTES, 'UTF-8'); ?></a>
-		<a href="Matching_input.php"><i class="fa fa-link" aria-hidden="true"></i><?php echo htmlspecialchars(__('marriage_matching'), ENT_QUOTES, 'UTF-8'); ?></a>
-		<a href="star_thaara_palan.php"><i class="fa fa-star-o" aria-hidden="true"></i><?php echo htmlspecialchars(__('tara_palan'), ENT_QUOTES, 'UTF-8'); ?></a>
-		<a href="raasi_kaaragam.php"><i class="fa fa-compass" aria-hidden="true"></i><?php echo ($currentLanguage === 'english') ? 'Rasi Kaaragam' : 'ராசி காரகம்'; ?></a>
+		<a data-favorite-module="jamakol" href="Jamakol_input.php"><i class="fa fa-th" aria-hidden="true"></i><?php echo htmlspecialchars(__('jamakol'), ENT_QUOTES, 'UTF-8'); ?></a>
+		<a data-favorite-module="matching" href="Matching_input.php"><i class="fa fa-link" aria-hidden="true"></i><?php echo htmlspecialchars(__('marriage_matching'), ENT_QUOTES, 'UTF-8'); ?></a>
+		<a data-favorite-module="tara" href="star_thaara_palan.php"><i class="fa fa-star-o" aria-hidden="true"></i><?php echo htmlspecialchars(__('tara_palan'), ENT_QUOTES, 'UTF-8'); ?></a>
+		<a data-favorite-module="rasi" href="raasi_kaaragam.php"><i class="fa fa-compass" aria-hidden="true"></i><?php echo ($currentLanguage === 'english') ? 'Rasi Kaaragam' : 'ராசி காரகம்'; ?></a>
 	</nav>
 
 	<?php if (!isFreeUser($_SESSION['user_type'])) { ?>
 	<div class="deck">
-		<a class="card" href="Jamakol_input.php"><img class="card-image" src="images/jamakol.jpg" alt="" loading="lazy" decoding="async"><span class="card-content"><span class="card-label"><?php echo htmlspecialchars(__('jamakol'), ENT_QUOTES, 'UTF-8'); ?></span><span class="card-sub"><?php echo htmlspecialchars($landingToolDescriptions[0], ENT_QUOTES, 'UTF-8'); ?></span></span></a>
-		<a class="card" href="new_panchang.php"><img class="card-image" src="images/panchang.jpg" alt="" loading="lazy" decoding="async"><span class="card-content"><span class="card-label"><?php echo htmlspecialchars(__('panchangam'), ENT_QUOTES, 'UTF-8'); ?></span><span class="card-sub"><?php echo htmlspecialchars($landingToolDescriptions[1], ENT_QUOTES, 'UTF-8'); ?></span></span></a>
-		<a class="card" href="numerology.php"><img class="card-image" src="images/numerology.jpg" alt="" loading="lazy" decoding="async"><span class="card-content"><span class="card-label"><?php echo htmlspecialchars(__('numerology'), ENT_QUOTES, 'UTF-8'); ?></span><span class="card-sub"><?php echo htmlspecialchars($landingToolDescriptions[2], ENT_QUOTES, 'UTF-8'); ?></span></span></a>
-		<a class="card" href="Matching_input.php"><img class="card-image" src="images/matching.jpg" alt="" loading="lazy" decoding="async"><span class="card-content"><span class="card-label"><?php echo htmlspecialchars(__('marriage_matching'), ENT_QUOTES, 'UTF-8'); ?></span><span class="card-sub"><?php echo htmlspecialchars($landingToolDescriptions[3], ENT_QUOTES, 'UTF-8'); ?></span></span></a>
-		<a class="card" href="Birth_input.php"><img class="card-image" src="images/birth.jpg" alt="" loading="lazy" decoding="async"><span class="card-content"><span class="card-label"><?php echo htmlspecialchars(__('birth_horoscope'), ENT_QUOTES, 'UTF-8'); ?></span><span class="card-sub"><?php echo htmlspecialchars($landingToolDescriptions[4], ENT_QUOTES, 'UTF-8'); ?></span></span></a>
-		<a class="card" href="star_thaara_palan.php"><img class="card-image" src="images/thaara_palan.jpg" alt="" loading="lazy" decoding="async"><span class="card-content"><span class="card-label"><?php echo htmlspecialchars(__('tara_palan'), ENT_QUOTES, 'UTF-8'); ?></span><span class="card-sub"><?php echo htmlspecialchars($landingToolDescriptions[5], ENT_QUOTES, 'UTF-8'); ?></span></span></a>
-		<a class="card" href="hora.php"><img class="card-image" src="images/hora.jpg" alt="" loading="lazy" decoding="async"><span class="card-content"><span class="card-label"><?php echo htmlspecialchars(__('horai'), ENT_QUOTES, 'UTF-8'); ?></span><span class="card-sub"><?php echo htmlspecialchars($landingToolDescriptions[6], ENT_QUOTES, 'UTF-8'); ?></span></span></a>
-		<a class="card" href="prasannam_home.php"><img class="card-image" src="images/prasannam.jpg" alt="" loading="lazy" decoding="async"><span class="card-content"><span class="card-label"><?php echo htmlspecialchars(__('prasannam'), ENT_QUOTES, 'UTF-8'); ?></span><span class="card-sub"><?php echo htmlspecialchars($landingToolDescriptions[7], ENT_QUOTES, 'UTF-8'); ?></span></span></a>
-		<a class="card" href="planet_kaaragam.php"><img class="card-image" src="images/planet_kaaragam.jpg" alt="" loading="lazy" decoding="async"><span class="card-content"><span class="card-label"><?php echo htmlspecialchars(__('planet_indicator'), ENT_QUOTES, 'UTF-8'); ?></span><span class="card-sub"><?php echo htmlspecialchars($landingToolDescriptions[8], ENT_QUOTES, 'UTF-8'); ?></span></span></a>
+		<a class="card" data-favorite-module="jamakol" href="Jamakol_input.php"><img class="card-image" src="images/jamakol.jpg" alt="" loading="lazy" decoding="async"><span class="card-content"><span class="card-label"><?php echo htmlspecialchars(__('jamakol'), ENT_QUOTES, 'UTF-8'); ?></span><span class="card-sub"><?php echo htmlspecialchars($landingToolDescriptions[0], ENT_QUOTES, 'UTF-8'); ?></span></span></a>
+		<a class="card" data-favorite-module="panchang" href="new_panchang.php"><img class="card-image" src="images/panchang.jpg" alt="" loading="lazy" decoding="async"><span class="card-content"><span class="card-label"><?php echo htmlspecialchars(__('panchangam'), ENT_QUOTES, 'UTF-8'); ?></span><span class="card-sub"><?php echo htmlspecialchars($landingToolDescriptions[1], ENT_QUOTES, 'UTF-8'); ?></span></span></a>
+		<a class="card" data-favorite-module="numerology" href="numerology.php"><img class="card-image" src="images/numerology.jpg" alt="" loading="lazy" decoding="async"><span class="card-content"><span class="card-label"><?php echo htmlspecialchars(__('numerology'), ENT_QUOTES, 'UTF-8'); ?></span><span class="card-sub"><?php echo htmlspecialchars($landingToolDescriptions[2], ENT_QUOTES, 'UTF-8'); ?></span></span></a>
+		<a class="card" data-favorite-module="matching" href="Matching_input.php"><img class="card-image" src="images/matching.jpg" alt="" loading="lazy" decoding="async"><span class="card-content"><span class="card-label"><?php echo htmlspecialchars(__('marriage_matching'), ENT_QUOTES, 'UTF-8'); ?></span><span class="card-sub"><?php echo htmlspecialchars($landingToolDescriptions[3], ENT_QUOTES, 'UTF-8'); ?></span></span></a>
+		<a class="card" data-favorite-module="birth" href="Birth_input.php"><img class="card-image" src="images/birth.jpg" alt="" loading="lazy" decoding="async"><span class="card-content"><span class="card-label"><?php echo htmlspecialchars(__('birth_horoscope'), ENT_QUOTES, 'UTF-8'); ?></span><span class="card-sub"><?php echo htmlspecialchars($landingToolDescriptions[4], ENT_QUOTES, 'UTF-8'); ?></span></span></a>
+		<a class="card" data-favorite-module="tara" href="star_thaara_palan.php"><img class="card-image" src="images/thaara_palan.jpg" alt="" loading="lazy" decoding="async"><span class="card-content"><span class="card-label"><?php echo htmlspecialchars(__('tara_palan'), ENT_QUOTES, 'UTF-8'); ?></span><span class="card-sub"><?php echo htmlspecialchars($landingToolDescriptions[5], ENT_QUOTES, 'UTF-8'); ?></span></span></a>
+		<a class="card" data-favorite-module="hora" href="hora.php"><img class="card-image" src="images/hora.jpg" alt="" loading="lazy" decoding="async"><span class="card-content"><span class="card-label"><?php echo htmlspecialchars(__('horai'), ENT_QUOTES, 'UTF-8'); ?></span><span class="card-sub"><?php echo htmlspecialchars($landingToolDescriptions[6], ENT_QUOTES, 'UTF-8'); ?></span></span></a>
+		<a class="card" data-favorite-module="prasannam" href="prasannam_home.php"><img class="card-image" src="images/prasannam.jpg" alt="" loading="lazy" decoding="async"><span class="card-content"><span class="card-label"><?php echo htmlspecialchars(__('prasannam'), ENT_QUOTES, 'UTF-8'); ?></span><span class="card-sub"><?php echo htmlspecialchars($landingToolDescriptions[7], ENT_QUOTES, 'UTF-8'); ?></span></span></a>
+		<a class="card" data-favorite-module="planet" href="planet_kaaragam.php"><img class="card-image" src="images/planet_kaaragam.jpg" alt="" loading="lazy" decoding="async"><span class="card-content"><span class="card-label"><?php echo htmlspecialchars(__('planet_indicator'), ENT_QUOTES, 'UTF-8'); ?></span><span class="card-sub"><?php echo htmlspecialchars($landingToolDescriptions[8], ENT_QUOTES, 'UTF-8'); ?></span></span></a>
 	</div>
 	<?php } else { ?>
 	<section class="live-card">
@@ -600,13 +479,12 @@ function handleSwipe(){
 		</div>
 	</section>
 	<?php } ?>
-	<nav class="bottom-nav" aria-label="<?php echo ($currentLanguage === 'english') ? 'Main navigation' : 'முதன்மை வழிசெலுத்தல்'; ?>">
-		<a href="new_panchang.php" aria-label="<?php echo ($currentLanguage === 'english') ? 'Panchangam' : 'பஞ்சாங்கம்'; ?>"><i class="fa fa-calendar" aria-hidden="true"></i></a>
-		<a href="star_thaara_palan.php" aria-label="<?php echo ($currentLanguage === 'english') ? 'Tara Balam' : 'தாரா பலன்'; ?>"><i class="fa fa-star-o" aria-hidden="true"></i></a>
-		<a href="hora.php" aria-label="<?php echo ($currentLanguage === 'english') ? 'Hora' : 'ஹோரை'; ?>"><i class="fa fa-clock-o" aria-hidden="true"></i></a>
-		<?php if (strcmp($_SESSION['user_type'], ADMIN) == 0 || strcmp($_SESSION['user_type'], SUPER) == 0) { ?>
-		<a href="admin.php" aria-label="<?php echo ($currentLanguage === 'english') ? 'Settings' : 'அமைப்புகள்'; ?>" title="<?php echo ($currentLanguage === 'english') ? 'Settings' : 'அமைப்புகள்'; ?>"><i class="fa fa-cog" aria-hidden="true"></i></a>
+	<nav class="bottom-nav" id="favoriteModules" aria-label="<?php echo ($currentLanguage === 'english') ? 'Favorite modules' : 'விருப்பமான தொகுதிகள்'; ?>" data-favorites-storage-key="<?php echo htmlspecialchars($landingFavoritesStorageKey, ENT_QUOTES, 'UTF-8'); ?>" data-favorite-modules="<?php echo $landingFavoriteModulesJson; ?>">
+		<span class="bottom-nav-empty" data-empty-message="<?php echo htmlspecialchars(($currentLanguage === 'english') ? 'Choose up to 3 favorites below' : 'கீழே உள்ள தொகுதிகளில் 3 வரை விருப்பமாகத் தேர்ந்தெடுக்கவும்', ENT_QUOTES, 'UTF-8'); ?>"></span>
+		<?php if ($landingIsAdmin) { ?>
+		<a class="bottom-nav-settings" href="admin.php" aria-label="<?php echo ($currentLanguage === 'english') ? 'Settings' : 'அமைப்புகள்'; ?>" title="<?php echo ($currentLanguage === 'english') ? 'Settings' : 'அமைப்புகள்'; ?>"><i class="fa fa-cog" aria-hidden="true"></i><span class="bottom-nav-label"><?php echo ($currentLanguage === 'english') ? 'Settings' : 'அமைப்புகள்'; ?></span></a>
 		<?php } ?>
+		<span class="bottom-nav-status" id="favoriteStatus" role="status" aria-live="polite"></span>
 	</nav>
 	<footer class="site-footer">Developed &amp; Maintained by PNK Astro Labs</footer>
 </main>
@@ -616,84 +494,10 @@ function handleSwipe(){
 <?php } ?>
 
 <script>
-function toggleProfilePanel(event) {
-	event.stopPropagation();
-	var panel = document.getElementById('profilePanel');
-	var button = document.getElementById('profileTrigger');
-	panel.hidden = !panel.hidden;
-	button.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
-}
-function toggleProfileEdit() {
-	var form = document.getElementById('profileLocationForm');
-	var button = document.getElementById('profileEditToggle');
-	form.hidden = !form.hidden;
-	button.setAttribute('aria-expanded', form.hidden ? 'false' : 'true');
-	var label = form.hidden ? button.getAttribute('data-edit-label') : button.getAttribute('data-cancel-label');
-	button.setAttribute('aria-label', label);
-	button.title = label;
-	button.querySelector('i').className = form.hidden ? 'fa fa-pencil' : 'fa fa-times';
-}
-function copyProfileKey(button) {
-	var key = document.getElementById('profileKeyValue');
-	if (!key) return;
-
-	function showCopyResult(success) {
-		var icon = button.querySelector('i');
-		var label = success ? button.getAttribute('data-copied-label') : button.getAttribute('data-failed-label');
-		icon.className = success ? 'fa fa-check' : 'fa fa-exclamation-triangle';
-		button.setAttribute('aria-label', label);
-		button.title = label;
-		window.setTimeout(function() {
-			icon.className = 'fa fa-copy';
-			label = button.getAttribute('data-copy-label');
-			button.setAttribute('aria-label', label);
-			button.title = label;
-		}, 1800);
-	}
-
-	function copyWithSelection() {
-		var input = document.createElement('textarea');
-		input.value = key.textContent;
-		input.setAttribute('readonly', '');
-		input.style.position = 'fixed';
-		input.style.opacity = '0';
-		document.body.appendChild(input);
-		input.select();
-		var copied = false;
-		try {
-			copied = document.execCommand('copy');
-		} catch (error) {
-			console.error(error);
-		}
-		document.body.removeChild(input);
-		return copied;
-	}
-
-	if (navigator.clipboard && navigator.clipboard.writeText) {
-		navigator.clipboard.writeText(key.textContent).then(function() {
-			showCopyResult(true);
-		}).catch(function(error) {
-			console.error(error);
-			showCopyResult(copyWithSelection());
-		});
-		return;
-	}
-
-	showCopyResult(copyWithSelection());
-}
-document.getElementById('profileTrigger').addEventListener('click', toggleProfilePanel);
-document.addEventListener('click', function(event) {
-	var profilePanel = document.getElementById('profilePanel');
-	var profileTrigger = document.getElementById('profileTrigger');
-	if (profilePanel && !profilePanel.hidden && !profilePanel.contains(event.target) && !profileTrigger.contains(event.target)) {
-		profilePanel.hidden = true;
-		profileTrigger.setAttribute('aria-expanded', 'false');
-	}
-});
 document.addEventListener('DOMContentLoaded', function() {
 	initStars();
 	loadLandingPanchang();
-	initProfileLocationForm();
+	initModuleFavorites();
 	var toast = document.getElementById('profileToast');
 	if (toast) {
 		toast.hidden = false;
@@ -711,6 +515,156 @@ document.addEventListener('DOMContentLoaded', function() {
 		window.history.replaceState(null, document.title, currentUrl.pathname + currentUrl.search + currentUrl.hash);
 	}
 });
+function initModuleFavorites() {
+	var nav = document.getElementById('favoriteModules');
+	var moduleLinks = document.querySelectorAll('[data-favorite-module]');
+	if (!nav || !moduleLinks.length) return;
+
+	var emptyMessage = nav.querySelector('.bottom-nav-empty');
+	var status = document.getElementById('favoriteStatus');
+	var maxFavorites = 3;
+	var moduleCatalog = JSON.parse(nav.getAttribute('data-favorite-modules') || '{}');
+	var messages = {
+		limit: <?php echo json_encode(($currentLanguage === 'english') ? 'You can choose up to 3 favorites. Remove one first.' : '3 விருப்பங்களை மட்டுமே தேர்ந்தெடுக்கலாம். முதலில் ஒன்றை நீக்கவும்.', JSON_UNESCAPED_UNICODE); ?>,
+		storage: <?php echo json_encode(($currentLanguage === 'english') ? 'Favorites could not be saved in this browser.' : 'இந்த உலாவியில் விருப்பங்களைச் சேமிக்க முடியவில்லை.', JSON_UNESCAPED_UNICODE); ?>,
+		add: <?php echo json_encode(($currentLanguage === 'english') ? 'Add to favorites' : 'விருப்பங்களில் சேர்', JSON_UNESCAPED_UNICODE); ?>,
+		remove: <?php echo json_encode(($currentLanguage === 'english') ? 'Remove from favorites' : 'விருப்பங்களிலிருந்து நீக்கு', JSON_UNESCAPED_UNICODE); ?>
+	};
+	var modules = {};
+	var favorites = [];
+	var defaultFavorites = ['panchang', 'birth', 'jamakol'];
+	var shouldPersistDefaults = false;
+
+	Array.prototype.forEach.call(moduleLinks, function(link) {
+		var id = link.getAttribute('data-favorite-module');
+		if (!id || !Object.prototype.hasOwnProperty.call(moduleCatalog, id)) return;
+		var labelElement = link.querySelector('.card-label');
+		var label = (labelElement ? labelElement.textContent : link.textContent).trim();
+		if (!modules[id]) {
+			modules[id] = {
+				id: id,
+				label: label,
+				href: link.getAttribute('href'),
+				icon: moduleCatalog[id].icon
+			};
+		}
+
+		var wrapper = document.createElement('span');
+		wrapper.className = link.closest('.deck') ? 'module-favorite-item' : 'quick-link-favorite-item';
+		link.parentNode.insertBefore(wrapper, link);
+		wrapper.appendChild(link);
+
+		var toggle = document.createElement('button');
+		toggle.type = 'button';
+		toggle.className = 'module-favorite-toggle';
+		toggle.setAttribute('data-favorite-toggle', id);
+		toggle.innerHTML = '<i class="fa fa-star-o" aria-hidden="true"></i>';
+		toggle.addEventListener('click', function(event) {
+			event.preventDefault();
+			event.stopPropagation();
+			toggleFavorite(id);
+		});
+		wrapper.appendChild(toggle);
+	});
+
+	try {
+		var storedFavorites = window.localStorage.getItem(<?php echo json_encode($landingFavoritesStorageKey); ?>);
+		if (storedFavorites === null) {
+			favorites = defaultFavorites.filter(function(id) {
+				return Object.prototype.hasOwnProperty.call(modules, id);
+			});
+			shouldPersistDefaults = true;
+		} else {
+			var parsedFavorites = JSON.parse(storedFavorites);
+			if (!Array.isArray(parsedFavorites)) throw new Error('Stored favorites are not an array.');
+			favorites = parsedFavorites.filter(function(id, index) {
+				return Object.prototype.hasOwnProperty.call(modules, id) && parsedFavorites.indexOf(id) === index;
+			}).slice(0, maxFavorites);
+			if (favorites.length === 0) {
+				favorites = defaultFavorites.filter(function(id) {
+					return Object.prototype.hasOwnProperty.call(modules, id);
+				});
+				shouldPersistDefaults = true;
+			}
+		}
+	} catch (error) {
+		console.error(error);
+		favorites = defaultFavorites.filter(function(id) {
+			return Object.prototype.hasOwnProperty.call(modules, id);
+		});
+		shouldPersistDefaults = true;
+		showFavoriteStatus(messages.storage);
+	}
+
+	function showFavoriteStatus(message) {
+		status.textContent = message;
+		window.clearTimeout(showFavoriteStatus.timer);
+		showFavoriteStatus.timer = window.setTimeout(function() {
+			status.textContent = '';
+		}, 3200);
+	}
+
+	function persistFavorites() {
+		try {
+			window.localStorage.setItem(<?php echo json_encode($landingFavoritesStorageKey); ?>, JSON.stringify(favorites));
+			return true;
+		} catch (error) {
+			console.error(error);
+			showFavoriteStatus(messages.storage);
+			return false;
+		}
+	}
+
+	function toggleFavorite(id) {
+		var existingIndex = favorites.indexOf(id);
+		if (existingIndex !== -1) {
+			favorites.splice(existingIndex, 1);
+			if (favorites.length === 0) {
+				favorites = defaultFavorites.filter(function(defaultId) {
+					return Object.prototype.hasOwnProperty.call(modules, defaultId);
+				});
+			}
+		} else {
+			if (favorites.length >= maxFavorites) {
+				showFavoriteStatus(messages.limit);
+				return;
+			}
+			favorites.push(id);
+		}
+		persistFavorites();
+		renderFavorites();
+	}
+
+	function renderFavorites() {
+		Array.prototype.forEach.call(nav.querySelectorAll('a.bottom-nav-favorite'), function(link) {
+			link.remove();
+		});
+		emptyMessage.hidden = favorites.length > 0;
+		favorites.forEach(function(id) {
+			var module = modules[id];
+			var link = document.createElement('a');
+			link.className = 'bottom-nav-favorite';
+			link.href = module.href;
+			link.title = module.label;
+			link.setAttribute('aria-label', module.label);
+			link.innerHTML = '<i class="fa ' + module.icon + '" aria-hidden="true"></i><span class="bottom-nav-label"></span>';
+			link.querySelector('.bottom-nav-label').textContent = module.label;
+			nav.insertBefore(link, nav.querySelector('.bottom-nav-settings') || status);
+		});
+		Array.prototype.forEach.call(document.querySelectorAll('[data-favorite-toggle]'), function(toggle) {
+			var selected = favorites.indexOf(toggle.getAttribute('data-favorite-toggle')) !== -1;
+			var module = modules[toggle.getAttribute('data-favorite-toggle')];
+			toggle.setAttribute('aria-pressed', selected ? 'true' : 'false');
+			toggle.setAttribute('aria-label', (selected ? messages.remove : messages.add) + ': ' + module.label);
+			toggle.title = (selected ? messages.remove : messages.add) + ': ' + module.label;
+			toggle.querySelector('i').className = selected ? 'fa fa-star' : 'fa fa-star-o';
+		});
+	}
+
+	if (shouldPersistDefaults) persistFavorites();
+	emptyMessage.textContent = emptyMessage.getAttribute('data-empty-message');
+	renderFavorites();
+}
 function readJsonResponse(response) {
 	return response.text().then(function(body) {
 		var data;
@@ -723,70 +677,6 @@ function readJsonResponse(response) {
 			throw new Error(data.error || 'Request failed with status ' + response.status);
 		}
 		return data;
-	});
-}
-function initProfileLocationForm() {
-	var form = document.getElementById('profileLocationForm');
-	if (!form) return;
-
-	var placeInput = document.getElementById('profilePlace');
-	var timezoneInput = document.getElementById('profileTimezone');
-	var results = document.getElementById('profilePlaceResults');
-	var searchTimer;
-	var latestSearch = 0;
-
-	placeInput.addEventListener('input', function() {
-		timezoneInput.value = '';
-		placeInput.setCustomValidity('');
-		results.textContent = '';
-		window.clearTimeout(searchTimer);
-		var searchId = ++latestSearch;
-		var term = placeInput.value.trim();
-		if (term.length < 3) return;
-
-		searchTimer = window.setTimeout(function() {
-			fetch('backend-search.php?format=json&term=' + encodeURIComponent(term), {
-				headers: { 'X-Requested-With': 'XMLHttpRequest' }
-			})
-				.then(readJsonResponse)
-				.then(function(places) {
-					if (searchId !== latestSearch) return;
-					if (!Array.isArray(places) || places.length === 0) {
-						results.textContent = <?php echo json_encode(($currentLanguage === 'english') ? 'No matching places found.' : 'பொருந்தும் இடங்கள் இல்லை.', JSON_UNESCAPED_UNICODE); ?>;
-						return;
-					}
-
-					places.forEach(function(place) {
-						var option = document.createElement('button');
-						option.type = 'button';
-						option.setAttribute('role', 'option');
-						option.textContent = place.place + ', ' + place.country + ' (' + place.timezone + ')';
-						option.addEventListener('click', function(event) {
-							event.stopPropagation();
-							placeInput.value = place.place;
-							timezoneInput.value = place.timezone;
-							placeInput.setCustomValidity('');
-							results.textContent = '';
-						});
-						results.appendChild(option);
-					});
-				})
-				.catch(function(error) {
-					if (searchId !== latestSearch) return;
-					results.textContent = <?php echo json_encode(($currentLanguage === 'english') ? 'Unable to search places. Please try again.' : 'இடங்களைத் தேட முடியவில்லை. மீண்டும் முயற்சிக்கவும்.', JSON_UNESCAPED_UNICODE); ?>;
-					console.error(error);
-				});
-		}, 250);
-	});
-
-	form.addEventListener('submit', function(event) {
-		if (!timezoneInput.value) {
-			event.preventDefault();
-			placeInput.setCustomValidity(<?php echo json_encode(($currentLanguage === 'english') ? 'Select a city from the suggestions.' : 'பரிந்துரைகளிலிருந்து நகரத்தைத் தேர்ந்தெடுக்கவும்.', JSON_UNESCAPED_UNICODE); ?>);
-			placeInput.reportValidity();
-			return;
-		}
-		placeInput.setCustomValidity('');
 	});
 }
 function loadLandingPanchang() {

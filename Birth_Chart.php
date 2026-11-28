@@ -228,12 +228,13 @@ if((isset($_SERVER['HTTP_REFERER']) && strstr($_SERVER['HTTP_REFERER'],'Birth_in
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="canonical" href="https://html5-templates.com/" />
-    <title>PK Astro</title>
+    <title>PNK Astro</title>
     <meta name="description" content="One stop website for astrology">
 	
 	<link rel="stylesheet" href="css/main.css?v=<?php echo asset_version('css/main.css'); ?>">
 	<link rel="stylesheet" href="css/birth_chart_style.css?v=<?php echo asset_version('css/birth_chart_style.css'); ?>">
 	<link rel="stylesheet" href="style.css?v=<?php echo asset_version('style.css'); ?>">
+	<link rel="stylesheet" href="css/landing-theme.css?v=<?php echo asset_version('css/landing-theme.css'); ?>">
 	<link rel="stylesheet" href="css/module-landing.css?v=<?php echo asset_version('css/module-landing.css'); ?>">
 	
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
@@ -613,8 +614,8 @@ document.addEventListener('DOMContentLoaded', function() {
 				z2.style.display = "table-cell";
 				x.style.display = "none";
 				y.style.display = "none";
-				z3.style.display = "none";
-				z4.style.display = "none";
+				if (z3) z3.style.display = "none";
+				if (z4) z4.style.display = "none";
 				z5.style.display = "none";
 				z6.style.display = "table-cell";
 				z7.style.display = "table-cell";
@@ -626,7 +627,7 @@ document.addEventListener('DOMContentLoaded', function() {
 				x.style.display = "none";
 				y.style.display = "none";
 			  }
-			  
+			  setDasaAccordionExpanded(false);
 			
 		}
 		
@@ -654,19 +655,24 @@ document.addEventListener('DOMContentLoaded', function() {
 		function showDasaTable() {
 			var x = document.getElementById("DasaMatable");
 			var y = document.getElementById("BukthiMatable");
+			var accordionContent = document.getElementById("dasaAccordionContent");
 			var z1 = document.getElementById("starlordHeadMutable");
 			var z2 = document.getElementById("starlordBodyMutable");
 			var z3 = document.getElementById("starlordHeadMutable_boy");
 			var z4 = document.getElementById("starlordBodyMutable_boy");
 			var z5 = document.getElementById("d9_chart");
 			
-			if (x.style.display === "none" && y.style.display === "none") {
+			var shouldExpand = accordionContent
+				? accordionContent.hidden
+				: x.style.display === "none" && y.style.display === "none";
+
+			if (shouldExpand) {
 				x.style.display = "block";
 				y.style.display = "block";
 				z1.style.display = "none";
 				z2.style.display = "none";
-				z3.style.display = "none";
-				z4.style.display = "none";
+				if (z3) z3.style.display = "none";
+				if (z4) z4.style.display = "none";
 				z5.style.display = "none";
 			  } else {
 				x.style.display = "none";
@@ -674,6 +680,7 @@ document.addEventListener('DOMContentLoaded', function() {
 				z1.style.display = "none";
 				z2.style.display = "none";
 			  }
+			setDasaAccordionExpanded(shouldExpand);
 		}
 		
 		function showNavamsam() {
@@ -691,17 +698,18 @@ document.addEventListener('DOMContentLoaded', function() {
 				y2.style.display = "none";
 				z1.style.display = "none";
 				z2.style.display = "none";
-				z3.style.display = "none";
-				z4.style.display = "none";
+				if (z3) z3.style.display = "none";
+				if (z4) z4.style.display = "none";
 			  } else {
 				x.style.display = "none";
 				y1.style.display = "none";
 				y2.style.display = "none";
 				z1.style.display = "none";
 				z2.style.display = "none";
-				z3.style.display = "none";
-				z4.style.display = "none";
+				if (z3) z3.style.display = "none";
+				if (z4) z4.style.display = "none";
 			  }
+			setDasaAccordionExpanded(false);
 		}
 		
 		function saveChart()
@@ -863,22 +871,11 @@ document.addEventListener('DOMContentLoaded', function() {
 		
 		function showAllParigaaramDiv() {
 			document.getElementById("allParigaaramDiv").style.display = "block";
-			
-			const anthDiv = document.getElementById('jumpDropdown');
-			anthDiv.style.display = 'none';
-			
-			// Get a reference to your select dropdown
-			var dropdown = document.getElementById("birthSectionNav"); // Use your dropdown's ID here
-
-			// Change the selected option back to the first one (index 0)
-			dropdown.selectedIndex = 0;
+			showBirthReportSection('remedies', true);
 		}
 		
 		function hideAllParigaaramDiv() {
 			document.getElementById("allParigaaramDiv").style.display = "none";
-			
-			const anthDiv = document.getElementById('jumpDropdown');
-			anthDiv.style.display = 'flex';
 		}
 		
 		function hideSookshmaDiv() {
@@ -930,16 +927,17 @@ document.addEventListener('DOMContentLoaded', function() {
 	function generateAnthram(in_start, in_end, dasa, bukthi) {
 	  var anthram_arr = {};
 	  var count = 0;
+	  var closePeriodLabel = <?php echo json_encode(__('close')); ?>;
 
 	  var start = new Date(in_start);
 	  var dasa_period = {'கே':7,'சுக்':20,'சூரி':6,'சந்':10,'செ':7,'ரா':18,'குரு':16,'சனி':19,'புத':17};
 	  var index = Object.keys(dasa_period).indexOf(bukthi);
-	  var html_str = "";
 	  var curr_date = new Date();
+	  var html_str = '<section class="dasa-period-dialog" aria-labelledby="anthramPeriodTitle">';
 
-	  html_str += '<center><div class="divTable blueTable" style="width:100%;height:auto">';
-	html_str += '<button class="dasa-close-btn" onclick="hideAnthramDiv()">X</button><div class="divTableRow"><div class="divAnthraHeading" colspan="3">' + translateDynamic('அந்தரம்') + '</div></div></div>';
-	  html_str += '<center><div class="divTable blueTable" style="width:100%;height:auto">';
+	  html_str += '<header class="dasa-period-dialog-header"><h2 id="anthramPeriodTitle">' + translateDynamic('அந்தரம்') + '</h2>';
+	  html_str += '<button class="dasa-close-btn" aria-label="' + closePeriodLabel + '" onclick="hideAnthramDiv()">X</button></header>';
+	  html_str += '<div class="dasa-period-table">';
 
 	  // first pass (from bukthi index to end)
 	  for (var i = index; i <= index + 8; i++) {
@@ -957,12 +955,13 @@ document.addEventListener('DOMContentLoaded', function() {
 		// 🔶 highlight current anthram (inclusive boundaries)
 		var isCurrent = (curr_date.getTime() >= temp1.getTime() && curr_date.getTime() <= temp2.getTime());
 		var cellClass = isCurrent ? 'divCurrAnthra' : 'divAnthra';
+		var rowClass = isCurrent ? ' is-current-period' : '';
 
 		// pass timestamps (ms) to avoid timezone issues with YYYY-MM-DD
 		var startMs = start.getTime(), endMs = end.getTime();
 		var anthramLord = Object.keys(dasa_period)[i];
 
-		html_str += `<div class="divTableRow"
+		html_str += `<div class="divTableRow${rowClass}"
 						onclick="generateSookshma(${startMs}, ${endMs}, '${dasa}', '${bukthi}', '${anthramLord}')">
 					  <div class="divAnthraHeading">${translateDynamic(dasa)} / ${translateDynamic(bukthi)} / ${translateDynamic(anthramLord)}</div>
 					  <div class="${cellClass}">${s_date}</div>
@@ -990,11 +989,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
 		var isCurrent = (curr_date.getTime() >= temp1.getTime() && curr_date.getTime() <= temp2.getTime());
 		var cellClass = isCurrent ? 'divCurrAnthra' : 'divAnthra';
+		var rowClass = isCurrent ? ' is-current-period' : '';
 
 		var startMs = start.getTime(), endMs = end.getTime();
 		var anthramLord = Object.keys(dasa_period)[i];
 
-		html_str += `<div class="divTableRow"
+		html_str += `<div class="divTableRow${rowClass}"
 						onclick="generateSookshma(${startMs}, ${endMs}, '${dasa}', '${bukthi}', '${anthramLord}')">
 					  <div class="divAnthraHeading">${translateDynamic(dasa)} / ${translateDynamic(bukthi)} / ${translateDynamic(anthramLord)}</div>
 					  <div class="${cellClass}">${s_date}</div>
@@ -1004,9 +1004,10 @@ document.addEventListener('DOMContentLoaded', function() {
 		start = end;
 	  }
 
-	  html_str += "</div></center>";
+	  html_str += "</div></section>";
 	  document.getElementById('anthramDiv').innerHTML = html_str;
 	  document.getElementById('anthramDiv').style.display = 'block';
+	  makePeriodRowsAccessible(document.getElementById('anthramDiv'));
 	  
 	  const anthDiv = document.getElementById('jumpDropdown');
 	  anthDiv.style.display = 'none';
@@ -1024,10 +1025,11 @@ document.addEventListener('DOMContentLoaded', function() {
 		var dasa_period = {'கே':7,'சுக்':20,'சூரி':6,'சந்':10,'செ':7,'ரா':18,'குரு':16,'சனி':19,'புத':17};
 		var keys = Object.keys(dasa_period);
 
-		var html_str = "<button class='dasa-close-btn' onclick='hideSookshmaDiv()'>X</button>";
-		html_str += '<center><div class="divTable greenTable" style="width:100%;height:auto">';
-		html_str += '<div class="divTableRow"><div class="divSookshmaHeading" colspan="3">சூட்சமம்</div></div></div>';
-		html_str += '<center><div class="divTable greenTable" style="width:100%;height:auto">';
+		var closePeriodLabel = <?php echo json_encode(__('close')); ?>;
+		var html_str = '<section class="dasa-period-dialog" aria-labelledby="sookshmaPeriodTitle">';
+		html_str += '<header class="dasa-period-dialog-header"><h2 id="sookshmaPeriodTitle">' + translateDynamic('சூட்சமம்') + '</h2>';
+		html_str += "<button class='dasa-close-btn' aria-label='" + closePeriodLabel + "' onclick='hideSookshmaDiv()'>X</button></header>";
+		html_str += '<div class="dasa-period-table">';
 
 		var totalSecs = Math.max(0, Math.round((anthramEnd.getTime() - start.getTime()) / 1000));
 		var accStart = new Date(start);
@@ -1047,9 +1049,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
 			var isCurrent = (curr_date.getTime() >= t1.getTime() && curr_date.getTime() <= t2.getTime());
 			var cellClass = isCurrent ? 'divCurrSookshma' : 'divSookshma';
+			var rowClass = isCurrent ? ' is-current-period' : '';
 
 			// make row clickable to open Prana
-			html_str += `<div class="divTableRow" onclick="generatePrana(${t1.getTime()}, ${t2.getTime()}, '${dasa}', '${bukthi}', '${anthram}', '${k}')">`;
+			html_str += `<div class="divTableRow${rowClass}" onclick="generatePrana(${t1.getTime()}, ${t2.getTime()}, '${dasa}', '${bukthi}', '${anthram}', '${k}')">`;
 			html_str += `<div class="divSookshmaHeading">${translateDynamic(dasa)} / ${translateDynamic(bukthi)} / ${translateDynamic(anthram)} / ${translateDynamic(k)}</div>`;
 			html_str += `<div class="${cellClass}">${s_date}</div>`;
 			html_str += `<div class="${cellClass}">${e_date}</div>`;
@@ -1058,10 +1061,11 @@ document.addEventListener('DOMContentLoaded', function() {
 			accStart = end;
 		}
 
-		html_str += '</div></center>';
+		html_str += '</div></section>';
 
 		document.getElementById('sookshmaDiv').innerHTML = html_str;
 		document.getElementById('sookshmaDiv').style.display = 'block';
+		makePeriodRowsAccessible(document.getElementById('sookshmaDiv'));
 	}
 
 
@@ -1078,10 +1082,11 @@ document.addEventListener('DOMContentLoaded', function() {
 		var keys = Object.keys(dasa_period);
 
 		// Build markup similar to SookshmaDiv structure
-		var html_str = "<button class='dasa-close-btn' onclick='hidePranaDiv()'>X</button>";
-		html_str += '<center><div class="divTable pranaTable" style="width:100%;height:auto">';
-		html_str += '<div class="divTableRow"><div class="divPranaHeading" colspan="3">'+translateDynamic('பிராணன்')+'</div></div></div>';
-		html_str += '<center><div class="divTable pranaTable" style="width:100%;height:auto">';
+		var closePeriodLabel = <?php echo json_encode(__('close')); ?>;
+		var html_str = '<section class="dasa-period-dialog" aria-labelledby="pranaPeriodTitle">';
+		html_str += '<header class="dasa-period-dialog-header"><h2 id="pranaPeriodTitle">' + translateDynamic('பிராணன்') + '</h2>';
+		html_str += "<button class='dasa-close-btn' aria-label='" + closePeriodLabel + "' onclick='hidePranaDiv()'>X</button></header>";
+		html_str += '<div class="dasa-period-table">';
 
 		// total seconds in sookshma (to slice proportionally)
 		var totalSecs = Math.max(0, Math.round((sookshmaEnd.getTime() - start.getTime()) / 1000));
@@ -1108,8 +1113,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
 			var isCurrent = (curr_date.getTime() >= t1.getTime() && curr_date.getTime() <= t2.getTime());
 			var cellClass = isCurrent ? 'divCurrPrana' : 'divPrana';
+			var rowClass = isCurrent ? ' is-current-period' : '';
 
-			html_str += '<div class="divTableRow">';
+			html_str += `<div class="divTableRow${rowClass}">`;
 			html_str += `<div class="divPranaHeading">${translateDynamic(dasa)} / ${translateDynamic(bukthi)} / ${translateDynamic(anthram)} / ${translateDynamic(sookshma)} / ${translateDynamic(k)}</div>`;
 			html_str += `<div class="${cellClass}">${s_date}</div>`;
 			html_str += `<div class="${cellClass}">${e_date}</div>`;
@@ -1119,7 +1125,7 @@ document.addEventListener('DOMContentLoaded', function() {
 			accStart = end;
 		}
 
-		html_str += '</div></center>';
+		html_str += '</div></section>';
 
 		document.getElementById('pranaDiv').innerHTML = html_str;
 		document.getElementById('pranaDiv').style.display = 'block';
@@ -1238,12 +1244,6 @@ document.addEventListener('DOMContentLoaded', function() {
 		
 		x.style.display='block';
 		window.scrollTo(0, 0);
-		
-		// Get a reference to your select dropdown
-		var dropdown = document.getElementById("birthSectionNav"); // Use your dropdown's ID here
-
-		// Change the selected option back to the first one (index 0)
-		dropdown.selectedIndex = 0;
 	}
 	
 	function closeWallpaper(){
@@ -1447,7 +1447,14 @@ document.addEventListener('DOMContentLoaded', function() {
 		charts.forEach(chart => chart.style.display = 'none');
 
 		// Get selected value
-		const selectedChart = document.getElementById('vargaDropdown').value;
+		const dropdown = document.getElementById('vargaDropdown');
+		const selectedChart = dropdown.value;
+		const selectedOption = dropdown.options[dropdown.selectedIndex];
+		const description = document.getElementById('vargaDescription');
+		if (description) {
+			const detail = selectedOption ? selectedOption.getAttribute('data-description') || '' : '';
+			description.textContent = detail ? '(' + detail + ')' : '';
+		}
 
 		// Show the selected chart
 		if (selectedChart) {
@@ -1499,7 +1506,12 @@ document.addEventListener('DOMContentLoaded', function() {
 	  event.currentTarget.classList.add("active");
 	}
 	
+	var birthReportSectionIds = [];
+
 	function showAllContent() {
+		document.querySelectorAll('.birth-report-panel').forEach(function(panel) {
+			panel.hidden = false;
+		});
 		  // Get all elements with the class "tabContent" and make them visible
 		  var tabContent = document.getElementsByClassName("tabContent");
 		  for (var i = 0; i < tabContent.length; i++) {
@@ -1521,17 +1533,435 @@ document.addEventListener('DOMContentLoaded', function() {
 		}
 	
 	document.addEventListener('DOMContentLoaded', function() {
-		showAllContent();
+		setupDasaAccordion();
+		setupDasaBrowser();
+		setupBirthReportSections();
 	  });
-	  
-	  
+
+	function setDasaAccordionExpanded(isExpanded) {
+		var panel = document.getElementById('dasaAccordionContent');
+		if (!panel) return;
+
+		panel.hidden = !isExpanded;
+		var controls = [
+			document.getElementById('dasaAccordionToggle'),
+			document.getElementById('dasa')
+		];
+		controls.forEach(function(control) {
+			if (control) control.setAttribute('aria-expanded', String(isExpanded));
+		});
+	}
+
+	function makePeriodRowsAccessible(container) {
+		if (!container) return;
+
+		container.querySelectorAll('.divTableRow[onclick]').forEach(function(row) {
+			if (row.dataset.keyboardReady === 'true') return;
+			row.dataset.keyboardReady = 'true';
+			row.setAttribute('role', 'button');
+			row.setAttribute('tabindex', '0');
+			var label = Array.from(row.children)
+				.map(function(cell) { return cell.innerText.trim(); })
+				.filter(Boolean)
+				.join(', ');
+			if (label) row.setAttribute('aria-label', label);
+			row.addEventListener('keydown', function(event) {
+				if (event.key === 'Enter' || event.key === ' ') {
+					event.preventDefault();
+					row.click();
+				}
+			});
+		});
+	}
+
+	function setupDasaAccordion() {
+		var dasaTable = document.getElementById('DasaMatable');
+		var bukthiTable = document.getElementById('BukthiMatable');
+		if (!dasaTable || !bukthiTable || document.getElementById('dasaAccordion')) return;
+
+		var dasaWrapper = dasaTable.parentElement;
+		var bukthiWrapper = bukthiTable.parentElement;
+		if (!dasaWrapper || !bukthiWrapper || !dasaWrapper.parentNode) return;
+
+		var accordionCopy = {
+			title: <?php echo json_encode(__('btn_dasa_bukthi')); ?>,
+			hint: <?php echo json_encode(__('dasa_drilldown_hint')); ?>,
+			levels: <?php echo json_encode(array(__('menu_dasa'), __('antar'), __('sookshma'), __('prana'))); ?>
+		};
+		var accordion = document.createElement('section');
+		accordion.className = 'dasa-accordion';
+		accordion.id = 'dasaAccordion';
+
+		var toggle = document.createElement('button');
+		toggle.type = 'button';
+		toggle.className = 'dasa-accordion-toggle';
+		toggle.id = 'dasaAccordionToggle';
+		toggle.setAttribute('aria-expanded', 'false');
+		toggle.setAttribute('aria-controls', 'dasaAccordionContent');
+		toggle.textContent = accordionCopy.title;
+
+		var levels = document.createElement('ol');
+		levels.className = 'dasa-accordion-levels';
+		accordionCopy.levels.forEach(function(label) {
+			var item = document.createElement('li');
+			item.textContent = label;
+			levels.appendChild(item);
+		});
+
+		var panel = document.createElement('div');
+		panel.className = 'dasa-accordion-content';
+		panel.id = 'dasaAccordionContent';
+		panel.hidden = true;
+
+		var hint = document.createElement('p');
+		hint.className = 'dasa-accordion-hint';
+		hint.textContent = accordionCopy.hint;
+		panel.appendChild(hint);
+
+		dasaWrapper.parentNode.insertBefore(accordion, dasaWrapper);
+		accordion.appendChild(toggle);
+		accordion.appendChild(levels);
+		accordion.appendChild(panel);
+		panel.appendChild(dasaWrapper);
+		if (bukthiWrapper !== dasaWrapper) panel.appendChild(bukthiWrapper);
+
+		toggle.addEventListener('click', showDasaTable);
+		makePeriodRowsAccessible(bukthiTable);
+		setDasaAccordionExpanded(false);
+	}
+
+	function setupDasaBrowser() {
+		var accordion = document.getElementById('dasaAccordion');
+		var dasaTable = document.getElementById('DasaMatable');
+		var bukthiTable = document.getElementById('BukthiMatable');
+		if (!accordion || !dasaTable || !bukthiTable || accordion.dataset.browserReady === 'true') return;
+
+		var dasaWrapper = dasaTable.parentElement;
+		var bukthiWrapper = bukthiTable.parentElement;
+		var oldPanel = document.getElementById('dasaAccordionContent');
+		if (!dasaWrapper || !bukthiWrapper) return;
+
+		accordion.className = 'dasa-browser';
+		accordion.dataset.browserReady = 'true';
+		var oldToggle = document.getElementById('dasaAccordionToggle');
+		var oldLevels = accordion.querySelector('.dasa-accordion-levels');
+		if (oldToggle) oldToggle.remove();
+		if (oldLevels) oldLevels.remove();
+		if (oldPanel) oldPanel.remove();
+
+		var copy = {
+			hint: <?php echo json_encode(__('dasa_choose_hint')); ?>,
+			label: <?php echo json_encode(__('dasa_choose_period')); ?>
+		};
+
+		var controls = document.createElement('div');
+		controls.className = 'dasa-browser-controls';
+		var label = document.createElement('label');
+		label.className = 'dasa-browser-label';
+		label.htmlFor = 'dasaPeriodSelect';
+		label.textContent = copy.label;
+		var select = document.createElement('select');
+		select.id = 'dasaPeriodSelect';
+		select.className = 'dasa-browser-select';
+		select.setAttribute('aria-label', copy.label);
+		controls.appendChild(label);
+		controls.appendChild(select);
+
+		var hint = document.createElement('p');
+		hint.className = 'dasa-browser-hint';
+		hint.textContent = copy.hint;
+
+		var rows = Array.from(bukthiTable.children).filter(function(row) {
+			return row.classList.contains('divTableRow');
+		});
+		var groups = [];
+		rows.forEach(function(row, rowIndex) {
+			var cells = Array.from(row.children);
+			var isDasaRow = cells[0] && cells[0].classList.contains('divDasaHeading') &&
+				cells[1] && cells[1].classList.contains('divDasa');
+			var isBukthiRow = cells[0] && cells[0].classList.contains('divBukthiHeading');
+
+			if (isDasaRow) {
+				groups.push({heading: row, rows: []});
+			} else if (isBukthiRow && groups.length) {
+				groups[groups.length - 1].rows.push(row);
+			} else if (rowIndex > 0) {
+				row.hidden = true;
+			}
+		});
+
+		if (!groups.length) {
+			console.error('Birth chart Dasa rows could not be grouped.');
+			return;
+		}
+
+		groups.forEach(function(group, index) {
+			var cells = Array.from(group.heading.children);
+			group.name = cells[0].innerText.trim();
+			group.label = [group.name, cells[1].innerText.trim(), cells[2].innerText.trim()]
+				.filter(Boolean)
+				.join(' — ');
+			var option = document.createElement('option');
+			option.value = String(index);
+			option.textContent = group.label;
+			select.appendChild(option);
+		});
+
+		function selectDasaPeriod(index) {
+			var activeGroup = groups[index];
+			if (!activeGroup) return;
+			groups.forEach(function(group) {
+				group.heading.hidden = group !== activeGroup;
+				group.rows.forEach(function(row) {
+					row.hidden = group !== activeGroup;
+				});
+			});
+			select.value = String(index);
+		}
+
+		var currentGroup = groups.findIndex(function(group) {
+			return group.rows.some(function(row) {
+				return row.querySelector('.divCurrentBukthi');
+			});
+		});
+		if (currentGroup < 0) {
+			currentGroup = groups.findIndex(function(group) {
+				return group.rows.some(function(row) {
+					return row.querySelector('.divBirthBukthi');
+				});
+			});
+		}
+		if (currentGroup < 0) currentGroup = 0;
+		select.addEventListener('change', function() {
+			selectDasaPeriod(Number(select.value));
+		});
+
+		dasaTable.style.display = 'none';
+		dasaWrapper.hidden = true;
+		accordion.appendChild(controls);
+		accordion.appendChild(hint);
+		accordion.appendChild(dasaWrapper);
+		if (bukthiWrapper !== accordion) accordion.appendChild(bukthiWrapper);
+		bukthiTable.classList.add('birth-report-data-table', 'dasa-period-table');
+		selectDasaPeriod(currentGroup);
+		makePeriodRowsAccessible(bukthiTable);
+	}
+
+	function getReportCenter(id) {
+		var element = document.getElementById(id);
+		return element ? (element.closest('center') || element) : null;
+	}
+
+	function setupBirthReportSections() {
+		var report = document.querySelector('.column-body');
+		var sectionSelect = document.getElementById('birthSectionNav');
+		if (!report || !sectionSelect || document.getElementById('birthReportPanels')) return;
+
+		var detailsTab = document.getElementById('detailsTab');
+		var chartTab = document.getElementById('chartTab');
+		var chartTitle = detailsTab ? detailsTab.previousElementSibling : null;
+		var notes = document.getElementById('notes');
+		var repeatedHeadings = [
+			'starlordHeadMutable',
+			'thithiYogamKaranamHeadMutable',
+			'abhijitHeadMutable',
+			'kpHeadMutable',
+			'starlordHeadMutable_transit'
+		].map(getReportCenter).filter(Boolean);
+		if (chartTitle) {
+			chartTitle.hidden = true;
+			chartTitle.setAttribute('aria-hidden', 'true');
+			chartTitle.style.setProperty('display', 'none', 'important');
+		}
+		var panelDefinitions = [
+			{key: 'birth-details', nodes: [detailsTab, document.getElementById('birth_info'), document.getElementById('horoDetailsTab')]},
+			{key: 'horoscope', nodes: [chartTitle, chartTab]},
+			{key: 'planet-essence', nodes: [getReportCenter('starlordHeadMutable'), getReportCenter('starlordBodyMutable')]},
+			{key: 'thithi-yogam', nodes: [getReportCenter('thithiYogamKaranamHeadMutable'), getReportCenter('thithiYogamKaranamBodyMutable')]},
+			{key: 'vainasika', nodes: [getReportCenter('abhijitHeadMutable'), getReportCenter('abhijitBodyMutable')]},
+			{key: 'kp-details', nodes: [getReportCenter('kpHeadMutable'), getReportCenter('kpBodyMutable')]},
+			{key: 'dasa', nodes: [document.getElementById('dasaAccordion')]},
+			{key: 'transit', nodes: [getReportCenter('starlordHeadMutable_transit'), getReportCenter('starlordBodyMutable_transit')]},
+			{key: 'varga', nodes: [document.getElementById('vargaDropdown'), document.getElementById('vargaDescription')].concat(Array.from(document.querySelectorAll('.varga-chart')))},
+			{key: 'ashtavarga', nodes: [document.getElementById('ashtaDropdown')].concat(Array.from(document.querySelectorAll('.ashtavarga-chart')))},
+			{key: 'notes', nodes: [notes ? notes.closest('center') : null]},
+			{key: 'remedies', nodes: [document.getElementById('allParigaaramDiv')]}
+		];
+
+		var oldTabs = document.getElementById('tabsContainer');
+		if (oldTabs) oldTabs.remove();
+		var legacyControls = document.getElementById('buttons_inner');
+		if (legacyControls && legacyControls.parentElement) legacyControls.parentElement.hidden = true;
+
+		var panels = document.createElement('div');
+		panels.className = 'birth-report-panels';
+		panels.id = 'birthReportPanels';
+		panelDefinitions.forEach(function(definition) {
+			var option = Array.from(sectionSelect.options).find(function(item) {
+				return item.value === definition.key;
+			});
+			var nodes = definition.nodes.filter(function(node, index, list) {
+				return node && list.indexOf(node) === index;
+			});
+			if (!option || !nodes.length) return;
+
+			var panel = document.createElement('section');
+			panel.className = 'birth-report-panel';
+			panel.id = 'birthReportPanel-' + definition.key;
+			panel.setAttribute('role', 'region');
+			panel.tabIndex = 0;
+			panel.setAttribute('aria-label', option.textContent.trim());
+			panel.hidden = true;
+
+			var heading = document.createElement('h2');
+			heading.className = 'birth-report-panel-title';
+			heading.textContent = option.textContent.trim();
+			panel.appendChild(heading);
+
+			var content = document.createElement('div');
+			content.className = 'birth-report-panel-content';
+			panel.appendChild(content);
+			nodes.forEach(function(node) {
+				node.classList.remove('tabContent');
+				node.hidden = repeatedHeadings.indexOf(node) !== -1 || node === chartTitle;
+				if (node.hidden) {
+					node.setAttribute('aria-hidden', 'true');
+					node.style.setProperty('display', 'none', 'important');
+				}
+				content.appendChild(node);
+			});
+			if (definition.key === 'notes') {
+				var notesTitle = content.querySelector('#notes > .divTableRow');
+				var notesBreak = content.querySelector('#notes > br');
+				if (notesTitle) notesTitle.remove();
+				if (notesBreak) notesBreak.remove();
+			}
+			prepareBirthReportTables(panel, definition.key);
+			panels.appendChild(panel);
+			birthReportSectionIds.push(definition.key);
+		});
+
+		Array.from(report.children).forEach(function(child) {
+			if (child.matches('br, .html2pdf__page-break')) child.remove();
+		});
+		report.insertBefore(panels, report.firstChild);
+
+		var chartPanel = document.getElementById('birthReportPanel-horoscope');
+		if (chartPanel) setupBirthChartStack(chartPanel);
+		sectionSelect.addEventListener('change', function() {
+			showBirthReportSection(sectionSelect.value, true);
+		});
+		showBirthReportSection(birthReportSectionIds[0], false);
+		sizeBirthReportPanel();
+		window.addEventListener('resize', sizeBirthReportPanel);
+	}
+
+	function sizeBirthReportPanel() {
+		var panel = document.querySelector('.column-body');
+		if (!panel) return;
+		var panelTop = panel.getBoundingClientRect().top;
+		var contentBottom = window.innerHeight;
+		var actionPanel = document.querySelector('.app-page-panel');
+		if (actionPanel) {
+			var actionPanelTop = actionPanel.getBoundingClientRect().top;
+			if (actionPanelTop > panelTop) contentBottom = Math.min(contentBottom, actionPanelTop - 4);
+		}
+		var marginBottom = parseFloat(window.getComputedStyle(panel).marginBottom) || 0;
+		var availableHeight = Math.max(120, contentBottom - panelTop - marginBottom);
+		panel.style.boxSizing = 'border-box';
+		panel.style.height = availableHeight + 'px';
+		panel.style.maxHeight = availableHeight + 'px';
+		panel.style.overflowY = 'auto';
+		panel.style.overscrollBehavior = 'contain';
+	}
+
+	function prepareBirthReportTables(panel, sectionKey) {
+		if (sectionKey === 'birth-details' || sectionKey === 'horoscope' || sectionKey === 'varga' || sectionKey === 'ashtavarga') return;
+		panel.querySelectorAll('.divTable.blueTable').forEach(function(table) {
+			if (table.id === 'notes' || table.id === 'DasaMatable') return;
+			table.classList.add('birth-report-data-table');
+			var rows = Array.from(table.children).filter(function(child) {
+				return child.classList.contains('divTableRow');
+			});
+			var columnCount = rows.reduce(function(max, row) {
+				return Math.max(max, row.children.length);
+			}, 1);
+			table.style.setProperty('--birth-report-columns', String(columnCount));
+			rows.forEach(function(row) {
+				row.classList.add('birth-report-data-row');
+				Array.from(row.children).forEach(function(cell) {
+					var span = Number(cell.getAttribute('colspan'));
+					if (span > 1) cell.style.gridColumn = 'span ' + span;
+				});
+			});
+		});
+	}
+
+	function setupBirthChartStack(panel) {
+		var chartStack = panel.querySelector('#chartTab .tableWrapper');
+		if (!chartStack) return;
+		chartStack.classList.add('birth-chart-stack');
+		['chart', 'd9_chart', 'bhava_chart'].forEach(function(id) {
+			var chart = chartStack.querySelector('#' + id);
+			if (chart) {
+				chart.style.display = 'table';
+				chart.classList.add('birth-report-chart');
+			}
+		});
+	}
+
+	function showBirthReportSection(sectionKey, shouldScroll) {
+		var sectionSelect = document.getElementById('birthSectionNav');
+		var panels = Array.from(document.querySelectorAll('.birth-report-panel'));
+		var target = document.getElementById('birthReportPanel-' + sectionKey);
+		if (!sectionSelect || !target) {
+			console.error('Birth chart section could not be selected:', sectionKey);
+			return;
+		}
+
+		panels.forEach(function(panel) {
+			panel.hidden = panel !== target;
+		});
+		if (sectionKey === 'remedies') {
+			var remedies = document.getElementById('allParigaaramDiv');
+			if (remedies) remedies.style.display = 'block';
+		}
+		sectionSelect.value = sectionKey;
+
+		if (shouldScroll) {
+			var scrollContainer = document.querySelector('.column-body');
+			var top = target.getBoundingClientRect().top + scrollContainer.scrollTop - scrollContainer.getBoundingClientRect().top;
+			var behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+			scrollContainer.scrollTo({top: Math.max(0, top - 12), behavior: behavior});
+		}
+	}
+
 	  function scrollToSection(id) {
+		var sectionByAnchor = {
+			birthHead: 'birth-details',
+			chart: 'horoscope',
+			d9_chart: 'horoscope',
+			bhava_chart: 'horoscope',
+			starlordHeadMutable: 'planet-essence',
+			thithiYogamKaranamHeadMutable: 'thithi-yogam',
+			abhijitHeadMutable: 'vainasika',
+			kpHeadMutable: 'kp-details',
+			divCurrentBukthi: 'dasa',
+			starlordHeadMutable_transit: 'transit',
+			vargaDropdown: 'varga',
+			ashtaDropdown: 'ashtavarga',
+			parigaaram: 'remedies'
+		};
+		if (sectionByAnchor[id]) {
+			showBirthReportSection(sectionByAnchor[id], true);
+			return;
+		}
 		// Check for the specific option that needs a function call
 		if (id === "wallpaper") { // You'll use this ID in your <option> tag
 			openWallpaper();
 		} 
 		if (id === "parigaaram") { // You'll use this ID in your <option> tag
-			showAllParigaaramDiv()();
+			showAllParigaaramDiv();
 		} 
 		else if (id === "top") {
 			window.scrollTo({
@@ -1541,7 +1971,8 @@ document.addEventListener('DOMContentLoaded', function() {
 		} else if (id) {
 			const targetElement = document.getElementById(id);
 			if (targetElement) {
-				const headerHeight = 128 + 20; // The height of your menu bar
+				const navigation = document.getElementById('jumpDropdown');
+				const headerHeight = (navigation ? navigation.getBoundingClientRect().height : 128) + 16;
 				const elementPosition = targetElement.getBoundingClientRect().top + window.pageYOffset;
 				const offsetPosition = elementPosition - headerHeight;
 
@@ -1563,6 +1994,10 @@ async function generateOptimizedPDF() {
         alert("The PDF generation library could not be loaded. Please try again.");
         return;
     }
+
+    var activeReportSection = document.getElementById('birthSectionNav')
+        ? document.getElementById('birthSectionNav').value
+        : '';
 
     // Show loading indicator
     document.getElementById("loader").style.display = "block";
@@ -1923,6 +2358,7 @@ async function generateOptimizedPDF() {
 
     document.getElementById('column-menu').style.display = 'block';
     document.getElementById('jumpDropdown').style.display = 'flex';
+    if (activeReportSection) showBirthReportSection(activeReportSection, false);
 }
 				
 	</script>
@@ -1948,7 +2384,7 @@ $onePageURL="onepage_form.php?place=".$in_place."&name=".$in_name."&sex=".$in_se
     <button class='actionBtn' id="lang-toggle" onclick="toggleLanguage()">ENG</button>
 </div> -->
 
-<body class="module-landing" onLoad="init();">
+<body class="theme-landing theme-panchang-dark module-landing module-birth-chart" onLoad="init();">
 <div id="karanamDiv" onclick="hide ()"><img src='images/karanam.png' width='100%' /></div>
 <div class="anthramDiv" id="anthramDiv"></div>
 <div class="sookshmaDiv" id="sookshmaDiv"></div>
@@ -2744,7 +3180,7 @@ function displayNavamsam()
 		}
 	}
 
-	$navamsam_title = __('Navamsam');
+	$navamsam_title = __('menu_d9_chart');
 	echo <<<EOL
 	<div class="divTable blueTable" id="d9_chart" style='display:table'>
 		
@@ -2768,7 +3204,7 @@ function displayNavamsam()
 			<div class="divTableRow">
 					<div class="divTableDummyCell"></div>
 					<div class="divTableCell">$display_navamsam_arr[10]</div>
-					<div class="divTableCenterCell" style='font-size:10px'>$navamsam_title</div>
+					<div class="divTableCenterCell birth-chart-center-anchor"><span class="birth-chart-center-title">$navamsam_title</span></div>
 					<div class="divTableCenterCell"></div>
 					<div class="divTableCell">$display_navamsam_arr[3]</div>
 					<div class="divTableDummyCell"></div>
@@ -2777,7 +3213,7 @@ function displayNavamsam()
 					<div class="divTableDummyCell"></div>
 					<div class="divTableCell">$display_navamsam_arr[9]</div>
 					<div class="divTableCenterCell"></div>
-					<div class="divTableCenterCell" style='font-size:10px'>D9</div>
+					<div class="divTableCenterCell"></div>
 					<div class="divTableCell">$display_navamsam_arr[4]</div>
 					<div class="divTableDummyCell"></div>
 			</div>
@@ -3480,10 +3916,10 @@ if (isset($language) && $language === 'english') {
 echo <<<EOL
 	<div class="title"></div>
 		<div class='column-menu' id='column-menu'>
-			<div class='desktop'>
 EOL;
 			displayUserInfo($_SESSION['userinfo']);
 echo <<<EOL
+			<div class='desktop'>
 				<button type="button" class='menu' onClick='window.open("index.php","_self")'>Home</button>
 				<button type="button" class='menu' onClick='window.open("Birth_input.php","_self")'>New Birth Chart</button>
 				<button type="button" class='menu' onClick='window.open("birthChartDisplay.php","_self")'>Birth Chart history</button>
@@ -3514,40 +3950,52 @@ EOL;
 				$o_selection="";
 				$f_selection="";
 			}
-			
+
+$menu_jump_to_section = __('menu_jump_to_section');
+$notes_label = translate_text('குறிப்புகள்');
+$birth_summary_name_label = __('name');
+$birth_summary_date_label = __('birth_date');
+$birth_summary_time_label = __('birth_time');
+$birth_summary_place_label = __('birth_place');
+$birth_summary_name = htmlspecialchars(trim((string)$in_name), ENT_QUOTES, 'UTF-8');
+$birth_summary_date = htmlspecialchars(trim((string)$chart_date), ENT_QUOTES, 'UTF-8');
+$birth_summary_time = htmlspecialchars(trim((string)$chart_time), ENT_QUOTES, 'UTF-8');
+$birth_summary_place = htmlspecialchars(trim((string)$place), ENT_QUOTES, 'UTF-8');
 echo <<<EOL
 			</div>
-						<!-- 🔹 Fixed Navigation Bar -->
-						<div class="nav-container" id='jumpDropdown'>
-							<div class="select-container">
-								<select class="birthSectionNav" id="birthSectionNav" onchange="scrollToSection(this.value)">
-									<option value="top">$menu_top</option>
-									<option value="birthHead">$menu_birth_details</option>
-									<option value="d9_chart">$menu_d9_chart</option>
-									<option value="bhava_chart">$menu_bhava_chart</option>
-									<option value="starlordHeadMutable">$menu_planet_essence</option>
-									<option value="thithiYogamKaranamHeadMutable">$menu_thithi_yogam</option>
-									<option value="abhijitHeadMutable">$menu_vainasika</option>
-									<option value="kpHeadMutable">$menu_kp_details</option>
-									<option value="divCurrentBukthi">$menu_dasa</option>
-									<option value="starlordHeadMutable_transit">$menu_transit</option>
-									<option value="vargaDropdown">$menu_varga</option>
-									<option value="ashtaDropdown">$menu_ashtavarga</option>
-									<option value="wallpaper">$menu_wallpaper</option>
-									<option value="parigaaram">$menu_remedies</option>
-
-								</select>
-							</div>
-						</div>
 		</div>
+		<nav class="birth-report-navigation" id="jumpDropdown" aria-label="$menu_jump_to_section">
+			<div class="birth-chart-summary" role="group" aria-label="$birth_horoscope">
+				<div class="birth-chart-summary-item"><span>$birth_summary_name_label</span><strong>$birth_summary_name</strong></div>
+				<div class="birth-chart-summary-item"><span>$birth_summary_date_label</span><strong>$birth_summary_date</strong></div>
+				<div class="birth-chart-summary-item"><span>$birth_summary_time_label</span><strong>$birth_summary_time</strong></div>
+				<div class="birth-chart-summary-item"><span>$birth_summary_place_label</span><strong>$birth_summary_place</strong></div>
+			</div>
+			<div class="birth-report-navigation-main">
+				<label class="birth-report-navigation-label" for="birthSectionNav">$menu_jump_to_section</label>
+				<div class="select-container">
+					<select class="birthSectionNav" id="birthSectionNav" onchange="showBirthReportSection(this.value, true)">
+						<option value="birth-details">$menu_birth_details</option>
+						<option value="horoscope">$birth_horoscope</option>
+						<option value="planet-essence">$menu_planet_essence</option>
+						<option value="thithi-yogam">$menu_thithi_yogam</option>
+						<option value="vainasika">$menu_vainasika</option>
+						<option value="kp-details">$menu_kp_details</option>
+						<option value="dasa">$menu_dasa</option>
+						<option value="transit">$menu_transit</option>
+						<option value="varga">$menu_varga</option>
+						<option value="ashtavarga">$menu_ashtavarga</option>
+						<option value="notes">$notes_label</option>
+						<option value="remedies">$menu_remedies</option>
+					</select>
+				</div>
+			</div>
+		</nav>
 		<div class='column-body'>
 EOL;
-			
-echo "<div id='tabsContainer' style='text-align: -webkit-left;'>";
-		echo "<button class='tabButton' onclick=\"openTab('detailsTab')\">Details</button>";
-		echo "<button class='tabButton' onclick=\"openTab('chartTab')\">Chart</button>";
-echo "</div>";
-			
+
+$jamakolBtnTxt = __('jamakol_generate');
+$wallpaperBtnTxt = __('wallpaper_click_here');
 echo <<<EOL
 			<center><P style="color:#660000;font-weight:bold; font-size:16px; text-align:center; background-color:white;width:200px;margin-top: 50px;">$birth_horoscope</P></center>
 			<div id="detailsTab" class="tabContent">
@@ -3614,6 +4062,8 @@ echo <<<EOL
 											<button type='button' class='actionBtn' id='submit1' value='Submit' onClick='return genChart(this.form);'>Submit</button>
 											<input type='button' class='actionBtn' id='save' name='save' value='$saveBtnTxt' onClick='saveChart();'>
 											<button type="button" class='actionBtn' value='Download' onClick='loadOnePage("$onePageURL");'>PDF</button>
+											<button type="button" class='actionBtn' onClick='showJamakolChart();'>$jamakolBtnTxt</button>
+											<button type="button" class='actionBtn' onClick='openWallpaper();'>$wallpaperBtnTxt</button>
 											<!-- <button type="button" class="actionBtn" value="DownloadFull" onClick="generateOptimizedPDF();">Full PDF</button>
 											<button type="button" class="actionBtn" value="DownloadFull1" onClick="sendForServerPDFGeneration();">Full PDF php</button> -->
 
@@ -3746,8 +4196,6 @@ EOL;
 echo <<<EOL
 					</div>
 					
-					<BR><BR><BR>
-					
 					</div>
 					
 					<div id='dummy'></div>
@@ -3858,20 +4306,27 @@ $charts = [
 
  <!-- Dropdown list -->
     <select id="vargaDropdown" onchange="showChart()">
- 		<?php
- 		// Use translation keys for varga labels; fall back to the Tamil name from array
- 		$selected_label = __('varga_D2', $divisional_chartname_arr[2][0]);
- 		echo "<option value=\"D2\" selected>D2 - $selected_label</option>";
- 		foreach ($charts as $key => $data) {
- 			if ($key != 2) { // Skip D2 since it's already displayed
- 				$varga_key = 'varga_D' . $key;
- 				$label = __($varga_key, $divisional_chartname_arr[$key][0]);
- 				$dropdown_string = 'D' . $key . ' - ' . $label;
- 				echo "<option value='D$key'>$dropdown_string</option>";
- 			}
- 		}
- 		?>
- 	</select>
+        <?php
+        $varga_descriptions = array();
+        foreach ($charts as $key => $data) {
+            $description = __('varga_' . $key . '_desc', $divisional_chartname_arr[$key][1]);
+            $description = preg_replace('/<br\s*\/?>/i', ' ', $description);
+            $varga_descriptions[$key] = trim(preg_replace('/\s+/', ' ', strip_tags($description)));
+        }
+        $selected_label = htmlspecialchars(__('varga_D2', $divisional_chartname_arr[2][0]), ENT_QUOTES, 'UTF-8');
+        $selected_description = htmlspecialchars($varga_descriptions[2], ENT_QUOTES, 'UTF-8');
+        echo "<option value=\"D2\" data-description=\"$selected_description\" selected>D2 - $selected_label</option>";
+        foreach ($charts as $key => $data) {
+            if ($key != 2) { // Skip D2 since it's already displayed
+                $varga_key = 'varga_D' . $key;
+                $label = htmlspecialchars(__($varga_key, $divisional_chartname_arr[$key][0]), ENT_QUOTES, 'UTF-8');
+                $description = htmlspecialchars($varga_descriptions[$key], ENT_QUOTES, 'UTF-8');
+                echo "<option value='D$key' data-description='$description'>D$key - $label</option>";
+            }
+        }
+        ?>
+    </select>
+    <div id="vargaDescription" class="varga-chart-description" aria-live="polite">(<?php echo $selected_description; ?>)</div>
 
     <!-- Div containers for each chart -->
     <?php

@@ -1,6 +1,9 @@
 <?php
+ob_start();
 include "lib.php";
-header('Content-Type: application/json');
+ob_end_clean();
+
+header('Content-Type: application/json; charset=utf-8');
 
 $phone = isset($_POST['phone']) ? trim($_POST['phone']) : '';
 $oldSuffix = isset($_POST['old_device_suffix']) ? trim($_POST['old_device_suffix']) : '';

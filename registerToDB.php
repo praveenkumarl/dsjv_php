@@ -23,7 +23,7 @@ $key = isset($_GET['key']) ? $_GET['key'] : "99999";
 <!doctype html>
 <html lang="en" class="no-js">
 <head>
- <title>PK Astro</title>
+ <title>PNK Astro</title>
     <script type="text/javascript">
 	
 		function showRegistrationPage(){

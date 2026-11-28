@@ -24,13 +24,18 @@ async function generateAppPdf(customFilename) {
             return false;
         }
 
+        var isBirthChartPage = !!(element && element.classList && element.classList.contains('bc-page'));
         var filename = customFilename || (typeof PDF_FILENAME !== 'undefined' ? PDF_FILENAME : 'document.pdf');
         if (!filename.toLowerCase().endsWith('.pdf')) {
             filename += '.pdf';
         }
 
+        if (isBirthChartPage && document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+        }
+
         var opt = {
-            margin: [3, 2, 3, 2],
+            margin: isBirthChartPage ? 0 : [3, 2, 3, 2],
             filename: filename,
             image: { type: 'jpeg', quality: 0.95 },
             html2canvas: {
@@ -39,13 +44,52 @@ async function generateAppPdf(customFilename) {
                 logging: false,
                 windowWidth: 820,
                 onclone: function(clonedDocument) {
+                    if (isBirthChartPage) {
+                        var sourceCharts = element.querySelectorAll('.bc-chart-svg');
+                        var clonedCharts = clonedDocument.querySelectorAll('.bc-chart-svg');
+                        var svgProperties = [
+                            'fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width',
+                            'stroke-dasharray', 'stroke-dashoffset', 'stroke-linecap',
+                            'stroke-linejoin', 'stroke-opacity', 'opacity', 'font-family',
+                            'font-size', 'font-weight', 'text-anchor', 'dominant-baseline',
+                            'vector-effect'
+                        ];
+
+                        for (var chartIndex = 0; chartIndex < clonedCharts.length; chartIndex++) {
+                            var chartLabel = clonedCharts[chartIndex].getAttribute('aria-label');
+                            var sourceChart = null;
+                            for (var sourceIndex = 0; sourceIndex < sourceCharts.length; sourceIndex++) {
+                                if (sourceCharts[sourceIndex].getAttribute('aria-label') === chartLabel) {
+                                    sourceChart = sourceCharts[sourceIndex];
+                                    break;
+                                }
+                            }
+                            if (!sourceChart) continue;
+
+                            var sourceNodes = sourceChart.querySelectorAll('*');
+                            var clonedNodes = clonedCharts[chartIndex].querySelectorAll('*');
+                            var nodeCount = Math.min(sourceNodes.length, clonedNodes.length);
+                            for (var nodeIndex = 0; nodeIndex < nodeCount; nodeIndex++) {
+                                var computedStyle = window.getComputedStyle(sourceNodes[nodeIndex]);
+                                for (var propertyIndex = 0; propertyIndex < svgProperties.length; propertyIndex++) {
+                                    var property = svgProperties[propertyIndex];
+                                    clonedNodes[nodeIndex].style.setProperty(
+                                        property,
+                                        computedStyle.getPropertyValue(property),
+                                        'important'
+                                    );
+                                }
+                            }
+                        }
+                    }
+
                     // Remove UI chrome that should not appear in PDF
                     var toHide = clonedDocument.querySelectorAll(
                         '.app-topbar, .app-page-panel, .app-panel-download, .fab-lang, ' +
                         '#loader, #buttons, .actionBtn, .actionBtnDefault, .actionBtnBoy, .actionBtnGirl, ' +
                         'input[type="button"], input[type="submit"], input[type="reset"], ' +
                         '#menu, #column-menu, #lang-toggle, .hide-in-pdf, ' +
-                        '#panchangPdfProgress, .pdf-action-bar'
+                        '#panchangPdfProgress, .pdf-action-bar, .pdf-bridge-download-button'
                     );
                     for (var i = 0; i < toHide.length; i++) {
                         toHide[i].style.display = 'none';
@@ -76,7 +120,7 @@ async function generateAppPdf(customFilename) {
                     var ct = clonedDocument.getElementById('onepage') ||
                              clonedDocument.getElementById('onepage_matching') ||
                              clonedDocument.querySelector('.panchang-pdf-view');
-                    if (ct && !ct.classList.contains('pk-page')) {
+                    if (ct && !ct.classList.contains('pk-page') && !ct.classList.contains('bc-page')) {
                         ct.style.width = '820px';
                         ct.style.maxWidth = '820px';
                         ct.style.margin = '0 auto';
@@ -156,6 +200,54 @@ function _notifyFlutterShowPdfOptions() {
     return false; // browser: let caller fall through to direct generation
 }
 
+function _hasPdfDownloadControl() {
+    return !!document.querySelector(
+        '.app-panel-download, #onePagePanchangDownload, ' +
+        '[onclick*="generateAppPdf"], [onclick*="generatePDF"], ' +
+        'a[href*="generatePDF"], button[value="Download"], button[value="download"]'
+    );
+}
+
+function _addBrowserPdfDownloadButton() {
+    if (window.FlutterPdfBridge || _hasPdfDownloadControl()) return;
+
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'pdf-bridge-download-button hide-in-pdf';
+    button.textContent = 'Download PDF';
+    button.setAttribute('aria-label', 'Download PDF');
+    button.title = 'Download PDF';
+    button.style.position = 'fixed';
+    button.style.right = '16px';
+    button.style.bottom = '16px';
+    button.style.zIndex = '10000';
+    button.style.padding = '12px 18px';
+    button.style.border = '0';
+    button.style.borderRadius = '999px';
+    button.style.backgroundColor = '#654638';
+    button.style.color = '#fff';
+    button.style.font = '600 14px system-ui, sans-serif';
+    button.style.boxShadow = '0 4px 14px rgba(0, 0, 0, 0.22)';
+    button.style.cursor = 'pointer';
+    button.addEventListener('click', async function() {
+        var originalLabel = button.textContent;
+        button.disabled = true;
+        button.textContent = 'Preparing PDF...';
+        try {
+            var generated = await generateAppPdf(typeof PDF_FILENAME !== 'undefined' ? PDF_FILENAME : 'document.pdf');
+            if (!generated) {
+                window.alert(typeof PANCHANG_PDF_ERROR !== 'undefined'
+                    ? PANCHANG_PDF_ERROR
+                    : 'Unable to generate the PDF. Please try again.');
+            }
+        } finally {
+            button.disabled = false;
+            button.textContent = originalLabel;
+        }
+    });
+    document.body.appendChild(button);
+}
+
 // ─── DOMContentLoaded setup ───────────────────────────────────────────────────
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -197,5 +289,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 _notifyFlutterShowPdfOptions();
             }
         }, true);
+    } else {
+        _addBrowserPdfDownloadButton();
     }
 });

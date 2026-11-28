@@ -44,16 +44,18 @@ date_default_timezone_set($TZ);
 	
 	<link rel="stylesheet" href="css/main.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/onepage_panchang_style.css?<?php echo date('ymdhis'); ?>">
+	<link rel="stylesheet" href="css/panchang-pdf.css?<?php echo date('ymdhis'); ?>">
+	<link rel="stylesheet" href="css/astro-report-pdf.css?<?php echo date('ymdhis'); ?>">
    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
    <script src="html2pdf.bundle.min.js" type="text/javascript"></script>
 	<script>
 		var PDF_FILENAME = <?php echo json_encode('panchang_' . $month . '_' . $year . '.pdf'); ?>;
 	</script>
-	<script src="pdf_bridge.js?v=3" type="text/javascript"></script>
+	<script src="pdf_bridge.js?v=4" type="text/javascript"></script>
 	<script src="panchang.js?<?php echo date('ymdhis'); ?>"></script>
 	<script src="my_panchang.js?<?php echo date('ymdhis'); ?>"></script>
 </head>
-<body>
+<body class="astro-pdf-report astro-pdf-report--monthly-panchang theme-panchang-light">
 
 <div id='onepage' style="width: min-content">
 <div class="header-parent">
@@ -97,12 +99,10 @@ yog = ["Vishkambham","Preethi","Aayushman","Saubhaghyam","Shobhanam","Adhikandam
 	var L_PAKSHA_KRI_ABBR = <?php echo json_encode(__('paksha_kri_abbr')); ?>;
 	var IS_ENGLISH = <?php echo is_english() ? 'true' : 'false'; ?>;
 
-	generatePanchang(month,year);
-
-  
 </script>
 
 <div id="panchangContainer"></div>
+<script>generatePanchang(<?php echo $month; ?>, <?php echo $year; ?>);</script>
 
 <div class="PageFooter" style="width:-webkit-fill-available">தர்ம சாஸ்தா ஜோதிட வித்யாலயா & Periyanayaki Astro Solutions</div>
 </body>

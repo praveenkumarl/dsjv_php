@@ -22,7 +22,7 @@ setcookie($cookie_name, $cookie_value, time() + (86400 * 30), "/"); // 86400 = 1
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="canonical" href="https://html5-templates.com/" />
-    <title>PK Astro Jamakol</title>
+    <title>PNK Astro Jamakol</title>
     <meta name="description" content="One stop website for Jamakol Prasannam">
 	
 	
