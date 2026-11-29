@@ -213,7 +213,7 @@ body.module-jamakol-chart #chart .divTableOuterCell {
 
 body.module-jamakol-chart #chart .divTableDummyCell {
 	border: 0 !important;
-	background: transparent !important;
+	background: #fff !important;
 	color: #33475b !important;
 }
 

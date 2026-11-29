@@ -12,6 +12,21 @@ if(isset($_GET['key']) and checkAdminKey($_GET['key'])){
 function displayJamaChart($sw_planet,$outside,$chart_date,$chart_time,$place)
 {
 	global $g_kathir_data;
+
+	$map_display_value = function($value) {
+		return map_display_text((string)$value);
+	};
+	$sw_planet_disp = array_map(function($value) use ($map_display_value) {
+		return preg_replace_callback(
+			'/(<span\b[^>]*>.*?<\/span>|[^<\s]+)(?:-\d+°(?:\d+\')?)?/us',
+			function($matches) {
+				return '<span class="jamakol-planet-entry">' . $matches[0] . '</span>';
+			},
+			$map_display_value($value)
+		);
+	}, $sw_planet);
+	$g_kathir_data_disp = array_map($map_display_value, $g_kathir_data);
+
 	//to display place in center of 2 cells
 	$place_left_part = substr($place,0,strlen($place)/2);
 	$place_right_part = substr($place,strlen($place)/2);
@@ -19,7 +34,7 @@ function displayJamaChart($sw_planet,$outside,$chart_date,$chart_time,$place)
 	echo <<<EOL
 		<br><br><br>
 		<center>
-		<DIV class="heading">ஜாமக்கோள் Chart</DIV>
+		<DIV class="jamakol-title">ஜாமக்கோள் Chart</DIV>
 		<div class="divTable blueTable" id="chart" OnClick='window.location.reload();' style='margin-top:30px'>		
 			<div class="divTableBody">
 				<div class="divTableRow">
@@ -32,34 +47,34 @@ function displayJamaChart($sw_planet,$outside,$chart_date,$chart_time,$place)
 				</div>
 				<div class="divTableRow">
 						<div class="divTableDummyCell"></div>
-						<div class="divTableCell">$sw_planet[11]<span class='kathir'>$g_kathir_data[11]<span></div>
-						<div class="divTableCell">$sw_planet[0]<span class='kathir'>$g_kathir_data[0]<span></div>
-						<div class="divTableCell">$sw_planet[1]<span class='kathir'>$g_kathir_data[1]<span></div>
-						<div class="divTableCell">$sw_planet[2]<span class='kathir'>$g_kathir_data[2]<span></div>
+						<div class="divTableCell">$sw_planet_disp[11]<span class='kathir'>$g_kathir_data_disp[11]</span></div>
+						<div class="divTableCell">$sw_planet_disp[0]<span class='kathir'>$g_kathir_data_disp[0]</span></div>
+						<div class="divTableCell">$sw_planet_disp[1]<span class='kathir'>$g_kathir_data_disp[1]</span></div>
+						<div class="divTableCell">$sw_planet_disp[2]<span class='kathir'>$g_kathir_data_disp[2]</span></div>
 						<div class="divTableDummyCell"></div>
 				</div>
 				<div class="divTableRow">
 						<div class="divTableDummyCell"></div>
-						<div class="divTableCell">$sw_planet[10]<span class='kathir'>$g_kathir_data[10]<span></div>
+						<div class="divTableCell">$sw_planet_disp[10]<span class='kathir'>$g_kathir_data_disp[10]</span></div>
 						<div class="divTableCenterCell1">$chart_date</div>
 						<div class="divTableCenterCell2">$chart_time</div>
-						<div class="divTableCell">$sw_planet[3]<span class='kathir'>$g_kathir_data[3]<span></div>
+						<div class="divTableCell">$sw_planet_disp[3]<span class='kathir'>$g_kathir_data_disp[3]</span></div>
 						<div class="divTableOuterCell">$outside[3]</div>
 				</div>
 				<div class="divTableRow">
 						<div class="divTableOuterCell">$outside[9]</div>
-						<div class="divTableCell">$sw_planet[9]<span class='kathir'>$g_kathir_data[9]<span></div>
+						<div class="divTableCell">$sw_planet_disp[9]<span class='kathir'>$g_kathir_data_disp[9]</span></div>
 						<div class="divTableCenterCell3">$place_left_part</div>
 						<div class="divTableCenterCell4">$place_right_part</div>
-						<div class="divTableCell">$sw_planet[4]<span class='kathir'>$g_kathir_data[4]<span></div>
+						<div class="divTableCell">$sw_planet_disp[4]<span class='kathir'>$g_kathir_data_disp[4]</span></div>
 						<div class="divTableDummyCell"></div>
 				</div>
 				<div class="divTableRow">
 						<div class="divTableDummyCell"></div>
-						<div class="divTableCell">$sw_planet[8]<span class='kathir'>$g_kathir_data[8]<span></div>
-						<div class="divTableCell">$sw_planet[7]<span class='kathir'>$g_kathir_data[7]<span></div>
-						<div class="divTableCell">$sw_planet[6]<span class='kathir'>$g_kathir_data[6]<span></div>
-						<div class="divTableCell">$sw_planet[5]<span class='kathir'>$g_kathir_data[5]<span></div>
+						<div class="divTableCell">$sw_planet_disp[8]<span class='kathir'>$g_kathir_data_disp[8]</span></div>
+						<div class="divTableCell">$sw_planet_disp[7]<span class='kathir'>$g_kathir_data_disp[7]</span></div>
+						<div class="divTableCell">$sw_planet_disp[6]<span class='kathir'>$g_kathir_data_disp[6]</span></div>
+						<div class="divTableCell">$sw_planet_disp[5]<span class='kathir'>$g_kathir_data_disp[5]</span></div>
 						<div class="divTableDummyCell"></div>
 				</div>
 				<div class="divTableRow">
@@ -130,6 +145,7 @@ $_SESSION['debug'] = 0;
 	<link rel="stylesheet" href="css/chart_style.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="style.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/module-landing.css?<?php echo date('ymdhis'); ?>">
+	<link rel="stylesheet" href="css/jamakol-chart.css?<?php echo date('ymdhis'); ?>">
     
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
 	<!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script> -->
@@ -163,7 +179,7 @@ $_SESSION['debug'] = 0;
 	}
     </script>
 </head>
-<body class="module-landing" onLoad="init();">
+<body class="module-landing module-jamakol-chart" onLoad="init();">
 
 <div class='column-menu'>
 <?php displayUserInfo($_SESSION['userinfo']);?>
