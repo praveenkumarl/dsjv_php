@@ -1,5 +1,5 @@
-<?php 
-include_once "lib.php";
+<?php
+require_once __DIR__ . '/lib.php';
 
 $phone = isset($_SESSION['phone']) ? $_SESSION['phone'] : "9999999999";
 unset($_SESSION['menu_clicked']);
