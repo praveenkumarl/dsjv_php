@@ -2,12 +2,27 @@
 /**
  * WebView Restriction Checker
  * Restricts hosted requests to the Android WebView application.
+ *
+ * Bypass rules (in priority order):
+ *  1. Localhost / 127.x requests (dev mode)
+ *  2. Android WebView UA  (contains "android" + "; wv)")
+ *  3. Internal calls authenticated with X-Internal-Key and DSJV_WEBVIEW_INTERNAL_SECRET
  */
 
 function isAndroidWebView() {
     $ua = isset($_SERVER['HTTP_USER_AGENT']) ? strtolower($_SERVER['HTTP_USER_AGENT']) : '';
-
     return strpos($ua, 'android') !== false && strpos($ua, '; wv)') !== false;
+}
+
+/** Returns true for authenticated server-to-server internal calls. */
+function isInternalServerRequest() {
+    $secret = getenv('DSJV_WEBVIEW_INTERNAL_SECRET');
+    if (!is_string($secret) || $secret === '' || preg_match('/[\r\n]/', $secret)) {
+        return false;
+    }
+
+    $header = isset($_SERVER['HTTP_X_INTERNAL_KEY']) ? $_SERVER['HTTP_X_INTERNAL_KEY'] : '';
+    return is_string($header) && hash_equals($secret, $header);
 }
 
 $webviewHost = isset($_SERVER['HTTP_HOST']) ? strtolower(trim($_SERVER['HTTP_HOST'])) : '';
@@ -16,8 +31,8 @@ $webviewRemoteAddress = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR']
 $isLocalMachineRequest = in_array($webviewHost, array('localhost', '127.0.0.1', '::1', '[::1]'), true)
     && in_array($webviewRemoteAddress, array('127.0.0.1', '::1', '::ffff:127.0.0.1'), true);
 
-// Keep local development usable; hosted requests must use Android WebView.
-if (!$isLocalMachineRequest && !isAndroidWebView()) {
+// Allow: localhost | Android WebView UA | authenticated internal call
+if (!$isLocalMachineRequest && !isAndroidWebView() && !isInternalServerRequest()) {
     if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
         http_response_code(403);
         header('Content-Type: application/json; charset=utf-8');
