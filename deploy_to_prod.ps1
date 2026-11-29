@@ -36,6 +36,11 @@ Write-Host "--------------------------------------------------------"
 
 # Loop through each file path and use Pscp to transfer it
 foreach ($RelativePath in $FilesToDeploy) {
+
+    if ($RelativePath -match '(^|[\\/])(sweph|vendor)([\\/]|$)') {
+        Write-Host "Preserving protected folder; skipping: $($RelativePath)"
+        continue
+    }
     
     # 1. Define Local Source Path
     $LocalSourceFile = Join-Path $LocalProjectRoot $RelativePath
