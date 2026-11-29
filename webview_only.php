@@ -14,15 +14,25 @@ function isAndroidWebView() {
     return strpos($ua, 'android') !== false && strpos($ua, '; wv)') !== false;
 }
 
-/** Returns true for authenticated server-to-server internal calls. */
+/** Returns true for authenticated server-to-server or native app internal calls. */
 function isInternalServerRequest() {
+    if (defined('ALLOW_NON_WEBVIEW_ACCESS') && ALLOW_NON_WEBVIEW_ACCESS === true) {
+        return true;
+    }
+
     $secret = getenv('DSJV_WEBVIEW_INTERNAL_SECRET');
     if (!is_string($secret) || $secret === '' || preg_match('/[\r\n]/', $secret)) {
         return false;
     }
 
     $header = isset($_SERVER['HTTP_X_INTERNAL_KEY']) ? $_SERVER['HTTP_X_INTERNAL_KEY'] : '';
-    return is_string($header) && hash_equals($secret, $header);
+    if (is_string($header) && $header !== '' && hash_equals($secret, $header)) {
+        return true;
+    }
+
+    $serverAddr = isset($_SERVER['SERVER_ADDR']) ? $_SERVER['SERVER_ADDR'] : '';
+    $remoteAddr = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
+    return $serverAddr !== '' && $remoteAddr !== '' && $serverAddr === $remoteAddr;
 }
 
 $webviewHost = isset($_SERVER['HTTP_HOST']) ? strtolower(trim($_SERVER['HTTP_HOST'])) : '';

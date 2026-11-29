@@ -34,6 +34,7 @@
  */
 
 header('Content-Type: application/json; charset=utf-8');
+define('ALLOW_NON_WEBVIEW_ACCESS', true);
 ob_start();
 require_once __DIR__ . '/lib.php';
 ob_end_clean();
