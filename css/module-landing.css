@@ -86,7 +86,7 @@ body.module-landing .column-body textarea:focus {
 
 body.module-landing .column-body input[type="button"],
 body.module-landing .column-body input[type="submit"],
-body.module-landing .column-body button,
+body.module-landing .column-body button:not(.close-btn):not(.dasa-close-btn):not(.parigaaram-detail-close):not(.parigaaram-pdf-download):not(.birth-chart-full-pdf-button):not(.panchang-modal-close):not(.monthly-panchang-close):not(.remedy-dialog-close),
 body.module-landing .column-body .primary,
 body.module-landing .column-body .glow-button {
 	min-height: 46px;
@@ -724,7 +724,7 @@ body.module-history .chart-history-table .divTableRow {
 	cursor: pointer;
 }
 
-body.module-birth-history .column-body .birth-history-page-button {
+body.module-history .column-body .birth-history-page-button {
 	background: var(--module-field) !important;
 	color: var(--module-text) !important;
 	box-shadow: none !important;
@@ -1142,6 +1142,34 @@ body.module-birth-chart .app-page-panel {
 	bottom: env(safe-area-inset-bottom) !important;
 }
 
+@media (max-width: 600px) {
+	body.module-birth-chart .app-page-panel {
+		width: calc(100vw - 20px);
+		max-width: calc(100vw - 20px);
+		justify-content: space-between;
+		gap: 2px;
+		padding: 5px;
+		overflow-x: visible;
+	}
+
+	body.module-birth-chart .app-page-panel a,
+	body.module-birth-chart .app-page-panel button {
+		width: auto;
+		min-width: 0;
+		flex: 1 1 0;
+		gap: 3px;
+		padding: 0 2px;
+	}
+
+	body.module-birth-chart .app-page-panel .app-panel-label {
+		font-size: 8px;
+	}
+
+	html[lang|="en"] body.module-birth-chart .app-page-panel .app-panel-label {
+		font-size: 9px;
+	}
+}
+
 body.module-birth-chart .column-menu .app-topbar {
 	position: fixed;
 	top: calc(2px + env(safe-area-inset-top));
@@ -1234,11 +1262,99 @@ body.module-birth-chart .birth-report-navigation-main {
 
 body.module-birth-chart .birth-chart-summary {
 	display: grid;
-	flex: 1 1 600px;
+	width: 100%;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
 	gap: 4px;
 	min-width: 0;
 	align-items: center;
+}
+
+body.module-birth-chart .birth-chart-summary-wrap {
+	display: grid;
+	flex: 1 1 600px;
+	grid-template-columns: minmax(0, 1fr) 34px;
+	align-items: center;
+	column-gap: 8px;
+	min-width: 0;
+}
+
+body.module-birth-chart .birth-chart-summary-wrap > .birth-detail-edit-toggle {
+	grid-column: 2;
+	grid-row: 1;
+}
+
+body.module-birth-chart .birth-edit-fields[hidden] {
+	display: none;
+}
+
+body.module-birth-chart .birth-edit-fields:not([hidden]) {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 9px;
+	margin-top: 10px;
+	padding: 11px;
+	border: 1px solid var(--module-border, rgba(65,49,82,.18));
+	border-radius: 12px;
+	background: var(--module-panel, #fffaf0);
+	box-sizing: border-box;
+}
+
+body.module-birth-chart .birth-edit-field {
+	display: grid;
+	min-width: 0;
+	gap: 4px;
+}
+
+body.module-birth-chart .birth-edit-field label {
+	color: var(--module-text-muted, #6d6275);
+	font-size: 11px;
+	line-height: 1.2;
+}
+
+body.module-birth-chart .birth-edit-field input,
+body.module-birth-chart .birth-edit-field select,
+body.module-birth-chart .birth-edit-field .search-box {
+	display: block;
+	width: 100%;
+	min-width: 0;
+	max-width: 100%;
+	box-sizing: border-box;
+}
+
+body.module-birth-chart .birth-edit-field input,
+body.module-birth-chart .birth-edit-field select {
+	min-height: 40px;
+	padding: 7px 9px;
+	border: 1px solid var(--module-border, rgba(65,49,82,.22));
+	border-radius: 8px;
+	background: var(--module-field, #fff);
+	color: var(--module-text, #30223b);
+	font: inherit;
+}
+
+body.module-birth-chart .birth-edit-field input:focus-visible,
+body.module-birth-chart .birth-edit-field select:focus-visible {
+	outline: 2px solid var(--theme-text-gold, #9b6b18);
+	outline-offset: 2px;
+}
+
+body.module-birth-chart .birth-edit-place-field,
+body.module-birth-chart .birth-edit-save-row {
+	grid-column: 1 / -1;
+}
+
+body.module-birth-chart .birth-edit-save-row {
+	display: flex;
+	justify-content: flex-end;
+}
+
+body.module-birth-chart .birth-edit-save-row .actionBtn {
+	width: auto !important;
+	min-width: 92px !important;
+	min-height: 40px !important;
+	margin: 0 !important;
+	padding: 8px 14px !important;
 }
 
 body.module-birth-chart .birth-chart-summary-item {
@@ -1267,6 +1383,229 @@ body.module-birth-chart .birth-chart-summary-item > strong {
 	line-height: 1.1;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+
+body.module-birth-chart .transit-date-control {
+	width: 100%;
+	margin: 0 0 8px;
+	padding: 6px 10px 4px;
+	border: 1px solid var(--module-border, rgba(65,49,82,.18));
+	border-radius: 10px;
+	background: var(--module-panel, #fffaf0);
+	color: var(--module-text, #30223b);
+	box-sizing: border-box;
+}
+
+body.module-birth-chart .transit-date-control-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+body.module-birth-chart .transit-date-control-copy {
+	display: flex;
+	align-items: baseline;
+	min-width: 0;
+	gap: 7px;
+}
+
+body.module-birth-chart .transit-date-control-label {
+	color: var(--module-text-muted, #6d6275);
+	font-size: 10px;
+	line-height: 1.2;
+	white-space: nowrap;
+}
+
+body.module-birth-chart .transit-date-control-value {
+	color: var(--module-text, #30223b);
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+body.module-birth-chart .transit-date-range-row {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 7px;
+	margin-top: 2px;
+}
+
+body.module-birth-chart .transit-date-range-endpoint {
+	color: var(--module-text-muted, #6d6275);
+	font-size: 10px;
+	line-height: 1.2;
+	white-space: nowrap;
+}
+
+body.module-birth-chart #transitDateRange {
+	display: block;
+	width: 100%;
+	min-width: 0;
+	height: 22px !important;
+	min-height: 22px !important;
+	margin: 0;
+	padding: 0 !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	accent-color: var(--theme-text-gold, #9b6b18);
+	box-shadow: none !important;
+	cursor: pointer;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+body.module-birth-chart #transitDateRange::-webkit-slider-runnable-track {
+	height: 4px;
+	border-radius: 4px;
+	background: var(--module-border, #c9c1d0);
+}
+
+body.module-birth-chart #transitDateRange::-webkit-slider-thumb {
+	width: 12px;
+	height: 12px;
+	margin-top: -4px;
+	border: 0;
+	border-radius: 50%;
+	background: var(--theme-text-gold, #9b6b18);
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+body.module-birth-chart #transitDateRange::-moz-range-track {
+	height: 4px;
+	border: 0;
+	border-radius: 4px;
+	background: var(--module-border, #c9c1d0);
+}
+
+body.module-birth-chart #transitDateRange::-moz-range-thumb {
+	width: 12px;
+	height: 12px;
+	border: 0;
+	border-radius: 50%;
+	background: var(--theme-text-gold, #9b6b18);
+}
+
+body.module-birth-chart #transitDateRange:focus-visible {
+	outline: 2px solid var(--theme-text-gold, #9b6b18);
+	outline-offset: 1px;
+}
+
+body.module-birth-chart .transit-update-status {
+	margin-top: 1px;
+	color: var(--module-text-muted, #6d6275);
+	font-size: 9px;
+	line-height: 1.15;
+}
+
+body.module-birth-chart .transit-update-status:empty {
+	display: none;
+}
+
+body.module-birth-chart .transit-direct-edit-fields:not([hidden]) {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	align-items: end;
+	gap: 8px;
+	margin-top: 6px;
+	padding-top: 6px;
+	border-top: 1px solid var(--module-border, rgba(65,49,82,.18));
+}
+
+body.module-birth-chart .transit-direct-field {
+	display: grid;
+	min-width: 0;
+	gap: 4px;
+}
+
+body.module-birth-chart .transit-direct-field label {
+	color: var(--module-text-muted, #6d6275);
+	font-size: 11px;
+	line-height: 1.2;
+}
+
+body.module-birth-chart .transit-direct-field input {
+	width: 100%;
+	min-width: 0;
+	min-height: 34px;
+	padding: 5px 8px;
+	border: 1px solid var(--module-border, rgba(65,49,82,.22));
+	border-radius: 8px;
+	background: var(--module-field, #fff);
+	color: var(--module-text, #30223b);
+	font: inherit;
+	box-sizing: border-box;
+}
+
+body.module-birth-chart .transit-direct-field input:focus-visible {
+	outline: 2px solid var(--theme-text-gold, #9b6b18);
+	outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+	body.module-birth-chart .transit-date-control {
+		padding: 6px 8px 4px;
+	}
+
+	body.module-birth-chart .transit-date-range-row {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		gap: 5px;
+	}
+
+	body.module-birth-chart .transit-date-range-endpoint {
+		font-size: 9px;
+	}
+
+}
+
+body.module-birth-chart .birth-chart-summary-wrap .birth-detail-edit-toggle,
+body.module-birth-chart .transit-date-control .birth-detail-edit-toggle {
+	display: inline-grid;
+	place-items: center;
+	padding: 0 !important;
+	box-sizing: border-box;
+	border: 1px solid var(--module-border, rgba(65,49,82,.2)) !important;
+	border-radius: 9px !important;
+	background: var(--module-field, #fff) !important;
+	color: var(--module-text, #30223b) !important;
+	box-shadow: none !important;
+	cursor: pointer;
+}
+
+body.module-birth-chart .birth-chart-summary-wrap .birth-detail-edit-toggle {
+	width: 34px;
+	height: 34px;
+	min-width: 34px !important;
+	min-height: 34px !important;
+	flex: 0 0 34px;
+}
+
+body.module-birth-chart .transit-date-control .birth-detail-edit-toggle {
+	width: 28px;
+	height: 28px;
+	min-width: 28px !important;
+	min-height: 28px !important;
+	flex: 0 0 28px;
+}
+
+body.module-birth-chart .birth-chart-summary-wrap .birth-detail-edit-toggle svg,
+body.module-birth-chart .transit-date-control .birth-detail-edit-toggle svg {
+	width: 17px;
+	height: 17px;
+	fill: none;
+	stroke: currentColor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 1.8;
+}
+
+body.module-birth-chart .birth-chart-summary-wrap .birth-detail-edit-toggle:focus-visible,
+body.module-birth-chart .transit-date-control .birth-detail-edit-toggle:focus-visible {
+	outline: 2px solid var(--theme-text-gold, #e8c07a);
+	outline-offset: 2px;
 }
 
 body.module-birth-chart .birth-report-navigation-label {
@@ -1308,6 +1647,53 @@ body.module-birth-chart .birth-report-navigation .birthSectionNav:focus-visible,
 body.module-birth-chart .birth-report-shortcut:focus-visible {
 	outline: 2px solid var(--theme-text-gold, #e8c07a);
 	outline-offset: 2px;
+}
+
+body.module-birth-chart .birth-report-navigation-tools {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+body.module-birth-chart .birth-report-navigation-tools .select-container {
+	flex: 1 1 0;
+	width: auto;
+}
+
+body.module-birth-chart .birth-chart-full-pdf-button {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	min-height: 36px;
+	padding: 7px 10px;
+	border: 1px solid rgba(232,192,122,.5);
+	border-radius: 9px;
+	background: linear-gradient(140deg, #392650, #241735);
+	color: #fff7e6;
+	font: inherit;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1.25;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+body.module-birth-chart .birth-chart-full-pdf-button:hover {
+	border-color: #e8c07a;
+	background: linear-gradient(140deg, #4a315f, #302044);
+}
+
+body.module-birth-chart .birth-chart-full-pdf-button:focus-visible {
+	outline: 2px solid #e8c07a;
+	outline-offset: 2px;
+}
+
+body.module-birth-chart .birth-chart-full-pdf-button:disabled {
+	opacity: .68;
+	cursor: wait;
 }
 
 body.module-birth-chart .birth-report-shortcuts {
@@ -1618,10 +2004,10 @@ body.module-birth-chart #birthDetail {
 	height: auto !important;
 	margin: 0 auto 12px;
 	padding: 0 !important;
-	border: 1px solid rgba(91,43,224,.14);
-	border-radius: 12px;
+	border: 1px solid rgba(110,58,68,.18);
+	border-radius: 20px;
 	background: #fff !important;
-	box-shadow: 0 5px 16px rgba(48,34,59,.05);
+	box-shadow: 0 14px 36px rgba(48,34,59,.08);
 	overflow: hidden;
 }
 
@@ -1649,11 +2035,21 @@ body.module-birth-chart #birthHead h6 {
 
 body.module-birth-chart #birthDetail {
 	display: block !important;
+	max-width: 760px;
+	padding: 10px !important;
 }
 
 body.module-birth-chart #birthDetail .divTableRow {
 	display: grid;
-	grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+	grid-template-columns: minmax(108px, .8fr) minmax(0, 1.2fr);
+	align-items: stretch;
+	gap: 8px;
+	padding: 4px 0;
+	border-bottom: 1px solid rgba(110,58,68,.12);
+}
+
+body.module-birth-chart #birthDetail .divTableRow:last-child {
+	border-bottom: 0;
 }
 
 body.module-birth-chart #birthDetail .divPanchangHeading,
@@ -1663,33 +2059,203 @@ body.module-birth-chart #birthDetail .divPanchang {
 	width: auto !important;
 	min-width: 0;
 	height: auto;
-	padding: 9px 12px;
-	border: 0 !important;
-	border-bottom: 1px solid rgba(91,43,224,.1) !important;
+	padding: 10px 12px;
+	border: 0;
+	border-radius: 12px;
 	text-align: left;
 	line-height: 1.45;
 	overflow-wrap: anywhere;
 }
 
 body.module-birth-chart #birthDetail .divPanchangHeading {
-	background: #f6edd9 !important;
-	color: #38244f !important;
+	background: transparent !important;
+	color: #2e1e22 !important;
+	font-size: clamp(13px, .75vw + 10px, 15px);
 	font-weight: 700;
 }
 
 body.module-birth-chart #birthDetail .divPanchangHeadingRed {
-	background: #f6edd9 !important;
-	color: #9d332e !important;
+	background: transparent !important;
+	color: var(--theme-text-error-strong, #9d332e) !important;
+	font-size: clamp(13px, .75vw + 10px, 15px);
 	font-weight: 700;
 }
 
 body.module-birth-chart #birthDetail .divPanchang {
-	background: #fff !important;
-	color: #30223b !important;
+	border: 1px solid rgba(110,58,68,.55) !important;
+	background: #f2e2e0 !important;
+	color: #2e1e22 !important;
+	font-size: clamp(14px, .75vw + 11px, 16px);
+	font-weight: 600;
+}
+
+body.module-birth-chart #birthDetail .divPanchang[onclick] {
+	position: relative;
+	padding-right: 38px;
+	border-color: rgba(110,58,68,.55) !important;
+	background: #f2e2e0 !important;
+	color: #6e3a44 !important;
+	cursor: pointer;
+	box-shadow: inset 3px 0 0 #6e3a44;
+}
+
+body.module-birth-chart #birthDetail .divPanchang[onclick]::after {
+	content: "+";
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	display: flex;
+	width: 19px;
+	height: 19px;
+	align-items: center;
+	justify-content: center;
+	border: 1px solid currentColor;
+	border-radius: 50%;
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 1;
+	opacity: .75;
+}
+
+body.module-birth-chart #birthDetail .divPanchang[onclick]:hover {
+	border-color: rgba(110,58,68,.55) !important;
+	background: #f2e2e0 !important;
+	color: #6e3a44 !important;
 }
 
 body.module-birth-chart #birthDetail .divTableDummyCell {
 	display: none !important;
+}
+
+body.module-birth-chart #wallpaper .wallpaper-toolbar {
+	display: flex;
+	width: 100%;
+	height: auto;
+	margin: 0;
+	padding: 8px 12px;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	box-sizing: border-box;
+}
+
+body.module-birth-chart #wallpaper .wallpaper-download-button,
+body.module-birth-chart #wallpaper .wallpaper-close-button {
+	display: inline-flex !important;
+	width: auto !important;
+	min-width: 0 !important;
+	min-height: 40px !important;
+	margin: 0 !important;
+	padding: 8px 14px !important;
+	align-items: center;
+	justify-content: center;
+	border-radius: 10px !important;
+	font: inherit;
+	font-size: 14px !important;
+	font-weight: 700 !important;
+	line-height: 1.2;
+	cursor: pointer;
+}
+
+body.module-birth-chart #wallpaper .wallpaper-download-button {
+	border: 1px solid #6e3a44 !important;
+	background: #6e3a44 !important;
+	color: #fff !important;
+}
+
+body.module-birth-chart #wallpaper .wallpaper-download-button:disabled {
+	cursor: wait;
+	opacity: .7;
+}
+
+body.module-birth-chart #wallpaper .wallpaper-close-button {
+	border: 1px solid rgba(110,58,68,.28) !important;
+	background: #f2e2e0 !important;
+	color: #6e3a44 !important;
+}
+
+body.module-birth-chart #wallpaper .wallpaper-download-button:focus-visible,
+body.module-birth-chart #wallpaper .wallpaper-close-button:focus-visible {
+	outline: 2px solid #6e3a44;
+	outline-offset: 2px;
+}
+
+body.module-birth-chart #wallpaper #wallpaper_container {
+	display: grid;
+	height: calc(100% - 56px);
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	grid-template-rows: repeat(3, minmax(0, 1fr));
+	gap: 8px;
+	padding: 8px;
+	overflow: auto;
+	box-sizing: border-box;
+}
+
+body.module-birth-chart #wallpaper .wallpaper_item {
+	display: flex;
+	min-width: 0;
+	min-height: 0;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	width: auto;
+	height: auto;
+	margin: 0;
+	padding: 8px;
+	border: 1px solid rgba(255,255,255,.18);
+	border-radius: 10px;
+	background: #17131f;
+	color: #fff;
+	font-size: 12px;
+	text-align: center;
+	text-transform: none;
+	box-sizing: border-box;
+}
+
+body.module-birth-chart #wallpaper .wallpaper_item_title {
+	display: block;
+	width: 100%;
+	color: #fff8e9;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+body.module-birth-chart #wallpaper .wallpaper_img {
+	display: block;
+	flex: 1 1 auto;
+	min-width: 0;
+	min-height: 60px;
+	max-width: 100%;
+	height: auto;
+	padding: 2px;
+	box-sizing: border-box;
+	object-fit: contain;
+}
+
+body.module-birth-chart #wallpaper .wallpaper_reason {
+	display: block;
+	width: 100%;
+	margin-top: auto;
+	padding: 4px 6px;
+	border-left: 2px solid #bd9960;
+	border-radius: 5px;
+	background: rgba(255,255,255,.06);
+	color: rgba(255,255,255,.78);
+	font-size: 10px;
+	font-weight: 400;
+	line-height: 1.3;
+	text-align: left;
+	text-transform: none;
+	box-sizing: border-box;
+}
+
+@media (max-width: 640px) {
+	body.module-birth-chart #wallpaper #wallpaper_container {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-rows: none;
+		grid-auto-rows: minmax(190px, auto);
+	}
 }
 
 body.module-birth-chart .dasa-accordion {
@@ -1978,11 +2544,14 @@ body.module-birth-chart .sookshmaDiv .divTableRow[onclick]:hover {
 }
 
 body.module-birth-chart .dasa-close-btn {
+	display: flex;
 	position: fixed;
 	top: max(14px, env(safe-area-inset-top));
 	right: max(14px, env(safe-area-inset-right));
 	width: 44px;
 	height: 44px;
+	align-items: center;
+	justify-content: center;
 	padding: 0;
 	border: 1px solid rgba(255,255,255,.55);
 	border-radius: 50%;
@@ -1990,6 +2559,8 @@ body.module-birth-chart .dasa-close-btn {
 	color: #fff;
 	font-size: 18px;
 	font-weight: 700;
+	line-height: 1;
+	text-align: center;
 	opacity: 1;
 	cursor: pointer;
 }
@@ -2006,8 +2577,11 @@ body.module-birth-chart .dasa-close-btn:focus-visible {
 		padding: 5px 7px;
 	}
 
-	body.module-birth-chart .birth-chart-summary {
+	body.module-birth-chart .birth-chart-summary-wrap {
 		flex-basis: 100%;
+	}
+
+	body.module-birth-chart .birth-chart-summary {
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 		gap: 3px;
 	}
@@ -2038,7 +2612,24 @@ body.module-birth-chart .dasa-close-btn:focus-visible {
 	}
 
 	body.module-birth-chart #birthDetail .divTableRow {
-		grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr);
+		grid-template-columns: minmax(92px, .78fr) minmax(0, 1.22fr);
+		gap: 5px;
+	}
+
+	body.module-birth-chart #birthDetail .divPanchangHeading,
+	body.module-birth-chart #birthDetail .divPanchangHeadingRed,
+	body.module-birth-chart #birthDetail .divPanchang {
+		padding: 9px 8px;
+	}
+
+	body.module-birth-chart #birthDetail .divPanchang[onclick]::after {
+		content: "\f25a";
+		width: 19px;
+		height: 19px;
+		border: 0;
+		font-family: FontAwesome;
+		font-size: 16px;
+		font-weight: normal;
 	}
 
 	body.module-birth-chart .dasa-accordion {
@@ -2119,55 +2710,331 @@ body.module-birth-chart .birth-report-panel-title {
 	text-align: left;
 }
 
+body.module-birth-chart #birthReportPanel-birth-details #birthHead {
+	display: none !important;
+}
+
 body.module-birth-chart .birth-report-panel-content {
 	min-width: 0;
 }
 
-body.module-birth-chart #birthReportPanel-remedies #allParigaaramDiv {
-	position: relative;
-	top: auto;
-	right: auto;
-	bottom: auto;
-	left: auto;
-	width: 100%;
-	height: auto;
-	max-height: none;
-	margin: 12px 0 0;
-	overflow: visible;
-	background: transparent;
-	z-index: auto;
+body.module-birth-chart .parigaaram-overlay-backdrop {
+	display: none;
+	position: fixed;
+	top: calc(68px + env(safe-area-inset-top, 0px));
+	right: 0;
+	bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+	left: 0;
+	z-index: 140;
+	background: rgba(31, 23, 42, .42);
+	backdrop-filter: blur(2px);
 }
 
-body.module-birth-chart #birthReportPanel-remedies #allParigaaramDiv > .close-btn {
-	position: relative;
-	top: auto;
+body.module-birth-chart .parigaaram-detail-backdrop {
+	display: none;
+	position: fixed;
+	top: calc(68px + env(safe-area-inset-top, 0px));
+	right: 0;
+	bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+	left: 0;
+	z-index: 140;
+	background: rgba(31, 23, 42, .42);
+	backdrop-filter: blur(2px);
+}
+
+body.module-birth-chart .parigaaram-detail-dialog {
+	display: none;
+	position: fixed;
+	top: calc(50% - 7px);
 	right: auto;
-	display: block;
+	bottom: auto;
+	left: 50%;
+	z-index: 180;
+	width: min(760px, calc(100vw - 24px));
+	height: auto;
+	max-height: calc(100vh - 150px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+	margin: 0;
+	padding: 0;
+	transform: translate(-50%, -50%);
+	flex-direction: column;
+	align-content: normal;
+	overflow: hidden;
+	border: 1px solid var(--theme-border-accent, rgba(125,86,24,.28));
+	border-radius: 18px;
+	background: var(--theme-surface-panel-solid, #fff);
+	box-shadow: 0 24px 70px rgba(27, 18, 38, .3);
+	color: var(--theme-text, #30223b);
+}
+
+body.module-birth-chart.parigaaram-detail-open .column-body {
+	overflow: hidden !important;
+}
+
+body.module-birth-chart .parigaaram-detail-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	flex: 0 0 auto;
+	padding: 14px 18px;
+	border-bottom: 1px solid var(--theme-border-subtle, rgba(125,86,24,.2));
+	background: var(--theme-surface-panel, #fffaf0);
+}
+
+body.module-birth-chart .parigaaram-detail-title {
+	margin: 0;
+	color: var(--theme-text, #30223b);
+	font-size: 1.15rem;
+	font-weight: 700;
+	line-height: 1.35;
+}
+
+body.module-birth-chart .parigaaram-detail-close {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 38px;
 	width: 38px;
 	height: 38px;
-	margin: 0 0 10px auto;
+	margin: 0;
 	padding: 0;
 	border: 1px solid var(--theme-border-accent, rgba(125,86,24,.28));
-	border-radius: 10px;
-	background: var(--theme-surface-field, #fffaf0);
+	border-radius: 11px;
+	background: var(--theme-surface-field, #fff);
 	color: var(--theme-text, #30223b);
 	font: inherit;
-	font-size: 16px;
-	font-weight: 700;
-	opacity: 1;
+	font-size: 22px;
+	line-height: 1;
+	text-align: center;
 	cursor: pointer;
 }
 
-body.module-birth-chart #birthReportPanel-remedies #allParigaaramDiv > .close-btn:hover {
+body.module-birth-chart .parigaaram-detail-close:hover {
 	background: var(--theme-accent-soft, #fff0c2);
 }
 
-body.module-birth-chart #birthReportPanel-remedies #allParigaaramDiv > .close-btn:focus-visible {
+body.module-birth-chart .parigaaram-detail-close:focus-visible {
 	outline: 2px solid var(--theme-text-gold, #e8c07a);
 	outline-offset: 2px;
 }
 
-body.module-birth-chart #birthReportPanel-remedies #allParigaaramDiv .parigaaram-grid-container {
+body.module-birth-chart .parigaaram-detail-content {
+	flex: 1 1 auto;
+	min-height: 0;
+	padding: 16px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-gutter: stable;
+}
+
+body.module-birth-chart .parigaaram-detail-dialog .parigaaram-grid-container {
+	grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+	height: auto !important;
+	min-height: 0 !important;
+	margin: 0;
+	padding: 0;
+	align-content: start;
+	overflow: hidden;
+	border: 1px solid var(--theme-border-subtle, rgba(125,86,24,.2));
+	border-radius: 12px;
+	background: var(--theme-surface-panel-solid, #fff);
+	box-sizing: border-box;
+}
+
+body.module-birth-chart .parigaaram-detail-dialog .parigaaram-grid-item {
+	min-width: 0;
+	height: auto;
+	padding: 12px;
+	border: 0;
+	border-bottom: 1px solid var(--theme-border-subtle, rgba(125,86,24,.16));
+	background: var(--theme-surface-panel-solid, #fff);
+	color: var(--theme-text, #30223b);
+	font-size: .95rem;
+	line-height: 1.45;
+	overflow-wrap: anywhere;
+	box-sizing: border-box;
+}
+
+body.module-birth-chart .parigaaram-detail-dialog .parigaaram-grid-item-left {
+	grid-column: 1;
+	background: var(--theme-surface-panel, #fffaf0);
+	font-weight: 650;
+}
+
+body.module-birth-chart .parigaaram-detail-dialog .parigaaram-grid-item-right {
+	grid-column: 2;
+	border-left: 1px solid var(--theme-border-subtle, rgba(125,86,24,.16));
+}
+
+body.module-birth-chart .parigaaram-detail-dialog .parigaaram-grid-item img,
+body.module-birth-chart .parigaaram-detail-dialog .parigaaram-grid-item image {
+	max-width: 100%;
+	height: auto;
+	border-radius: 8px;
+}
+
+body.module-birth-chart .parigaaram-detail-dialog .parigaaram-grid-item a {
+	color: var(--theme-link, #315f9d);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+	body.module-birth-chart .parigaaram-detail-dialog {
+		width: calc(100vw - 16px);
+		border-radius: 15px;
+	}
+
+	body.module-birth-chart .parigaaram-detail-header {
+		padding: 11px 13px;
+	}
+
+	body.module-birth-chart .parigaaram-detail-content {
+		padding: 12px;
+	}
+
+	body.module-birth-chart .parigaaram-detail-dialog .parigaaram-grid-item {
+		padding: 10px 9px;
+		font-size: .9rem;
+	}
+}
+
+body.module-birth-chart #allParigaaramDiv {
+	display: none;
+	position: fixed;
+	top: calc(68px + env(safe-area-inset-top, 0px));
+	right: auto;
+	bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+	left: 50%;
+	z-index: 180;
+	width: min(920px, calc(100vw - 24px));
+	height: auto;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	transform: translateX(-50%);
+	flex-direction: column;
+	overflow: hidden;
+	border: 1px solid var(--theme-border-accent, rgba(125,86,24,.28));
+	border-radius: 18px;
+	background: var(--theme-surface-panel-solid, #fff);
+	box-shadow: 0 24px 70px rgba(27, 18, 38, .3);
+	color: var(--theme-text, #30223b);
+}
+
+body.module-birth-chart.parigaaram-overlay-open .column-body {
+	overflow: hidden !important;
+}
+
+body.module-birth-chart .parigaaram-overlay-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	flex: 0 0 auto;
+	padding: 14px 18px;
+	border-bottom: 1px solid var(--theme-border-subtle, rgba(125,86,24,.2));
+	background: var(--theme-surface-panel, #fffaf0);
+}
+
+body.module-birth-chart .parigaaram-overlay-header h2 {
+	flex: 1 1 auto;
+	min-width: 0;
+	margin: 0;
+	color: var(--theme-text, #30223b);
+	font-size: 1.15rem;
+	font-weight: 700;
+	line-height: 1.35;
+}
+
+body.module-birth-chart .parigaaram-overlay-actions {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: 8px;
+}
+
+body.module-birth-chart .parigaaram-pdf-download {
+	display: inline-flex;
+	min-width: 0;
+	min-height: 38px;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	margin: 0;
+	padding: 8px 11px;
+	border: 1px solid var(--theme-border-accent, rgba(125,86,24,.35));
+	border-radius: 10px;
+	background: linear-gradient(140deg, #b8791f, #8a5a10);
+	color: #fff;
+	font: inherit;
+	font-size: 12px;
+	font-weight: 750;
+	line-height: 1.2;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+body.module-birth-chart .parigaaram-pdf-download:hover {
+	filter: brightness(1.06);
+}
+
+body.module-birth-chart .parigaaram-pdf-download:focus-visible {
+	outline: 2px solid var(--theme-text-gold, #e8c07a);
+	outline-offset: 2px;
+}
+
+body.module-birth-chart .parigaaram-pdf-download:disabled {
+	cursor: wait;
+	opacity: .7;
+}
+
+body.module-birth-chart #allParigaaramDiv > .parigaaram-overlay-header .close-btn {
+	display: flex;
+	position: static;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 38px;
+	width: 38px;
+	height: 38px;
+	top: auto;
+	right: auto;
+	margin: 0;
+	padding: 0;
+	border: 1px solid var(--theme-border-accent, rgba(125,86,24,.28));
+	border-radius: 11px;
+	background: var(--theme-surface-field, #fff);
+	color: var(--theme-text, #30223b);
+	font: inherit;
+	font-size: 22px;
+	line-height: 1;
+	text-align: center;
+	opacity: 1;
+	z-index: auto;
+	cursor: pointer;
+}
+
+body.module-birth-chart #allParigaaramDiv > .parigaaram-overlay-header .close-btn:hover {
+	background: var(--theme-accent-soft, #fff0c2);
+}
+
+body.module-birth-chart #allParigaaramDiv > .parigaaram-overlay-header .close-btn:focus-visible {
+	outline: 2px solid var(--theme-text-gold, #e8c07a);
+	outline-offset: 2px;
+}
+
+body.module-birth-chart .parigaaram-overlay-content {
+	min-height: 0;
+	padding: 16px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-gutter: stable;
+}
+
+body.module-birth-chart #allParigaaramDiv .parigaaram-grid-container {
 	grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
 	width: 100%;
 	max-width: 100%;
@@ -2182,13 +3049,380 @@ body.module-birth-chart #birthReportPanel-remedies #allParigaaramDiv .parigaaram
 	box-sizing: border-box;
 }
 
+body.module-birth-chart #allParigaaramDiv .parigaaram-grid-container img {
+	max-width: 100%;
+	height: auto;
+}
+
+@media (max-width: 600px) {
+	body.module-birth-chart #allParigaaramDiv {
+		width: calc(100vw - 16px);
+		border-radius: 15px;
+	}
+
+	body.module-birth-chart .parigaaram-overlay-header {
+		padding: 11px 13px;
+	}
+
+	body.module-birth-chart .parigaaram-overlay-content {
+		padding: 12px;
+	}
+
+	body.module-birth-chart .parigaaram-overlay-actions {
+		gap: 6px;
+	}
+
+	body.module-birth-chart .parigaaram-pdf-download {
+		width: 38px;
+		min-height: 38px;
+		padding: 0;
+	}
+
+	body.module-birth-chart .parigaaram-pdf-download-label {
+		display: none;
+	}
+}
+
+body.module-birth-chart #onepage.parigaaram-pdf-report {
+	position: relative;
+	z-index: 998;
+	display: block;
+	width: 210mm !important;
+	max-width: 210mm !important;
+	min-height: 297mm;
+	margin: 0 auto;
+	padding: 7mm 9mm 5mm;
+	overflow: visible;
+	box-sizing: border-box;
+	color: #1d1b4b;
+	font-family: "Noto Sans Tamil", "Mukta Malar", system-ui, sans-serif;
+	font-size: 8.6pt;
+	line-height: 1.35;
+	pointer-events: none;
+}
+
+body.module-birth-chart #onepage.parigaaram-pdf-report .parigaaram-pdf-header {
+	display: flex;
+	flex-direction: column;
+	gap: 2mm;
+	margin: 0 0 3mm;
+	padding: 3mm;
+	break-inside: avoid;
+	page-break-inside: avoid;
+}
+
+body.module-birth-chart #onepage.parigaaram-pdf-report .header-top {
+	padding: 1.6mm 2.5mm;
+	font-size: 8pt;
+}
+
+body.module-birth-chart #onepage.parigaaram-pdf-report .parigaaram-pdf-title-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 3mm;
+}
+
+body.module-birth-chart #onepage.parigaaram-pdf-report .parigaaram-pdf-title-row h1 {
+	margin: 0;
+	color: var(--theme-title, #9a5b0f);
+	font-size: 20pt;
+	font-weight: 800;
+	line-height: 1.2;
+}
+
+body.module-birth-chart #onepage.parigaaram-pdf-report .parigaaram-pdf-count {
+	flex: 0 0 auto;
+	padding: 1.4mm 2.2mm;
+	border: 1px solid var(--theme-card-border, rgba(160,115,40,.3));
+	border-radius: 5mm;
+	background: var(--theme-row-alt, rgba(184,121,31,.06));
+	color: var(--theme-gold-strong, #8a5a10);
+	font-size: 7pt;
+	font-weight: 700;
+}
+
+body.module-birth-chart #onepage.parigaaram-pdf-report .parigaaram-pdf-subtitle {
+	margin: 0;
+	color: var(--theme-muted, #6b6f93);
+	font-size: 8pt;
+}
+
+body.module-birth-chart #onepage.parigaaram-pdf-report .parigaaram-pdf-summary {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 2mm;
+}
+
+body.module-birth-chart #onepage.parigaaram-pdf-report .parigaaram-pdf-summary-item {
+	min-width: 0;
+	padding: 1.8mm 2mm;
+	border: 1px solid var(--theme-card-border, rgba(160,115,40,.3));
+	border-radius: 2mm;
+	background: var(--theme-card, rgba(255,255,255,.78));
+}
+
+body.module-birth-chart #onepage.parigaaram-pdf-report .parigaaram-pdf-summary-item span {
+	display: block;
+	margin-bottom: .7mm;
+	color: var(--theme-muted, #6b6f93);
+	font-size: 6.5pt;
+}
+
+body.module-birth-chart #onepage.parigaaram-pdf-report .parigaaram-pdf-summary-item strong {
+	display: block;
+	color: var(--theme-text, #1d1b4b);
+	font-size: 7.5pt;
+	font-weight: 700;
+	overflow-wrap: anywhere;
+}
+
+body.module-birth-chart #onepage.parigaaram-pdf-report .parigaaram-pdf-generated-on {
+	color: var(--theme-muted, #6b6f93);
+	font-size: 6.8pt;
+	text-align: right;
+}
+
+body.module-birth-chart #onepage.parigaaram-pdf-report .parigaaram-pdf-card-list {
+	display: grid;
+	gap: 2.5mm;
+}
+
+body.module-birth-chart #onepage.parigaaram-pdf-report .parigaaram-pdf-card {
+	min-width: 0;
+	margin: 0;
+	padding: 2.4mm;
+	break-inside: avoid;
+	page-break-inside: avoid;
+}
+
+body.module-birth-chart #onepage.parigaaram-pdf-report .parigaaram-pdf-card .section-title {
+	margin-bottom: 1.5mm;
+}
+
+body.module-birth-chart #onepage.parigaaram-pdf-report .parigaaram-pdf-table {
+	width: 100%;
+	table-layout: fixed;
+}
+
+body.module-birth-chart #onepage.parigaaram-pdf-report .parigaaram-pdf-table th {
+	width: 35%;
+	overflow-wrap: anywhere;
+}
+
+body.module-birth-chart #onepage.parigaaram-pdf-report .parigaaram-pdf-table td {
+	width: 65%;
+	overflow-wrap: anywhere;
+}
+
+body.module-birth-chart #onepage.parigaaram-pdf-report .parigaaram-pdf-table img,
+body.module-birth-chart #onepage.parigaaram-pdf-report .parigaaram-pdf-table image {
+	display: block;
+	width: auto !important;
+	max-width: 42mm !important;
+	max-height: 38mm !important;
+	height: auto !important;
+	object-fit: contain;
+}
+
+body.module-birth-chart #onepage.parigaaram-pdf-report .parigaaram-pdf-table a {
+	color: #315f9d;
+	text-decoration: underline;
+	text-underline-offset: 1px;
+}
+
+body.module-birth-chart #onepage.parigaaram-pdf-report .parigaaram-pdf-footer {
+	display: flex;
+	justify-content: space-between;
+	gap: 3mm;
+	margin-top: 3mm;
+}
+
+body.module-birth-chart #onepage.birth-chart-full-report {
+	padding: 7mm 8mm 6mm;
+	font-size: 8.4pt;
+	break-inside: auto;
+	page-break-inside: auto;
+}
+
+body.module-birth-chart #onepage.birth-chart-full-report .full-birth-pdf-header {
+	display: flex;
+	min-height: 8mm;
+	align-items: center;
+	justify-content: space-between;
+	gap: 5mm;
+	margin: 0 0 2.4mm;
+	padding: 0 0 2mm;
+	border: 0;
+	border-bottom: 1px solid var(--theme-card-border, rgba(160,115,40,.3));
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	break-inside: avoid;
+	page-break-inside: avoid;
+}
+
+body.module-birth-chart #onepage.birth-chart-full-report .full-birth-pdf-heading h1 {
+	margin: 0;
+	color: var(--theme-title, #9a5b0f);
+	font-size: 23pt;
+	font-weight: 800;
+	line-height: 1.2;
+}
+
+body.module-birth-chart #onepage.birth-chart-full-report .full-birth-pdf-subtitle {
+	margin: 1mm 0 0;
+	color: var(--theme-muted, #6b6f93);
+	font-size: 6.8pt;
+	letter-spacing: .12em;
+}
+
+body.module-birth-chart #onepage.birth-chart-full-report .full-birth-pdf-brand {
+	flex: 0 0 auto;
+}
+
+body.module-birth-chart #onepage.birth-chart-full-report .full-birth-pdf-summary {
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 1.5mm 1.8mm;
+	margin: 0 0 1mm;
+}
+
+body.module-birth-chart #onepage.birth-chart-full-report .full-birth-pdf-summary-item {
+	min-width: 0;
+	padding: .8mm 1.4mm;
+	border: 0;
+	border-left: 2px solid var(--theme-gold, #b8791f);
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+}
+
+body.module-birth-chart #onepage.birth-chart-full-report .full-birth-pdf-summary-item span {
+	display: block;
+	margin-bottom: .3mm;
+	color: var(--theme-muted, #6b6f93);
+	font-size: 7pt;
+}
+
+body.module-birth-chart #onepage.birth-chart-full-report .full-birth-pdf-summary-item strong {
+	display: block;
+	color: var(--theme-text, #1d1b4b);
+	font-size: 8.8pt;
+	font-weight: 800;
+	overflow-wrap: anywhere;
+	white-space: normal;
+}
+
+body.module-birth-chart #onepage.birth-chart-full-report .full-birth-pdf-generated-on {
+	justify-content: flex-end;
+	min-height: 3mm;
+	margin: 0 0 3mm;
+	color: var(--theme-muted, #6b6f93);
+	font-size: 6.5pt;
+}
+
+body.module-birth-chart #onepage.birth-chart-full-report .birth-chart-full-pdf-section {
+	margin: 0 0 4mm;
+	padding: 0 0 2mm;
+	border: 0;
+	border-bottom: .6pt solid var(--theme-card-border, rgba(160,115,40,.3));
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	break-inside: auto;
+	page-break-inside: auto;
+}
+
+body.module-birth-chart #onepage.birth-chart-full-report .birth-chart-full-pdf-page-start {
+	break-before: page;
+	page-break-before: always;
+}
+
+body.module-birth-chart #onepage.birth-chart-full-report .birth-chart-full-pdf-section-title {
+	margin: 0 0 1.5mm;
+	padding: 0 0 1mm;
+	border-bottom: .6pt solid var(--theme-card-border, rgba(160,115,40,.3));
+	color: var(--theme-gold, #b8791f);
+	font-size: 8.6pt;
+	font-weight: 800;
+	line-height: 1.25;
+	text-align: left;
+}
+
+body.module-birth-chart #onepage.birth-chart-full-report #birthHead {
+	display: none !important;
+}
+
+body.module-birth-chart #onepage.birth-chart-full-report .birth-chart-full-pdf-section-content .divTable.blueTable {
+	max-width: 100%;
+}
+
+body.module-birth-chart #onepage.birth-chart-full-report .birth-chart-full-pdf-section-content {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+body.module-birth-chart #onepage.birth-chart-full-report .birth-chart-full-pdf-section-content.birth-chart-full-pdf-chart-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	align-items: start;
+	gap: 2mm;
+}
+
+body.module-birth-chart #onepage.birth-chart-full-report .birth-chart-full-pdf-section-content.birth-chart-full-pdf-chart-grid .varga-chart-description {
+	grid-column: 1 / -1;
+}
+
+body.module-birth-chart #onepage.birth-chart-full-report .birth-chart-full-pdf-section-content.birth-chart-full-pdf-chart-grid .varga-chart,
+body.module-birth-chart #onepage.birth-chart-full-report .birth-chart-full-pdf-section-content.birth-chart-full-pdf-chart-grid .ashtavarga-chart {
+	display: block !important;
+	width: 100%;
+	max-width: none;
+	min-width: 0;
+	margin: 0;
+	padding: 1mm;
+	break-inside: avoid;
+	page-break-inside: avoid;
+}
+
+body.module-birth-chart #onepage.birth-chart-full-report .birth-chart-full-pdf-section-content.birth-chart-full-pdf-chart-grid .varga-chart .divTable,
+body.module-birth-chart #onepage.birth-chart-full-report .birth-chart-full-pdf-section-content.birth-chart-full-pdf-chart-grid .ashtavarga-chart .divTable {
+	display: table !important;
+	width: 100% !important;
+	max-width: none !important;
+}
+
+body.module-birth-chart #onepage.birth-chart-full-report .parigaaram-overlay-content {
+	max-height: none !important;
+	overflow: visible !important;
+}
+
+body.module-birth-chart #onepage.birth-chart-full-report .full-birth-pdf-footer {
+	margin-top: 3mm;
+	padding-top: 2mm;
+	border-top: 1px solid var(--theme-line, rgba(160,115,40,.26));
+	color: var(--theme-muted, #6b6f93);
+	font-size: 6.5pt;
+	text-align: center;
+}
+
 body.module-birth-chart .birth-report-panel-content > center {
 	display: block;
 	width: 100%;
 	text-align: left !important;
 }
 
+body.module-birth-chart #onepage.birth-chart-full-report .birth-chart-full-pdf-section-content > center {
+	display: block;
+	width: 100%;
+	text-align: left !important;
+}
+
 body.module-birth-chart .birth-report-panel-content .tabContent {
+	display: block !important;
+}
+
+body.module-birth-chart #onepage.birth-chart-full-report .birth-chart-full-pdf-section-content .tabContent {
 	display: block !important;
 }
 
@@ -2476,7 +3710,7 @@ body.module-birth-chart #detailsTab #pdf .divTableDummyCell {
 
 body.module-birth-chart #detailsTab #pdf form .divTableRow {
 	display: grid !important;
-	grid-template-columns: minmax(92px, .75fr) minmax(0, 1.25fr);
+	grid-template-columns: minmax(108px, .9fr) minmax(0, 1.3fr);
 	align-items: center;
 	column-gap: 8px;
 	row-gap: 8px;
@@ -2496,6 +3730,8 @@ body.module-birth-chart #detailsTab #pdf .divBirthInput {
 body.module-birth-chart #detailsTab #pdf .divBirthInputLable {
 	margin: 0;
 	padding: 8px 6px;
+	font-size: clamp(11px, 3vw, 13px);
+	line-height: 1.25;
 	overflow-wrap: break-word;
 }
 
@@ -2506,6 +3742,7 @@ body.module-birth-chart #detailsTab #pdf form .divTableRow > .divBirthInput {
 body.module-birth-chart #detailsTab #pdf input:not([type="hidden"]),
 body.module-birth-chart #detailsTab #pdf select,
 body.module-birth-chart #detailsTab #pdf .search-box {
+	display: block;
 	width: 100% !important;
 	min-width: 0;
 	max-width: 100%;
@@ -2520,7 +3757,7 @@ body.module-birth-chart #detailsTab #pdf .actionBtn {
 body.module-birth-chart #detailsTab #pdf form {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: center;
+	align-items: stretch;
 	justify-content: center;
 	gap: 8px;
 }
@@ -2534,6 +3771,42 @@ body.module-birth-chart #detailsTab #pdf form .actionBtn {
 	width: auto !important;
 	min-width: 72px;
 	margin: 0;
+}
+
+body.module-birth-chart #detailsTab #pdf .birth-transit-submit-cell {
+	display: flex;
+	justify-content: flex-end;
+	text-align: right;
+}
+
+body.module-birth-chart #detailsTab #pdf .birth-transit-submit {
+	flex: 0 0 auto !important;
+	width: auto !important;
+	min-width: 92px !important;
+	padding: 8px 14px !important;
+}
+
+body.module-birth-chart #detailsTab #pdf .birth-edit-fields .divTableRow:last-child > .divBirthInput {
+	display: flex;
+	justify-content: flex-end;
+}
+
+body.module-birth-chart #detailsTab #pdf .birth-edit-fields .actionBtn {
+	flex: 0 0 auto !important;
+	width: auto !important;
+	min-width: 92px !important;
+}
+
+@media (max-width: 360px) {
+	body.module-birth-chart #detailsTab #pdf form .divTableRow {
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: 4px;
+	}
+
+	body.module-birth-chart #detailsTab #pdf form .birth-edit-save-row > .divBirthInputLable,
+	body.module-birth-chart #detailsTab #pdf form .birth-transit-submit-row > .divBirthInputLable {
+		display: none;
+	}
 }
 
 body.module-birth-chart .birth-chart-stack,
@@ -2604,12 +3877,12 @@ body.module-birth-chart .dasa-period-table .divTableRow.is-current-period > :fir
 	}
 }
 
-body.module-birth-history .column-body {
+body.module-history .column-body {
 	width: min(calc(100% - 32px), 1040px) !important;
 	margin: 24px auto calc(110px + env(safe-area-inset-bottom)) !important;
 }
 
-body.module-birth-history .birth-history-page {
+body.module-history .birth-history-page {
 	padding: clamp(18px, 3vw, 30px);
 	border: 1px solid var(--module-border);
 	border-radius: 22px;
@@ -2618,7 +3891,7 @@ body.module-birth-history .birth-history-page {
 	box-sizing: border-box;
 }
 
-body.module-birth-history .birth-history-heading {
+body.module-history .birth-history-heading {
 	display: flex;
 	align-items: flex-start;
 	justify-content: space-between;
@@ -2627,11 +3900,11 @@ body.module-birth-history .birth-history-heading {
 	border-bottom: 1px solid var(--theme-border-subtle, var(--module-border));
 }
 
-body.module-birth-history .birth-history-heading-copy {
+body.module-history .birth-history-heading-copy {
 	min-width: 0;
 }
 
-body.module-birth-history .birth-history-heading h1 {
+body.module-history .birth-history-heading h1 {
 	margin: 0 0 8px !important;
 	color: var(--theme-text-heading, var(--module-text)) !important;
 	font-size: clamp(24px, 3vw, 32px) !important;
@@ -2640,7 +3913,7 @@ body.module-birth-history .birth-history-heading h1 {
 	text-align: left;
 }
 
-body.module-birth-history .birth-history-heading p {
+body.module-history .birth-history-heading p {
 	max-width: 58ch;
 	margin: 0 !important;
 	color: var(--module-muted) !important;
@@ -2648,15 +3921,15 @@ body.module-birth-history .birth-history-heading p {
 	line-height: 1.6;
 }
 
-body.module-birth-history .birth-history-heading-actions,
-body.module-birth-history .birth-chart-actions {
+body.module-history .birth-history-heading-actions,
+body.module-history .birth-chart-actions {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 8px;
 }
 
-body.module-birth-history .birth-history-button {
+body.module-history .birth-history-button {
 	display: inline-flex;
 	min-height: 42px;
 	align-items: center;
@@ -2675,48 +3948,48 @@ body.module-birth-history .birth-history-button {
 	box-sizing: border-box;
 }
 
-body.module-birth-history .birth-history-button-primary {
+body.module-history .birth-history-button-primary {
 	background: var(--module-button) !important;
 	color: var(--module-button-text) !important;
 }
 
-body.module-birth-history .birth-history-button-secondary {
+body.module-history .birth-history-button-secondary {
 	background: var(--module-field) !important;
 	color: var(--module-text) !important;
 }
 
-body.module-birth-history .column-body .birth-history-button-secondary {
+body.module-history .column-body .birth-history-button-secondary {
 	background: var(--module-field) !important;
 	color: var(--module-text) !important;
 	box-shadow: none !important;
 }
 
-body.module-birth-history .birth-history-button-delete {
+body.module-history .birth-history-button-delete {
 	width: 42px;
 	padding: 9px !important;
 	background: var(--module-field) !important;
 	color: #e88989 !important;
 }
 
-body.module-birth-history .column-body .birth-history-button-delete {
+body.module-history .column-body .birth-history-button-delete {
 	background: var(--module-field) !important;
 	color: #e88989 !important;
 	box-shadow: none !important;
 }
 
-body.module-birth-history .birth-history-button:hover,
-body.module-birth-history .birth-history-page-button:hover {
+body.module-history .birth-history-button:hover,
+body.module-history .birth-history-page-button:hover {
 	transform: translateY(-1px);
 }
 
-body.module-birth-history .birth-history-button:focus-visible,
-body.module-birth-history .birth-history-page-button:focus-visible,
-body.module-birth-history .birth-history-search input:focus-visible {
+body.module-history .birth-history-button:focus-visible,
+body.module-history .birth-history-page-button:focus-visible,
+body.module-history .birth-history-search input:focus-visible {
 	outline: 3px solid var(--theme-focus-ring, rgba(96,75,29,.28));
 	outline-offset: 2px;
 }
 
-body.module-birth-history .birth-history-toolbar {
+body.module-history .birth-history-toolbar {
 	display: flex;
 	align-items: flex-end;
 	justify-content: space-between;
@@ -2725,7 +3998,7 @@ body.module-birth-history .birth-history-toolbar {
 	text-align: left;
 }
 
-body.module-birth-history .birth-history-search {
+body.module-history .birth-history-search {
 	display: grid;
 	width: min(100%, 440px);
 	gap: 7px;
@@ -2735,7 +4008,7 @@ body.module-birth-history .birth-history-search {
 	text-align: left;
 }
 
-body.module-birth-history .birth-history-search input {
+body.module-history .birth-history-search input {
 	width: 100%;
 	min-height: 44px;
 	padding: 10px 13px !important;
@@ -2748,29 +4021,29 @@ body.module-birth-history .birth-history-search input {
 	box-sizing: border-box;
 }
 
-body.module-birth-history .birth-history-search input::placeholder {
+body.module-history .birth-history-search input::placeholder {
 	color: var(--module-muted);
 	opacity: .82;
 }
 
-body.module-birth-history .birth-history-count {
+body.module-history .birth-history-count {
 	margin: 0 0 8px !important;
 	color: var(--module-muted) !important;
 	font-size: 13px;
 	white-space: nowrap;
 }
 
-body.module-birth-history .birth-history-count strong {
+body.module-history .birth-history-count strong {
 	color: var(--module-text);
 	font-size: 18px;
 }
 
-body.module-birth-history .birth-chart-list {
+body.module-history .birth-chart-list {
 	display: grid;
 	gap: 10px;
 }
 
-body.module-birth-history .birth-chart-card {
+body.module-history .birth-chart-card {
 	display: grid;
 	grid-template-columns: minmax(170px, .9fr) minmax(0, 1.4fr) auto;
 	align-items: center;
@@ -2782,18 +4055,18 @@ body.module-birth-history .birth-chart-card {
 	box-sizing: border-box;
 }
 
-body.module-birth-history .birth-chart-card[hidden] {
+body.module-history .birth-chart-card[hidden] {
 	display: none !important;
 }
 
-body.module-birth-history .birth-chart-identity {
+body.module-history .birth-chart-identity {
 	display: flex;
 	min-width: 0;
 	align-items: center;
 	gap: 10px;
 }
 
-body.module-birth-history .birth-chart-identity h2 {
+body.module-history .birth-chart-identity h2 {
 	margin: 0 !important;
 	overflow-wrap: anywhere;
 	color: var(--theme-text-heading, var(--module-text)) !important;
@@ -2803,14 +4076,14 @@ body.module-birth-history .birth-chart-identity h2 {
 	text-align: left;
 }
 
-body.module-birth-history .birth-chart-identity p {
+body.module-history .birth-chart-identity p {
 	margin: 4px 0 0 !important;
 	color: var(--module-muted) !important;
 	font-size: 11px;
 	line-height: 1.4;
 }
 
-body.module-birth-history .birth-chart-sex {
+body.module-history .birth-chart-sex {
 	flex: 0 0 auto;
 	padding: 5px 9px;
 	border: 1px solid var(--theme-border-subtle, var(--module-border));
@@ -2821,7 +4094,7 @@ body.module-birth-history .birth-chart-sex {
 	line-height: 1.2;
 }
 
-body.module-birth-history .birth-chart-details {
+body.module-history .birth-chart-details {
 	display: grid;
 	grid-template-columns: 1.2fr 1fr .8fr;
 	gap: 10px;
@@ -2829,18 +4102,18 @@ body.module-birth-history .birth-chart-details {
 	text-align: left;
 }
 
-body.module-birth-history .birth-chart-details div {
+body.module-history .birth-chart-details div {
 	min-width: 0;
 }
 
-body.module-birth-history .birth-chart-details dt {
+body.module-history .birth-chart-details dt {
 	margin-bottom: 4px;
 	color: var(--module-muted);
 	font-size: 11px;
 	line-height: 1.3;
 }
 
-body.module-birth-history .birth-chart-details dd {
+body.module-history .birth-chart-details dd {
 	margin: 0;
 	overflow-wrap: anywhere;
 	color: var(--module-text);
@@ -2849,11 +4122,23 @@ body.module-birth-history .birth-chart-details dd {
 	line-height: 1.4;
 }
 
-body.module-birth-history .birth-chart-actions {
+body.module-history .jama-chart-details {
+	grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, .9fr));
+}
+
+body.module-history .matching-chart-details {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+body.module-history .matching-chart-details dd {
+	line-height: 1.55;
+}
+
+body.module-history .birth-chart-actions {
 	justify-content: flex-end;
 }
 
-body.module-birth-history .birth-history-pagination {
+body.module-history .birth-history-pagination {
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -2863,13 +4148,16 @@ body.module-birth-history .birth-history-pagination {
 	font-size: 13px;
 }
 
-body.module-birth-history .birth-history-pagination[hidden] {
+body.module-history .birth-history-pagination[hidden] {
 	display: none !important;
 }
 
-body.module-birth-history .birth-history-page-button {
+body.module-history .birth-history-page-button {
+	display: inline-flex;
 	min-height: 40px;
 	padding: 8px 13px !important;
+	align-items: center;
+	justify-content: center;
 	border: 1px solid var(--theme-border-subtle, var(--module-border)) !important;
 	border-radius: 11px !important;
 	background: var(--module-field) !important;
@@ -2877,27 +4165,28 @@ body.module-birth-history .birth-history-page-button {
 	font: inherit;
 	font-weight: 700;
 	cursor: pointer;
+	text-decoration: none;
 }
 
-body.module-birth-history .birth-history-page-button:disabled {
+body.module-history .birth-history-page-button:disabled {
 	cursor: not-allowed;
 	opacity: .5;
 }
 
-body.module-birth-history .birth-history-empty,
-body.module-birth-history .birth-history-no-results {
+body.module-history .birth-history-empty,
+body.module-history .birth-history-no-results {
 	padding: 38px 20px;
 	color: var(--module-muted);
 	text-align: center;
 }
 
-body.module-birth-history .birth-history-empty {
+body.module-history .birth-history-empty {
 	display: grid;
 	justify-items: center;
 	gap: 10px;
 }
 
-body.module-birth-history .birth-history-empty-icon {
+body.module-history .birth-history-empty-icon {
 	display: grid;
 	width: 48px;
 	height: 48px;
@@ -2909,89 +4198,629 @@ body.module-birth-history .birth-history-empty-icon {
 	font-size: 20px;
 }
 
-body.module-birth-history .birth-history-empty h2 {
+body.module-history .birth-history-empty h2 {
 	margin: 4px 0 0 !important;
 	color: var(--module-text) !important;
 	font-size: 19px !important;
 }
 
-body.module-birth-history .birth-history-empty p,
-body.module-birth-history .birth-history-no-results {
+body.module-history .birth-history-empty p,
+body.module-history .birth-history-no-results {
 	margin: 0 !important;
 	font-size: 14px;
 	line-height: 1.5;
 }
 
 @media (max-width: 760px) {
-	body.module-birth-history .birth-history-heading {
+	body.module-history .birth-history-heading {
 		flex-direction: column;
 		gap: 16px;
 	}
 
-	body.module-birth-history .birth-chart-card {
+	body.module-history .birth-chart-card {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 14px;
 		padding: 14px;
 	}
 
-	body.module-birth-history .birth-chart-details {
+	body.module-history .birth-chart-details {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 
-	body.module-birth-history .birth-chart-details div:first-child {
+	body.module-history .birth-chart-details div:first-child {
 		grid-column: 1 / -1;
 	}
 
-	body.module-birth-history .birth-chart-actions {
+	body.module-history .matching-chart-details div:first-child {
+		grid-column: auto;
+	}
+
+	body.module-history .birth-chart-actions {
 		justify-content: flex-start;
 	}
 }
 
 @media (max-width: 520px) {
-	body.module-birth-history .column-body {
+	body.module-history .column-body {
 		width: calc(100% - 20px) !important;
 		margin-top: 12px !important;
 	}
 
-	body.module-birth-history .birth-history-page {
+	body.module-history .birth-history-page {
 		padding: 16px 13px;
 		border-radius: 18px;
 	}
 
-	body.module-birth-history .birth-history-heading-actions {
+	body.module-history .birth-history-heading-actions {
 		width: 100%;
 	}
 
-	body.module-birth-history .birth-history-heading-actions .birth-history-button {
+	body.module-history .birth-history-heading-actions .birth-history-button {
 		flex: 1 1 auto;
 	}
 
-	body.module-birth-history .birth-history-toolbar {
+	body.module-history .birth-history-toolbar {
 		align-items: flex-start;
 		flex-direction: column;
 		gap: 8px;
 	}
 
-	body.module-birth-history .birth-history-search {
+	body.module-history .birth-history-search {
 		width: 100%;
 	}
 
-	body.module-birth-history .birth-history-count {
+	body.module-history .birth-history-count {
 		margin-bottom: 0 !important;
 	}
 
-	body.module-birth-history .birth-chart-actions {
+	body.module-history .birth-chart-actions {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto;
 	}
 
-	body.module-birth-history .birth-chart-actions [data-open-birth-chart] {
+	body.module-history .birth-chart-actions [data-open-birth-chart],
+	body.module-history .birth-chart-actions [data-open-jama-chart],
+	body.module-history .birth-chart-actions [data-open-matching-chart] {
 		grid-column: 1 / -1;
 		width: 100%;
 	}
 
-	body.module-birth-history .birth-chart-actions [data-delete-birth-chart] {
+	body.module-history .matching-chart-details div:first-child {
+		grid-column: auto;
+	}
+
+	body.module-history .birth-chart-actions [data-delete-birth-chart],
+	body.module-history .birth-chart-actions [data-delete-jama-chart],
+	body.module-history .birth-chart-actions [data-delete-matching-chart] {
 		grid-column: 2;
 		justify-self: end;
+	}
+}
+
+body.module-matching-chart .column-body {
+	color-scheme: light;
+	--girl-chart-background: #ffe6f2;
+	--boy-chart-background: #ccffff;
+	--chart-border-color: rgba(125,86,24,.34);
+	--chart-text-color: #30223b;
+	--module-panel: #fffaf0;
+	--module-field: #fffdf7;
+	--module-text: #30223b;
+	--module-muted: #655b6c;
+	--module-border: rgba(91,43,224,.18);
+	--module-button: var(--menu-background, #146b55);
+	--module-button-text: var(--button-text-color, #fff);
+	--theme-surface-panel: #fffaf0;
+	--theme-surface-panel-solid: #fffdf7;
+	--theme-surface-field: #fffdf7;
+	--theme-surface-table: #fff8e8;
+	--theme-surface-table-light: #f6edd9;
+	--theme-surface-cell: #fffdf7;
+	--details-background: #f6edd9;
+	--dasaHead-color: var(--girl-chart-background);
+	--bukthiHead-color: var(--girl-chart-background);
+	--currentBukthi-color: #fff0c2;
+	--anthraHead-color: #f6edd9;
+	--theme-text: #30223b;
+	--theme-text-field: #30223b;
+	--theme-text-heading: #38244f;
+	--theme-button-background: var(--menu-background, #146b55);
+	--theme-button-text: var(--button-text-color, #fff);
+	--theme-button-gradient: var(--menu-background, #146b55);
+	--theme-button-gradient-hover: var(--menu-background, #146b55);
+	--theme-border: rgba(91,43,224,.18);
+	--theme-border-input: rgba(91,43,224,.26);
+	width: min(calc(100% - 32px), 1040px) !important;
+	margin: 14px auto 24px !important;
+	padding: clamp(14px, 2vw, 24px) !important;
+	border: 1px solid rgba(125,86,24,.24) !important;
+	border-radius: 20px;
+	background: #fffaf0 !important;
+	box-shadow: 0 16px 38px rgba(48,34,59,.14);
+	color: #30223b !important;
+}
+
+body.module-matching-chart .column-body p {
+	color: #660000 !important;
+}
+
+body.module-matching-chart .column-body #chart p {
+	color: #660000 !important;
+}
+
+body.module-matching-chart .column-body input:not([type="hidden"]):not([type="button"]):not([type="submit"]),
+body.module-matching-chart .column-body select,
+body.module-matching-chart .column-body textarea {
+	color: #30223b !important;
+	-webkit-text-fill-color: #30223b !important;
+}
+
+body.module-matching-chart .column-body input::placeholder,
+body.module-matching-chart .column-body textarea::placeholder {
+	color: #655b6c !important;
+	-webkit-text-fill-color: #655b6c !important;
+	opacity: 1;
+}
+
+body.module-matching-chart .column-body .divTable.blueTable:not(#chart) {
+	border-radius: 16px;
+	background: #fffdf7 !important;
+	color: #30223b !important;
+}
+
+body.module-matching-chart .column-body #chart {
+	border-color: rgba(125,86,24,.34) !important;
+	border-radius: 16px;
+	background: #fffdf7 !important;
+	box-shadow: 0 8px 22px rgba(48,34,59,.08);
+}
+
+body.module-matching-chart .column-body #chart .divTableCell {
+	background-color: var(--girl-chart-background) !important;
+	color: #660000 !important;
+}
+
+body.module-matching-chart .column-body #chart .divTableOuterCell,
+body.module-matching-chart .column-body #chart .divTableOuterCellLeftTop,
+body.module-matching-chart .column-body #chart .divTableOuterCellRightTop,
+body.module-matching-chart .column-body #chart .divTableOuterCellLeftBottom,
+body.module-matching-chart .column-body #chart .divTableOuterCellRightBottom {
+	background-color: var(--boy-chart-background) !important;
+	color: #660000 !important;
+}
+
+body.module-matching-chart .column-body .divPanchangHeading,
+body.module-matching-chart .column-body .divPanchangHeadingSmall,
+body.module-matching-chart .column-body .divPanchangHeadingRed,
+body.module-matching-chart .column-body .divAnthraHeading {
+	border-color: rgba(125,86,24,.34) !important;
+	background: var(--details-background) !important;
+	color: #30223b !important;
+}
+
+body.module-matching-chart .column-body .divPanchang,
+body.module-matching-chart .column-body .divAnthra,
+body.module-matching-chart .column-body .divCurrAnthra,
+body.module-matching-chart .column-body .divStarMatch {
+	border-color: rgba(125,86,24,.24) !important;
+	background: #fffdf7 !important;
+	color: #30223b !important;
+}
+
+body.module-matching-chart .column-body .divCurrAnthra {
+	background: #fff0c2 !important;
+}
+
+body.module-matching-chart .column-body .divDasaHeading,
+body.module-matching-chart .column-body .divDasa,
+body.module-matching-chart .column-body .divBukthiHeading {
+	background: var(--girl-chart-background) !important;
+	color: #30223b !important;
+}
+
+body.module-matching-chart .column-body .divDasaHeading_boy,
+body.module-matching-chart .column-body .divDasa_boy,
+body.module-matching-chart .column-body .divBukthiHeading_boy {
+	background: var(--boy-chart-background) !important;
+	color: #30223b !important;
+}
+
+body.module-matching-chart .column-body .divBukthi,
+body.module-matching-chart .column-body .divBukthi_boy {
+	background: #fffdf7 !important;
+	color: #30223b !important;
+}
+
+body.module-matching-chart .column-body #matchingChart input#nDate,
+body.module-matching-chart .column-body #matchingChart input#nTime,
+body.module-matching-chart .column-body form[name="chartInput"] input#in_date_girl,
+body.module-matching-chart .column-body form[name="chartInput"] input#in_time_girl {
+	background: var(--girl-chart-background) !important;
+}
+
+body.module-matching-chart .column-body #matchingChart input#in_date_boy,
+body.module-matching-chart .column-body #matchingChart input#in_time_boy,
+body.module-matching-chart .column-body form[name="chartInput"] input#in_date_boy,
+body.module-matching-chart .column-body form[name="chartInput"] input#in_time_boy {
+	background: var(--boy-chart-background) !important;
+}
+
+body.module-matching-chart .column-body #matchingChart {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px 12px;
+	width: 100%;
+	max-width: 720px;
+	padding: 14px;
+	border: 1px solid rgba(125,86,24,.2);
+	border-radius: 16px;
+	background: #fffdf7;
+	box-sizing: border-box;
+}
+
+body.module-matching-chart .column-body #matchingInputPanel {
+	display: block;
+	width: 100% !important;
+	max-width: 860px;
+	height: auto !important;
+	margin: 0 auto 16px;
+	background: transparent !important;
+}
+
+body.module-matching-chart .column-body #matchingInputPanel > .divTableRow {
+	display: block;
+	background: transparent !important;
+}
+
+body.module-matching-chart .column-body #matchingInputPanel .divTableDummyCell {
+	display: block;
+	width: 100% !important;
+	padding: 0 !important;
+	border: 0 !important;
+	background: transparent !important;
+}
+
+body.module-matching-chart .column-body #matchingChart > div:nth-of-type(3),
+body.module-matching-chart .column-body #matchingChart > br {
+	display: none;
+}
+
+body.module-matching-chart .column-body #matchingChart > div:nth-of-type(1),
+body.module-matching-chart .column-body #matchingChart > div:nth-of-type(2),
+body.module-matching-chart .column-body #matchingChart > div:nth-of-type(4),
+body.module-matching-chart .column-body #matchingChart > div:nth-of-type(5) {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 6px;
+	min-width: 0;
+	padding: 10px 12px;
+	border: 1px solid rgba(125,86,24,.18);
+	border-radius: 12px;
+	background: #fff;
+	color: #30223b;
+	font-size: 13px;
+	font-weight: 650;
+	line-height: 1.45;
+	box-sizing: border-box;
+}
+
+body.module-matching-chart .column-body #matchingChart > div:nth-of-type(1),
+body.module-matching-chart .column-body #matchingChart > div:nth-of-type(2) {
+	border-left: 3px solid #e8a9c7;
+}
+
+body.module-matching-chart .column-body #matchingChart > div:nth-of-type(4),
+body.module-matching-chart .column-body #matchingChart > div:nth-of-type(5) {
+	border-left: 3px solid #87caca;
+}
+
+body.module-matching-chart .column-body #matchingChart > div:nth-of-type(1) {
+	grid-column: 1;
+	grid-row: 1;
+}
+
+body.module-matching-chart .column-body #matchingChart > div:nth-of-type(2) {
+	grid-column: 1;
+	grid-row: 2;
+}
+
+body.module-matching-chart .column-body #matchingChart > div:nth-of-type(4) {
+	grid-column: 2;
+	grid-row: 1;
+}
+
+body.module-matching-chart .column-body #matchingChart > div:nth-of-type(5) {
+	grid-column: 2;
+	grid-row: 2;
+}
+
+body.module-matching-chart .column-body #matchingChart h4 {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0;
+	color: inherit !important;
+	font: inherit;
+	text-align: left !important;
+}
+
+body.module-matching-chart .column-body #matchingChart input[type="date"],
+body.module-matching-chart .column-body #matchingChart input[type="time"] {
+	display: block;
+	width: 100% !important;
+	min-width: 0;
+	min-height: 44px;
+	padding: 8px 10px !important;
+	border: 1px solid rgba(125,86,24,.24) !important;
+	border-radius: 10px !important;
+	font-size: 14px !important;
+	font-weight: 600;
+	box-sizing: border-box;
+}
+
+body.module-matching-chart .column-body #matchingChart #btnSubmit {
+	grid-column: 1;
+	grid-row: 3;
+}
+
+body.module-matching-chart .column-body #matchingChart #save {
+	grid-column: 2;
+	grid-row: 3;
+}
+
+body.module-matching-chart .column-body #matchingChart input[type="button"]:not(#save) {
+	grid-column: 1 / -1;
+	grid-row: 4;
+}
+
+body.module-matching-chart .column-body #matchingChart .actionBtnDefault {
+	width: 100%;
+	min-width: 0;
+	min-height: 44px;
+	margin: 0;
+	border-radius: 11px !important;
+	font-size: 14px !important;
+}
+
+body.module-matching-chart .column-body #buttons_inner,
+body.module-matching-chart .column-body #buttons_outer {
+	width: min(100%, 520px) !important;
+	height: auto !important;
+	margin: 12px auto !important;
+	border: 1px solid rgba(125,86,24,.2);
+	border-radius: 14px;
+	background: #fffdf7 !important;
+}
+
+body.module-matching-chart .column-body #buttons_inner .divTableRow,
+body.module-matching-chart .column-body #buttons_outer .divTableRow {
+	display: flex;
+	gap: 10px;
+	padding: 8px;
+	background: transparent !important;
+}
+
+body.module-matching-chart .column-body #buttons_inner .divMenu,
+body.module-matching-chart .column-body #buttons_outer .divMenu {
+	display: flex;
+	flex: 1 1 0;
+	min-width: 0;
+	width: auto !important;
+}
+
+body.module-matching-chart .column-body #buttons_inner button,
+body.module-matching-chart .column-body #buttons_outer button {
+	width: 100%;
+	min-height: 44px;
+	border-radius: 11px !important;
+	font-size: 14px;
+}
+
+body.module-matching-chart .column-body #chart {
+	margin-bottom: 16px;
+}
+
+body.module-matching-chart .column-body #matchingDetails,
+body.module-matching-chart .column-body #matchingResults {
+	display: block;
+	width: 100% !important;
+	max-width: 100%;
+	height: auto !important;
+	margin: 10px auto 16px;
+	padding: 8px;
+	border: 1px solid rgba(125,86,24,.2) !important;
+	border-radius: 15px;
+	background: #fffdf7 !important;
+	box-shadow: 0 5px 16px rgba(48,34,59,.06);
+	box-sizing: border-box;
+}
+
+body.module-matching-chart .column-body #matchingDetails .divTableRow {
+	display: grid;
+	grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+
+body.module-matching-chart .column-body #matchingDetails .divPanchangHeading,
+body.module-matching-chart .column-body #matchingDetails .divGirlPanchangHeading,
+body.module-matching-chart .column-body #matchingDetails .divBoyPanchangHeading,
+body.module-matching-chart .column-body #matchingDetails .divGirlPanchang,
+body.module-matching-chart .column-body #matchingDetails .divBoyPanchang {
+	display: block;
+	width: auto !important;
+	min-width: 0;
+	height: auto;
+	padding: 9px 10px;
+	border: 0 !important;
+	border-bottom: 1px solid rgba(125,86,24,.12) !important;
+	text-align: left;
+	line-height: 1.45;
+	overflow-wrap: anywhere;
+	box-sizing: border-box;
+}
+
+body.module-matching-chart .column-body #matchingDetails .divPanchangHeading,
+body.module-matching-chart .column-body #matchingDetails .divGirlPanchangHeading,
+body.module-matching-chart .column-body #matchingDetails .divBoyPanchangHeading {
+	font-weight: 750;
+	text-align: center;
+}
+
+body.module-matching-chart .column-body #matchingDetails .divTableRow:not(:first-child) .divPanchangHeading {
+	text-align: left;
+}
+
+body.module-matching-chart .column-body #matchingDetails .divPanchangHeading {
+	background: #f6edd9 !important;
+}
+
+body.module-matching-chart .column-body #matchingDetails .divGirlPanchangHeading,
+body.module-matching-chart .column-body #matchingDetails .divGirlPanchang {
+	background: #fff5fa !important;
+}
+
+body.module-matching-chart .column-body #matchingDetails .divBoyPanchangHeading,
+body.module-matching-chart .column-body #matchingDetails .divBoyPanchang {
+	background: #effbfb !important;
+}
+
+body.module-matching-chart .column-body #matchingResults .divTableRow {
+	display: grid;
+	grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+	margin: 5px 0;
+	overflow: hidden;
+	border: 1px solid rgba(125,86,24,.14);
+	border-radius: 10px;
+	background: #fff;
+}
+
+body.module-matching-chart .column-body #matchingResults .divPanchangHeading,
+body.module-matching-chart .column-body #matchingResults .divPanchang,
+body.module-matching-chart .column-body #matchingResults .divMatchingResultGreen,
+body.module-matching-chart .column-body #matchingResults .divMatchingResultOrange,
+body.module-matching-chart .column-body #matchingResults .divMatchingResultRed {
+	display: block;
+	width: auto !important;
+	min-width: 0;
+	height: auto;
+	padding: 10px 12px;
+	border: 0 !important;
+	text-align: left;
+	font-size: 12px;
+	line-height: 1.45;
+	overflow-wrap: anywhere;
+	box-sizing: border-box;
+}
+
+body.module-matching-chart .column-body #matchingResults .divPanchangHeading {
+	background: #f6edd9 !important;
+	font-weight: 700;
+}
+
+body.module-matching-chart .column-body #matchingResults .divPanchang {
+	background: #fff !important;
+}
+
+body.module-matching-chart .column-body #matchingResults .divMatchingResultGreen,
+body.module-matching-chart .column-body #matchingResults .divMatchingResultOrange,
+body.module-matching-chart .column-body #matchingResults .divMatchingResultRed {
+	font-weight: 750;
+	text-align: center;
+}
+
+body.module-matching-chart .column-body #starlordHeadMutable,
+body.module-matching-chart .column-body #starlordBodyMutable,
+body.module-matching-chart .column-body #thithiYogamKaranamHeadMutable,
+body.module-matching-chart .column-body #thithiYogamKaranamBodyMutable,
+body.module-matching-chart .column-body #abhijitHeadMutable,
+body.module-matching-chart .column-body #abhijitBodyMutable,
+body.module-matching-chart .column-body #kpHeadMutable,
+body.module-matching-chart .column-body #kpBodyMutable,
+body.module-matching-chart .column-body #DasaMatable,
+body.module-matching-chart .column-body #BukthiMatable {
+	width: 100% !important;
+	max-width: 100%;
+	height: auto !important;
+	margin: 8px auto 12px !important;
+	border: 1px solid rgba(125,86,24,.18) !important;
+	border-radius: 12px;
+	background: #fffdf7 !important;
+	box-shadow: 0 4px 12px rgba(48,34,59,.05);
+}
+
+body.module-matching-chart .column-body #starlordBodyMutable .divTableRow:nth-child(odd),
+body.module-matching-chart .column-body #thithiYogamKaranamBodyMutable .divTableRow:nth-child(odd),
+body.module-matching-chart .column-body #abhijitBodyMutable .divTableRow:nth-child(odd),
+body.module-matching-chart .column-body #kpBodyMutable .divTableRow:nth-child(odd) {
+	background: #f8f6f1;
+}
+
+body.module-matching-chart .column-body #starlordHeadMutable .divTableCell,
+body.module-matching-chart .column-body #thithiYogamKaranamHeadMutable .divTableCell,
+body.module-matching-chart .column-body #abhijitHeadMutable .divTableCell,
+body.module-matching-chart .column-body #kpHeadMutable .divTableCell {
+	background: #f6edd9 !important;
+	color: #38244f !important;
+}
+
+body.module-matching-chart .column-body #starlordBodyMutable .divTableCell,
+body.module-matching-chart .column-body #thithiYogamKaranamBodyMutable .divTableCell,
+body.module-matching-chart .column-body #abhijitBodyMutable .divTableCell,
+body.module-matching-chart .column-body #kpBodyMutable .divTableCell {
+	padding: 7px 6px;
+	border-color: rgba(125,86,24,.12) !important;
+	background: transparent !important;
+	color: #30223b !important;
+	font-size: 12px;
+	line-height: 1.4;
+}
+
+@media (max-width: 680px) {
+	body.module-matching-chart .column-body {
+		width: calc(100% - 20px) !important;
+		margin-top: 10px !important;
+		padding: 10px !important;
+		border-radius: 16px;
+	}
+
+	body.module-matching-chart .column-body #matchingChart {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 8px;
+		padding: 10px;
+	}
+
+	body.module-matching-chart .column-body #matchingChart > div:nth-of-type(1),
+	body.module-matching-chart .column-body #matchingChart > div:nth-of-type(2),
+	body.module-matching-chart .column-body #matchingChart > div:nth-of-type(4),
+	body.module-matching-chart .column-body #matchingChart > div:nth-of-type(5) {
+		grid-column: 1;
+		grid-row: auto;
+	}
+
+	body.module-matching-chart .column-body #matchingChart #btnSubmit,
+	body.module-matching-chart .column-body #matchingChart #save,
+	body.module-matching-chart .column-body #matchingChart input[type="button"]:not(#save) {
+		grid-column: 1;
+		grid-row: auto;
+	}
+
+	body.module-matching-chart .column-body #matchingDetails .divTableRow {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+
+	body.module-matching-chart .column-body #matchingDetails .divTableRow:first-child {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+
+	body.module-matching-chart .column-body #matchingDetails .divTableRow:first-child .divPanchangHeading {
+		display: none;
+	}
+
+	body.module-matching-chart .column-body #matchingDetails .divPanchangHeading {
+		grid-column: 1 / -1;
+	}
+
+	body.module-matching-chart .column-body #matchingResults .divTableRow {
+		grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
 	}
 }

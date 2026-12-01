@@ -247,6 +247,13 @@ if((isset($_SERVER['HTTP_REFERER']) && strstr($_SERVER['HTTP_REFERER'],'Birth_in
 	<script type="text/javascript">
 	var timezone = '<?php echo $TZ; ?>';
 	var currentLanguage = '<?php echo $language; ?>';
+	var fullBirthChartPdfCopy = {
+		preparing: <?php echo json_encode(__('pdf_full_report_preparing')); ?>,
+		error: <?php echo json_encode(__('pdf_full_report_error')); ?>,
+		missingBirthData: <?php echo json_encode(__('pdf_full_report_missing_birth_data')); ?>,
+		title: <?php echo json_encode(__('pdf_full_report_title')); ?>,
+		subtitle: <?php echo json_encode(__('pdf_full_report_subtitle')); ?>
+	};
 	// Provide translation mapping (Tamil -> English) to client-side
 	var translationMapping = <?php echo get_translation_mapping_json(); ?>;
 	var pdfLibraryLoadPromise = null;
@@ -385,7 +392,7 @@ document.addEventListener('DOMContentLoaded', function() {
 				/* Get input value on change */
 				//var inputVal = $(this).val();
 				var inputVal = $(this).val().trim();
-				document.getElementById('place').value=inputVal;
+				document.getElementById('chartPlace').value=inputVal;
 				var resultDropdown = $(this).siblings(".result");
 				if(inputVal.length>2){
 					$.get("backend-search.php", {term: inputVal}).done(function(data){
@@ -453,10 +460,10 @@ document.addEventListener('DOMContentLoaded', function() {
 				updateNow();
 		  }
 		  
-		  p = document.getElementById("place").value;
+		  p = document.getElementById("chartPlace").value;
 		  if (p == "") {
 			document.getElementById("error").innerHTML = "Place must be filled out";
-			document.getElementById('place').style.borderColor = "red";
+			document.getElementById('chartPlace').style.borderColor = "red";
 			return false;
 		  }
 		  
@@ -479,6 +486,241 @@ document.addEventListener('DOMContentLoaded', function() {
 			
 			return false;
 		}
+
+		function parseTransitDate(value) {
+			var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || '');
+			if (!match) return null;
+			var date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+			return date.toISOString().slice(0, 10) === value ? date : null;
+		}
+
+		function formatTransitDate(date) {
+			return date.getUTCDate().toString().padStart(2, '0') + '-'
+				+ (date.getUTCMonth() + 1).toString().padStart(2, '0') + '-'
+				+ date.getUTCFullYear();
+		}
+
+		function formatTransitTime(value) {
+			var match = /^(\d{2}):(\d{2})/.exec(value || '');
+			if (!match) return '';
+			var hour = Number(match[1]);
+			return ((hour % 12) || 12).toString().padStart(2, '0') + ':' + match[2]
+				+ (hour >= 12 ? ' PM' : ' AM');
+		}
+
+		function updateTransitDateSummary() {
+			var dateField = document.getElementById('nTrDate');
+			var timeField = document.getElementById('nTrTime');
+			var summary = document.getElementById('transitDateSummary');
+			var slider = document.getElementById('transitDateRange');
+			var date = dateField && parseTransitDate(dateField.value);
+			if (!date || !summary) return;
+			var time = timeField ? formatTransitTime(timeField.value) : '';
+			summary.textContent = formatTransitDate(date) + (time ? ' ' + time : '');
+			if (slider) slider.setAttribute('aria-valuetext', summary.textContent);
+		}
+
+		function transitDateOffset(date, anchor) {
+			return Math.round((date.getTime() - anchor.getTime()) / 86400000);
+		}
+
+		function transitDateWithYearOffset(date, years) {
+			var result = new Date(date.getTime());
+			var day = result.getUTCDate();
+			result.setUTCDate(1);
+			result.setUTCFullYear(result.getUTCFullYear() + years);
+			var lastDay = new Date(Date.UTC(result.getUTCFullYear(), result.getUTCMonth() + 1, 0)).getUTCDate();
+			result.setUTCDate(Math.min(day, lastDay));
+			return result;
+		}
+
+		function setupTransitDateRange(recenter) {
+			var dateField = document.getElementById('nTrDate');
+			var slider = document.getElementById('transitDateRange');
+			if (!dateField || !slider) return;
+
+			var selectedDate = parseTransitDate(dateField.value);
+			var birthField = document.getElementById('in_date');
+			var birthDate = birthField ? parseTransitDate(birthField.value) : null;
+			if (!selectedDate) {
+				console.error('Transit date control could not parse the selected date.');
+				return;
+			}
+
+			var anchor = !recenter && slider.dataset.anchorDate
+				? parseTransitDate(slider.dataset.anchorDate)
+				: selectedDate;
+			if (!anchor) anchor = selectedDate;
+			if (birthDate && anchor < birthDate) anchor = birthDate;
+
+			var rangeStart = transitDateWithYearOffset(anchor, -1);
+			var rangeEnd = transitDateWithYearOffset(anchor, 1);
+			if (birthDate && rangeStart < birthDate) rangeStart = birthDate;
+
+			slider.dataset.anchorDate = anchor.toISOString().slice(0, 10);
+			slider.min = transitDateOffset(rangeStart, anchor);
+			slider.max = transitDateOffset(rangeEnd, anchor);
+
+			var selectedOffset = transitDateOffset(selectedDate, anchor);
+			selectedOffset = Math.max(Number(slider.min), Math.min(Number(slider.max), selectedOffset));
+			slider.value = selectedOffset;
+			if (selectedOffset !== transitDateOffset(selectedDate, anchor)) {
+				dateField.value = new Date(anchor.getTime() + selectedOffset * 86400000).toISOString().slice(0, 10);
+			}
+			updateTransitDateSummary();
+		}
+
+		var transitPositionUpdater = null;
+
+		function updateTransitDateFromRange(offset) {
+			var dateField = document.getElementById('nTrDate');
+			var slider = document.getElementById('transitDateRange');
+			var anchor = slider && parseTransitDate(slider.dataset.anchorDate);
+			if (!dateField || !anchor) return;
+			dateField.value = new Date(anchor.getTime() + Number(offset) * 86400000).toISOString().slice(0, 10);
+			updateTransitDateSummary();
+			if (transitPositionUpdater) transitPositionUpdater(false);
+		}
+
+		function updateTransitDateFromEditor() {
+			validateTransitDate();
+			setupTransitDateRange(true);
+			updateTransitDateSummary();
+			if (transitPositionUpdater) transitPositionUpdater(true);
+		}
+
+		function setupTransitLiveUpdates() {
+			var slider = document.getElementById('transitDateRange');
+			var dateField = document.getElementById('nTrDate');
+			var timeField = document.getElementById('nTrTime');
+			var chart = document.getElementById('chart');
+			var bhavaChart = document.getElementById('bhava_chart');
+			var status = document.getElementById('transitUpdateStatus');
+			if (!slider || !dateField || !timeField || !chart || !status) return;
+
+			function collectSignCells(chartElement) {
+				var signCells = {};
+				chartElement.querySelectorAll('[data-transit-sign]').forEach(function(cell) {
+					signCells[cell.getAttribute('data-transit-sign')] = cell;
+				});
+				if (Object.keys(signCells).length !== 12) {
+					console.error('Live transit chart cells are incomplete:', chartElement.id);
+					return null;
+				}
+				return signCells;
+			}
+
+			var signCellsByChart = [collectSignCells(chart)];
+			if (!signCellsByChart[0]) {
+				return;
+			}
+			if (bhavaChart) {
+				var bhavaSignCells = collectSignCells(bhavaChart);
+				if (bhavaSignCells) signCellsByChart.push(bhavaSignCells);
+			}
+
+			function renderPositions(positions) {
+				signCellsByChart.forEach(function(signCells) {
+					Object.keys(signCells).forEach(function(sign) {
+						signCells[sign].replaceChildren();
+					});
+				});
+				positions.forEach(function(position) {
+					signCellsByChart.forEach(function(signCells) {
+						var cell = signCells[String(position.sign_index)];
+						if (!cell) return;
+						if (cell.childNodes.length) cell.appendChild(document.createTextNode(' '));
+						var planet = document.createElement('span');
+						planet.className = 'transit-live-planet';
+						if (position.key === 'lagna') planet.classList.add('lagna');
+						else if (position.key === 'mandhi') planet.classList.add('mandhi');
+						else if (position.key === 'moon') planet.classList.add('moon');
+						else if (position.retrograde) planet.classList.add('retro');
+						planet.textContent = position.label;
+						cell.appendChild(planet);
+					});
+				});
+			}
+
+			var requestTimer = null;
+			var activeRequest = null;
+			var requestNumber = 0;
+			transitPositionUpdater = function(immediate) {
+				if (requestTimer !== null) {
+					clearTimeout(requestTimer);
+					requestTimer = null;
+				}
+				var currentRequest = ++requestNumber;
+				if (activeRequest) {
+					activeRequest.abort();
+					activeRequest = null;
+				}
+
+				var update = function() {
+					if (currentRequest !== requestNumber) return;
+					var controller = new AbortController();
+					activeRequest = controller;
+					var payload = new URLSearchParams({
+						date: dateField.value,
+						time: timeField.value || '12:00:00',
+						latitude: chart.dataset.latitude || '',
+						longitude: chart.dataset.longitude || '',
+						timezone: chart.dataset.timezone || '',
+						language: currentLanguage
+					});
+					status.textContent = currentLanguage === 'english'
+						? 'Updating transit positions…'
+						: 'கோட்சார கிரக நிலைகள் புதுப்பிக்கப்படுகின்றன…';
+					[chart, bhavaChart].filter(Boolean).forEach(function(chartElement) {
+						chartElement.setAttribute('aria-busy', 'true');
+					});
+
+					fetch('transit_positions_api.php', {
+						method: 'POST',
+						headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
+						body: payload,
+						signal: controller.signal,
+						credentials: 'same-origin'
+					}).then(function(response) {
+						return response.json().then(function(result) {
+							if (!response.ok || result.status !== 'success') {
+								throw new Error(result.message || 'Transit calculation failed');
+							}
+							return result;
+						});
+					}).then(function(result) {
+						if (currentRequest !== requestNumber) return;
+						renderPositions(result.positions);
+						updateTransitDateSummary();
+						status.textContent = '';
+					}).catch(function(error) {
+						if (error.name === 'AbortError' || currentRequest !== requestNumber) return;
+						status.textContent = currentLanguage === 'english'
+							? 'Could not update transit positions. Try again.'
+							: 'கோட்சார நிலைகளைப் புதுப்பிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+						console.error('Transit chart update failed:', error);
+					}).finally(function() {
+						if (currentRequest === requestNumber) {
+							[chart, bhavaChart].filter(Boolean).forEach(function(chartElement) {
+								chartElement.removeAttribute('aria-busy');
+							});
+							activeRequest = null;
+						}
+					});
+				};
+
+				if (immediate) update();
+				else requestTimer = setTimeout(update, 160);
+			};
+
+			slider.addEventListener('change', function() {
+				if (transitPositionUpdater) transitPositionUpdater(true);
+			});
+			timeField.addEventListener('change', function() {
+				updateTransitDateSummary();
+				if (transitPositionUpdater) transitPositionUpdater(true);
+			});
+		}
 		
 		const compareDates = (d1, d2) => {
 		  let date1 = new Date(d1).getTime();
@@ -497,10 +739,10 @@ document.addEventListener('DOMContentLoaded', function() {
 		};
 
 		function placeOnBlur() {
-			let place = document.getElementById("place").value;
+			let place = document.getElementById("chartPlace").value;
 			
 			if(place==""){
-				document.getElementById('place').value = '<?php echo $place; ?>';
+				document.getElementById('chartPlace').value = '<?php echo $place; ?>';
 			}
 		}
 
@@ -712,19 +954,33 @@ document.addEventListener('DOMContentLoaded', function() {
 			setDasaAccordionExpanded(false);
 		}
 		
-		function saveChart()
+		function saveChart(regenerateAfterSave)
 		{
 			var name = document.getElementById("name").value;
 			var sex = document.getElementById("sex").value;
 			//var place = document.getElementById("nPlace").value;
-			var place = document.getElementById("place").value;
+			var place = document.getElementById("chartPlace").value;
 			var date = document.getElementById("nDate").value;
 			var time = document.getElementById("nTime").value;
 			var notes = document.getElementById("notesTxt").innerHTML;
 			
-			//var url = 'saveChartMultiple.php?name=' + name + '&place=' + place + '&date=' + date + '&time=' + time + '&phone=' +'<?php echo $phone; ?>' + '&charttype=b' + '&savemode=' +'<?php echo $saveMode;?>' + '&rowid=' +'<?php echo $g_rowid;?>' + '&notes=' + notes;
-			var url = 'saveChartMultiple.php?name=' + name + '&place=' + place + '&date=' + date + '&time=' + time + '&phone=' +'<?php echo $phone; ?>' + '&charttype=b' + '&savemode=' +'<?php echo $saveMode;?>' + '&rowid=' +'<?php echo $g_rowid;?>' + '&sex=' + sex;
-			document.getElementById('saveForm').action = url;
+			var params = new URLSearchParams({
+				name: name,
+				place: place,
+				date: date,
+				time: time,
+				phone: <?php echo json_encode((string)$phone); ?>,
+				charttype: 'b',
+				savemode: <?php echo json_encode((string)$saveMode); ?>,
+				rowid: <?php echo json_encode((string)$g_rowid); ?>,
+				sex: sex
+			});
+			if (regenerateAfterSave) {
+				params.set('default_save', '1');
+				params.set('transit_date', document.getElementById('nTrDate').value);
+				params.set('transit_time', document.getElementById('nTrTime').value);
+			}
+			document.getElementById('saveForm').action = 'saveChartMultiple.php?' + params.toString();
 			document.getElementById('hNotesTxt').value = notes;
 		
 			//alert(url);
@@ -803,79 +1059,234 @@ document.addEventListener('DOMContentLoaded', function() {
 		  document.getElementById("karanamDiv").style.display = "none";
 		}
 		
-		function showDetailsDiv(e,type) {
-			switch(type){
-				case 1:
-					divName = "thithiDetailsDiv";
-					break;
-				case 2:
-					divName = "karanaDetailsDiv";
-					break;
-				case 3:
-					divName = "yogiDetailsDiv";
-					break;
-				case 31:
-					divName = "kuberaDetailsDiv";
-					break;
-				case 4:
-					divName = "ayogiDetailsDiv";
-					break;
-				case 5:
-					divName = "nakDetailsDiv";
-					break;
-				case 6:
-					divName = "mudakkuDetailsDiv";
-					break;
-				case 7:
-					divName = "rasiDetailsDiv";
-					break;
-				case 8:
-					divName = "destinyPointDetailsDiv";
-					break;
-				case 9:
-					divName = "athrishtaPointDetailsDiv";
-					break;
-				case 10:
-					divName = "dhurathrishtaPointDetailsDiv";
-					break;
-				case 11:
-					divName = "sugaPointDetailsDiv";
-					break;
-					
-			}
-			
-			$(divName).delay(3000).fadeOut('slow');
-			//document.getElementById(divName).style.display = "inline";
-			document.getElementById(divName).style.display = "block";
-			
-			//var left  = e.clientX - 100 + "px";
-			//var top  = e.clientY  + "px";
-			//var left  = e.pageX - 50 + "px";
-			var left = e.ScreenX/2 + "px";
-			var top  = e.pageY  + "px";
-		
-			var div = document.getElementById(divName);
+		var parigaaramDetailIds = [
+			'nakDetailsDiv',
+			'thithiDetailsDiv',
+			'karanaDetailsDiv',
+			'yogiDetailsDiv',
+			'ayogiDetailsDiv',
+			'mudakkuDetailsDiv',
+			'kuberaDetailsDiv',
+			'rasiDetailsDiv',
+			'destinyPointDetailsDiv',
+			'athrishtaPointDetailsDiv',
+			'dhurathrishtaPointDetailsDiv',
+			'sugaPointDetailsDiv'
+		];
+		var activeParigaaramDetail = null;
+		var parigaaramDetailReturnFocus = null;
 
-			//div.style.left = left;
-			//div.style.top = top;
-			div.style.left = 0;
-			div.style.top = 0;
-			//div.style.position = absolute;
-			//div.style.left = (e.screenX + window.scrolLeft);
-			//div.style.top = (e.screenY + window.scrolTop);
-		  
-		  //document.getElementById("detailsDiv").style.top = 0;
-		  //document.getElementById("detailsDiv").style.left = 0;
-		  //document.getElementById("detailsDiv").style. = 0;
+		function getParigaaramDetailBackdrop() {
+			var backdrop = document.getElementById('parigaaramDetailBackdrop');
+			if (!backdrop) {
+				backdrop = document.createElement('div');
+				backdrop.id = 'parigaaramDetailBackdrop';
+				backdrop.className = 'parigaaram-detail-backdrop';
+				backdrop.setAttribute('aria-hidden', 'true');
+				backdrop.addEventListener('click', function() {
+					hideDetailsDiv();
+				});
+				document.body.appendChild(backdrop);
+			}
+			return backdrop;
+		}
+
+		function prepareParigaaramDetailDialog(dialog) {
+			if (dialog.dataset.parigaaramPrepared === 'true') return;
+
+			var titleCell = dialog.querySelector('.parigaaram-grid-item-head');
+			var title = titleCell ? titleCell.textContent.trim() : translateDynamic('பரிகாரம்');
+			if (titleCell) titleCell.remove();
+			dialog.querySelectorAll('.parigaaram-grid-item-head').forEach(function(cell) {
+				if (cell.querySelector('button')) cell.remove();
+			});
+
+			dialog.removeAttribute('onclick');
+			dialog.classList.add('parigaaram-detail-dialog');
+			dialog.setAttribute('role', 'dialog');
+			dialog.setAttribute('aria-modal', 'true');
+			dialog.setAttribute('aria-hidden', 'true');
+			dialog.setAttribute('tabindex', '-1');
+
+			var header = document.createElement('header');
+			header.className = 'parigaaram-detail-header';
+			var heading = document.createElement('h2');
+			heading.id = dialog.id + 'Title';
+			heading.className = 'parigaaram-detail-title';
+			heading.textContent = title;
+
+			var closeButton = document.createElement('button');
+			closeButton.type = 'button';
+			closeButton.className = 'parigaaram-detail-close';
+			closeButton.setAttribute('aria-label', 'Close');
+			closeButton.textContent = '×';
+			closeButton.addEventListener('click', function() {
+				hideDetailsDiv();
+			});
+
+			header.appendChild(heading);
+			header.appendChild(closeButton);
+
+			var content = document.createElement('div');
+			content.className = 'parigaaram-detail-content';
+			while (dialog.firstChild) content.appendChild(dialog.firstChild);
+			dialog.appendChild(header);
+			dialog.appendChild(content);
+			dialog.setAttribute('aria-labelledby', heading.id);
+			dialog.dataset.parigaaramPrepared = 'true';
+		}
+
+		function handleParigaaramDetailKeydown(event) {
+			var dialog = activeParigaaramDetail;
+			if (!dialog) return;
+
+			if (event.key === 'Escape') {
+				event.preventDefault();
+				hideDetailsDiv();
+				return;
+			}
+			if (event.key !== 'Tab') return;
+
+			var focusable = dialog.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
+			if (!focusable.length) {
+				event.preventDefault();
+				dialog.focus();
+				return;
+			}
+			var first = focusable[0];
+			var last = focusable[focusable.length - 1];
+			if (event.shiftKey && document.activeElement === first) {
+				event.preventDefault();
+				last.focus();
+			} else if (!event.shiftKey && document.activeElement === last) {
+				event.preventDefault();
+				first.focus();
+			}
+		}
+
+		function showDetailsDiv(e, type) {
+			var detailIdByType = {
+				1: 'thithiDetailsDiv',
+				2: 'karanaDetailsDiv',
+				3: 'yogiDetailsDiv',
+				31: 'kuberaDetailsDiv',
+				4: 'ayogiDetailsDiv',
+				5: 'nakDetailsDiv',
+				6: 'mudakkuDetailsDiv',
+				7: 'rasiDetailsDiv',
+				8: 'destinyPointDetailsDiv',
+				9: 'athrishtaPointDetailsDiv',
+				10: 'dhurathrishtaPointDetailsDiv',
+				11: 'sugaPointDetailsDiv'
+			};
+			var dialog = document.getElementById(detailIdByType[type]);
+			if (!dialog) {
+				console.error('Parigaaram detail could not be opened for type:', type);
+				return;
+			}
+
+			var returnFocus = e && e.currentTarget ? e.currentTarget : document.activeElement;
+			if (returnFocus && returnFocus.focus && returnFocus.tabIndex < 0 && !returnFocus.hasAttribute('tabindex')) {
+				returnFocus.setAttribute('tabindex', '-1');
+			}
+			hideDetailsDiv(false);
+			prepareParigaaramDetailDialog(dialog);
+			parigaaramDetailReturnFocus = returnFocus;
+			activeParigaaramDetail = dialog;
+
+			var backdrop = getParigaaramDetailBackdrop();
+			backdrop.style.display = 'block';
+			dialog.style.display = 'flex';
+			dialog.setAttribute('aria-hidden', 'false');
+			document.body.classList.add('parigaaram-detail-open');
+			document.addEventListener('keydown', handleParigaaramDetailKeydown);
+
+			var closeButton = dialog.querySelector('.parigaaram-detail-close');
+			if (closeButton) closeButton.focus();
+			else dialog.focus();
 		}
 		
+		var parigaaramPreviousSection = null;
+		var parigaaramReturnFocus = null;
+
+		function handleParigaaramOverlayKeydown(event) {
+			var overlay = document.getElementById('allParigaaramDiv');
+			if (!overlay || overlay.style.display !== 'flex') return;
+
+			if (event.key === 'Escape') {
+				event.preventDefault();
+				hideAllParigaaramDiv();
+				return;
+			}
+
+			if (event.key !== 'Tab') return;
+			var focusable = overlay.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
+			if (!focusable.length) {
+				event.preventDefault();
+				overlay.focus();
+				return;
+			}
+
+			var first = focusable[0];
+			var last = focusable[focusable.length - 1];
+			if (event.shiftKey && document.activeElement === first) {
+				event.preventDefault();
+				last.focus();
+			} else if (!event.shiftKey && document.activeElement === last) {
+				event.preventDefault();
+				first.focus();
+			}
+		}
+
 		function showAllParigaaramDiv() {
-			document.getElementById("allParigaaramDiv").style.display = "block";
-			showBirthReportSection('remedies', true);
+			var overlay = document.getElementById('allParigaaramDiv');
+			var backdrop = document.getElementById('parigaaramOverlayBackdrop');
+			if (!overlay || !backdrop) {
+				console.error('The Parigaaram overlay is unavailable.');
+				return;
+			}
+			if (overlay.style.display === 'flex') return;
+
+			var returnFocus = document.activeElement;
+			hideDetailsDiv(false);
+			var sectionSelect = document.getElementById('birthSectionNav');
+			parigaaramPreviousSection = sectionSelect ? sectionSelect.value : 'birth-details';
+			if (!parigaaramPreviousSection || parigaaramPreviousSection === 'remedies') {
+				parigaaramPreviousSection = 'birth-details';
+			}
+			parigaaramReturnFocus = returnFocus;
+			setBirthReportSection('remedies', false);
+
+			overlay.style.display = 'flex';
+			overlay.setAttribute('aria-hidden', 'false');
+			backdrop.style.display = 'block';
+			document.body.classList.add('parigaaram-overlay-open');
+			document.addEventListener('keydown', handleParigaaramOverlayKeydown);
+
+			var closeButton = overlay.querySelector('.close-btn');
+			if (closeButton) closeButton.focus();
+			else overlay.focus();
 		}
 		
 		function hideAllParigaaramDiv() {
-			document.getElementById("allParigaaramDiv").style.display = "none";
+			var overlay = document.getElementById('allParigaaramDiv');
+			var backdrop = document.getElementById('parigaaramOverlayBackdrop');
+			if (overlay) {
+				overlay.style.display = 'none';
+				overlay.setAttribute('aria-hidden', 'true');
+			}
+			if (backdrop) backdrop.style.display = 'none';
+
+			document.body.classList.remove('parigaaram-overlay-open');
+			document.removeEventListener('keydown', handleParigaaramOverlayKeydown);
+			if (parigaaramPreviousSection) {
+				showBirthReportSection(parigaaramPreviousSection, false);
+			}
+
+			var returnFocus = parigaaramReturnFocus;
+			parigaaramPreviousSection = null;
+			parigaaramReturnFocus = null;
+			if (returnFocus && document.contains(returnFocus)) returnFocus.focus();
 		}
 		
 		function hideSookshmaDiv() {
@@ -893,13 +1304,25 @@ document.addEventListener('DOMContentLoaded', function() {
 			document.getElementById("pranaDiv").style.display = "none";
 		}
 
-		function hideDetailsDiv() {
-			document.getElementById("nakDetailsDiv").style.display = "none";
-			document.getElementById("thithiDetailsDiv").style.display = "none";
-			document.getElementById("karanaDetailsDiv").style.display = "none";
-			document.getElementById("yogiDetailsDiv").style.display = "none";
-			document.getElementById("ayogiDetailsDiv").style.display = "none";
-			document.getElementById("mudakkuDetailsDiv").style.display = "none";
+		function hideDetailsDiv(restoreFocus) {
+			var returnFocus = parigaaramDetailReturnFocus;
+			parigaaramDetailIds.forEach(function(id) {
+				var dialog = document.getElementById(id);
+				if (!dialog) return;
+				dialog.style.display = 'none';
+				dialog.setAttribute('aria-hidden', 'true');
+			});
+
+			var backdrop = document.getElementById('parigaaramDetailBackdrop');
+			if (backdrop) backdrop.style.display = 'none';
+			document.body.classList.remove('parigaaram-detail-open');
+			document.removeEventListener('keydown', handleParigaaramDetailKeydown);
+			activeParigaaramDetail = null;
+			parigaaramDetailReturnFocus = null;
+
+			if (restoreFocus !== false && returnFocus && document.contains(returnFocus)) {
+				returnFocus.focus();
+			}
 		}
 		
 		document.onreadystatechange = function() {
@@ -921,6 +1344,13 @@ document.addEventListener('DOMContentLoaded', function() {
 		document.getElementById("loader").style.display = "block";
 		
 		form.submit();
+	}
+
+	function toggleChartEditor(button, fieldsId) {
+		var fields = document.getElementById(fieldsId);
+		var isExpanded = button.getAttribute('aria-expanded') === 'true';
+		fields.hidden = isExpanded;
+		button.setAttribute('aria-expanded', String(!isExpanded));
 	}
 	
 	// ---------------------- Anthram ----------------------
@@ -1258,20 +1688,185 @@ document.addEventListener('DOMContentLoaded', function() {
 		x.style.display='none';
 	}
 	
-	async function downloadWallpaper(name) {
-		await ensurePdfLibraries();
+	async function downloadWallpaperPdf(button) {
+		const isEnglish = typeof currentLanguage !== 'undefined' && currentLanguage === 'english';
+		const originalLabel = button ? button.textContent : '';
+		let pdfPage = null;
+		const waitForImage = function(image) {
+			return new Promise(function(resolve, reject) {
+				const checkImage = function() {
+					if (image.naturalWidth > 0) resolve(image);
+					else reject(new Error('A wallpaper image could not be loaded.'));
+				};
+				if (image.complete) {
+					checkImage();
+					return;
+				}
+				image.addEventListener('load', checkImage, { once: true });
+				image.addEventListener('error', function() {
+					reject(new Error('A wallpaper image could not be loaded.'));
+				}, { once: true });
+			});
+		};
 
-		/*var container = document.getElementById("image-wrap");*/ /*specific element on page*/
-		var container = document.getElementById("wallpaper_container"); /* full page */
-		html2canvas(container, { allowTaint: true }).then(function (canvas) {
-			
-			var link = document.createElement("a");
-			document.body.appendChild(link);
-			link.download = name+"_birth_wallpaper.jpg";
-			link.href = canvas.toDataURL();
-			link.target = '_blank';
-			link.click();
-		});
+		if (button) {
+			button.disabled = true;
+			button.setAttribute('aria-busy', 'true');
+			button.textContent = isEnglish ? 'Preparing PDF...' : 'PDF தயாராகிறது...';
+		}
+
+		try {
+			await ensurePdfLibraries();
+			if (typeof generateAppPdf !== 'function') {
+				await loadScriptOnce('pdf_bridge.js?v=5');
+			}
+			if (typeof generateAppPdf !== 'function') {
+				throw new Error('The shared PDF generator could not be loaded.');
+			}
+			if (document.fonts && document.fonts.load) {
+				await document.fonts.load('8pt "Noto Sans Tamil"', 'தமிழ்');
+				await document.fonts.ready;
+			}
+
+			const wallpaper = document.getElementById('wallpaper_container');
+			if (!wallpaper) throw new Error('Wallpaper content is unavailable.');
+
+			const wallpaperItems = Array.from(wallpaper.querySelectorAll('.wallpaper_item'));
+			if (wallpaperItems.length === 0) throw new Error('Wallpaper content is unavailable.');
+
+			await Promise.all(Array.from(wallpaper.querySelectorAll('img')).map(waitForImage));
+
+			const summaryData = Array.from(document.querySelectorAll('.birth-chart-summary-item'))
+				.map(function(item) {
+					const label = item.querySelector('span');
+					const value = item.querySelector('strong');
+					return {
+						label: label ? label.textContent.trim() : '',
+						value: value ? value.textContent.trim() : ''
+					};
+				})
+				.filter(function(item) {
+					return item.label && item.value;
+				});
+
+			pdfPage = document.createElement('main');
+			pdfPage.className = 'bc-page panchang-pdf-view wallpaper-pdf-page';
+			pdfPage.setAttribute('aria-hidden', 'true');
+			pdfPage.style.cssText = 'position:relative;left:0;top:0;z-index:998;width:210mm;height:297mm;overflow:hidden;padding:7mm 9mm 5mm;box-sizing:border-box;display:flex;flex-direction:column;gap:1.8mm;isolation:isolate;background:radial-gradient(circle at 8% 6%,rgba(255,170,110,.30),transparent 35%),radial-gradient(circle at 88% 16%,rgba(150,130,255,.20),transparent 34%),radial-gradient(circle at 58% 92%,rgba(60,200,220,.16),transparent 38%),linear-gradient(170deg,#fffaf0,#f6f1ff 53%,#eef6fb);color:#1d1b4b;font-family:"Noto Sans Tamil","Mukta Malar",system-ui,sans-serif;font-size:8.4pt;line-height:1.35;-webkit-print-color-adjust:exact;print-color-adjust:exact;pointer-events:none;';
+
+			const header = document.createElement('header');
+			header.style.cssText = 'display:flex;min-height:10mm;align-items:center;justify-content:space-between;gap:5mm;padding-bottom:2mm;border-bottom:.35mm solid rgba(184,121,31,.3);';
+			const titleBlock = document.createElement('div');
+			titleBlock.style.cssText = 'min-width:0;';
+			const title = document.createElement('h1');
+			title.textContent = isEnglish ? 'Birth Chart Wallpaper' : 'பிறப்பு ஜாதக வால்பேப்பர்';
+			title.style.cssText = 'margin:0;color:#9a5b0f;font-size:20pt;font-weight:800;line-height:1.2;';
+			const subtitle = document.createElement('p');
+			subtitle.textContent = isEnglish ? 'Personalized birth-chart symbols' : 'உங்கள் பிறப்பு ஜாதகக் குறியீடுகள்';
+			subtitle.style.cssText = 'margin:1mm 0 0;color:#6b6f93;font-size:7.4pt;line-height:1.35;';
+			titleBlock.appendChild(title);
+			titleBlock.appendChild(subtitle);
+			const brand = document.createElement('div');
+			brand.textContent = 'DSJV  |  PNK Astro Labs';
+			brand.style.cssText = 'flex:0 0 auto;color:#8a5a10;font-size:9pt;font-weight:800;text-align:right;';
+			header.appendChild(titleBlock);
+			header.appendChild(brand);
+			pdfPage.appendChild(header);
+
+			if (summaryData.length > 0) {
+				const metadata = document.createElement('div');
+				metadata.style.cssText = 'display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2mm;';
+				summaryData.slice(0, 4).forEach(function(item) {
+					const cell = document.createElement('div');
+					cell.style.cssText = 'min-width:0;padding:2mm 2.5mm;border:.3mm solid rgba(160,115,40,.25);border-radius:2mm;background:rgba(255,255,255,.78);';
+					const label = document.createElement('span');
+					label.textContent = item.label;
+					label.style.cssText = 'display:block;margin-bottom:1mm;color:#6b6f93;font-size:6.5pt;font-weight:600;';
+					const value = document.createElement('strong');
+					value.textContent = item.value;
+					value.style.cssText = 'display:block;overflow:hidden;color:#1d1b4b;font-size:8pt;font-weight:700;text-overflow:ellipsis;white-space:nowrap;';
+					cell.appendChild(label);
+					cell.appendChild(value);
+					metadata.appendChild(cell);
+				});
+				pdfPage.appendChild(metadata);
+			}
+
+			const sectionHeader = document.createElement('div');
+			sectionHeader.style.cssText = 'display:flex;min-height:6mm;align-items:center;justify-content:space-between;color:#8a5a10;font-size:9pt;font-weight:800;';
+			const sectionTitle = document.createElement('span');
+			sectionTitle.textContent = isEnglish ? 'Birth-chart symbols' : 'பிறப்பு ஜாதகக் குறியீடுகள்';
+			const itemCount = document.createElement('span');
+			itemCount.textContent = isEnglish ? wallpaperItems.length + ' items' : wallpaperItems.length + ' குறியீடுகள்';
+			itemCount.style.cssText = 'color:#6b6f93;font-size:7pt;font-weight:600;';
+			sectionHeader.appendChild(sectionTitle);
+			sectionHeader.appendChild(itemCount);
+			pdfPage.appendChild(sectionHeader);
+
+			const grid = document.createElement('section');
+			grid.setAttribute('aria-label', sectionTitle.textContent);
+			grid.style.cssText = 'display:grid;flex:1 1 auto;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:2mm;';
+
+			wallpaperItems.forEach(function(item) {
+				const titleElement = item.querySelector('.wallpaper_item_title');
+				const reasonElement = item.querySelector('.wallpaper_reason');
+				const sourceImage = item.querySelector('img');
+				if (!titleElement || !reasonElement || !sourceImage) {
+					throw new Error('A wallpaper item is incomplete.');
+				}
+
+				const card = document.createElement('article');
+				card.style.cssText = 'display:flex;min-width:0;min-height:0;flex-direction:column;align-items:center;gap:1mm;padding:2mm;border:.35mm solid rgba(160,115,40,.3);border-radius:2.5mm;background:rgba(255,255,255,.86);box-shadow:0 1mm 2mm rgba(80,60,120,.08);';
+				const label = document.createElement('h2');
+				label.textContent = titleElement.textContent.trim();
+				label.style.cssText = 'display:flex;width:100%;min-height:9mm;margin:0;align-items:center;justify-content:center;color:#8a5a10;font-size:8pt;font-weight:800;line-height:1.25;text-align:center;';
+				const image = sourceImage.cloneNode(true);
+				image.alt = label.textContent;
+				image.style.cssText = 'display:block;flex:1 1 auto;width:100%;min-height:0;max-height:66mm;padding:1mm;box-sizing:border-box;object-fit:contain;';
+				const reason = document.createElement('p');
+				reason.textContent = reasonElement.textContent.trim();
+				reason.style.cssText = 'width:100%;margin:0;padding:1mm 1.5mm;border-left:.6mm solid #b8791f;border-radius:1mm;background:rgba(255,255,255,.72);color:#6b6f93;font-size:5.8pt;line-height:1.25;text-align:center;box-sizing:border-box;';
+				card.appendChild(label);
+				card.appendChild(image);
+				card.appendChild(reason);
+				grid.appendChild(card);
+			});
+
+			pdfPage.appendChild(grid);
+
+			const footer = document.createElement('footer');
+			footer.style.cssText = 'display:flex;min-height:3mm;align-items:center;justify-content:space-between;gap:3mm;border-top:.25mm solid rgba(184,121,31,.25);color:#6b6f93;font-size:6.8pt;';
+			const footerBrand = document.createElement('span');
+			footerBrand.textContent = 'DSJV & PNK Astro Labs';
+			const footerTitle = document.createElement('span');
+			footerTitle.textContent = isEnglish ? 'Birth Chart Wallpaper' : 'பிறப்பு ஜாதக வால்பேப்பர்';
+			footer.appendChild(footerBrand);
+			footer.appendChild(footerTitle);
+			pdfPage.appendChild(footer);
+
+			document.body.appendChild(pdfPage);
+			await Promise.all(Array.from(grid.querySelectorAll('img')).map(waitForImage));
+			await new Promise(function(resolve) {
+				requestAnimationFrame(function() {
+					requestAnimationFrame(resolve);
+				});
+			});
+
+			const generated = await generateAppPdf('birth_wallpaper.pdf');
+			if (!generated) throw new Error('Wallpaper PDF generation failed.');
+		} catch (error) {
+			console.error('Wallpaper PDF generation failed:', error);
+			alert(isEnglish
+				? 'The wallpaper PDF could not be downloaded. Please try again.'
+				: 'வால்பேப்பர் PDF பதிவிறக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.');
+		} finally {
+			if (pdfPage && pdfPage.parentNode) pdfPage.parentNode.removeChild(pdfPage);
+			if (button) {
+				button.disabled = false;
+				button.removeAttribute('aria-busy');
+				button.textContent = originalLabel;
+			}
+		}
 	}
 	
 	function updateChartPicture(img1,img2,img3,img4) {
@@ -1535,6 +2130,8 @@ document.addEventListener('DOMContentLoaded', function() {
 	document.addEventListener('DOMContentLoaded', function() {
 		setupDasaAccordion();
 		setupDasaBrowser();
+		setupTransitDateRange(false);
+		setupTransitLiveUpdates();
 		setupBirthReportSections();
 	  });
 
@@ -1759,7 +2356,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
 		var detailsTab = document.getElementById('detailsTab');
 		var chartTab = document.getElementById('chartTab');
-		var chartTitle = detailsTab ? detailsTab.previousElementSibling : null;
+		var transitDateControl = document.getElementById('transitDateControl');
+		var chartTitle = detailsTab
+			? (transitDateControl ? transitDateControl.previousElementSibling : detailsTab.previousElementSibling)
+			: null;
 		var notes = document.getElementById('notes');
 		var repeatedHeadings = [
 			'starlordHeadMutable',
@@ -1775,7 +2375,7 @@ document.addEventListener('DOMContentLoaded', function() {
 		}
 		var panelDefinitions = [
 			{key: 'birth-details', nodes: [detailsTab, document.getElementById('birth_info'), document.getElementById('horoDetailsTab')]},
-			{key: 'horoscope', nodes: [chartTitle, chartTab]},
+			{key: 'horoscope', nodes: [chartTitle, transitDateControl, chartTab]},
 			{key: 'planet-essence', nodes: [getReportCenter('starlordHeadMutable'), getReportCenter('starlordBodyMutable')]},
 			{key: 'thithi-yogam', nodes: [getReportCenter('thithiYogamKaranamHeadMutable'), getReportCenter('thithiYogamKaranamBodyMutable')]},
 			{key: 'vainasika', nodes: [getReportCenter('abhijitHeadMutable'), getReportCenter('abhijitBodyMutable')]},
@@ -1911,6 +2511,15 @@ document.addEventListener('DOMContentLoaded', function() {
 	}
 
 	function showBirthReportSection(sectionKey, shouldScroll) {
+		if (sectionKey === 'remedies') {
+			showAllParigaaramDiv();
+			return;
+		}
+		setBirthReportSection(sectionKey, shouldScroll);
+	}
+
+	function setBirthReportSection(sectionKey, shouldScroll) {
+		if (activeParigaaramDetail) hideDetailsDiv(false);
 		var sectionSelect = document.getElementById('birthSectionNav');
 		var panels = Array.from(document.querySelectorAll('.birth-report-panel'));
 		var target = document.getElementById('birthReportPanel-' + sectionKey);
@@ -1922,10 +2531,6 @@ document.addEventListener('DOMContentLoaded', function() {
 		panels.forEach(function(panel) {
 			panel.hidden = panel !== target;
 		});
-		if (sectionKey === 'remedies') {
-			var remedies = document.getElementById('allParigaaramDiv');
-			if (remedies) remedies.style.display = 'block';
-		}
 		sectionSelect.value = sectionKey;
 
 		if (shouldScroll) {
@@ -1950,20 +2555,21 @@ document.addEventListener('DOMContentLoaded', function() {
 			starlordHeadMutable_transit: 'transit',
 			vargaDropdown: 'varga',
 			ashtaDropdown: 'ashtavarga',
-			parigaaram: 'remedies'
 		};
+		if (id === "parigaaram") {
+			showAllParigaaramDiv();
+			return;
+		}
 		if (sectionByAnchor[id]) {
 			showBirthReportSection(sectionByAnchor[id], true);
 			return;
 		}
 		// Check for the specific option that needs a function call
-		if (id === "wallpaper") { // You'll use this ID in your <option> tag
+		if (id === "wallpaper") {
 			openWallpaper();
-		} 
-		if (id === "parigaaram") { // You'll use this ID in your <option> tag
-			showAllParigaaramDiv();
-		} 
-		else if (id === "top") {
+			return;
+		}
+		if (id === "top") {
 			window.scrollTo({
 				top: 0,
 				behavior: "instant"
@@ -1983,9 +2589,552 @@ document.addEventListener('DOMContentLoaded', function() {
 			}
 		}
 		
-		hideDetailsDiv();
+		hideDetailsDiv(false);
 	}
 	
+function loadAstroReportPdfStylesheet() {
+	const stylesheet = document.createElement('link');
+	stylesheet.rel = 'stylesheet';
+	stylesheet.href = 'css/astro-report-pdf.css?v=<?php echo asset_version('css/astro-report-pdf.css'); ?>';
+	return new Promise(function(resolve, reject) {
+		stylesheet.addEventListener('load', function() {
+			resolve(stylesheet);
+		}, { once: true });
+		stylesheet.addEventListener('error', function() {
+			reject(new Error('The shared PDF stylesheet could not be loaded.'));
+		}, { once: true });
+		document.head.appendChild(stylesheet);
+	});
+}
+
+function loadBirthChartPdfStylesheet() {
+	const stylesheet = document.createElement('link');
+	stylesheet.rel = 'stylesheet';
+	stylesheet.href = 'css/birthchart-pdf.css?v=<?php echo asset_version('css/birthchart-pdf.css'); ?>';
+	return new Promise(function(resolve, reject) {
+		stylesheet.addEventListener('load', function() {
+			resolve(stylesheet);
+		}, { once: true });
+		stylesheet.addEventListener('error', function() {
+			reject(new Error('The one-page birth chart PDF stylesheet could not be loaded.'));
+		}, { once: true });
+		document.head.appendChild(stylesheet);
+	});
+}
+
+async function downloadFullBirthChartPdf(button) {
+	const originalMarkup = button ? button.innerHTML : '';
+	let pdfPage = null;
+	let pdfStyleLink = null;
+	let birthChartPdfStyleLink = null;
+
+	const birthDate = document.getElementById('nDate');
+	const birthTime = document.getElementById('nTime');
+	const birthPlace = document.getElementById('chartPlace');
+	if (!birthDate || !birthDate.value || !birthTime || !birthTime.value || !birthPlace || !birthPlace.value.trim()) {
+		alert(fullBirthChartPdfCopy.missingBirthData);
+		return;
+	}
+
+	try {
+		const sectionSelect = document.getElementById('birthSectionNav');
+		if (!sectionSelect) throw new Error('The birth chart sections are unavailable.');
+
+		const sectionKeys = Array.from(sectionSelect.options).map(function(option) {
+			return option.value;
+		});
+		const sourcePanels = sectionKeys.map(function(sectionKey) {
+			return document.getElementById('birthReportPanel-' + sectionKey);
+		});
+		if (!sourcePanels.length || sourcePanels.some(function(panel) { return !panel; })) {
+			throw new Error('The full birth chart could not be assembled.');
+		}
+
+		if (button) {
+			button.disabled = true;
+			button.setAttribute('aria-busy', 'true');
+			button.textContent = fullBirthChartPdfCopy.preparing;
+		}
+
+		await ensurePdfLibraries();
+		if (typeof generateAppPdf !== 'function') {
+			await loadScriptOnce('pdf_bridge.js?v=5');
+		}
+		if (typeof generateAppPdf !== 'function') {
+			throw new Error('The shared PDF generator could not be loaded.');
+		}
+
+		pdfStyleLink = await loadAstroReportPdfStylesheet();
+		birthChartPdfStyleLink = await loadBirthChartPdfStylesheet();
+		if (document.fonts && document.fonts.load) {
+			await document.fonts.load('8pt "Noto Sans Tamil"', 'தமிழ்');
+			await document.fonts.ready;
+		}
+
+		pdfPage = document.createElement('main');
+		pdfPage.id = 'onepage';
+		pdfPage.className = 'astro-pdf-report theme-panchang-light bc-page birth-chart-full-report';
+		pdfPage.lang = currentLanguage === 'english' ? 'en' : 'ta';
+		pdfPage.setAttribute('aria-hidden', 'true');
+		pdfPage.style.cssText = 'position:relative;z-index:998;pointer-events:none;';
+
+		const header = document.createElement('header');
+		header.className = 'bc-header full-birth-pdf-header';
+		const heading = document.createElement('div');
+		heading.className = 'full-birth-pdf-heading';
+		const title = document.createElement('h1');
+		title.textContent = fullBirthChartPdfCopy.title;
+		heading.appendChild(title);
+		const subtitle = document.createElement('p');
+		subtitle.className = 'full-birth-pdf-subtitle';
+		subtitle.textContent = fullBirthChartPdfCopy.subtitle;
+		heading.appendChild(subtitle);
+
+		const brand = document.createElement('div');
+		brand.className = 'bc-brand full-birth-pdf-brand';
+		const brandName = document.createElement('strong');
+		brandName.textContent = 'DSJV';
+		brand.appendChild(brandName);
+		const brandAccent = document.createElement('span');
+		brandAccent.textContent = 'PNK Astro Labs';
+		brand.appendChild(brandAccent);
+		header.appendChild(heading);
+		header.appendChild(brand);
+		pdfPage.appendChild(header);
+
+		const metadata = document.createElement('div');
+		metadata.className = 'bc-details full-birth-pdf-summary';
+		Array.from(document.querySelectorAll('.birth-chart-summary-item')).forEach(function(item) {
+			const label = item.querySelector('span');
+			const value = item.querySelector('strong');
+			if (!label || !value || !value.textContent.trim()) return;
+			const summaryItem = document.createElement('div');
+			summaryItem.className = 'bc-detail full-birth-pdf-summary-item';
+			const summaryLabel = document.createElement('span');
+			summaryLabel.className = 'bc-label';
+			summaryLabel.textContent = label.textContent.trim();
+			const summaryValue = document.createElement('strong');
+			summaryValue.className = 'bc-value';
+			summaryValue.textContent = value.textContent.trim();
+			summaryItem.appendChild(summaryLabel);
+			summaryItem.appendChild(summaryValue);
+			metadata.appendChild(summaryItem);
+		});
+		const transitSummary = document.getElementById('transitDateSummary');
+		if (transitSummary && transitSummary.textContent.trim()) {
+			const transitLabel = document.querySelector('.transit-date-control-label');
+			const transitItem = document.createElement('div');
+			transitItem.className = 'bc-detail full-birth-pdf-summary-item';
+			const transitItemLabel = document.createElement('span');
+			transitItemLabel.className = 'bc-label';
+			transitItemLabel.textContent = transitLabel
+				? transitLabel.textContent.trim()
+				: (currentLanguage === 'english' ? 'Transit date' : 'கோட்சார தேதி');
+			const transitItemValue = document.createElement('strong');
+			transitItemValue.className = 'bc-value';
+			transitItemValue.textContent = transitSummary.textContent.trim();
+			transitItem.appendChild(transitItemLabel);
+			transitItem.appendChild(transitItemValue);
+			metadata.appendChild(transitItem);
+		}
+		pdfPage.appendChild(metadata);
+
+		const generatedOn = document.createElement('div');
+		generatedOn.className = 'bc-footer full-birth-pdf-generated-on';
+		generatedOn.textContent = (currentLanguage === 'english' ? 'Prepared on ' : 'தயாரித்த தேதி: ')
+			+ new Intl.DateTimeFormat(currentLanguage === 'english' ? 'en-IN' : 'ta-IN', {
+				day: 'numeric',
+				month: 'short',
+				year: 'numeric'
+			}).format(new Date());
+		pdfPage.appendChild(generatedOn);
+
+		const bridgeHiddenIds = [
+			'DasaMatable',
+			'BukthiMatable',
+			'starlordHeadMutable',
+			'starlordBodyMutable',
+			'thithiYogamKaranamHeadMutable',
+			'thithiYogamKaranamBodyMutable',
+			'abhijitHeadMutable',
+			'abhijitBodyMutable',
+			'kpHeadMutable',
+			'kpBodyMutable',
+			'starlordHeadMutable_transit',
+			'starlordBodyMutable_transit',
+			'starlordHeadMutable_boy',
+			'starlordBodyMutable_boy',
+			'DasaMatable_boy',
+			'BukthiMatable_boy'
+		];
+		const pageStartSections = [
+			'horoscope',
+			'planet-essence',
+			'dasa',
+			'transit',
+			'varga',
+			'ashtavarga',
+			'notes'
+		];
+
+		sourcePanels.forEach(function(sourcePanel, index) {
+			const sectionKey = sectionKeys[index];
+			const panel = sourcePanel.cloneNode(true);
+			panel.id = 'full-pdf-panel-' + sectionKey;
+			panel.hidden = false;
+			panel.className = 'birth-chart-full-pdf-section';
+			if (pageStartSections.indexOf(sectionKey) !== -1) {
+				panel.classList.add('birth-chart-full-pdf-page-start');
+			}
+			panel.removeAttribute('tabindex');
+
+			const content = panel.querySelector('.birth-report-panel-content');
+			if (!content) throw new Error('A birth chart section has no report content.');
+			const panelTitle = panel.querySelector('.birth-report-panel-title');
+			if (!panelTitle) throw new Error('A birth chart section has no title.');
+			panelTitle.className = 'birth-chart-full-pdf-section-title';
+			content.className = 'birth-chart-full-pdf-section-content';
+			if (sectionKey === 'birth-details') {
+				const duplicateTitle = content.querySelector('#birthHead');
+				if (duplicateTitle) duplicateTitle.remove();
+			}
+
+			const remediesOverlay = sectionKey === 'remedies'
+				? content.querySelector('#allParigaaramDiv')
+				: null;
+			if (remediesOverlay) {
+				remediesOverlay.style.display = 'block';
+				remediesOverlay.style.position = 'static';
+				remediesOverlay.style.width = '100%';
+				remediesOverlay.style.height = 'auto';
+				remediesOverlay.style.maxHeight = 'none';
+				remediesOverlay.style.margin = '0';
+				remediesOverlay.style.overflow = 'visible';
+				remediesOverlay.style.transform = 'none';
+				remediesOverlay.style.zIndex = 'auto';
+				const overlayHeader = remediesOverlay.querySelector('.parigaaram-overlay-header');
+				if (overlayHeader) overlayHeader.remove();
+				const overlayContent = remediesOverlay.querySelector('.parigaaram-overlay-content');
+				if (overlayContent) {
+					overlayContent.style.maxHeight = 'none';
+					overlayContent.style.overflow = 'visible';
+				}
+			}
+
+			content.querySelectorAll(
+				'.birth-edit-fields, .transit-date-range-row, .transit-direct-edit-fields, ' +
+				'.transit-update-status, .dasa-browser-controls, .dasa-browser-hint, ' +
+				'.parigaaram-overlay-backdrop, .close-btn, #buttons, #buttons_inner, #buttons_outer, ' +
+				'button, input, select, textarea'
+			).forEach(function(control) {
+				control.remove();
+			});
+			content.querySelectorAll('.hide-in-pdf, .hidePdf1').forEach(function(element) {
+				element.classList.remove('hide-in-pdf', 'hidePdf1');
+			});
+			bridgeHiddenIds.forEach(function(id) {
+				content.querySelectorAll('#' + id).forEach(function(element) {
+					element.id = 'full-pdf-' + id;
+					element.style.removeProperty('display');
+					element.removeAttribute('hidden');
+					element.removeAttribute('aria-hidden');
+				});
+			});
+			content.querySelectorAll('[hidden]').forEach(function(element) {
+				element.removeAttribute('hidden');
+				element.removeAttribute('aria-hidden');
+			});
+			content.querySelectorAll('[onclick]').forEach(function(element) {
+				element.removeAttribute('onclick');
+			});
+			content.querySelectorAll('[contenteditable]').forEach(function(element) {
+				element.removeAttribute('contenteditable');
+			});
+
+			if (sectionKey === 'varga' || sectionKey === 'ashtavarga') {
+				content.classList.add('birth-chart-full-pdf-chart-grid');
+			}
+			content.querySelectorAll('.varga-chart, .ashtavarga-chart').forEach(function(chart) {
+				chart.style.setProperty('display', 'block', 'important');
+			});
+			content.querySelectorAll('img').forEach(function(image) {
+				image.loading = 'eager';
+				image.removeAttribute('loading');
+			});
+			pdfPage.appendChild(panel);
+		});
+
+		const footer = document.createElement('footer');
+		footer.className = 'full-birth-pdf-footer';
+		footer.textContent = 'DSJV  |  PNK Astro Labs';
+		pdfPage.appendChild(footer);
+		document.body.appendChild(pdfPage);
+
+		await Promise.all(Array.from(pdfPage.querySelectorAll('img')).map(function(image) {
+			return new Promise(function(resolve, reject) {
+				const checkImage = function() {
+					if (image.naturalWidth > 0) resolve(image);
+					else reject(new Error('A birth chart image could not be loaded.'));
+				};
+				if (image.complete) {
+					checkImage();
+					return;
+				}
+				image.addEventListener('load', checkImage, { once: true });
+				image.addEventListener('error', function() {
+					reject(new Error('A birth chart image could not be loaded.'));
+				}, { once: true });
+			});
+		}));
+		await new Promise(function(resolve) {
+			requestAnimationFrame(function() {
+				requestAnimationFrame(resolve);
+			});
+		});
+
+		const now = new Date();
+		const dateTag = String(now.getFullYear())
+			+ String(now.getMonth() + 1).padStart(2, '0')
+			+ String(now.getDate()).padStart(2, '0');
+		const generated = await generateAppPdf('birth_chart_full_' + dateTag + '.pdf');
+		if (!generated) throw new Error('Full birth chart PDF generation failed.');
+	} catch (error) {
+		console.error('Full birth chart PDF download failed:', error);
+		alert(fullBirthChartPdfCopy.error);
+	} finally {
+		if (pdfPage && pdfPage.parentNode) pdfPage.parentNode.removeChild(pdfPage);
+		if (pdfStyleLink && pdfStyleLink.parentNode) pdfStyleLink.parentNode.removeChild(pdfStyleLink);
+		if (birthChartPdfStyleLink && birthChartPdfStyleLink.parentNode) birthChartPdfStyleLink.parentNode.removeChild(birthChartPdfStyleLink);
+		if (button) {
+			button.disabled = false;
+			button.removeAttribute('aria-busy');
+			button.innerHTML = originalMarkup;
+		}
+	}
+}
+
+async function downloadAllParigaaramPdf(button) {
+	const isEnglish = typeof currentLanguage !== 'undefined' && currentLanguage === 'english';
+	const errorMessage = isEnglish
+		? 'The Parigaaram PDF could not be downloaded. Please try again.'
+		: 'பரிகாரங்கள் PDF பதிவிறக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+	const originalMarkup = button ? button.innerHTML : '';
+	let pdfPage = null;
+	let pdfStyleLink = null;
+
+	try {
+		const source = document.querySelector('#allParigaaramDiv .parigaaram-overlay-content');
+		if (!source) throw new Error('The Parigaaram list is unavailable.');
+
+		const sourceSections = Array.from(source.children).filter(function(child) {
+			return child.classList.contains('parigaaram-grid-container');
+		});
+		if (!sourceSections.length) throw new Error('The Parigaaram list is empty.');
+
+		if (button) {
+			button.disabled = true;
+			button.setAttribute('aria-busy', 'true');
+			button.textContent = isEnglish ? 'Preparing PDF...' : 'PDF தயாராகிறது...';
+		}
+
+		await ensurePdfLibraries();
+		if (typeof generateAppPdf !== 'function') {
+			await loadScriptOnce('pdf_bridge.js?v=5');
+		}
+		if (typeof generateAppPdf !== 'function') {
+			throw new Error('The shared PDF generator could not be loaded.');
+		}
+		pdfStyleLink = await loadAstroReportPdfStylesheet();
+		if (document.fonts && document.fonts.load) {
+			await document.fonts.load('8pt "Noto Sans Tamil"', 'தமிழ்');
+			await document.fonts.ready;
+		}
+
+		pdfPage = document.createElement('main');
+		pdfPage.id = 'onepage';
+		pdfPage.className = 'astro-pdf-report theme-panchang-light bc-page parigaaram-pdf-report';
+		pdfPage.lang = isEnglish ? 'en' : 'ta';
+		pdfPage.setAttribute('aria-hidden', 'true');
+		pdfPage.style.cssText = 'position:relative;z-index:998;pointer-events:none;';
+
+		const summaryData = Array.from(document.querySelectorAll('.birth-chart-summary-item'))
+			.map(function(item) {
+				const label = item.querySelector('span');
+				const value = item.querySelector('strong');
+				return {
+					label: label ? label.textContent.trim() : '',
+					value: value ? value.textContent.trim() : ''
+				};
+			})
+			.filter(function(item) {
+				return item.label && item.value && !/not saved/i.test(item.value);
+			});
+
+		const header = document.createElement('header');
+		header.className = 'header-box parigaaram-pdf-header';
+		const brand = document.createElement('div');
+		brand.className = 'header-top';
+		brand.textContent = 'DSJV  |  PNK Astro Labs';
+		header.appendChild(brand);
+
+		const titleRow = document.createElement('div');
+		titleRow.className = 'parigaaram-pdf-title-row';
+		const title = document.createElement('h1');
+		title.textContent = isEnglish ? 'Parigaaram' : 'பரிகாரங்கள்';
+		const count = document.createElement('span');
+		count.className = 'parigaaram-pdf-count';
+		count.textContent = isEnglish
+			? sourceSections.length + ' sections'
+			: sourceSections.length + ' பரிகாரப் பகுதிகள்';
+		titleRow.appendChild(title);
+		titleRow.appendChild(count);
+		header.appendChild(titleRow);
+
+		const subtitle = document.createElement('p');
+		subtitle.className = 'parigaaram-pdf-subtitle';
+		subtitle.textContent = isEnglish
+			? 'Personalized guidance from your birth chart'
+			: 'உங்கள் பிறப்பு ஜாதக அடிப்படையிலான வழிகாட்டி';
+		header.appendChild(subtitle);
+
+		if (summaryData.length) {
+			const metadata = document.createElement('div');
+			metadata.className = 'parigaaram-pdf-summary';
+			summaryData.slice(0, 4).forEach(function(item) {
+				const cell = document.createElement('div');
+				cell.className = 'parigaaram-pdf-summary-item';
+				const label = document.createElement('span');
+				label.textContent = item.label;
+				const value = document.createElement('strong');
+				value.textContent = item.value;
+				cell.appendChild(label);
+				cell.appendChild(value);
+				metadata.appendChild(cell);
+			});
+			header.appendChild(metadata);
+		}
+
+		const generatedOn = document.createElement('div');
+		generatedOn.className = 'parigaaram-pdf-generated-on';
+		generatedOn.textContent = (isEnglish ? 'Prepared on ' : 'தயாரித்த தேதி: ')
+			+ new Intl.DateTimeFormat(isEnglish ? 'en-IN' : 'ta-IN', {
+				day: 'numeric',
+				month: 'short',
+				year: 'numeric'
+			}).format(new Date());
+		header.appendChild(generatedOn);
+		pdfPage.appendChild(header);
+
+		const cardList = document.createElement('section');
+		cardList.className = 'parigaaram-pdf-card-list';
+		sourceSections.forEach(function(sourceSection) {
+			const sourceChildren = Array.from(sourceSection.children);
+			const sourceHeading = sourceChildren.find(function(child) {
+				return child.classList.contains('parigaaram-grid-item-head');
+			});
+			if (!sourceHeading) throw new Error('A Parigaaram section is missing its title.');
+
+			const card = document.createElement('article');
+			card.className = 'table-card parigaaram-pdf-card';
+			const cardHeading = document.createElement('h2');
+			cardHeading.className = 'section-title';
+			cardHeading.textContent = sourceHeading.textContent.trim();
+			card.appendChild(cardHeading);
+
+			const table = document.createElement('table');
+			table.className = 'parigaaram-pdf-table';
+			const tableBody = document.createElement('tbody');
+			for (let index = 0; index < sourceChildren.length; index++) {
+				const labelSource = sourceChildren[index];
+				if (!labelSource.classList.contains('parigaaram-grid-item-left')) continue;
+
+				const valueSource = sourceChildren[index + 1];
+				if (!valueSource || !valueSource.classList.contains('parigaaram-grid-item-right')) {
+					throw new Error('A Parigaaram entry is missing its value.');
+				}
+
+				const row = document.createElement('tr');
+				const label = document.createElement('th');
+				label.scope = 'row';
+				label.textContent = labelSource.textContent.trim();
+				const value = document.createElement('td');
+				Array.from(valueSource.childNodes).forEach(function(node) {
+					value.appendChild(node.cloneNode(true));
+				});
+				value.querySelectorAll('[id]').forEach(function(node) {
+					node.removeAttribute('id');
+				});
+				value.querySelectorAll('[onclick]').forEach(function(node) {
+					node.removeAttribute('onclick');
+				});
+				value.querySelectorAll('button, input').forEach(function(node) {
+					node.remove();
+				});
+				value.querySelectorAll('img, image').forEach(function(image) {
+					if (!image.getAttribute('alt')) image.setAttribute('alt', label.textContent);
+				});
+				row.appendChild(label);
+				row.appendChild(value);
+				tableBody.appendChild(row);
+				index++;
+			}
+			table.appendChild(tableBody);
+			card.appendChild(table);
+			cardList.appendChild(card);
+		});
+		pdfPage.appendChild(cardList);
+
+		const footer = document.createElement('footer');
+		footer.className = 'footer parigaaram-pdf-footer';
+		footer.textContent = isEnglish
+			? 'DSJV & PNK Astro Labs  ·  Full Parigaaram List'
+			: 'DSJV & PNK Astro Labs  ·  முழு பரிகாரப் பட்டியல்';
+		pdfPage.appendChild(footer);
+
+		document.body.appendChild(pdfPage);
+		const waitForImage = function(image) {
+			return new Promise(function(resolve, reject) {
+				const checkImage = function() {
+					if (image.naturalWidth > 0) resolve(image);
+					else reject(new Error('A Parigaaram image could not be loaded.'));
+				};
+				if (image.complete) {
+					checkImage();
+					return;
+				}
+				image.addEventListener('load', checkImage, { once: true });
+				image.addEventListener('error', function() {
+					reject(new Error('A Parigaaram image could not be loaded.'));
+				}, { once: true });
+			});
+		};
+		await Promise.all(Array.from(pdfPage.querySelectorAll('img, image')).map(waitForImage));
+		await new Promise(function(resolve) {
+			requestAnimationFrame(function() {
+				requestAnimationFrame(resolve);
+			});
+		});
+
+		const now = new Date();
+		const dateTag = String(now.getFullYear())
+			+ String(now.getMonth() + 1).padStart(2, '0')
+			+ String(now.getDate()).padStart(2, '0');
+		const generated = await generateAppPdf('parigaaram_' + dateTag + '.pdf');
+		if (!generated) throw new Error('Parigaaram PDF generation failed.');
+	} catch (error) {
+		console.error('Parigaaram PDF download failed:', error);
+		alert(errorMessage);
+	} finally {
+		if (pdfPage && pdfPage.parentNode) pdfPage.parentNode.removeChild(pdfPage);
+		if (pdfStyleLink && pdfStyleLink.parentNode) pdfStyleLink.parentNode.removeChild(pdfStyleLink);
+		if (button) {
+			button.disabled = false;
+			button.removeAttribute('aria-busy');
+			button.innerHTML = originalMarkup;
+		}
+	}
+}
+
 async function generateOptimizedPDF() {
     try {
         await ensurePdfLibraries();
@@ -2328,7 +3477,22 @@ async function generateOptimizedPDF() {
         titleElement.style.margin = '10px 0';
         titleElement.style.fontSize = '12px';
         parigaaramContainer.appendChild(titleElement);
-        parigaaramContainer.appendChild(parigaaramSection.cloneNode(true));
+        const parigaaramClone = parigaaramSection.cloneNode(true);
+        parigaaramClone.style.display = 'block';
+        parigaaramClone.style.position = 'static';
+        parigaaramClone.style.width = '100%';
+        parigaaramClone.style.height = 'auto';
+        parigaaramClone.style.maxHeight = 'none';
+        parigaaramClone.style.margin = '0';
+        parigaaramClone.style.overflow = 'visible';
+        parigaaramClone.style.transform = 'none';
+        parigaaramClone.style.zIndex = 'auto';
+        const overlayHeader = parigaaramClone.querySelector('.parigaaram-overlay-header');
+        if (overlayHeader) overlayHeader.remove();
+        const overlayContent = parigaaramClone.querySelector('.parigaaram-overlay-content');
+        if (overlayContent) overlayContent.style.overflow = 'visible';
+        parigaaramClone.querySelectorAll('.close-btn').forEach(button => button.remove());
+        parigaaramContainer.appendChild(parigaaramClone);
         remainingPages.appendChild(parigaaramContainer);
     }
 
@@ -2377,8 +3541,61 @@ $dayofweek = date('w', strtotime($chart_date));
 
 //$onePageURL="onepage_birthchart.php?place=".$in_place."&name=".$in_name."&sex=".$in_sex.'&rowid='.$g_rowid.'&nDate='.$chart_date.'&nTime='.$chart_time;
 $onePageURL="onepage_form.php?place=".$in_place."&name=".$in_name."&sex=".$in_sex.'&rowid='.$g_rowid.'&nDate='.$chart_date.'&nTime='.$chart_time;
+$onePagePdfURL = 'onepage_birthchart_pdf.php?' . http_build_query(array(
+	'place' => $in_place,
+	'name' => $in_name,
+	'sex' => $in_sex,
+	'rowid' => $g_rowid,
+	'nDate' => $chart_date,
+	'nTime' => $chart_time,
+	'download' => '1'
+));
+$onePagePdfURL = htmlspecialchars($onePagePdfURL, ENT_QUOTES, 'UTF-8');
 
 ?>
+
+<script>
+function downloadOnePageBirthChartPdf() {
+	var existingFrame = document.getElementById('onePageBirthChartPdfFrame');
+	if (existingFrame) return;
+
+	var trigger = document.getElementById('birthChartPdfTrigger');
+	var url = trigger && trigger.getAttribute('data-onepage-pdf-url');
+	if (!url) {
+		console.error('The one-page Birth Chart PDF URL is unavailable.');
+		window.alert('The PDF could not be generated. Please try again.');
+		return;
+	}
+
+	var frame = document.createElement('iframe');
+	frame.id = 'onePageBirthChartPdfFrame';
+	frame.title = 'Birth Chart PDF download';
+	frame.tabIndex = -1;
+	frame.setAttribute('aria-hidden', 'true');
+	frame.style.cssText = 'position:fixed;left:-1200px;top:0;width:820px;height:1123px;border:0;opacity:0;pointer-events:none;';
+	frame.pdfDownloadTimeout = window.setTimeout(function() {
+		if (!frame.isConnected) return;
+		frame.remove();
+		window.alert('The PDF could not be generated. Please try again.');
+	}, 90000);
+	document.body.appendChild(frame);
+	frame.src = url;
+}
+
+window.addEventListener('message', function(event) {
+	if (event.origin !== window.location.origin || !event.data ||
+		event.data.type !== 'one-page-birth-chart-pdf-complete') return;
+
+	var frame = document.getElementById('onePageBirthChartPdfFrame');
+	if (!frame || event.source !== frame.contentWindow) return;
+
+	window.clearTimeout(frame.pdfDownloadTimeout);
+	frame.remove();
+	if (!event.data.success) {
+		window.alert('The PDF could not be generated. Please try again.');
+	}
+});
+</script>
 
 <!-- <div class="container">
     <button class='actionBtn' id="lang-toggle" onclick="toggleLanguage()">ENG</button>
@@ -2718,7 +3935,7 @@ function displayHoroDetails()
 	echo "<div id='birthdetails'><div class='divTable blueTable' style='height:40px;' id='birthHead'>";
 		echo "<div class='divTableRow' style='background-color:rgba(0,0,0,0)'>";
 				echo "<div class='divTableCell' colspan='3'>";
-					echo "<H6 style='font-weight:bold;color:black'>" . __('details') . "</H6>";
+					echo "<H6 style='font-weight:bold;color:black'>" . __('menu_birth_details') . "</H6>";
 				echo "</div>";
 			echo "</div>";
 	echo "</div>";
@@ -3025,11 +4242,7 @@ EOL;
 		echo "</div>";
 		echo "<div class='divTableRow'>";
 			echo "<div class='divPanchangHeading'>உங்கள் பிறப்பு ஜாதக WALLPAPER</div>";
-			echo "<div class='divPanchang' OnClick='openWallpaper()' style='color:blue;font-weight:bold;cursor:pointer'>".__('wallpaper_click_here')."</div>";
-		echo "</div>";
-		echo "<div class='divTableRow'>";
-			echo "<div class='divPanchangHeading'>உங்கள் பரிகாரங்கள்</div>";
-			echo "<div class='divPanchang' OnClick='showAllParigaaramDiv()' style='color:blue;font-weight:bold;cursor:pointer'>".__('remedies_click_here')."</div>";
+			echo "<div class='divPanchang' OnClick='openWallpaper()' style='color:blue;font-weight:bold;cursor:pointer'>".__('menu_wallpaper')."</div>";
 		echo "</div>";
 		echo "<div class='divTableRow'>";
 			echo "<div class='divPanchangHeading'>கணக்கீட்டு முறை</div>";
@@ -3090,25 +4303,40 @@ function prepareWallpaper()
 		$requestor = "mobile";
 	else
 		$requestor = "desktop";
+
+	$wallpaperTitleLabel = htmlspecialchars(__('birth_wallpaper'), ENT_QUOTES, 'UTF-8');
+	$wallpaperDownloadLabel = get_current_language() === 'english' ? 'Download PDF' : 'PDF பதிவிறக்கம்';
+	$wallpaperCloseLabel = get_current_language() === 'english' ? 'Close' : 'மூடு';
+	$wallpaperReason = function($key, $values) {
+		$values = array_map('translate_text', $values);
+		return htmlspecialchars(vsprintf(__($key), $values), ENT_QUOTES, 'UTF-8');
+	};
+	$wallpaperReasonNakSymbol = $wallpaperReason('wallpaper_reason_nak_symbol', array($target_nak, $nak));
+	$wallpaperReasonNakTemple = $wallpaperReason('wallpaper_reason_nak_temple', array($target_nak, $nak));
+	$wallpaperReasonNakTree = $wallpaperReason('wallpaper_reason_nak_tree', array($target_nak, $nak));
+	$wallpaperReasonKaranam = $wallpaperReason('wallpaper_reason_karanam', array($karanam));
+	$wallpaperReasonYogi = $wallpaperReason('wallpaper_reason_yogi', array($yogi, $yogi_nak));
+	$wallpaperReasonPakshi = $wallpaperReason('wallpaper_reason_pakshi', array($nak, $g_pancha_pakshi));
+	$wallpaperReasonThithi = $wallpaperReason('wallpaper_reason_thithi', array($g_thithi));
 	
 echo <<<EOL
 	
   
-	<div class="wallpaper" id='wallpaper' style="display:none;position:fixed;margin:0px;top:0px;left:0px;background-color:white;z-index:999;width:100%;height:98%">
-		<div class="x medium" style="z-index:100;text-align:right;color:blue;font-weight:bold">
-			<!-- <A href="javascript:downloadWallpaper('$in_name')">&nbsp;Download&nbsp;</a> -->
-			<A href="javascript:closeWallpaper()">&nbsp;CLOSE (X)&nbsp;</A>
+	<div class="wallpaper" id='wallpaper' role='dialog' aria-modal='true' aria-label='$wallpaperTitleLabel' style="display:none;position:fixed;margin:0px;top:0px;left:0px;background-color:white;z-index:999;width:100%;height:98%">
+		<div class="x medium wallpaper-toolbar">
+			<button type='button' class='wallpaper-download-button' onclick='downloadWallpaperPdf(this)'>$wallpaperDownloadLabel</button>
+			<button type='button' class='wallpaper-close-button' onclick='closeWallpaper()'>$wallpaperCloseLabel</button>
 		</div>
 		<div class="wallpaper_container" id="wallpaper_container">
-			<div class="wallpaper_item b">$target_nak குறியீடு<img class="wallpaper_img" src="$nak_sym" /></div>
-			<div class="wallpaper_item b">$target_nak கோவில்<img class="wallpaper_img" src="$nak_temple" /></div>
-			<div class="wallpaper_item b">$target_nak மரம்<img class="wallpaper_img" src="$nak_tree" /></div>
-			<div class="wallpaper_item b">$karanam கரண தெய்வம் <img class="wallpaper_img" src="$karanam_god" /></div>
-			<div class="wallpaper_item b">$karanam கரண விலங்கு <img class="wallpaper_img" src="$karanam_animal" /></div>
-			<div class="wallpaper_item b">யோகி $yogi ($yogi_nak)<img class="wallpaper_img" src="$yogi_planet" /></div>
-			<div class="wallpaper_item b">பஞ்ச பக்ஷி ($g_pancha_pakshi)<img class="wallpaper_img" src="$pancha_pakshi" /></div>
-			<div class="wallpaper_item b">$g_thithi தேவதை<img class="wallpaper_img" src="$thithi_god" /></div>
-			<div class="wallpaper_item b">$g_thithi நித்யா தேவி<img class="wallpaper_img" src="$thithi_devi" /></div>
+			<div class="wallpaper_item b"><span class="wallpaper_item_title">$target_nak குறியீடு</span><img class="wallpaper_img" src="$nak_sym" /><small class="wallpaper_reason">$wallpaperReasonNakSymbol</small></div>
+			<div class="wallpaper_item b"><span class="wallpaper_item_title">$target_nak கோவில்</span><img class="wallpaper_img" src="$nak_temple" /><small class="wallpaper_reason">$wallpaperReasonNakTemple</small></div>
+			<div class="wallpaper_item b"><span class="wallpaper_item_title">$target_nak மரம்</span><img class="wallpaper_img" src="$nak_tree" /><small class="wallpaper_reason">$wallpaperReasonNakTree</small></div>
+			<div class="wallpaper_item b"><span class="wallpaper_item_title">$karanam கரண தெய்வம்</span><img class="wallpaper_img" src="$karanam_god" /><small class="wallpaper_reason">$wallpaperReasonKaranam</small></div>
+			<div class="wallpaper_item b"><span class="wallpaper_item_title">$karanam கரண விலங்கு</span><img class="wallpaper_img" src="$karanam_animal" /><small class="wallpaper_reason">$wallpaperReasonKaranam</small></div>
+			<div class="wallpaper_item b"><span class="wallpaper_item_title">யோகி $yogi ($yogi_nak)</span><img class="wallpaper_img" src="$yogi_planet" /><small class="wallpaper_reason">$wallpaperReasonYogi</small></div>
+			<div class="wallpaper_item b"><span class="wallpaper_item_title">பஞ்ச பக்ஷி ($g_pancha_pakshi)</span><img class="wallpaper_img" src="$pancha_pakshi" /><small class="wallpaper_reason">$wallpaperReasonPakshi</small></div>
+			<div class="wallpaper_item b"><span class="wallpaper_item_title">$g_thithi தேவதை</span><img class="wallpaper_img" src="$thithi_god" /><small class="wallpaper_reason">$wallpaperReasonThithi</small></div>
+			<div class="wallpaper_item b"><span class="wallpaper_item_title">$g_thithi நித்யா தேவி</span><img class="wallpaper_img" src="$thithi_devi" /><small class="wallpaper_reason">$wallpaperReasonThithi</small></div>
 		  </div>
 	</div>
 EOL;
@@ -3664,8 +4892,8 @@ $sw_planet = updateStrength($sw_planet);
 
 //Get transit data (outside)
 
-$transit_date = isset($_POST['nTrDate']) ? $_POST['nTrDate'] : date('Y-m-d');
-$transit_time = isset($_POST['nTrTime']) ? $_POST['nTrTime'] : date('H:i:s');
+$transit_date = date('Y-m-d');
+$transit_time = date('H:i:s');
 
 $date = date("d.m.Y",strtotime($transit_date));
 $time = date("H:i:s",strtotime($transit_time));
@@ -3961,109 +5189,156 @@ $birth_summary_name = htmlspecialchars(trim((string)$in_name), ENT_QUOTES, 'UTF-
 $birth_summary_date = htmlspecialchars(trim((string)$chart_date), ENT_QUOTES, 'UTF-8');
 $birth_summary_time = htmlspecialchars(trim((string)$chart_time), ENT_QUOTES, 'UTF-8');
 $birth_summary_place = htmlspecialchars(trim((string)$place), ENT_QUOTES, 'UTF-8');
+$edit_birth_details_label = get_current_language() === 'english'
+	? 'Edit birth details'
+	: 'பிறப்பு விவரங்களைத் திருத்து';
+$edit_transit_details_label = get_current_language() === 'english'
+	? 'Edit transit date and time'
+	: 'கோட்சார தேதி மற்றும் நேரத்தைத் திருத்து';
+$transit_summary = htmlspecialchars(
+	date('d-m-Y', strtotime((string)$transit_date)) . ' ' . date('h:i A', strtotime((string)$transit_time)),
+	ENT_QUOTES,
+	'UTF-8'
+);
+$transit_range_aria_label = get_current_language() === 'english'
+	? 'Transit date, one year before to one year after, one-day steps'
+	: 'கோட்சார தேதி: ஒரு ஆண்டு முன் முதல் ஒரு ஆண்டு பின் வரை, ஒரு நாள் நகர்வு';
+$transit_range_aria_label = htmlspecialchars($transit_range_aria_label, ENT_QUOTES, 'UTF-8');
+$transit_range_earlier_label = get_current_language() === 'english' ? '1 year earlier' : 'ஓராண்டு முன்';
+$transit_range_later_label = get_current_language() === 'english' ? '1 year later' : 'ஓராண்டு பின்';
+$transit_edit_label = htmlspecialchars($edit_transit_details_label, ENT_QUOTES, 'UTF-8');
+$transit_date_value = htmlspecialchars((string)$transit_date, ENT_QUOTES, 'UTF-8');
+$transit_time_value = htmlspecialchars((string)$transit_time, ENT_QUOTES, 'UTF-8');
+$transit_api_latitude = htmlspecialchars((string)$lat, ENT_QUOTES, 'UTF-8');
+$transit_api_longitude = htmlspecialchars((string)$lon, ENT_QUOTES, 'UTF-8');
+$transit_api_timezone = htmlspecialchars((string)$TZ, ENT_QUOTES, 'UTF-8');
+$full_pdf_label = htmlspecialchars(__('pdf_full_version'), ENT_QUOTES, 'UTF-8');
 echo <<<EOL
 			</div>
 		</div>
 		<nav class="birth-report-navigation" id="jumpDropdown" aria-label="$menu_jump_to_section">
-			<div class="birth-chart-summary" role="group" aria-label="$birth_horoscope">
-				<div class="birth-chart-summary-item"><span>$birth_summary_name_label</span><strong>$birth_summary_name</strong></div>
-				<div class="birth-chart-summary-item"><span>$birth_summary_date_label</span><strong>$birth_summary_date</strong></div>
-				<div class="birth-chart-summary-item"><span>$birth_summary_time_label</span><strong>$birth_summary_time</strong></div>
-				<div class="birth-chart-summary-item"><span>$birth_summary_place_label</span><strong>$birth_summary_place</strong></div>
+			<div class="birth-chart-summary-wrap">
+				<div class="birth-chart-summary" role="group" aria-label="$birth_horoscope">
+					<div class="birth-chart-summary-item"><span>$birth_summary_name_label</span><strong>$birth_summary_name</strong></div>
+					<div class="birth-chart-summary-item"><span>$birth_summary_date_label</span><strong>$birth_summary_date</strong></div>
+					<div class="birth-chart-summary-item"><span>$birth_summary_time_label</span><strong>$birth_summary_time</strong></div>
+					<div class="birth-chart-summary-item"><span>$birth_summary_place_label</span><strong>$birth_summary_place</strong></div>
+				</div>
+				<button type="button" class="birth-detail-edit-toggle" aria-label="$edit_birth_details_label" title="$edit_birth_details_label" aria-expanded="false" aria-controls="birthEditFields" onclick="toggleChartEditor(this, 'birthEditFields');">
+					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+						<path d="M12 20h9"></path>
+						<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
+					</svg>
+				</button>
+				<div class="birth-edit-fields" id="birthEditFields" hidden>
+					<div class="birth-edit-field">
+						<label for="name">$lbl_req_name</label>
+						<input type="text" name="name" id="name" form="updateChart" autocomplete="off" placeholder="Enter name..." onfocus="this.value='$in_name'" onblur="nameOnBlur();" value="$in_name">
+					</div>
+					<div class="birth-edit-field">
+						<label for="sex">$lbl_req_gender</label>
+						<select name="sex" id="sex" form="updateChart">
+							<option value="ஆண்" $m_selection>&#128104;$opt_male</option>
+							<option value="பெண்" $f_selection>&#128105;$opt_female</option>
+							<option value="மூன்றாம்" $o_selection>$opt_other</option>
+						</select>
+					</div>
+					<div class="birth-edit-field">
+						<label for="nDate">$lbl_req_birth_date</label>
+						<input type="date" id="nDate" name="nDate" form="updateChart" value="$chart_date">
+					</div>
+					<div class="birth-edit-field">
+						<label for="nTime">$lbl_req_birth_time</label>
+						<input type="time" id="nTime" name="nTime" form="updateChart" step="1" value="$chart_time">
+					</div>
+					<div class="birth-edit-field birth-edit-place-field">
+						<label for="chartPlace">$lbl_req_birth_place</label>
+						<div class="search-box">
+							<input type="text" name="place" id="chartPlace" form="updateChart" autocomplete="off" placeholder="$placeholder_search_place" onfocus="this.value=''" onblur="placeOnBlur();" value="$in_place">
+							<div class="result"></div>
+						</div>
+					</div>
+					<div class="birth-edit-save-row">
+						<button type="button" class="actionBtn" id="saveBirthDetails" onclick="saveChart(true);">$saveBtnTxt</button>
+					</div>
+				</div>
 			</div>
 			<div class="birth-report-navigation-main">
 				<label class="birth-report-navigation-label" for="birthSectionNav">$menu_jump_to_section</label>
-				<div class="select-container">
-					<select class="birthSectionNav" id="birthSectionNav" onchange="showBirthReportSection(this.value, true)">
-						<option value="birth-details">$menu_birth_details</option>
-						<option value="horoscope">$birth_horoscope</option>
-						<option value="planet-essence">$menu_planet_essence</option>
-						<option value="thithi-yogam">$menu_thithi_yogam</option>
-						<option value="vainasika">$menu_vainasika</option>
-						<option value="kp-details">$menu_kp_details</option>
-						<option value="dasa">$menu_dasa</option>
-						<option value="transit">$menu_transit</option>
-						<option value="varga">$menu_varga</option>
-						<option value="ashtavarga">$menu_ashtavarga</option>
-						<option value="notes">$notes_label</option>
-						<option value="remedies">$menu_remedies</option>
-					</select>
+				<div class="birth-report-navigation-tools">
+					<div class="select-container">
+						<select class="birthSectionNav" id="birthSectionNav" onchange="showBirthReportSection(this.value, true)">
+							<option value="birth-details">$menu_birth_details</option>
+							<option value="horoscope">$birth_horoscope</option>
+							<option value="planet-essence">$menu_planet_essence</option>
+							<option value="thithi-yogam">$menu_thithi_yogam</option>
+							<option value="vainasika">$menu_vainasika</option>
+							<option value="kp-details">$menu_kp_details</option>
+							<option value="dasa">$menu_dasa</option>
+							<option value="transit">$menu_transit</option>
+							<option value="varga">$menu_varga</option>
+							<option value="ashtavarga">$menu_ashtavarga</option>
+							<option value="notes">$notes_label</option>
+							<option value="remedies">$menu_remedies</option>
+						</select>
+					</div>
+					<button type="button" class="birth-chart-full-pdf-button hide-in-pdf" data-app-pdf-trigger="exclude" aria-label="$full_pdf_label" title="$full_pdf_label" onclick="downloadFullBirthChartPdf(this)">
+						<i class="fa fa-file-pdf-o" aria-hidden="true"></i>
+						<span>$full_pdf_label</span>
+					</button>
 				</div>
 			</div>
 		</nav>
 		<div class='column-body'>
 EOL;
 
-$jamakolBtnTxt = __('jamakol_generate');
-$wallpaperBtnTxt = __('wallpaper_click_here');
 echo <<<EOL
 			<center><P style="color:#660000;font-weight:bold; font-size:16px; text-align:center; background-color:white;width:200px;margin-top: 50px;">$birth_horoscope</P></center>
+			<div class="transit-date-control hide-in-pdf" id="transitDateControl">
+				<div class="transit-date-control-header">
+					<div class="transit-date-control-copy">
+						<span class="transit-date-control-label">$menu_transit</span>
+						<strong class="transit-date-control-value" id="transitDateSummary">$transit_summary</strong>
+					</div>
+					<button type="button" class="birth-detail-edit-toggle" aria-label="$transit_edit_label" title="$transit_edit_label" aria-expanded="false" aria-controls="transitEditFields" onclick="toggleChartEditor(this, 'transitEditFields');">
+						<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+							<path d="M12 20h9"></path>
+							<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
+						</svg>
+					</button>
+				</div>
+				<div class="transit-date-range-row">
+					<span class="transit-date-range-endpoint">$transit_range_earlier_label</span>
+					<input type="range" id="transitDateRange" min="-366" max="366" step="1" value="0" aria-label="$transit_range_aria_label" aria-valuetext="$transit_summary" oninput="updateTransitDateFromRange(this.value)">
+					<span class="transit-date-range-endpoint">$transit_range_later_label</span>
+				</div>
+				<div class="transit-update-status" id="transitUpdateStatus" role="status" aria-live="polite" aria-atomic="true"></div>
+				<div class="transit-direct-edit-fields" id="transitEditFields" hidden>
+					<div class="transit-direct-field">
+						<label for="nTrDate">$lbl_req_transit_date</label>
+						<input type="date" id="nTrDate" name="nTrDate" form="updateChart" value="$transit_date_value" onchange="updateTransitDateFromEditor();">
+					</div>
+					<div class="transit-direct-field">
+						<label for="nTrTime">$lbl_req_transit_time</label>
+						<input type="time" id="nTrTime" name="nTrTime" form="updateChart" step="1" value="$transit_time_value" onchange="updateTransitDateFromEditor();">
+					</div>
+				</div>
+			</div>
 			<div id="detailsTab" class="tabContent">
 			<div class="tableWrapper">		
-					<center id="pdf"><div class="divTable blueTable" style="height:70px;">
+					<center id="pdf" hidden><div class="divTable blueTable">
 						<!-- <IMG SRC='images/ganpati2.jpg' width='10%' height='10%' />
 						<center><P style="color:#660000;font-weight:bold; font-size:10px; text-align:center; background-color:white;width:200px;line-height: 20px;">பெரியநாயகி துணை</P></center> -->
 								<div class="divTableRow" style="background-color:rgba(0,0,0,0)">
 									<div class="divTableDummyCell" colspan=3 style="border-radius: 20px 20px 0 0;">		
-										<form name='updateChart' action='Birth_Chart.php' method='post'>
+										<form id='updateChart' name='updateChart' action='Birth_Chart.php' method='post'>
 											<input type='hidden' id='nPlace' name='nPlace' value='$in_place'>
 											<input type='hidden' id='nName' name='nName' value='$in_name'>
 											<input type='hidden' id='nSex' name='nSex' value='$in_sex'>
 											<input type='hidden' id='nNotes' name='hNotes' value='$g_notes'>
 											<input type='hidden' id='nRowid' name='nRowid' value='$g_rowid'>
+											<button type='button' id='birthChartPdfTrigger' aria-label='Download PDF' title='Download PDF' data-onepage-pdf-url='$onePagePdfURL' onclick='downloadOnePageBirthChartPdf();' hidden></button>
 											
-											<div class='divTable blueTable' style='height:30px;'>
-												<div class='divTableRow'>
-													<div class='divBirthInputLable'>$lbl_req_name</div>
-													<div class='divBirthInput' style='font-weight:bold'><input type="text" name="name" id="name" autocomplete="off" style="background-color:var(--chart-background);font-size:14px;font-weight:bold;height:fill_parent;width:fill_parent;display:inline" placeholder="Enter name..." onfocus=this.value='$in_name' onBlur="nameOnBlur();" value='$in_name' /></div>
-												</div>
-												<div class='divTableRow'>
-													<div class='divBirthInputLable'>$lbl_req_gender</div>
-													<div class='divBirthInput'>
-														<select name="sex" id="sex" class='divBirthInput' style="background-color:var(--chart-background);font-size:14px;font-weight:bold;width:100%;">
-															<option value="ஆண்" $m_selection>&#128104;$opt_male</option>
-															<option value="பெண்" $f_selection>&#128105;$opt_female</option>
-															<option value="மூன்றாம்" $o_selection>$opt_other</option>
-														</select>
-													</div>
-												</div>
-												<div class='divTableRow'>
-													<div class='divBirthInputLable'>$lbl_req_birth_date</div>
-													<div class='divBirthInput'>
-														<input type='date' id='nDate' class='divBirthInput' name='nDate' style="background-color:var(--chart-background);font-size:14px;font-weight:bold;width:100%" value=$chart_date>
-													</div>
-												</div>
-												<div class='divTableRow'>
-													<div class='divBirthInputLable'>$lbl_req_birth_time</div>
-													<div class='divBirthInput'>
-														<input type='time' id='nTime' name='nTime' class='divBirthInput' style="background-color:var(--chart-background);font-size:14px;font-weight:bold;width:100%;" step='1' value=$chart_time>
-													</div>
-												</div>
-												<div class='divTableRow'>
-													<div class='divBirthInputLable'>$lbl_req_birth_place</div>
-													<div class='divBirthInput'>
-														<div class="search-box"><input type="text" name="place" class='divBirthInput' id="place" autocomplete="off" style="background-color:var(--chart-background);font-size:14px;font-weight:bold" placeholder="$placeholder_search_place" onfocus=this.value='' value='$in_place' onBlur="placeOnBlur();" /><div class="result"></div></div>
-													</div>
-												</div>
-												<div class='divTableRow'>
-													<div class='divBirthInputLable'>$lbl_req_transit_date</div>
-													<div class='divBirthInput' style='font-weight:bold'>
-														<input type='date' id='nTrDate' name='nTrDate' style="background-color:#FFFFFF;font-size:14px;font-weight:bold;width:100%;" value=$transit_date OnChange='validateTransitDate();'>
-													</div>
-												</div>
-												<div class='divTableRow'>
-													<div class='divBirthInputLable'>$lbl_req_transit_time</div>
-													<div class='divBirthInput' style='font-weight:bold'>
-														<input type='time' id='nTrTime' name='nTrTime' style="background-color:#FFFFFF;font-size:14px;font-weight:bold;width:100%;" step='1' value=$transit_time>
-													</div>
-												</div>
-											</div>
-											
-											<button type='button' class='actionBtn' id='submit1' value='Submit' onClick='return genChart(this.form);'>Submit</button>
-											<input type='button' class='actionBtn' id='save' name='save' value='$saveBtnTxt' onClick='saveChart();'>
-											<button type="button" class='actionBtn' value='Download' onClick='loadOnePage("$onePageURL");'>PDF</button>
-											<button type="button" class='actionBtn' onClick='showJamakolChart();'>$jamakolBtnTxt</button>
-											<button type="button" class='actionBtn' onClick='openWallpaper();'>$wallpaperBtnTxt</button>
 											<!-- <button type="button" class="actionBtn" value="DownloadFull" onClick="generateOptimizedPDF();">Full PDF</button>
 											<button type="button" class="actionBtn" value="DownloadFull1" onClick="sendForServerPDFGeneration();">Full PDF php</button> -->
 
@@ -4084,16 +5359,16 @@ echo <<<EOL
 					
 					<div id="chartTab" class="tabContent">
 					<div class="tableWrapper">
-					<div class="divTable blueTable" id="chart">
+					<div class="divTable blueTable" id="chart" data-latitude="$transit_api_latitude" data-longitude="$transit_api_longitude" data-timezone="$transit_api_timezone">
 						
 						<div class="divTableBody">
 							<div class="divTableRow">
-							    <div class="divTableOuterCellLeftTop">$tr_sw_planet_disp[11]</div>
+							    <div class="divTableOuterCellLeftTop" data-transit-sign="11">$tr_sw_planet_disp[11]</div>
 									<div class="divTableOuterCell" style='border-left:none'></div>
-							    <div class="divTableOuterCell">$tr_sw_planet_disp[0]</div>
-							    <div class="divTableOuterCell">$tr_sw_planet_disp[1]</div>
+							    <div class="divTableOuterCell" data-transit-sign="0">$tr_sw_planet_disp[0]</div>
+							    <div class="divTableOuterCell" data-transit-sign="1">$tr_sw_planet_disp[1]</div>
 							    <div class="divTableOuterCell"  style='border-right:none'></div>
-							    <div class="divTableOuterCellRightTop">$tr_sw_planet_disp[2]</div>
+							    <div class="divTableOuterCellRightTop" data-transit-sign="2">$tr_sw_planet_disp[2]</div>
 							</div>
 							<div class="divTableRow">
 									<div class="divTableOuterCell" style='border-top:none'></div>
@@ -4104,20 +5379,20 @@ echo <<<EOL
 									<div class="divTableOuterCell"  style='border-top:none'></div>
 							</div>
 							<div class="divTableRow">
-							    <div class="divTableOuterCell">$tr_sw_planet_disp[10]</div>
+							    <div class="divTableOuterCell" data-transit-sign="10">$tr_sw_planet_disp[10]</div>
 							    <div class="divTableCell">$sw_planet_disp[10]<span class='symbol'>&#9796;</span>$g_thithi_soonyam_arr_disp[10]</div>
 									<div class="divTableCenterCell1"><img class='centerImg' id='1' src='#'></div>
 									<div class="divTableCenterCell2"><img class='centerImg' id='2' src='#'></div>
 							    <div class="divTableCell">$sw_planet_disp[3]<span class='symbol'>&#9790;</span>$g_thithi_soonyam_arr_disp[3]</div>
-							    <div class="divTableOuterCell">$tr_sw_planet_disp[3]</div>
+							    <div class="divTableOuterCell" data-transit-sign="3">$tr_sw_planet_disp[3]</div>
 							</div>
 							<div class="divTableRow">
-							    <div class="divTableOuterCell">$tr_sw_planet_disp[9]</div>
+							    <div class="divTableOuterCell" data-transit-sign="9">$tr_sw_planet_disp[9]</div>
 							    <div class="divTableCell">$sw_planet_disp[9]<span class='symbol'>&#9796;</span>$g_thithi_soonyam_arr_disp[9]</div>
 									<div class="divTableCenterCell3"><img class='centerImg' id='3' src='#'></div>
 									<div class="divTableCenterCell4"><img class='centerImg' id='4' src='#'></div>
 							    <div class="divTableCell">$sw_planet_disp[4]<span class='symbol'>&#9737;</span>$g_thithi_soonyam_arr_disp[4]</div>
-							    <div class="divTableOuterCell">$tr_sw_planet_disp[4]</div>
+							    <div class="divTableOuterCell" data-transit-sign="4">$tr_sw_planet_disp[4]</div>
 							</div>
 							<div class="divTableRow">
 									<div class="divTableOuterCell" style='border-bottom:none'></div>
@@ -4128,12 +5403,12 @@ echo <<<EOL
 									<div class="divTableOuterCell"  style='border-bottom:none'></div>
 							</div>
 							<div class="divTableRow">
-							    <div class="divTableOuterCellLeftBottom">$tr_sw_planet_disp[8]</div>
+							    <div class="divTableOuterCellLeftBottom" data-transit-sign="8">$tr_sw_planet_disp[8]</div>
 							    <div class="divTableOuterCell" style='border-left:none'></div>
-							    <div class="divTableOuterCell">$tr_sw_planet_disp[7]</div>
-							    <div class="divTableOuterCell">$tr_sw_planet_disp[6]</div>
+							    <div class="divTableOuterCell" data-transit-sign="7">$tr_sw_planet_disp[7]</div>
+							    <div class="divTableOuterCell" data-transit-sign="6">$tr_sw_planet_disp[6]</div>
 							    <div class="divTableOuterCell"  style='border-right:none'></div>
-							    <div class="divTableOuterCellRightBottom">$tr_sw_planet_disp[5]</div>
+							    <div class="divTableOuterCellRightBottom" data-transit-sign="5">$tr_sw_planet_disp[5]</div>
 							</div>
 						</div>    
 					</div>

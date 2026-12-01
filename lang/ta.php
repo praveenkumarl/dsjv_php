@@ -150,6 +150,13 @@ return [
     'current_bukthi_influence' => 'தற்போதைய புக்தி பலன்',
     'birth_jamakol' => 'பிறப்பு ஜாமக்கோள்',
     'birth_wallpaper' => 'உங்கள் பிறப்பு ஜாதக WALLPAPER',
+    'wallpaper_reason_nak_symbol' => 'பிறப்பு நட்சத்திரம் %2$s → சம்பத்து தாரை %1$s.',
+    'wallpaper_reason_nak_temple' => 'சம்பத்து தாரை %1$s நட்சத்திரத்திற்குரிய கோவில்.',
+    'wallpaper_reason_nak_tree' => 'சம்பத்து தாரை %1$s நட்சத்திரத்திற்குரிய மரம்.',
+    'wallpaper_reason_karanam' => 'பிறப்பு கரணம்: %1$s.',
+    'wallpaper_reason_yogi' => 'யோகி கிரகம் %1$s; யோகி நட்சத்திரம் %2$s.',
+    'wallpaper_reason_pakshi' => 'பிறப்பு நட்சத்திரம் %1$s → பஞ்ச பக்ஷி %2$s.',
+    'wallpaper_reason_thithi' => 'பிறப்பு திதி: %1$s.',
     // Menu labels
     'menu_top' => 'Top',
     'menu_jump_to_section' => 'பகுதிக்குச் செல்லவும்',
@@ -913,6 +920,12 @@ return [
     '(புஷ்)' => '(புஷ்)',
 
     // PDF-specific labels (onepage_birthchart_pdf.php)
+    'pdf_full_version' => 'முழு ஜாதக PDF',
+    'pdf_full_report_title' => 'முழு பிறப்பு ஜாதக அறிக்கை',
+    'pdf_full_report_subtitle' => 'இந்த பிறப்பு ஜாதகத்தின் அனைத்து பகுதிகளும்',
+    'pdf_full_report_preparing' => 'முழு PDF தயாராகிறது...',
+    'pdf_full_report_error' => 'முழு பிறப்பு ஜாதக PDF உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+    'pdf_full_report_missing_birth_data' => 'முழு ஜாதக PDF பதிவிறக்குவதற்கு முன் பிறந்த தேதி, நேரம் மற்றும் இடத்தை உள்ளிடவும்.',
     'pdf_father_name' => 'தந்தை பெயர்',
     'pdf_mother_name' => 'தாய் பெயர்',
     'pdf_caste' => 'பிரிவு',
@@ -959,6 +972,8 @@ return [
     'pdf_rasi_chart' => 'ராசி',
     'pdf_navamsam' => 'நவாம்சம்',
     'pdf_birth_horoscope' => 'பிறப்பு ஜாதகம்',
+    'pdf_birth_chart_subtitle' => 'ஜன்ம பத்திரிகை',
+    'pdf_dasa_journey' => 'தசா பயணம்',
     'pdf_house' => 'ஆம் வீடு',
     'pdf_naadi_chart' => 'நாடி சக்கரம்',
 

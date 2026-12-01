@@ -6,7 +6,10 @@
  * Bypass rules (in priority order):
  *  1. Localhost / 127.x requests (dev mode)
  *  2. Android WebView UA  (contains "android" + "; wv)")
- *  3. Internal calls authenticated with X-Internal-Key and DSJV_WEBVIEW_INTERNAL_SECRET
+ *  3. ALLOW_NON_WEBVIEW_ACCESS constant set true before lib.php is included
+ *  4. X-Internal-Key header matching DSJV_WEBVIEW_INTERNAL_SECRET env var
+ *     (falls back to hardcoded secret on shared hosts where env vars are unavailable)
+ *  5. Same-server loopback: SERVER_ADDR === REMOTE_ADDR
  */
 
 function isAndroidWebView() {
@@ -14,22 +17,38 @@ function isAndroidWebView() {
     return strpos($ua, 'android') !== false && strpos($ua, '; wv)') !== false;
 }
 
-/** Returns true for authenticated server-to-server or native app internal calls. */
+/**
+ * Returns true for authenticated server-to-server or native app internal calls.
+ *
+ * Secret resolution order:
+ *  1. DSJV_WEBVIEW_INTERNAL_SECRET env var (set on production hosts that support it).
+ *  2. Hardcoded fallback constant — used on shared hosts where env vars are unavailable.
+ *     Must match AppConfig.internalHeaders['X-Internal-Key'] in Flutter and
+ *     DEFAULT_INTERNAL_KEY in DsjvHomeWidgetProvider.kt.
+ *
+ * The X-Internal-Key header is ALWAYS checked when a secret is available,
+ * regardless of whether the secret came from the env var or the fallback.
+ */
 function isInternalServerRequest() {
+    // File-level bypass: set before require_once lib.php in internal-only endpoints.
     if (defined('ALLOW_NON_WEBVIEW_ACCESS') && ALLOW_NON_WEBVIEW_ACCESS === true) {
         return true;
     }
 
+    // Resolve secret: prefer env var; fall back to hardcoded value so shared
+    // hosts (where putenv / $_ENV are unavailable) still work correctly.
     $secret = getenv('DSJV_WEBVIEW_INTERNAL_SECRET');
     if (!is_string($secret) || $secret === '' || preg_match('/[\r\n]/', $secret)) {
-        return false;
+        $secret = 'dsjv_int_2025_xK9q'; // fallback — matches Flutter AppConfig & KT constant
     }
 
+    // Validate the X-Internal-Key request header against the resolved secret.
     $header = isset($_SERVER['HTTP_X_INTERNAL_KEY']) ? $_SERVER['HTTP_X_INTERNAL_KEY'] : '';
     if (is_string($header) && $header !== '' && hash_equals($secret, $header)) {
         return true;
     }
 
+    // Also allow same-server loopback (PHP file_get_contents calls to itself).
     $serverAddr = isset($_SERVER['SERVER_ADDR']) ? $_SERVER['SERVER_ADDR'] : '';
     $remoteAddr = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
     return $serverAddr !== '' && $remoteAddr !== '' && $serverAddr === $remoteAddr;

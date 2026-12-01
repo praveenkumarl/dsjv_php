@@ -933,8 +933,8 @@ body.theme-landing .panchang-hora-quality {
 
 body.theme-landing #panchangForm {
 	width: min(100%,980px);
-	margin: 0 auto 24px;
-	padding: clamp(16px,2.4vw,26px);
+	margin: 0 auto 18px;
+	padding: clamp(10px,1.8vw,16px);
 	border: 1px solid var(--theme-glass-border,rgba(197,151,44,.4));
 	border-radius: var(--landing-panel-radius,24px);
 	background: var(--theme-surface-panel-solid,linear-gradient(145deg,rgba(255,255,255,.96),rgba(250,247,255,.94) 58%,rgba(255,250,235,.92)));
@@ -944,10 +944,98 @@ body.theme-landing #panchangForm {
 	-webkit-backdrop-filter: blur(16px);
 }
 
+body.theme-landing #panchangForm .panchang-form-disclosure {
+	box-sizing: border-box;
+}
+
+body.theme-landing #panchangForm .panchang-form-summary {
+	display: grid;
+	grid-template-columns: minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1fr) 18px;
+	align-items: center;
+	gap: 8px;
+	list-style: none;
+	cursor: pointer;
+}
+
+body.theme-landing #panchangForm .panchang-form-summary::-webkit-details-marker {
+	display: none;
+}
+
+body.theme-landing #panchangForm .panchang-form-summary::marker {
+	content: "";
+}
+
+body.theme-landing #panchangForm .panchang-form-summary-item {
+	display: grid;
+	min-width: 0;
+	gap: 2px;
+}
+
+body.theme-landing #panchangForm .panchang-form-summary-label {
+	overflow: hidden;
+	color: var(--theme-text-secondary,#604c70);
+	font-size: .62rem;
+	font-weight: 600;
+	line-height: 1.15;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+body.theme-landing #panchangForm .panchang-form-summary-item strong {
+	overflow: hidden;
+	color: var(--theme-text-field,#2a1a00);
+	font-size: .8rem;
+	font-weight: 700;
+	line-height: 1.2;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+body.theme-landing #panchangForm .panchang-form-summary-place-value {
+	display: flex;
+	min-width: 0;
+	align-items: center;
+	gap: 5px;
+}
+
+body.theme-landing #panchangForm .panchang-form-summary-timezone {
+	flex: 0 0 auto;
+	padding: 2px 5px;
+	border-radius: 7px;
+	background: var(--theme-accent-soft,rgba(91,43,224,.1));
+	color: var(--theme-text-accent-strong,#402276);
+	font-size: .58rem;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+body.theme-landing #panchangForm .panchang-form-summary-chevron {
+	justify-self: end;
+	color: var(--theme-text-secondary,#604c70);
+	font-size: .85rem;
+	transition: transform .16s ease;
+}
+
+body.theme-landing #panchangForm .panchang-form-disclosure[open] .panchang-form-summary-chevron {
+	transform: rotate(180deg);
+}
+
+body.theme-landing #panchangForm .panchang-form-summary:focus-visible {
+	border-radius: 8px;
+	outline: 2px solid var(--theme-border-focus,#7b4ee0);
+	outline-offset: 3px;
+}
+
+body.theme-landing #panchangForm .panchang-form-content {
+	margin-top: 10px;
+	padding-top: 10px;
+	border-top: 1px solid var(--theme-glass-border,rgba(197,151,44,.3));
+}
+
 body.theme-landing #panchangForm .panchang-form-fields {
 	display: grid;
 	grid-template-columns: minmax(0,1.35fr) minmax(0,.95fr);
-	gap: 10px;
+	gap: 8px;
 	align-items: end;
 }
 
@@ -955,9 +1043,9 @@ body.theme-landing #panchangForm .panchang-form-field {
 	display: flex;
 	min-width: 0;
 	flex-direction: column;
-	gap: 7px;
+	gap: 5px;
 	color: var(--theme-text-secondary,#604c70);
-	font-size: .88rem;
+	font-size: .8rem;
 	font-weight: 700;
 	text-align: left;
 }
@@ -965,15 +1053,15 @@ body.theme-landing #panchangForm .panchang-form-field {
 body.theme-landing #panchangForm .panchang-form-field input {
 	width: 100%;
 	min-width: 0;
-	min-height: 48px;
-	padding: 10px 12px;
+	min-height: 40px;
+	padding: 7px 9px;
 	border: 1px solid var(--theme-border-input,rgba(91,43,224,.28));
-	border-radius: 14px;
+	border-radius: 10px;
 	background: var(--theme-surface-field,#fff);
 	box-shadow: inset 0 1px 2px rgba(41,25,61,.05),0 4px 12px rgba(48,22,44,.04);
 	color: var(--theme-text-field,#2a1a00);
 	font: inherit;
-	font-size: .95rem;
+	font-size: .88rem;
 	font-weight: 600;
 	transition: border-color .16s ease,box-shadow .16s ease,background .16s ease;
 }
@@ -990,15 +1078,13 @@ body.theme-landing #panchangForm .panchang-date-time-field {
 }
 
 body.theme-landing #panchangForm .panchang-date-time-field > span:first-child {
-	font-size: .68rem;
-	letter-spacing: .06em;
-	text-transform: uppercase;
+	font-size: .66rem;
+	letter-spacing: .02em;
 }
 
 body.theme-landing #panchangForm .panchang-place-field > label {
-	font-size: .68rem;
-	letter-spacing: .06em;
-	text-transform: uppercase;
+	font-size: .66rem;
+	letter-spacing: .02em;
 }
 
 body.theme-landing #panchangForm .panchang-date-time-field input {
@@ -1009,12 +1095,12 @@ body.theme-landing #panchangForm .panchang-date-time-field input {
 
 body.theme-landing #panchangForm .panchang-date-time-value {
 	position: absolute;
-	top: 42px;
+	top: 35px;
 	right: 34px;
-	left: 12px;
+	left: 9px;
 	overflow: hidden;
 	color: var(--theme-text-field,#2a1a00);
-	font-size: .95rem;
+	font-size: .88rem;
 	font-weight: 600;
 	pointer-events: none;
 	text-overflow: ellipsis;
@@ -1049,9 +1135,9 @@ body.theme-landing #panchangForm .panchang-place-display {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	padding: 0 10px 0 12px;
+	padding: 0 8px 0 9px;
 	color: var(--theme-text-field,#2a1a00);
-	font-size: .95rem;
+	font-size: .88rem;
 	font-weight: 600;
 	pointer-events: none;
 }
@@ -1061,7 +1147,7 @@ body.theme-landing #panchangForm .panchang-place-search:focus-within .panchang-p
 }
 
 body.theme-landing #panchangForm .panchang-place-timezone {
-	padding: 4px 7px;
+	padding: 3px 6px;
 	border-radius: 8px;
 	background: var(--theme-accent-soft,rgba(91,43,224,.1));
 	color: var(--theme-text-accent-strong,#402276);
@@ -1072,7 +1158,7 @@ body.theme-landing #panchangForm .panchang-place-timezone {
 body.theme-landing #panchangForm .panchang-place-chevron {
 	position: absolute;
 	top: 50%;
-	right: 12px;
+	right: 10px;
 	color: var(--theme-text-secondary,#604c70);
 	pointer-events: none;
 	transform: translateY(-50%);
@@ -1421,14 +1507,32 @@ body.theme-landing .panchang-action-button:focus-visible {
 
 	body.theme-landing #panchangForm {
 		width: 100%;
-		margin-bottom: 18px;
-		padding: 16px;
-		border-radius: 20px;
+		margin-bottom: 14px;
+		padding: 10px;
+		border-radius: 16px;
+	}
+
+	body.theme-landing #panchangForm .panchang-form-summary {
+		grid-template-columns: minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1fr) 16px;
+		gap: 5px;
+	}
+
+	body.theme-landing #panchangForm .panchang-form-summary-label {
+		font-size: .58rem;
+	}
+
+	body.theme-landing #panchangForm .panchang-form-summary-item strong {
+		font-size: .72rem;
+	}
+
+	body.theme-landing #panchangForm .panchang-form-summary-timezone {
+		padding: 2px 4px;
+		font-size: .54rem;
 	}
 
 	body.theme-landing #panchangForm .panchang-form-fields {
 		grid-template-columns: repeat(2,minmax(0,1fr));
-		gap: 10px;
+		gap: 6px;
 	}
 
 	body.theme-landing #panchangForm .panchang-place-field {
@@ -2128,16 +2232,18 @@ body.theme-landing.theme-index-preview .blob {
 }
 
 body.theme-landing.theme-index-preview .wrap {
-	padding: calc(8px + env(safe-area-inset-top)) 14px calc(90px + env(safe-area-inset-bottom));
+	padding: env(safe-area-inset-top, 0px) 14px calc(90px + env(safe-area-inset-bottom));
 }
 
 body.theme-landing.theme-index-preview .site-footer {
 	position: relative;
 	z-index: 2;
 	margin: 24px 0 0;
-	padding: 14px 0 0;
+	padding: 14px 12px;
 	border-top: 1px solid var(--theme-border, var(--client-accent, rgba(0,0,0,.12)));
-	color: var(--client-muted, var(--theme-text-muted, #6b6474));
+	border-radius: 12px;
+	background: var(--theme-surface-panel-solid, var(--client-surface));
+	color: var(--theme-text, var(--client-text)) !important;
 	font-size: 12px;
 	line-height: 1.5;
 	text-align: center;
@@ -2442,6 +2548,42 @@ body.theme-landing.theme-index-preview .daybar {
 	background: radial-gradient(120% 60% at 80% 0%,rgba(74,29,94,.7),transparent 60%),rgba(42,22,64,.88);
 	color: #fbeef4;
 	box-shadow: 0 20px 50px rgba(0,0,0,.35);
+}
+
+body.theme-landing.theme-index-preview .subscription-notice {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	margin: 14px 0;
+	padding: 14px 16px;
+	border: 1px solid rgba(232,192,122,.35);
+	border-radius: 14px;
+	background: rgba(42,22,64,.88);
+	color: #fbeef4;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+body.theme-landing.theme-index-preview .subscription-notice i {
+	flex: 0 0 auto;
+	margin-top: 2px;
+	color: #e8c07a;
+}
+
+body.theme-landing.theme-index-preview .subscription-notice p {
+	margin: 0;
+}
+
+body.theme-landing.theme-index-preview .subscription-notice a {
+	color: #f5c542;
+	font-weight: 700;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+body.theme-landing.theme-index-preview .subscription-notice a:focus-visible {
+	outline: 2px solid #f5c542;
+	outline-offset: 3px;
 }
 
 body.theme-landing.theme-index-preview .daybar-location {
@@ -2870,6 +3012,26 @@ body.theme-landing.theme-index-preview .deck {
 	gap: 10px;
 }
 
+body.theme-landing.theme-index-preview .module-favorites-hint {
+	display: flex;
+	align-items: flex-start;
+	gap: 7px;
+	margin: 10px 2px 16px;
+	padding: 10px 12px;
+	border: 1px solid var(--theme-border, var(--client-accent));
+	border-radius: 12px;
+	background: var(--theme-surface-panel-solid, var(--client-surface));
+	color: var(--theme-text, var(--client-text)) !important;
+	font-size: 12px;
+	line-height: 1.45;
+}
+
+body.theme-landing.theme-index-preview .module-favorites-hint i {
+	flex: 0 0 auto;
+	margin-top: 2px;
+	color: var(--client-accent) !important;
+}
+
 body.theme-landing.theme-index-preview .deck .card,
 body.theme-landing.theme-index-preview .deck .card.hero {
 	display: flex;
@@ -3024,7 +3186,7 @@ body.theme-landing.theme-index-preview .language-option:focus-visible {
 body.theme-landing.theme-index-preview .bottom-nav {
 	position: fixed;
 	right: auto;
-	bottom: calc(12px + env(safe-area-inset-bottom));
+	bottom: max(4px, env(safe-area-inset-bottom, 0px));
 	left: 50%;
 	z-index: 15;
 	display: flex;
@@ -3073,14 +3235,6 @@ body.theme-landing.theme-index-preview .bottom-nav-label {
 	white-space: nowrap;
 }
 
-body.theme-landing.theme-index-preview .bottom-nav-empty {
-	padding: 0 12px;
-	color: var(--client-muted);
-	font-size: 11px;
-	line-height: 42px;
-	white-space: nowrap;
-}
-
 body.theme-landing.theme-index-preview .bottom-nav-status {
 	position: absolute;
 	bottom: calc(100% + 8px);
@@ -3105,6 +3259,37 @@ body.theme-landing.theme-index-preview .bottom-nav-status:empty {
 body.theme-landing.theme-index-preview .bottom-nav a.is-active {
 	background: rgba(242,167,195,.18);
 	color: #f2a7c3;
+}
+
+@media (max-width: 600px) {
+	body.theme-landing.theme-index-preview .bottom-nav {
+		width: calc(100vw - 16px);
+		max-width: 520px;
+		justify-content: space-between;
+		gap: 4px;
+		overflow: hidden;
+		padding: 6px;
+		box-sizing: border-box;
+	}
+
+	body.theme-landing.theme-index-preview .bottom-nav a {
+		width: auto;
+		min-width: 0;
+		min-height: 58px;
+		flex: 1 1 0;
+		gap: 3px;
+		padding: 2px 1px;
+		box-sizing: border-box;
+	}
+
+	body.theme-landing.theme-index-preview .bottom-nav-label {
+		overflow: visible;
+		font-size: 9px;
+		text-overflow: clip;
+		overflow-wrap: anywhere;
+		white-space: normal;
+	}
+
 }
 
 @media (max-width: 380px) {
@@ -3369,7 +3554,7 @@ body.theme-landing.theme-index-preview .language-switch .language-option.is-acti
 
 body.theme-landing.theme-index-preview .bottom-nav a.is-active {
 	background: var(--client-primary);
-	color: var(--client-on-accent);
+	color: var(--theme-button-text, #fff) !important;
 }
 
 body.theme-landing.theme-index-preview .quick-link-favorite-item {

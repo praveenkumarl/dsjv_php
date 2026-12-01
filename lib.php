@@ -924,31 +924,32 @@ function getApplicationOverlayConfig($scriptName, $currentLanguage)
 	$isEnglish = ($currentLanguage === 'english');
 	$actions = array(
 		'Jamakol_input.php' => array(
-			array('href' => 'jamaChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Jamakol chart history' : 'ஜாமக்கோள் வரலாறு')
+			array('href' => 'jamaChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Saved Jamakol' : 'சேமித்த ஜாமக்கோள்')
 		),
 		'jamaChartDisplay.php' => array(
 			array('href' => 'Jamakol_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New Jamakol chart' : 'புதிய ஜாமக்கோள்')
 		),
 		'Jamakol_Chart.php' => array(
 			array('href' => 'Jamakol_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New Jamakol chart' : 'புதிய ஜாமக்கோள்'),
-			array('href' => 'jamaChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Jamakol chart history' : 'ஜாமக்கோள் வரலாறு')
+			array('href' => 'jamaChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Saved Jamakol' : 'சேமித்த ஜாமக்கோள்')
 		),
 		'current_jamakol_chart.php' => array(
 			array('href' => 'Jamakol_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New Jamakol chart' : 'புதிய ஜாமக்கோள்'),
-			array('href' => 'jamaChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Jamakol chart history' : 'ஜாமக்கோள் வரலாறு')
+			array('href' => 'jamaChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Saved Jamakol' : 'சேமித்த ஜாமக்கோள்')
 		),
 		'Matching_input.php' => array(
-			array('href' => 'matchingChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Matching chart history' : 'திருமணப் பொருத்த வரலாறு')
+			array('href' => 'matchingChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Saved matches' : 'சேமித்த பொருத்தங்கள்')
 		),
 		'Birth_input.php' => array(
-			array('href' => 'birthChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Birth chart history' : 'பிறப்பு ஜாதக வரலாறு')
+			array('href' => 'birthChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Saved Chart' : 'சேமித்த ஜாதகம்')
 		),
 		'birthChartDisplay.php' => array(
 			array('href' => 'Birth_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New birth chart' : 'புதிய பிறப்பு ஜாதகம்')
 		),
 		'Birth_Chart.php' => array(
 			array('href' => 'Birth_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New birth chart' : 'புதிய பிறப்பு ஜாதகம்'),
-			array('href' => 'birthChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Birth chart history' : 'பிறப்பு ஜாதக வரலாறு')
+			array('href' => 'birthChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Saved Chart' : 'சேமித்த ஜாதகம்'),
+			array('href' => '#allParigaaramDiv', 'icon' => 'fa-leaf', 'label' => $isEnglish ? 'Parigaaram' : 'பரிகாரம்', 'onclick' => 'showAllParigaaramDiv(); return false;')
 		),
 		'matchingChartDisplay.php' => array(
 			array('href' => 'Matching_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New matching chart' : 'புதிய திருமணப் பொருத்தம்')
@@ -965,10 +966,17 @@ function getApplicationOverlayConfig($scriptName, $currentLanguage)
 		),
 		'Matching_Chart.php' => array(
 			array('href' => 'Matching_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New matching chart' : 'புதிய திருமணப் பொருத்தம்'),
-			array('href' => 'matchingChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Matching chart history' : 'திருமணப் பொருத்த வரலாறு')
+			array('href' => 'matchingChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Saved matches' : 'சேமித்த பொருத்தங்கள்')
 		),
 		'gen_panchang_form.php' => array(
 			array('href' => 'new_panchang.php', 'icon' => 'fa-calendar', 'label' => $isEnglish ? 'Back to Panchangam' : 'பஞ்சாங்கத்திற்குத் திரும்பு')
+		),
+		'maintenance.php' => array(
+			array('href' => 'addPlace.php', 'icon' => 'fa-map-marker', 'label' => $isEnglish ? 'Add place' : 'இடம் சேர்')
+		),
+		'admin.php' => array(
+			array('href' => 'addPlace.php', 'icon' => 'fa-map-marker', 'label' => $isEnglish ? 'Add place' : 'இடம் சேர்'),
+			array('href' => 'admin.php?section=theme', 'icon' => 'fa-paint-brush', 'label' => $isEnglish ? 'Theme settings' : 'தீம் அமைப்புகள்')
 		)
 	);
 	$cleanNavigationPages = array(
@@ -996,36 +1004,9 @@ function getApplicationOverlayConfig($scriptName, $currentLanguage)
 		'prasannams.php',
 		'planet_kaaragam.php'
 	);
-	$currentModules = array(
-		'new_panchang.php' => 'panchang',
-		'gen_panchang_form.php' => 'panchang',
-		'Birth_input.php' => 'birth',
-		'Birth_Chart.php' => 'birth',
-		'birthChartDisplay.php' => 'birth',
-		'onepage_form.php' => 'birth',
-		'Jamakol_input.php' => 'jamakol',
-		'Jamakol_Chart.php' => 'jamakol',
-		'jamaChartDisplay.php' => 'jamakol',
-		'current_jamakol_chart.php' => 'jamakol',
-		'Matching_input.php' => 'matching',
-		'Matching_Chart.php' => 'matching',
-		'matchingChartDisplay.php' => 'matching',
-		'matchBirthChart.php' => 'matching',
-		'numerology.php' => 'numerology',
-		'numerologyCalc.php' => 'numerology',
-		'star_thaara_palan.php' => 'tara',
-		'start_thaara_palan.php' => 'tara',
-		'hora.php' => 'hora',
-		'prasannam_home.php' => 'prasannam',
-		'prasannams.php' => 'prasannam',
-		'planet_kaaragam.php' => 'planet',
-		'raasi_kaaragam.php' => 'rasi'
-	);
-
 	return array(
 		'cleanNavigation' => in_array($scriptName, $cleanNavigationPages, true),
-		'actions' => isset($actions[$scriptName]) ? $actions[$scriptName] : array(),
-		'currentModule' => isset($currentModules[$scriptName]) ? $currentModules[$scriptName] : ''
+		'actions' => isset($actions[$scriptName]) ? $actions[$scriptName] : array()
 	);
 }
 
@@ -1059,108 +1040,23 @@ function renderApplicationOverlayPanel($currentLanguage, $scriptName = '', $user
 {
 	$homeLabel = ($currentLanguage === 'english') ? 'Home' : 'முகப்பு';
 	$panelLabel = ($currentLanguage === 'english') ? 'Page actions' : 'பக்க செயல்கள்';
-	$favoritesLabel = ($currentLanguage === 'english') ? 'Favorite modules' : 'விருப்பமான தொகுதிகள்';
 	$overlayConfig = getApplicationOverlayConfig($scriptName, $currentLanguage);
-	$favoriteModules = getApplicationFavoriteModules($currentLanguage);
-	$favoriteModulesJson = htmlspecialchars(json_encode($favoriteModules, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8');
-	$favoritesStorageKey = htmlspecialchars(getApplicationFavoritesStorageKey($userinfo), ENT_QUOTES, 'UTF-8');
-	$currentModule = htmlspecialchars($overlayConfig['currentModule'], ENT_QUOTES, 'UTF-8');
 	$panelClass = 'app-page-panel';
 	if ($overlayConfig['cleanNavigation']) {
 		$panelClass .= ' app-page-panel-clean-nav';
 	}
 
-	echo "<nav class='" . $panelClass . "' aria-label='" . htmlspecialchars($panelLabel, ENT_QUOTES, 'UTF-8') . "' data-favorites-storage-key='" . $favoritesStorageKey . "' data-favorite-modules='" . $favoriteModulesJson . "' data-current-module='" . $currentModule . "'>";
+	echo "<nav class='" . $panelClass . "' aria-label='" . htmlspecialchars($panelLabel, ENT_QUOTES, 'UTF-8') . "'>";
 	echo "<a class='app-panel-home' href='index.php' aria-label='" . htmlspecialchars($homeLabel, ENT_QUOTES, 'UTF-8') . "' title='" . htmlspecialchars($homeLabel, ENT_QUOTES, 'UTF-8') . "'><i class='fa fa-home' aria-hidden='true'></i><span class='app-panel-label'>" . htmlspecialchars($homeLabel, ENT_QUOTES, 'UTF-8') . "</span></a>";
-	echo "<span class='app-panel-favorites' aria-label='" . htmlspecialchars($favoritesLabel, ENT_QUOTES, 'UTF-8') . "'></span>";
 	foreach ($overlayConfig['actions'] as $action) {
 		$label = htmlspecialchars($action['label'], ENT_QUOTES, 'UTF-8');
 		$href = htmlspecialchars($action['href'], ENT_QUOTES, 'UTF-8');
 		$icon = htmlspecialchars($action['icon'], ENT_QUOTES, 'UTF-8');
 		$actionId = isset($action['id']) ? " id='" . htmlspecialchars($action['id'], ENT_QUOTES, 'UTF-8') . "'" : '';
-		echo "<a class='app-panel-action'" . $actionId . " href='" . $href . "' aria-label='" . $label . "' title='" . $label . "'><i class='fa " . $icon . "' aria-hidden='true'></i><span class='app-panel-label'>" . $label . "</span></a>";
+		$actionOnclick = isset($action['onclick']) ? " onclick='" . htmlspecialchars($action['onclick'], ENT_QUOTES, 'UTF-8') . "'" : '';
+		echo "<a class='app-panel-action'" . $actionId . " href='" . $href . "' aria-label='" . $label . "' title='" . $label . "'" . $actionOnclick . "><i class='fa " . $icon . "' aria-hidden='true'></i><span class='app-panel-label'>" . $label . "</span></a>";
 	}
-	echo "<span class='app-panel-status' role='status' aria-live='polite'></span>";
 	echo "</nav>";
-	echo <<<'FAVORITES_SCRIPT'
-<script>
-(function() {
-	var nav = document.querySelector('.app-page-panel');
-	if (!nav) return;
-
-	var slot = nav.querySelector('.app-panel-favorites');
-	var status = nav.querySelector('.app-panel-status');
-	var modules;
-	try {
-		modules = JSON.parse(nav.getAttribute('data-favorite-modules') || '{}');
-	} catch (error) {
-		console.error(error);
-		status.textContent = 'Unable to load favorite modules.';
-		return;
-	}
-
-	var storageKey = nav.getAttribute('data-favorites-storage-key');
-	var currentModule = nav.getAttribute('data-current-module');
-	var favorites = [];
-	var defaults = ['panchang', 'birth', 'jamakol'];
-	var shouldPersistDefaults = false;
-	try {
-		var storedFavorites = window.localStorage.getItem(storageKey);
-		if (storedFavorites === null) {
-			favorites = defaults.filter(function(id) {
-				return Object.prototype.hasOwnProperty.call(modules, id);
-			});
-			shouldPersistDefaults = true;
-		} else {
-			var parsedFavorites = JSON.parse(storedFavorites);
-			if (!Array.isArray(parsedFavorites)) throw new Error('Stored favorites are not an array.');
-			favorites = parsedFavorites.filter(function(id, index) {
-				return Object.prototype.hasOwnProperty.call(modules, id) && parsedFavorites.indexOf(id) === index;
-			}).slice(0, 3);
-			if (favorites.length === 0) {
-				favorites = defaults.filter(function(id) {
-					return Object.prototype.hasOwnProperty.call(modules, id);
-				});
-				shouldPersistDefaults = true;
-			}
-		}
-	} catch (error) {
-		console.error(error);
-		favorites = defaults.filter(function(id) {
-			return Object.prototype.hasOwnProperty.call(modules, id);
-		});
-		shouldPersistDefaults = true;
-		status.textContent = 'Favorites could not be loaded or saved in this browser.';
-	}
-
-	function render() {
-		slot.textContent = '';
-		favorites.forEach(function(id) {
-			if (id === currentModule) return;
-			var module = modules[id];
-			var link = document.createElement('a');
-			link.className = 'app-panel-favorite';
-			link.href = module.href;
-			link.title = module.label;
-			link.setAttribute('aria-label', module.label);
-			link.innerHTML = '<i class="fa ' + module.icon + '" aria-hidden="true"></i><span class="app-panel-label"></span>';
-			link.querySelector('.app-panel-label').textContent = module.label;
-			slot.appendChild(link);
-		});
-	}
-
-	if (shouldPersistDefaults) {
-		try {
-			window.localStorage.setItem(storageKey, JSON.stringify(favorites));
-		} catch (error) {
-			console.error(error);
-			status.textContent = 'Favorites could not be saved in this browser.';
-		}
-	}
-	render();
-})();
-</script>
-FAVORITES_SCRIPT;
 }
 
 //To display user details
@@ -1190,21 +1086,21 @@ function displayUserInfo($userinfo, $includePagePanel = true, $headerClass = 'en
 	}
 	$subscriptionNames = array(
 		'FREE' => array('tamil' => 'இலவசம்', 'english' => 'Free'),
-		'PAID' => array('tamil' => 'பிரீமியம்', 'english' => 'Premium'),
-		'BIRTH' => array('tamil' => 'பிறப்பு ஜாதகம்', 'english' => 'Birth Horoscope'),
+		'PAID' => array('tamil' => 'சிறப்பு உறுப்பினர்', 'english' => 'Premium Member'),
+		'BIRTH' => array('tamil' => 'பிறப்பு ஜாதகம்', 'english' => 'Birth Chart / Horoscope'),
 		'MATCH' => array('tamil' => 'திருமணப் பொருத்தம்', 'english' => 'Marriage Matching'),
-		'BIRTHMATCH' => array('tamil' => 'பிறப்பு ஜாதகம் + திருமணப் பொருத்தம்', 'english' => 'Birth Horoscope + Marriage Matching'),
-		'BIRTHPANCH' => array('tamil' => 'பிறப்பு ஜாதகம் + பஞ்சாங்கம்', 'english' => 'Birth Horoscope + Panchangam'),
-		'BIRTHPANCHMATCH' => array('tamil' => 'பிறப்பு ஜாதகம் + பஞ்சாங்கம் + பொருத்தம்', 'english' => 'Birth Horoscope + Panchangam + Matching'),
-		'BIRTHTHARA' => array('tamil' => 'பிறப்பு ஜாதகம் + தாரா பலன்', 'english' => 'Birth Horoscope + Thaara Palan'),
+		'BIRTHMATCH' => array('tamil' => 'ஜாதகம் + பொருத்தம்', 'english' => 'Horoscope + Matching'),
+		'BIRTHPANCH' => array('tamil' => 'ஜாதகம் + பஞ்சாங்கம்', 'english' => 'Horoscope + Panchangam'),
+		'BIRTHPANCHMATCH' => array('tamil' => 'ஜாதகம் + பஞ்சாங்கம் + பொருத்தம்', 'english' => 'Horoscope + Panchangam + Matching'),
+		'BIRTHTHARA' => array('tamil' => 'ஜாதகம் + தாரா பலன்', 'english' => 'Horoscope + Thara Balan'),
 		'PANCHANG' => array('tamil' => 'பஞ்சாங்கம்', 'english' => 'Panchangam'),
 		'JAMAKOL' => array('tamil' => 'ஜாமக்கோள்', 'english' => 'Jamakol'),
-		'JAMAMATCH' => array('tamil' => 'ஜாமக்கோள் + திருமணப் பொருத்தம்', 'english' => 'Jamakol + Marriage Matching'),
-		'JAMABIRTH' => array('tamil' => 'ஜாமக்கோள் + பிறப்பு ஜாதகம்', 'english' => 'Jamakol + Birth Horoscope'),
+		'JAMAMATCH' => array('tamil' => 'ஜாமக்கோள் + பொருத்தம்', 'english' => 'Jamakol + Matching'),
+		'JAMABIRTH' => array('tamil' => 'ஜாமக்கோள் + ஜாதகம்', 'english' => 'Jamakol + Horoscope'),
 		'PRASANNAM' => array('tamil' => 'பிரசன்னம்', 'english' => 'Prasannam'),
 		'NUMEROLOGY' => array('tamil' => 'எண் கணிதம்', 'english' => 'Numerology'),
-		'ADMIN' => array('tamil' => 'நிர்வாகி', 'english' => 'Admin'),
-		'SUPER' => array('tamil' => 'முதன்மை நிர்வாகி', 'english' => 'Super Admin')
+		'SUPER' => array('tamil' => 'நிர்வாக அதிகாரி', 'english' => 'Admin Officer'),
+		'ADMIN' => array('tamil' => 'தலைமை நிர்வாகி', 'english' => 'System Admin')
 	);
 	$subscriptionName = isset($subscriptionNames[$userType])
 		? $subscriptionNames[$userType][$currentLanguage]
@@ -1337,7 +1233,8 @@ function displayUserInfo($userinfo, $includePagePanel = true, $headerClass = 'en
 	$settingsUserType = isset($_SESSION['user_type']) ? strtoupper(trim((string)$_SESSION['user_type'])) : $userType;
 	if (in_array($settingsUserType, array('ADMIN', 'SUPER'), true)) {
 		$settingsLabel = ($currentLanguage === 'english') ? 'Settings' : 'அமைப்புகள்';
-		echo "<a class='topbar-settings' href='admin.php' aria-label='" . htmlspecialchars($settingsLabel, ENT_QUOTES, 'UTF-8') . "' title='" . htmlspecialchars($settingsLabel, ENT_QUOTES, 'UTF-8') . "'><i class='fa fa-cog' aria-hidden='true'></i></a>";
+		$settingsHref = ($settingsUserType === 'SUPER') ? 'maintenance.php' : 'admin.php';
+		echo "<a class='topbar-settings' href='" . $settingsHref . "' aria-label='" . htmlspecialchars($settingsLabel, ENT_QUOTES, 'UTF-8') . "' title='" . htmlspecialchars($settingsLabel, ENT_QUOTES, 'UTF-8') . "'><i class='fa fa-cog' aria-hidden='true'></i></a>";
 	}
 	renderLanguageSwitch($currentLanguage);
 	echo "</header>";
@@ -7269,10 +7166,14 @@ function displayDetailsDiv($in_dataType,$in_data){
 function displayAllParigaaramDiv(){
 	global $g_all_parigaaram;
 	
-	//$g_all_parigaaram = '<a href="javascript:hideAllParigaaramDiv()">&nbsp;CLOSE (X)&nbsp;</a>' . $g_all_parigaaram;
-	$g_all_parigaaram = "<button class='close-btn' onclick='hideAllParigaaramDiv()'>X</button>" . $g_all_parigaaram . "<BR><BR><BR>";
-
-	echo "<DIV class='allParigaaramDiv' id='allParigaaramDiv'>$g_all_parigaaram</DIV>";
+	$title = htmlspecialchars(__('menu_remedies'), ENT_QUOTES, 'UTF-8');
+	$close_label = htmlspecialchars(__('close', 'Close'), ENT_QUOTES, 'UTF-8');
+	$pdf_label = htmlspecialchars(is_english() ? 'Download PDF' : 'PDF பதிவிறக்கம்', ENT_QUOTES, 'UTF-8');
+	echo "<DIV class='parigaaram-overlay-backdrop' id='parigaaramOverlayBackdrop' aria-hidden='true' onclick='hideAllParigaaramDiv()'></DIV>";
+	echo "<SECTION class='allParigaaramDiv' id='allParigaaramDiv' role='dialog' aria-modal='true' aria-labelledby='parigaaramOverlayTitle' aria-hidden='true' tabindex='-1'>";
+	echo "<HEADER class='parigaaram-overlay-header'><h2 id='parigaaramOverlayTitle'>$title</h2><div class='parigaaram-overlay-actions'><button class='parigaaram-pdf-download hide-in-pdf' type='button' aria-label='$pdf_label' title='$pdf_label' onclick='downloadAllParigaaramPdf(this)'><i class='fa fa-file-pdf-o' aria-hidden='true'></i><span class='parigaaram-pdf-download-label'>$pdf_label</span></button><button class='close-btn' type='button' aria-label='$close_label' onclick='hideAllParigaaramDiv()'>&times;</button></div></HEADER>";
+	echo "<DIV class='parigaaram-overlay-content'>$g_all_parigaaram</DIV>";
+	echo "</SECTION>";
 
 }
 
@@ -8216,12 +8117,12 @@ function displayBhavaChart()
 		
 		echo '<div class="divTableBody">';
 			echo '<div class="divTableRow">';
-					echo '<div class="divTableOuterCellLeftTop">'.map_display_text($tr_sw_planet[11]).'</div>'; 
+					echo '<div class="divTableOuterCellLeftTop" data-transit-sign="11">'.map_display_text($tr_sw_planet[11]).'</div>';
 					echo '<div class="divTableOuterCell" style="border-left:none"></div>';
-					echo '<div class="divTableOuterCell">'.map_display_text($tr_sw_planet[0]).'</div>'; 
-					echo '<div class="divTableOuterCell">'.map_display_text($tr_sw_planet[1]).'</div>'; 
+					echo '<div class="divTableOuterCell" data-transit-sign="0">'.map_display_text($tr_sw_planet[0]).'</div>';
+					echo '<div class="divTableOuterCell" data-transit-sign="1">'.map_display_text($tr_sw_planet[1]).'</div>';
 					echo '<div class="divTableOuterCell" style="border-right:none"></div>';
-					echo '<div class="divTableOuterCellRightTop">'.map_display_text($tr_sw_planet[2]).'</div>'; 
+					echo '<div class="divTableOuterCellRightTop" data-transit-sign="2">'.map_display_text($tr_sw_planet[2]).'</div>';
 			echo '</div>';
 			echo '<div class="divTableRow">';
 					echo '<div class="divTableOuterCell" style="border-top:none"></div>';
@@ -8232,20 +8133,20 @@ function displayBhavaChart()
 					echo '<div class="divTableOuterCell"  style="border-top:none"></div>';
 			echo '</div>';
 			echo '<div class="divTableRow">';
-					echo '<div class="divTableOuterCell">'.map_display_text($tr_sw_planet[10]).'</div>'; 
+					echo '<div class="divTableOuterCell" data-transit-sign="10">'.map_display_text($tr_sw_planet[10]).'</div>';
 					echo '<div class="divTableCell">'.map_display_text(join(' ',array_slice($g_bhava_arr[10],2))).'</div>'; 
 					echo '<div class="divTableCenterCell1 birth-chart-center-anchor"><span class="birth-chart-center-title">'.__('menu_bhava_chart').'</span></div>';
 					echo '<div class="divTableCenterCell1"></div>';
 					echo '<div class="divTableCell">'.map_display_text(join(' ',array_slice($g_bhava_arr[3],2))).'</div>'; 
-					echo '<div class="divTableOuterCell">'.map_display_text($tr_sw_planet[3]).'</div>'; 
+					echo '<div class="divTableOuterCell" data-transit-sign="3">'.map_display_text($tr_sw_planet[3]).'</div>';
 			echo '</div>';
 			echo '<div class="divTableRow">';
-					echo '<div class="divTableOuterCell">'.map_display_text($tr_sw_planet[9]).'</div>'; 
+					echo '<div class="divTableOuterCell" data-transit-sign="9">'.map_display_text($tr_sw_planet[9]).'</div>';
 					echo '<div class="divTableCell">'.map_display_text(join(' ',array_slice($g_bhava_arr[9],2))).'</div>'; 
 					echo '<div class="divTableCenterCell1"></div>';
 					echo '<div class="divTableCenterCell1" style="font-size:10px"></div>';
 					echo '<div class="divTableCell">'.map_display_text(join(' ',array_slice($g_bhava_arr[4],2))).'</div>'; 
-					echo '<div class="divTableOuterCell">'.map_display_text($tr_sw_planet[4]).'</div>'; 
+					echo '<div class="divTableOuterCell" data-transit-sign="4">'.map_display_text($tr_sw_planet[4]).'</div>';
 			echo '</div>';
 			echo '<div class="divTableRow">';
 					echo '<div class="divTableOuterCell" style="border-bottom:none"></div>';
@@ -8256,12 +8157,12 @@ function displayBhavaChart()
 					echo '<div class="divTableOuterCell"  style="border-bottom:none"></div>';
 			echo '</div>';
 			echo '<div class="divTableRow">';
-					echo '<div class="divTableOuterCellLeftBottom">'.map_display_text($tr_sw_planet[8]).'</div>'; 
+					echo '<div class="divTableOuterCellLeftBottom" data-transit-sign="8">'.map_display_text($tr_sw_planet[8]).'</div>';
 					echo '<div class="divTableOuterCell" style="border-left:none"></div>';
-					echo '<div class="divTableOuterCell">'.map_display_text($tr_sw_planet[7]).'</div>'; 
-					echo '<div class="divTableOuterCell">'.map_display_text($tr_sw_planet[6]).'</div>'; 
+					echo '<div class="divTableOuterCell" data-transit-sign="7">'.map_display_text($tr_sw_planet[7]).'</div>';
+					echo '<div class="divTableOuterCell" data-transit-sign="6">'.map_display_text($tr_sw_planet[6]).'</div>';
 					echo '<div class="divTableOuterCell" style="border-right:none"></div>';
-					echo '<div class="divTableOuterCellRightBottom">'.map_display_text($tr_sw_planet[5]).'</div>'; 
+					echo '<div class="divTableOuterCellRightBottom" data-transit-sign="5">'.map_display_text($tr_sw_planet[5]).'</div>';
 			echo '</div>';
 		echo '</div>';
 	echo '</div></center>';

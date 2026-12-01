@@ -20,7 +20,9 @@ init_language($language);
 
 $LANG = ($language === 'english') ? 2 : 1; //1 tamil  2 english
 
-$phone = isset($_COOKIE["phone"]) ? $_COOKIE["phone"] : (isset($_SESSION['phone']) ? $_SESSION['phone'] : '');
+$phone = isset($_COOKIE["phone"]) ? $_COOKIE["phone"] : (isset($_SESSION['phone'])
+	? $_SESSION['phone']
+	: (isset($_SESSION['userinfo']['phone']) ? $_SESSION['userinfo']['phone'] : ''));
 
 $in_place = $_GET["place"];
 $in_name = $_GET["name"];
@@ -39,6 +41,23 @@ $office_phone=isset($_POST['office_phone']) ? $_POST['office_phone'] : '';
 
 $DEBUG= (int) isset($_SESSION['debug']) ? $_SESSION['debug'] : 0;
 $conn="";
+$userinfo = isset($_SESSION['userinfo']) && is_array($_SESSION['userinfo'])
+	? $_SESSION['userinfo']
+	: array();
+if ((empty($userinfo['office_name']) || empty($userinfo['office_contact'])) &&
+	!empty($phone) && (string)$phone !== '1') {
+	$refreshedUserInfo = getUserInfo_web($phone);
+	if (is_array($refreshedUserInfo) && !empty($refreshedUserInfo)) {
+		$_SESSION['userinfo'] = $refreshedUserInfo;
+		$userinfo = $refreshedUserInfo;
+	}
+}
+if (trim((string)$office_name) === '') {
+	$office_name = isset($userinfo['office_name']) ? $userinfo['office_name'] : '';
+}
+if (trim((string)$office_phone) === '') {
+	$office_phone = isset($userinfo['office_contact']) ? $userinfo['office_contact'] : '';
+}
 $lat="";
 $lon="";
 $gmt_offset="";
@@ -139,11 +158,23 @@ function parseTimezoneOffsetHours($offsetText) {
 	return $hour + ($sign * abs($minute) / 60);
 }
 
+$filenameName = trim((string)$in_name);
+$filenameName = trim(preg_replace('/[^a-zA-Z0-9_-]+/', '_', $filenameName), '_-');
+if ($filenameName === '') {
+	$filenameName = 'chart';
+}
+$filenameDateInput = isset($_GET['nDate']) ? $_GET['nDate'] : '';
+$filenameDateTimestamp = strtotime($filenameDateInput);
+$filenameDate = $filenameDateTimestamp === false
+	? preg_replace('/[^0-9-]/', '', (string)$filenameDateInput)
+	: date('Y-m-d', $filenameDateTimestamp);
+$filenameLanguage = $language === 'english' ? 'English' : 'Tamil';
+$pdfFilename = 'birth_chart_' . $filenameName . '_' . $filenameDate . '_' . $filenameLanguage . '.pdf';
 
 ?>
 
 <!DOCTYPE html>
-<html lang="ta" class="no-js">
+<html lang="<?php echo $language === 'english' ? 'en' : 'ta'; ?>" class="no-js">
 <head>
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
@@ -151,13 +182,13 @@ function parseTimezoneOffsetHours($offsetText) {
     <title>PNK Astro Birth Chart</title>
     <meta name="description" content="One stop website for Astrology">
 	<meta name="pdf-exportable" content="true">
-    <link rel="stylesheet" href="css/birthchart-pdf.css?v=5">
+    <link rel="stylesheet" href="css/birthchart-pdf.css?v=9">
     <script src="html2pdf.bundle.min.js" type="text/javascript"></script>
 	<script>
-		var PDF_FILENAME = <?php echo json_encode('birth_chart_' . preg_replace('/[^a-zA-Z0-9_-]/', '_', (string)$in_name) . '.pdf'); ?>;
+		var PDF_FILENAME = <?php echo json_encode($pdfFilename); ?>;
 	</script>
-	<script src="pdf_bridge.js?v=5" type="text/javascript"></script>
-    <script src="js/birthchart-pdf.js?v=3" defer></script>
+	<script src="pdf_bridge.js?v=6" type="text/javascript"></script>
+    <script src="js/birthchart-pdf.js?v=4" defer></script>
 </head>
 
 <?php
@@ -1912,6 +1943,42 @@ if(isset($_COOKIE["phone"])) {
 dbDisconnect($conn);
 
 ?>
+
+<?php if (isset($_GET['download']) && $_GET['download'] === '1') { ?>
+<script>
+var reportOnePageBirthChartPdfResult = function(success) {
+	if (window.parent !== window) {
+		window.parent.postMessage({
+			type: 'one-page-birth-chart-pdf-complete',
+			success: success
+		}, window.location.origin);
+	} else if (!success) {
+		window.alert('The PDF could not be generated. Please try again.');
+	}
+};
+
+var downloadOnePageBirthChartPdf = function() {
+	if (typeof generateAppPdf !== 'function') {
+		console.error('The one-page Birth Chart PDF generator could not be loaded.');
+		reportOnePageBirthChartPdfResult(false);
+		return;
+	}
+
+	generateAppPdf(PDF_FILENAME).then(function(generated) {
+		reportOnePageBirthChartPdfResult(generated);
+	}, function(error) {
+		console.error('The one-page Birth Chart PDF download failed:', error);
+		reportOnePageBirthChartPdfResult(false);
+	});
+};
+
+if (document.readyState === 'complete') {
+	downloadOnePageBirthChartPdf();
+} else {
+	window.addEventListener('load', downloadOnePageBirthChartPdf, { once: true });
+}
+</script>
+<?php } ?>
 
 </body>
 </html>

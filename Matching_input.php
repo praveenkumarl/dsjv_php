@@ -238,7 +238,7 @@ function updateNow() {
     </script>
 </head>
 
-	<body class="module-landing module-form-page" onLoad="init();">
+	<body class="module-landing module-form-page module-matching-chart" onLoad="init();">
 <div id="loader" class="center" style="display: none;"></div>
 
 <div class="title"></div>
@@ -268,7 +268,7 @@ function updateNow() {
 							<form name="chartInput" action="Matching_Chart.php" method="post" onsubmit="openLoader()">
 								<table style="width: max-content;text-align: left">
 									<tr>
-									<td colspan=2><P style="color:#660000;font-weight:bold; font-size:20px; text-align:center"><?php _e('matching_horoscope'); ?></P></td>
+									<td colspan=2><P style="color:#660000 !important;-webkit-text-fill-color:#660000;font-weight:bold; font-size:20px; text-align:center"><?php _e('matching_horoscope'); ?></P></td>
 								</tr>
 								<tr style="background-color: #FFFFFF">
 									<td><div class="divBirthInputLable"><?php echo "*" . __('girl_name'); ?></div></td>

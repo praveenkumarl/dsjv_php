@@ -81,28 +81,66 @@ $apiUrl = $scheme . '://' . $host . $dir . '/new_panchang_api.php?format=json'
     . '&date=' . rawurlencode($date)
     . '&time=' . rawurlencode($time);
 
-// Configure the same high-entropy secret in the PHP environment as webview_only.php.
+// Configure internal secret: env var first, falling back to the standard internal secret.
 $internalSecret = getenv('DSJV_WEBVIEW_INTERNAL_SECRET');
-$requestHeaders = "Cookie: language=" . $lang . "; place=" . rawurlencode($place) . "\r\n"
-    . "X-Requested-With: XMLHttpRequest\r\n";
-if (is_string($internalSecret) && $internalSecret !== '' && !preg_match('/[\r\n]/', $internalSecret)) {
-    $requestHeaders .= "X-Internal-Key: " . $internalSecret . "\r\n";
+if (!is_string($internalSecret) || $internalSecret === '' || preg_match('/[\r\n]/', $internalSecret)) {
+    $internalSecret = 'dsjv_int_2025_xK9q'; // Matches webview_only.php fallback
 }
 
-$ctx = stream_context_create([
-    'http' => [
-        'method'  => 'GET',
-        'timeout' => 5,
-        'header'  => $requestHeaders,
-    ],
-    'ssl' => [
-        'verify_peer'      => false,
-        'verify_peer_name' => false,
-    ],
-]);
+$requestHeadersArray = [
+    "Cookie: language=" . $lang . "; place=" . rawurlencode($place),
+    "X-Requested-With: XMLHttpRequest",
+    "X-Internal-Key: " . $internalSecret,
+    "User-Agent: Mozilla/5.0 (Linux; Android 14; Mobile; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36",
+];
 
-$raw = @file_get_contents($apiUrl, false, $ctx);
-$data = $raw ? json_decode($raw, true) : null;
+$raw = null;
+$data = null;
+
+// Primary: try cURL if available (handles SSL and redirects cleanly).
+if (function_exists('curl_init')) {
+    $ch = curl_init();
+    curl_setopt_array($ch, [
+        CURLOPT_URL            => $apiUrl,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT        => 6,
+        CURLOPT_CONNECTTIMEOUT => 4,
+        CURLOPT_SSL_VERIFYPEER => false,
+        CURLOPT_SSL_VERIFYHOST => false,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_HTTPHEADER     => $requestHeadersArray,
+    ]);
+    $curlRes = curl_exec($ch);
+    $curlCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    if (!curl_errno($ch) && $curlCode === 200 && is_string($curlRes) && $curlRes !== '') {
+        $raw = $curlRes;
+        $data = json_decode($raw, true);
+    }
+    curl_close($ch);
+}
+
+// Fallback: file_get_contents with stream context
+if (!is_array($data) || isset($data['error'])) {
+    $ctxHeaders = implode("\r\n", $requestHeadersArray) . "\r\n";
+    $ctx = stream_context_create([
+        'http' => [
+            'method'  => 'GET',
+            'timeout' => 6,
+            'header'  => $ctxHeaders,
+        ],
+        'ssl' => [
+            'verify_peer'      => false,
+            'verify_peer_name' => false,
+        ],
+    ]);
+    $fgcRes = @file_get_contents($apiUrl, false, $ctx);
+    if ($fgcRes) {
+        $parsed = json_decode($fgcRes, true);
+        if (is_array($parsed) && !isset($parsed['error'])) {
+            $data = $parsed;
+        }
+    }
+}
 
 $baseTheme = [
     'visible'          => true,
@@ -167,61 +205,79 @@ if ($slot === 2) {
 }
 
 if ($slot === 3) {
-    // ── SLOT 3: Custom Highlights & Quick Links Widget ──────────────────────
-    echo json_encode(array_merge($baseTheme, [
-        'layout_mode' => 'rows',
-        'title'       => $isEng ? 'DSJV Quick Access' : 'விரைவு இணைப்புகள்',
-        'subtitle'    => ($data['tamil_date'] ?? '') . ' • ' . ($data['weekday'] ?? ''),
-        'badge'       => $horaName,
-        'items'       => [
+    // ── SLOT 3: Jamakol South Indian Visual Chart Widget ─────────────────────
+    // Displays the full 12-house South Indian chart image directly on the home screen.
+    $jamakolTitle = $isEng ? 'Jamakol Chart' : 'ஜாமக்கோள் சார்ட்';
+    $chartTimeDisp = $dt->format('h:i A');
+
+    $jamaStatus = $periodStatus;
+    if (!$isEng && $periodStatus !== '') {
+        $jamaStatus = preg_replace('/^(.+?) நேரம் [·•] முடியும் நேரம் (.+)$/u', '$1: $2 வரை', $periodStatus);
+    }
+
+    require_once __DIR__ . '/jamakol_chart_img.php';
+    $chartPngBytes = renderSouthIndianChartPng($place, $data);
+    $chartBase64 = !empty($chartPngBytes) ? base64_encode($chartPngBytes) : null;
+    $chartImgUrl = 'jamakol_chart_img.php?place=' . rawurlencode($place) . '&t=' . time();
+
+    $payload = array_merge($baseTheme, [
+        'layout_mode'     => 'chart',
+        'title'           => $jamakolTitle . ' • ' . ($data['place'] ?? $city),
+        'subtitle'        => ($data['tamil_date'] ?? '') . ' • ' . $chartTimeDisp,
+        'badge'           => $isEng ? 'LIVE' : 'நேரலை',
+        'badge_bg_color'  => '#6366F1',
+        'chart_image_url' => $chartImgUrl,
+        'items'           => [
             [
-                'label'   => $isEng ? 'Today Star' : 'நட்சத்திரம்',
-                'value'   => ($data['nakshatra'] ?? '') . ' >',
-                'tap_url' => 'new_panchang.php',
+                'label'   => $isEng ? 'Current Hora' : 'தற்போதைய ஹோரை',
+                'value'   => $horaName . ' (' . ($data['hora_time'] ?? $chartTimeDisp) . ')',
+                'tap_url' => 'current_jamakol_chart.php',
             ],
             [
-                'label'   => $isEng ? 'Thara Balam' : 'தாரா பலன்',
-                'value'   => ($isEng ? 'Check Now' : 'பார்க்க') . ' >',
-                'tap_url' => 'thaaraa_balam.php',
-            ],
-            [
-                'label'   => $isEng ? 'Jamakol' : 'ஜாமக்கோள்',
-                'value'   => ($isEng ? 'Ask Question' : 'பிரசன்னம்') . ' >',
-                'tap_url' => 'Jamakol_input.php',
-            ],
-            [
-                'label'   => $isEng ? 'Birth Chart' : 'ஜாதகம்',
-                'value'   => ($isEng ? 'Open' : 'திறக்க') . ' >',
-                'tap_url' => 'Birth_input.php',
-            ],
-            [
-                'label'   => $isEng ? 'Matching' : 'திருமண பொருத்தம்',
-                'value'   => ($isEng ? 'Compare' : 'பார்க்க') . ' >',
-                'tap_url' => 'Matching_input.php',
+                'label'   => $isEng ? 'Sun Rise / Set' : 'சூரிய உதயம் / மறைவு',
+                'value'   => '☀ ' . $sunrise . '  ☾ ' . $sunset,
+                'tap_url' => 'current_jamakol_chart.php',
             ],
         ],
-        'footer'      => $isEng ? 'Tap any row to open' : 'திறக்க வரிசையைத் தட்டவும்',
-        'cta_text'    => $isEng ? 'Home' : 'முகப்பு',
-        'cta_url'     => 'index.php',
-        'tap_url'     => 'index.php',
-    ]), JSON_UNESCAPED_UNICODE);
+        'footer'          => $isEng ? 'Tap chart to open in app' : 'சார்ட்டைத் தட்டினால் முழு விபரம் திறக்கும்',
+        'cta_text'        => $isEng ? 'Full View' : 'முழு திரை',
+        'cta_url'         => 'current_jamakol_chart.php',
+        'tap_url'         => 'current_jamakol_chart.php',
+        'title_size'      => 13.5,
+        'body_size'       => 11,
+    ]);
+
+    if ($chartBase64) {
+        $payload['chart_image_base64'] = $chartBase64;
+    }
+
+    echo json_encode($payload, JSON_UNESCAPED_UNICODE);
     exit;
 }
 
 // ── SLOT 1 (Default): Full Daily Panchang Widget ────────────────────────────
+// Clean, non-truncated formatting optimized for 4x2 Android widget screen:
 $title = ($data['gregorian_day'] ?? '') . ' ' . ($data['gregorian_month_year'] ?? '')
-    . ' • ' . ($data['weekday'] ?? '') . ' (' . ($data['place'] ?? $city) . ')';
-$subtitle = ($data['tamil_date'] ?? '') . '  |  ☀ ' . $sunrise . '  ☾ ' . $sunset;
+    . ' • ' . ($data['weekday'] ?? '');
+
+$placeName = $data['place'] ?? $city;
+$subtitle = ($data['tamil_date'] ?? '') . ($placeName !== '' ? ' • ' . $placeName : '');
 
 $items = [
     ['label' => $isEng ? 'Nakshatra'  : 'நட்சத்திரம்', 'value' => $data['nakshatra'] ?? ''],
     ['label' => $isEng ? 'Thithi'     : 'திதி',        'value' => $data['thithi'] ?? ''],
     ['label' => $isEng ? 'Yoga'       : 'யோகம்',      'value' => $data['yoga'] ?? ''],
     ['label' => $isEng ? 'Rahu Kalam' : 'ராகு காலம்',  'value' => $data['rahu_kaalam'] ?? ''],
+    ['label' => $isEng ? 'Sun'        : 'சூரிய உதயம்', 'value' => '☀ ' . $sunrise . '  ☾ ' . $sunset],
 ];
 
-$horaLabel = $isEng ? 'Hora' : 'ஹோரை';
-$footer = trim($periodStatus . ' • ' . $horaLabel . ': ' . $horaName);
+// Shorten period status to avoid footer overflow next to CTA button:
+$shortStatus = $periodStatus;
+if (!$isEng && $periodStatus !== '') {
+    // E.g. "குளிகை நேரம் · முடியும் நேரம் 04:13 PM" -> "குளிகை: 04:13 PM வரை"
+    $shortStatus = preg_replace('/^(.+?) நேரம் [·•] முடியும் நேரம் (.+)$/u', '$1: $2 வரை', $periodStatus);
+}
+$footer = $shortStatus !== '' ? $shortStatus : ($data['tamil_date'] ?? '');
 
 echo json_encode(array_merge($baseTheme, [
     'layout_mode' => 'rows',
@@ -230,7 +286,9 @@ echo json_encode(array_merge($baseTheme, [
     'badge'       => $horaName,
     'items'       => $items,
     'footer'      => $footer,
-    'cta_text'    => $isEng ? 'Full' : 'முழு விவரம்',
+    'cta_text'    => $isEng ? 'View' : 'விவரம்',
     'cta_url'     => 'new_panchang.php',
     'tap_url'     => 'new_panchang.php',
+    'title_size'  => 14,
+    'body_size'   => 11.5,
 ]), JSON_UNESCAPED_UNICODE);

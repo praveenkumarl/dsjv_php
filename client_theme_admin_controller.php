@@ -1,16 +1,21 @@
 <?php
 require_once __DIR__ . '/client_theme_config.php';
 
-function clientThemeAdminState($formAction)
+function clientThemeRequireAdmin()
 {
-	$requestMethod = isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : 'GET';
 	$userType = isset($_SESSION['userinfo']['user_type']) && is_string($_SESSION['userinfo']['user_type'])
-		? strtoupper($_SESSION['userinfo']['user_type'])
+		? strtoupper(trim($_SESSION['userinfo']['user_type']))
 		: '';
-	if ($userType !== 'ADMIN' && $userType !== 'SUPER') {
+	if ($userType !== 'ADMIN') {
 		http_response_code(403);
 		exit('You are not authorized to manage the client theme.');
 	}
+}
+
+function clientThemeAdminState($formAction)
+{
+	clientThemeRequireAdmin();
+	$requestMethod = isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : 'GET';
 
 	if (!isset($_SESSION['client_theme_csrf'])) {
 		$_SESSION['client_theme_csrf'] = bin2hex(random_bytes(32));

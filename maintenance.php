@@ -226,20 +226,6 @@ function openUserInfo(rowid){
 <div class="title"></div>
 <?php displayUserInfo($_SESSION['userinfo']); ?>
 <div class="admin-shell">
-	<div class="column-menu">
-		<div class="admin-brand">
-			<span class="admin-brand-mark">DS</span>
-			<span class="admin-brand-copy"><strong>DSJV</strong><small>Maintenance console</small></span>
-		</div>
-		<div class='desktop'>
-			<button class="menu" onClick="window.open('index.php','_self')">Home</button>
-			<button class='menu' onClick="window.open('addPlace.php','_self')">Add place</button>
-			<button class='menu' onClick="window.open('maintenance.php?section=theme','_self')">Theme settings</button>
-		</div>
-		<div class='mobile'>
-			<?php include "maintainMenu_mobile.php"; ?>
-		</div>
-	</div>
 	<div class='column-body'>
 		<?php if ($maintenanceSection === 'theme') { ?>
 			<?php include __DIR__ . '/client_theme_admin_panel.php'; ?>
@@ -248,74 +234,84 @@ function openUserInfo(rowid){
 				<div><span class="admin-page-eyebrow">MAINTENANCE</span><h1>User management</h1><p>Review accounts, search users and manage registration status.</p></div>
 				<span class="admin-page-badge">Management workspace</span>
 			</header>
-			<center><div class="divTable blueTable" id="chart">
-					<P style="color:#660000;font-weight:bold; font-size:20px; text-align:center">User detail</P>
-			
-<?php
-			echo "<form name='userInfo' action='userInfo.php' method='post'>";
-			echo "<H3>Type Name to search</H3>";
-			echo "<div class='search-box'><input type='text' name='name' id='name' autocomplete='off' style='background:#ffffff' placeholder='Search name...' onfocus=this.value='' onBlur='placeOnBlur();' /><div class='result'></div>";
-			echo "<input type='Submit' id='btSubmit' value='Submit' style='background-color:gold;color:#660000;font-weight:bold;font-size:10px;'>";
-			echo "</form>";
-			
-			
-			echo "<BR><BR>";
-			////////////////// PRINT USER DETAILS ////////////////////////////////////////////////
-					echo "<div class='divTable blueTable' style='height:40px;'>";
-						echo "<div class='divTableRow'>";
-							echo "<div class='divPanchangHeading'>Rowid</div>";
-							echo "<div class='divPanchangHeading'>Name</div>";
-							echo "<div class='divPanchangHeading'>phone</div>";
-							echo "<div class='divPanchangHeading'>imei</div>";
-							//echo "<div class='divPanchangHeading'>last_login</div>";
-							echo "<div class='divPanchangHeading'>user_type</div>";
-							echo "<div class='divPanchangHeading'>reg_date</div>";
-						echo "</div>";
-						
-						$userRowCount = isset($userInfo['Name']) ? count($userInfo['Name']) : 0;
-						for($i=0; $i<$userRowCount; $i++){
-							
-								$rowid = $userInfo['rowid'][$i];
-								
-								echo "<div class='divTableRow'>";
-									if(strcmp($_SESSION['userinfo']['user_type'],'ADMIN')==0){
-										echo "<div class='divPanchang' style='color:blue;font-size:10px;font-weight:bold;width:40px;cursor:pointer' onClick='openUserInfo($rowid);'>".$rowid."</div>";
-									}
-									else{
-										if(strcmp($userInfo['user_type'][$i],'ADMIN')==0){
-											echo "<div class='divPanchang' style='color:gray;font-size:10px;font-weight:bold;width:40px;'>".$rowid."</div>";
-										}
-										else{
-											echo "<div class='divPanchang' style='color:blue;font-size:10px;font-weight:bold;width:40px;cursor:pointer' onClick='openUserInfo($rowid);'>".$rowid."</div>";
-										}
-										
-									}
-									
-									echo "<div class='divPanchang' style='color:black;font-size:10px;font-weight:bold;width:40px;'>".$userInfo['Name'][$i]."</div>";
-									echo "<div class='divPanchang' style='color:black;font-size:10px;font-weight:bold;width:40px;'>".$userInfo['phone'][$i]."</div>";
-									echo "<div class='divPanchang' style='color:black;font-size:10px;font-weight:bold;width:40px;'>".$userInfo['imei'][$i]."</div>";
-									//echo "<div class='divPanchang' style='color:black;font-size:10px;font-weight:bold;width:40px;'>".$userInfo['last_login'][$i]."</div>";
-									echo "<div class='divPanchang' style='color:black;font-size:10px;font-weight:bold;width:40px;'>".$userInfo['user_type'][$i]."</div>";
-									echo "<div class='divPanchang' style='color:black;font-size:10px;font-weight:bold;width:40px;'>".$userInfo['registered_date'][$i]."</div>";
-									if(strcmp($_SESSION['userinfo']['user_type'],'ADMIN')==0){
-										echo "<div class='divPanchang' style='color:blue;font-size:10px;font-weight:bold;width:40px;cursor:pointer' onClick='actAs($rowid)'>Act As</div>";
-									}
-									
-								echo "</div>";
-								
-						}
+			<section class="admin-directory" aria-labelledby="admin-directory-title">
+				<div class="admin-directory-toolbar">
+					<div class="admin-directory-intro">
+						<span class="admin-directory-kicker">Account directory</span>
+						<h2 id="admin-directory-title">Registered users</h2>
+						<p>Search accounts and review contact, device and subscription details.</p>
+					</div>
+					<form class="admin-user-search search-box" name="userInfo" action="userInfo.php" method="post">
+						<label for="name">Find an account</label>
+						<div class="admin-search-controls">
+							<input type="text" name="name" id="name" autocomplete="off" placeholder="Search by name or phone">
+							<button type="submit" id="btSubmit"><i class="fa fa-search" aria-hidden="true"></i> Search</button>
+						</div>
+						<div class="result" aria-live="polite"></div>
+					</form>
+				</div>
 
+				<div class="admin-table-scroll" role="region" aria-label="User accounts" tabindex="0">
+					<table class="admin-user-table">
+						<thead>
+							<tr>
+								<th scope="col">ID</th>
+								<th scope="col">Name</th>
+								<th scope="col">Phone</th>
+								<th scope="col">Device ID</th>
+								<th scope="col">Account type</th>
+								<th scope="col">Registered</th>
+								<th scope="col">Actions</th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php
+							$userRowCount = isset($userInfo['Name']) ? count($userInfo['Name']) : 0;
+							$isAdmin = isset($_SESSION['userinfo']['user_type']) && $_SESSION['userinfo']['user_type'] === 'ADMIN';
+							for ($i = 0; $i < $userRowCount; $i++) {
+								$rowid = (int)$userInfo['rowid'][$i];
+								$userType = (string)$userInfo['user_type'][$i];
+								$canOpenProfile = $isAdmin || $userType !== 'ADMIN';
+								?>
+								<tr>
+									<td>
+										<?php if ($canOpenProfile) { ?>
+										<a class="admin-user-id" href="userInfo.php?rowid=<?php echo $rowid; ?>">#<?php echo $rowid; ?></a>
+										<?php } else { ?>
+										<span class="admin-user-id is-restricted">#<?php echo $rowid; ?></span>
+										<?php } ?>
+									</td>
+									<td class="admin-user-name"><?php echo htmlspecialchars((string)$userInfo['Name'][$i], ENT_QUOTES, 'UTF-8'); ?></td>
+									<td><?php echo htmlspecialchars((string)$userInfo['phone'][$i], ENT_QUOTES, 'UTF-8'); ?></td>
+									<td class="admin-device-id"><?php echo htmlspecialchars((string)$userInfo['imei'][$i], ENT_QUOTES, 'UTF-8'); ?></td>
+									<td><span class="admin-user-type<?php echo $userType === 'ADMIN' ? ' is-admin' : ''; ?>"><?php echo htmlspecialchars($userType, ENT_QUOTES, 'UTF-8'); ?></span></td>
+									<td><?php echo htmlspecialchars((string)$userInfo['registered_date'][$i], ENT_QUOTES, 'UTF-8'); ?></td>
+									<td>
+										<?php if ($isAdmin) { ?>
+										<button class="admin-act-as" type="button" onClick="actAs(<?php echo $rowid; ?>)"><i class="fa fa-user-circle-o" aria-hidden="true"></i> Act as</button>
+										<?php } else { ?>
+										<span class="admin-no-action" aria-hidden="true">-</span>
+										<?php } ?>
+									</td>
+								</tr>
+							<?php } ?>
+							<?php if ($userRowCount === 0) { ?>
+							<tr><td class="admin-empty-users" colspan="7">No user accounts found.</td></tr>
+							<?php } ?>
+						</tbody>
+					</table>
+				</div>
 
-					echo "</div>";
-					echo "<BR>";
-					renderAdminUserPagination($page, getUserTotal(), 'maintenance.php');
-					echo "<BR><BR>";
-					
-?>
-			<P><A href='current_expiry_report.html' style='color:blue;'>Upcoming expiry report</A></P>
-			<P><A href='previous_expiry_report.html' style='color:blue;'>Expired report</A></P>
-				<BR><BR><BR><BR><BR><BR>
-			</div></center>
+				<div class="admin-directory-footer">
+					<p>Page <?php echo (int)$page; ?> of <?php echo (int)getUserTotal(); ?> <span><?php echo (int)$userRowCount; ?> accounts shown</span></p>
+					<nav class="admin-directory-pagination" aria-label="User directory pages"><?php renderAdminUserPagination($page, getUserTotal(), 'maintenance.php'); ?></nav>
+				</div>
+
+				<div class="admin-report-links">
+					<a href="current_expiry_report.html"><i class="fa fa-calendar-check-o" aria-hidden="true"></i><span><strong>Upcoming expiry report</strong><small>Review subscriptions nearing expiry</small></span><i class="fa fa-chevron-right" aria-hidden="true"></i></a>
+					<a href="previous_expiry_report.html"><i class="fa fa-history" aria-hidden="true"></i><span><strong>Expired accounts report</strong><small>Review previously expired subscriptions</small></span><i class="fa fa-chevron-right" aria-hidden="true"></i></a>
+				</div>
+			</section>
 		<?php } ?>
 	  </div>
 	</div>

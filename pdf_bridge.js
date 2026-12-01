@@ -9,7 +9,16 @@
 
 // ─── Core PDF generation ─────────────────────────────────────────────────────
 
+function _getFlutterPdfBridge() {
+    if (window.FlutterPdfBridge) return window.FlutterPdfBridge;
+    if (window.parent !== window && window.parent.FlutterPdfBridge) {
+        return window.parent.FlutterPdfBridge;
+    }
+    return null;
+}
+
 async function generateAppPdf(customFilename) {
+    var flutterPdfBridge = _getFlutterPdfBridge();
     try {
         var element = document.getElementById('onepage') ||
                       document.getElementById('onepage_matching') ||
@@ -18,8 +27,8 @@ async function generateAppPdf(customFilename) {
 
         if (typeof html2pdf === 'undefined') {
             console.error('[pdf_bridge] html2pdf library not loaded');
-            if (window.FlutterPdfBridge) {
-                FlutterPdfBridge.postMessage(JSON.stringify({ error: 'html2pdf_not_found' }));
+            if (flutterPdfBridge) {
+                flutterPdfBridge.postMessage(JSON.stringify({ error: 'html2pdf_not_found' }));
             }
             return false;
         }
@@ -136,9 +145,9 @@ async function generateAppPdf(customFilename) {
 
         var dataUri = await html2pdf().set(opt).from(element).outputPdf('datauristring');
 
-        if (window.FlutterPdfBridge) {
+        if (flutterPdfBridge) {
             // Send PDF back to Flutter for native Download/Share handling
-            FlutterPdfBridge.postMessage(JSON.stringify({
+            flutterPdfBridge.postMessage(JSON.stringify({
                 status: 'success',
                 filename: filename,
                 base64: dataUri
@@ -151,8 +160,8 @@ async function generateAppPdf(customFilename) {
         }
     } catch (err) {
         console.error('[pdf_bridge] PDF Generation Error:', err);
-        if (window.FlutterPdfBridge) {
-            FlutterPdfBridge.postMessage(JSON.stringify({ error: err.toString() }));
+        if (flutterPdfBridge) {
+            flutterPdfBridge.postMessage(JSON.stringify({ error: err.toString() }));
         }
         return false;
     }

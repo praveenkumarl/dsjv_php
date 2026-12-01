@@ -5518,15 +5518,20 @@ parigaraDiv{
 }
 
 .close-btn {
+    display: flex;
     position: absolute;
     top: 10px;
     right: 10px;
+    align-items: center;
+    justify-content: center;
     background-color: red;
     color: white;
     border: none;
     width: 60px;
     height: 60px;
-    padding: 5px;
+    padding: 0;
+    text-align: center;
+    line-height: 1;
     cursor: pointer;
     z-index: 10;
     opacity: 0.5;
@@ -5537,15 +5542,20 @@ parigaraDiv{
 }
 
 .dasa-close-btn {
+    display: flex;
     position: absolute;
     top: 100px;
     right: 10px;
+    align-items: center;
+    justify-content: center;
     background-color: red;
     color: white;
     border: none;
     width: 60px;
     height: 60px;
-    padding: 5px;
+    padding: 0;
+    text-align: center;
+    line-height: 1;
     cursor: pointer;
     z-index: 10;
     opacity: 0.5;
@@ -5958,7 +5968,7 @@ parigaraDiv{
 	body .app-page-panel {
 		position: fixed;
 		right: auto;
-		bottom: calc(12px + env(safe-area-inset-bottom));
+		bottom: max(4px, env(safe-area-inset-bottom, 0px));
 		left: 50%;
 		z-index: 150;
 		display: flex;
@@ -5987,9 +5997,9 @@ parigaraDiv{
 	body .app-page-panel a,
 	body .app-page-panel button {
 		display: flex;
-		width: 52px;
-		min-height: 52px;
-		flex: 0 0 52px;
+		width: 80px;
+		min-height: 60px;
+		flex: 0 0 80px;
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
@@ -6004,41 +6014,19 @@ parigaraDiv{
 		cursor: pointer;
 	}
 
-	body .app-page-panel .app-panel-favorites {
-		display: contents;
-	}
-
 	body .app-page-panel .app-panel-label {
 		display: block;
 		width: 100%;
-		overflow: hidden;
+		overflow-wrap: anywhere;
 		font-size: 9px;
 		font-weight: 500;
 		line-height: 1.15;
 		text-align: center;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		white-space: normal;
 	}
 
-	body .app-page-panel .app-panel-status {
-		position: absolute;
-		bottom: calc(100% + 8px);
-		left: 50%;
-		width: max-content;
-		max-width: calc(100vw - 32px);
-		padding: 7px 10px;
-		transform: translateX(-50%);
-		border: 1px solid var(--theme-border-accent);
-		border-radius: 9px;
-		background: var(--theme-surface-panel-solid);
-		color: var(--client-text);
-		font-size: 11px;
-		line-height: 1.35;
-		text-align: center;
-	}
-
-	body .app-page-panel .app-panel-status:empty {
-		display: none;
+	html[lang|="en"] body .app-page-panel .app-panel-label {
+		font-size: 12px;
 	}
 
 	body .app-page-panel button.app-panel-download {
@@ -6083,6 +6071,14 @@ parigaraDiv{
 	body .app-page-panel button:focus-visible {
 		outline: 2px solid var(--client-accent, #e8c07a);
 		outline-offset: 2px;
+	}
+
+	@media (max-width: 360px) {
+		body .app-page-panel a,
+		body .app-page-panel button {
+			width: 65px;
+			flex-basis: 65px;
+		}
 	}
 
 	body:not(.admin-ui) .title {
@@ -6700,7 +6696,7 @@ parigaraDiv{
 
 @media screen {
 	body:not(.theme-index-preview):has(.app-topbar) {
-		padding-top: calc(8px + env(safe-area-inset-top));
+		padding-top: env(safe-area-inset-top, 0px);
 	}
 }
 

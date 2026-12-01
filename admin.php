@@ -16,6 +16,7 @@ $conn="";
 $imei="";
 $appInfo=array();
 $userInfo=array();
+$activityInfo=array();
 $topActivityInfo=array();
 
 $results_per_page = 15; // number of results per page
@@ -421,184 +422,166 @@ function getTamilDate(){
 <div class="title"></div>
 <?php displayUserInfo($_SESSION['userinfo']); ?>
 <div class="admin-shell">
-	<div class="column-menu">
-		<div class="admin-brand">
-			<span class="admin-brand-mark">DS</span>
-			<span class="admin-brand-copy"><strong>DSJV</strong><small>Admin console</small></span>
-		</div>
-		<div class='desktop'>
-			<button class="menu" onClick="window.open('index.php','_self')">Home</button>
-			<button class='menu' onClick="window.open('addPlace.php','_self')">Add place</button>
-			<button class='menu' onClick="window.open('admin.php?section=theme','_self')">Theme settings</button>
-		</div>
-		<div class='mobile'>
-			<?php include "adminMenu_mobile.php"; ?>
-		</div>
-	</div>
 	<div class='column-body'>
 		<?php if ($adminSection === 'theme') { include __DIR__ . '/client_theme_admin_panel.php'; } else { ?>
 		<header class="admin-page-heading">
-			<div><span class="admin-page-eyebrow">ADMINISTRATION</span><h1>Control center</h1><p>Manage application settings and review recent activity.</p></div>
+			<div><span class="admin-page-eyebrow">ADMINISTRATION</span><h1>Control center</h1><p>Manage application settings, user accounts and recent activity.</p></div>
 			<span class="admin-page-badge">Admin workspace</span>
 		</header>
-		<p class="arrow-container">
-		  <span class="arrow">&#x2190;</span>
-		  <span>குரு</span>
-		</p>
-
-			<center><div class="divTable blueTable" id="chart">
-
-			<P style="color:#660000;font-weight:bold; font-size:20px; text-align:center">App Info update</P>
-				<form name="adminAppInfo" action="AppInfoUpdate.php" method="post">
-<?php
-
-	if(isMobileDevice()){
-		echo "Request from Mobile/tablet";
-	}
-	else {
-		echo "Request from Desktop/Laptop";
-	}
-
-					echo "<div class='divTable blueTable' style='height:40px;'>";
-						echo "<div class='divTableRow'>";
-								echo "<div class='divPanchangHeading'>App Name</div>";
-								echo "<div class='divPanchangHeading'><input type='textbox' id='frmAppName' name='frmAppName' value='".$appInfo['app_name']."'></div>";
-						echo "</div>";
-						echo "<div class='divTableRow'>";
-								echo "<div class='divPanchangHeading'>App Version</div>";
-								echo "<div class='divPanchang'><input type='textbox' id='frmAppVer' name='frmAppVer' value='".$appInfo['app_version']."'></div>";
-								echo "</div>";
-						echo "<div class='divTableRow'>";
-								echo "<div class='divPanchangHeading'>App URL</div>";
-									echo '<select name="frmAppUrl" id="frmAppUrl" style="width:auto;font-size:20px;">';
-										echo '<option value="https://pkastro.com/" '.$g_prod_url_selected.'>https://pkastro.com/</option>';
-										echo '<option value="http://preprod.pkastro.com/" '.$g_preprod_url_selected.'>http://preprod.pkastro.com/</option>';
-										echo '<option value="http://test.pkastro.com/" '.$g_test_url_selected.'>http://test.pkastro.com/</option>';
-										echo '<option value="http://192.168.29.78/pkastro_test/" '.$g_laptop_url_selected.'>http://192.168.29.78/pkastro_test/</option>';
-										echo '<option value="http://192.168.29.14/pkastro_test/" '.$g_desktop_url_selected.'>http://192.168.29.14/pkastro_test/</option>';
-									echo '</select>';
-								//echo "<div class='divPanchang'><textarea rows='1' cols='100' id='frmAppUrl' name='frmAppUrl' style='font-size:10pt'>".$appInfo['app_url']."</textarea></div>";
-								echo "</div>";
-						echo "<div class='divTableRow'>";
-								echo "<div class='divPanchangHeading'>Download URL</div>";
-								echo "<div class='divPanchang'><textarea rows='3' cols='100' id='frmAppDownloadUrl' name='frmAppDownloadUrl' style='font-size:10pt'>".$appInfo['app_download_url']."</textarea></div>";
-								echo "</div>";
-						echo "<div class='divTableRow'>";
-								echo "<div class='divPanchangHeading'>Admin Phone</div>";
-								echo "<div class='divPanchang'><input type='textbox' id='frmAdminPhone' name='frmAdminPhone' value='".$appInfo['admin_phone']."'></div>";
-						echo "</div>";
-						echo "<div class='divTableRow'>";
-								echo "<div class='divPanchang'></div>";
-								echo "<div class='divPanchang'><input type='Submit' id='btSubmit' value='Submit' style='background-color:gold;color:#660000;font-weight:bold;font-size:10px;'></div>";
-						echo "</div>";
-
-					echo "</div>";
-					
-					
-						
-?>
+		<div class="admin-dashboard-content">
+			<section class="admin-settings-panel" aria-labelledby="admin-settings-title">
+				<div class="admin-section-heading">
+					<div><h2 id="admin-settings-title">Application settings</h2><p>Update the app name, release details and contact information.</p></div>
+				</div>
+				<p class="admin-runtime-note">Request from <?php echo isMobileDevice() ? 'mobile or tablet' : 'desktop or laptop'; ?></p>
+				<form class="admin-settings-form" name="adminAppInfo" action="AppInfoUpdate.php" method="post">
+					<div class="admin-form-field">
+						<label for="frmAppName">App name</label>
+						<input type="text" id="frmAppName" name="frmAppName" value="<?php echo htmlspecialchars(isset($appInfo['app_name']) ? (string)$appInfo['app_name'] : '', ENT_QUOTES, 'UTF-8'); ?>">
+					</div>
+					<div class="admin-form-field">
+						<label for="frmAppVer">App version</label>
+						<input type="text" id="frmAppVer" name="frmAppVer" value="<?php echo htmlspecialchars(isset($appInfo['app_version']) ? (string)$appInfo['app_version'] : '', ENT_QUOTES, 'UTF-8'); ?>">
+					</div>
+					<div class="admin-form-field admin-form-field-wide">
+						<label for="frmAppUrl">App URL</label>
+						<select name="frmAppUrl" id="frmAppUrl">
+							<option value="https://pkastro.com/" <?php echo $g_prod_url_selected; ?>>https://pkastro.com/</option>
+							<option value="http://preprod.pkastro.com/" <?php echo $g_preprod_url_selected; ?>>http://preprod.pkastro.com/</option>
+							<option value="http://test.pkastro.com/" <?php echo $g_test_url_selected; ?>>http://test.pkastro.com/</option>
+							<option value="http://192.168.29.78/pkastro_test/" <?php echo $g_laptop_url_selected; ?>>http://192.168.29.78/pkastro_test/</option>
+							<option value="http://192.168.29.14/pkastro_test/" <?php echo $g_desktop_url_selected; ?>>http://192.168.29.14/pkastro_test/</option>
+						</select>
+					</div>
+					<div class="admin-form-field admin-form-field-wide">
+						<label for="frmAppDownloadUrl">Download URL</label>
+						<textarea id="frmAppDownloadUrl" name="frmAppDownloadUrl" rows="3"><?php echo htmlspecialchars(isset($appInfo['app_download_url']) ? (string)$appInfo['app_download_url'] : '', ENT_QUOTES, 'UTF-8'); ?></textarea>
+					</div>
+					<div class="admin-form-field">
+						<label for="frmAdminPhone">Admin phone</label>
+						<input type="text" id="frmAdminPhone" name="frmAdminPhone" value="<?php echo htmlspecialchars(isset($appInfo['admin_phone']) ? (string)$appInfo['admin_phone'] : '', ENT_QUOTES, 'UTF-8'); ?>">
+					</div>
+					<div class="admin-form-actions">
+						<button type="submit" id="btSubmit"><i class="fa fa-floppy-o" aria-hidden="true"></i> Save settings</button>
+					</div>
 				</form>
-				<BR>
-					<P style="color:#660000;font-weight:bold; font-size:20px; text-align:center">User detail</P>			
-<?php
-					echo "<form name='userInfo' action='userInfo.php' method='post'>";
-					echo "<P>Search by Name/Phone</P>";
-					echo "<div class='search-box'><input type='text' name='name' id='name' autocomplete='off' style='background:#ffffff' placeholder='Search name/phone...' onfocus=this.value='' onBlur='placeOnBlur();' x-webkit-speech /><div class='result'></div>";
-					echo "<input type='Submit' id='btSubmit' value='Submit' style='background-color:gold;color:#660000;font-weight:bold;font-size:10px;'>";
-					echo "</form>";
-				
-					echo "<div class='divTable blueTable' style='height:40px;'>";
-						echo "<div class='divTableRow'>";
-							echo "<div class='divPanchangHeading'>Rowid</div>";
-							echo "<div class='divPanchangHeading'>Name</div>";
-							echo "<div class='divPanchangHeading'>phone</div>";
-							echo "<div class='divPanchangHeading'>imei</div>";
-							echo "<div class='divPanchangHeading'>last_login</div>";
-							echo "<div class='divPanchangHeading'>user_type</div>";
-							echo "<div class='divPanchangHeading'>reg_date</div>";
-						echo "</div>";
-						
-						$userRowCount = isset($userInfo['Name']) ? count($userInfo['Name']) : 0;
-						for($i=0; $i<$userRowCount; $i++){
-							
-								$rowid = $userInfo['rowid'][$i];
-								
-								echo "<div class='divTableRow'>";
-									echo "<div class='divPanchang' style='color:blue;font-size:10px;font-weight:bold;width:40px;cursor:pointer' onClick='openUserInfo($rowid);'>".$rowid."</div>";
-									echo "<div class='divPanchang' style='color:black;font-size:10px;font-weight:bold;width:40px;'>".$userInfo['Name'][$i]."</div>";
-									echo "<div class='divPanchang' style='color:black;font-size:10px;font-weight:bold;width:40px;'>".$userInfo['phone'][$i]."</div>";
-									echo "<div class='divPanchang' style='color:black;font-size:10px;font-weight:bold;width:40px;'>".$userInfo['imei'][$i]."</div>";
-									echo "<div class='divPanchang' style='color:black;font-size:10px;font-weight:bold;width:40px;'>".$userInfo['last_login'][$i]."</div>";
-									echo "<div class='divPanchang' style='color:black;font-size:10px;font-weight:bold;width:40px;'>".$userInfo['user_type'][$i]."</div>";
-									echo "<div class='divPanchang' style='color:black;font-size:10px;font-weight:bold;width:40px;'>".$userInfo['registered_date'][$i]."</div>";
-									echo "<div class='divPanchang' style='color:blue;font-size:10px;font-weight:bold;width:40px;cursor:pointer' onClick='actAs($rowid)'>Act As</div>";
-								echo "</div>";
-								
-						}
+			</section>
 
+			<section class="admin-directory" aria-labelledby="admin-directory-title">
+				<div class="admin-directory-toolbar">
+					<div class="admin-directory-intro">
+						<span class="admin-directory-kicker">Account directory</span>
+						<h2 id="admin-directory-title">Registered users</h2>
+						<p>Search accounts and review contact, device and subscription details.</p>
+					</div>
+					<form class="admin-user-search search-box" name="userInfo" action="userInfo.php" method="post">
+						<label for="name">Find an account</label>
+						<div class="admin-search-controls">
+							<input type="text" name="name" id="name" autocomplete="off" placeholder="Search by name or phone" onfocus="this.value='';">
+							<div class="result" aria-live="polite"></div>
+							<button type="submit"><i class="fa fa-search" aria-hidden="true"></i> Search</button>
+						</div>
+					</form>
+				</div>
+				<div class="admin-table-scroll" role="region" aria-label="User accounts" tabindex="0">
+					<table class="admin-user-table">
+						<thead>
+							<tr>
+								<th scope="col">ID</th>
+								<th scope="col">Name</th>
+								<th scope="col">Phone</th>
+								<th scope="col">Device ID</th>
+								<th scope="col">Last login</th>
+								<th scope="col">Account type</th>
+								<th scope="col">Registered</th>
+								<th scope="col">Actions</th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php
+							$userRowCount = isset($userInfo['Name']) ? count($userInfo['Name']) : 0;
+							for ($i = 0; $i < $userRowCount; $i++) {
+								$rowid = (int)$userInfo['rowid'][$i];
+								$userType = (string)$userInfo['user_type'][$i];
+								?>
+								<tr>
+									<td><a class="admin-user-id" href="userInfo.php?rowid=<?php echo $rowid; ?>">#<?php echo $rowid; ?></a></td>
+									<td class="admin-user-name"><?php echo htmlspecialchars((string)$userInfo['Name'][$i], ENT_QUOTES, 'UTF-8'); ?></td>
+									<td><?php echo htmlspecialchars((string)$userInfo['phone'][$i], ENT_QUOTES, 'UTF-8'); ?></td>
+									<td class="admin-device-id"><?php echo htmlspecialchars((string)$userInfo['imei'][$i], ENT_QUOTES, 'UTF-8'); ?></td>
+									<td><?php echo htmlspecialchars((string)$userInfo['last_login'][$i], ENT_QUOTES, 'UTF-8'); ?></td>
+									<td><span class="admin-user-type<?php echo $userType === 'ADMIN' ? ' is-admin' : ''; ?>"><?php echo htmlspecialchars($userType, ENT_QUOTES, 'UTF-8'); ?></span></td>
+									<td><?php echo htmlspecialchars((string)$userInfo['registered_date'][$i], ENT_QUOTES, 'UTF-8'); ?></td>
+									<td><button class="admin-act-as" type="button" onClick="actAs(<?php echo $rowid; ?>)"><i class="fa fa-user-circle-o" aria-hidden="true"></i> Act as</button></td>
+								</tr>
+							<?php } ?>
+							<?php if ($userRowCount === 0) { ?>
+							<tr><td class="admin-empty-users" colspan="8">No user accounts found.</td></tr>
+							<?php } ?>
+						</tbody>
+					</table>
+				</div>
+				<div class="admin-directory-footer">
+					<p>Page <?php echo (int)$page; ?> of <?php echo (int)getUserTotal(); ?> <span><?php echo (int)$userRowCount; ?> accounts shown</span></p>
+					<nav class="admin-directory-pagination" aria-label="User directory pages"><?php renderAdminUserPagination($page, getUserTotal(), 'admin.php'); ?></nav>
+				</div>
+			</section>
 
-					echo "</div>";
-					
-					renderAdminUserPagination($page, getUserTotal(), 'admin.php');
-					
-					echo '<BR><BR><BR>';
-					
-					echo "<P style='color:#660000;font-weight:bold; font-size:20px; width:300px;text-align:center'>Activity log</P>";
-					echo "<div class='divTable blueTable' style='height:40px;'>";
-						echo "<div class='divTableRow'>";
-								echo "<div class='divPanchangHeading' style='width:30%'>Activity Time</div>";
-								echo "<div class='divPanchangHeading' style='width:5%'>Name</div>";
-								echo "<div class='divPanchangHeading' style='width:85%'>Activity</div>";
-						echo "</div>";
-						
-						for($i=0; $i<sizeof($activityInfo['name']); $i++){
-							
-								echo "<div class='divTableRow'>";
-								
-									echo "<div class='divPanchang' style='color:black;font-size:10px;font-weight:bold;width:40px;'>".$activityInfo['activity_time'][$i]."</div>";
-									echo "<div class='divPanchang' style='color:black;font-size:10px;font-weight:bold;width:40px;'>".$activityInfo['name'][$i]."</div>";
-									echo "<div class='divPanchang' style='color:black;font-size:10px;font-weight:bold;width:40px;'>".$activityInfo['activity'][$i]."</div>";
-								
-								echo "</div>";
-						}
+			<section class="admin-dashboard-section" aria-labelledby="admin-activity-title">
+				<div class="admin-section-heading">
+					<div><h2 id="admin-activity-title">Recent activity</h2><p>The latest actions recorded across user accounts.</p></div>
+				</div>
+				<div class="admin-table-scroll" role="region" aria-label="Recent activity log" tabindex="0">
+					<table class="admin-user-table admin-activity-table">
+						<thead><tr><th scope="col">Time</th><th scope="col">User</th><th scope="col">Activity</th></tr></thead>
+						<tbody>
+							<?php
+							$activityRowCount = isset($activityInfo['name']) ? count($activityInfo['name']) : 0;
+							for ($i = 0; $i < $activityRowCount; $i++) {
+								?>
+								<tr>
+									<td><?php echo htmlspecialchars((string)$activityInfo['activity_time'][$i], ENT_QUOTES, 'UTF-8'); ?></td>
+									<td><?php echo htmlspecialchars((string)$activityInfo['name'][$i], ENT_QUOTES, 'UTF-8'); ?></td>
+									<td><?php echo htmlspecialchars((string)$activityInfo['activity'][$i], ENT_QUOTES, 'UTF-8'); ?></td>
+								</tr>
+							<?php } ?>
+							<?php if ($activityRowCount === 0) { ?>
+							<tr><td class="admin-empty-users" colspan="3">No recent activity found.</td></tr>
+							<?php } ?>
+						</tbody>
+					</table>
+				</div>
+			</section>
 
-
-					echo "</div>";
-					echo "<BR><BR>";
-				
-					echo '<P style="color:#660000;font-weight:bold; font-size:20px; width:300px;text-align:center">Activity Summary</P>';
-					echo "<div class='divTable blueTable' style='height:40px;'>";
-						echo "<div class='divTableRow'>";
-								echo "<div class='divPanchangHeading' style='width:30%'>Activity</div>";
-								echo "<div class='divPanchangHeading' style='width:5%'>Count</div>";
-						echo "</div>";
-						
-						for($i=0; $i<sizeof($topActivityInfo['activity_name']); $i++){
-							
-								echo "<div class='divTableRow'>";
-								
-									echo "<div class='divPanchang'>".$topActivityInfo['activity_name'][$i]."</div>";
-									echo "<div class='divPanchang'>".$topActivityInfo['activity_count'][$i]."</div>";
-								
-								echo "</div>";
-						}
-
-
-					echo "</div>";
-					echo "<BR><BR>";
-?>
-				
-				<BR>
-			</div></center>
+			<section class="admin-dashboard-section" aria-labelledby="admin-activity-summary-title">
+				<div class="admin-section-heading">
+					<div><h2 id="admin-activity-summary-title">Activity summary</h2><p>Most common recorded actions.</p></div>
+				</div>
+				<div class="admin-table-scroll admin-summary-scroll" role="region" aria-label="Activity summary">
+					<table class="admin-user-table admin-summary-table">
+						<thead><tr><th scope="col">Activity</th><th scope="col">Count</th></tr></thead>
+						<tbody>
+							<?php
+							$activitySummaryCount = isset($topActivityInfo['activity_name']) ? count($topActivityInfo['activity_name']) : 0;
+							for ($i = 0; $i < $activitySummaryCount; $i++) {
+								?>
+								<tr>
+									<td><?php echo htmlspecialchars((string)$topActivityInfo['activity_name'][$i], ENT_QUOTES, 'UTF-8'); ?></td>
+									<td><?php echo (int)$topActivityInfo['activity_count'][$i]; ?></td>
+								</tr>
+							<?php } ?>
+							<?php if ($activitySummaryCount === 0) { ?>
+							<tr><td class="admin-empty-users" colspan="2">No activity summary available.</td></tr>
+							<?php } ?>
+						</tbody>
+					</table>
+				</div>
+			</section>
+		</div>
 		<?php } ?>
 	  </div>
 	</div>
 </div>
-
-<?php if ($adminSection !== 'theme') { ?>
-<center><div id='map' width="400" height="400"></div></center>
-<button class='actionBtn' onClick='getTamilDate();'>Tamil Date</button>
-<?php } ?>
 
 </body>
 

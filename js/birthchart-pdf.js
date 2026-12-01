@@ -130,7 +130,8 @@
 			var markerLabel = root.document.createElement('span');
 			markerLabel.className = 'bc-today-label';
 			markerLabel.style.left = Math.max(5, Math.min(95, layout.nowLeft)) + '%';
-			markerLabel.textContent = 'இன்று ' + formatLocalDate(now);
+			markerLabel.textContent = (track.getAttribute('data-bc-today-label') || 'Today')
+				+ ' ' + formatLocalDate(now);
 			track.parentNode.appendChild(markerLabel);
 
 			if (years) {

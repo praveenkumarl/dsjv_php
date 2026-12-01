@@ -27,6 +27,8 @@ $place = isset($_GET["place"]) ? $_GET["place"] : "";
 $g_tz = explode('|',$place)[1];
 $date = isset($_GET["date"]) ? $_GET["date"] : "";
 $time = isset($_GET["time"]) ? $_GET["time"] : "";
+$transit_date = isset($_GET["transit_date"]) ? $_GET["transit_date"] : "";
+$transit_time = isset($_GET["transit_time"]) ? $_GET["transit_time"] : "";
 
 //matching chart
 $girlname = isset($_GET["girlname"]) ? $_GET["girlname"] : "";
@@ -68,7 +70,7 @@ $charttype = $_GET["charttype"];
 		window.open('matchingChartDisplay.php','_self');
 	}
 	
-	function showChart(rownum,place,name,sex,date,time,g_notes)
+	function showChart(rownum,place,name,sex,date,time,g_notes,transitDate,transitTime)
 	{	
 		//document.getElementById("place").value = document.getElementById("col4"+rownum).innerHTML;
 		document.getElementById("place").value = place;
@@ -79,6 +81,12 @@ $charttype = $_GET["charttype"];
 		document.getElementById("lang").value = 'Tamil';
 		document.getElementById("rowid").value = rownum;
 		document.getElementById("notes").value = g_notes;
+		var transitDateInput = document.getElementById("nTrDate");
+		var transitTimeInput = document.getElementById("nTrTime");
+		if (transitDate) transitDateInput.value = transitDate;
+		else transitDateInput.disabled = true;
+		if (transitTime) transitTimeInput.value = transitTime;
+		else transitTimeInput.disabled = true;
 		
 		document.getElementById("hiddenViewBirthChart").submit();
 		
@@ -96,6 +104,8 @@ $charttype = $_GET["charttype"];
   <input type="hidden" id="sex" name="sex" required/>
   <input type="hidden" id="in_date" name="in_date" required/>
   <input type="hidden" id="in_time" name="in_time" required/>
+  <input type="hidden" id="nTrDate" name="nTrDate"/>
+  <input type="hidden" id="nTrTime" name="nTrTime"/>
   <input type="hidden" id="lang" name="lang" required/>
   <input type="hidden" id="rowid" name="rowid" required/>
   <input type="hidden" id="notes" name="notes" required/>
@@ -138,13 +148,15 @@ function saveBirthChartToDB($in_savemode)
 		
 		if(mysqli_query($conn, $sql)){
 			if($g_default_save){
-				$sql = "SELECT getMaxBirthRowId('$phone') AS rowid;";
-				if($result = mysqli_query($conn, $sql)){
-					$row = $result->fetch_assoc();
-					$g_rowid = $row["rowid"];
-				  }
+				if($in_savemode == 0){
+					$sql = "SELECT getMaxBirthRowId('$phone') AS rowid;";
+					if($result = mysqli_query($conn, $sql)){
+						$row = $result->fetch_assoc();
+						$g_rowid = $row["rowid"];
+					}
+				}
 				commitSqlTxn($conn);
-				echo "<script>alert('$msg');showChart($g_rowid,'$place','$name','$sex','$date','$time','$g_notes');</script>";
+				echo "<script>alert('$msg');showChart('$g_rowid','$place','$name','$sex','$date','$time','$g_notes'," . json_encode($transit_date) . "," . json_encode($transit_time) . ");</script>";
 			}
 			else{
 				commitSqlTxn($conn);

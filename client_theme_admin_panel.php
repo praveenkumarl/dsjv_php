@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . '/client_theme_admin_controller.php';
+clientThemeRequireAdmin();
+
 $themePresetJson = json_encode($themePresets, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 $themeCustomJson = json_encode($themeCustomThemes, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 $themeContrastPairsJson = json_encode(clientThemeContrastPairs(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);

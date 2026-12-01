@@ -591,7 +591,7 @@ $dayofweek = date('w', strtotime($chart_date));
 	</script>
 </head>
 
-<body class="module-landing" onLoad="init();">
+<body class="module-landing module-matching-chart" onLoad="init();">
 <div class="anthramDiv" id="anthramDiv" onclick="this.style.display='none'"></div>
 <div id="loader" class="center"></div>
 
@@ -3643,7 +3643,7 @@ function displayGirlBoyDetails()
 	echo "</div>";
 	
 	//display panchang table 
-	echo "<center><div class='divTable blueTable' style='height:40px;'>"; 
+	echo "<center><div class='divTable blueTable' id='matchingDetails' style='height:auto;'>";
 		
 		echo "<div class='divTableRow'>";
 			echo "<div class='divPanchangHeading'></div>";
@@ -4330,8 +4330,8 @@ echo <<<EOL
 			<div class='column-body'>
 
 					<center>
-					<div class="divTable blueTable" style="height:70px;">
-					<P style="color:#660000;font-weight:bold; font-size:12px; text-align:center; background-color:white;line-height: 20px;">$lbl_matching_title</P>
+					<div class="divTable blueTable" id="matchingInputPanel" style="height:70px;">
+					<P style="color:#660000 !important;-webkit-text-fill-color:#660000;font-weight:bold; font-size:12px; text-align:center; background-color:white;line-height: 20px;">$lbl_matching_title</P>
 					<BR>
 					
 								<div class="divTableRow" style="background-color:rgba(0,0,0,0)">
@@ -4477,7 +4477,7 @@ EOL;
 					</div>
 EOL;
 					
-					echo "<center><div class='divTable blueTable' style='height:40px;'>"; 
+					echo "<center><div class='divTable blueTable' id='matchingResults' style='height:auto;'>";
 					
 					matchingRule1();
 					matchingRule2(true);

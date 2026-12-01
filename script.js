@@ -113,11 +113,16 @@ document.addEventListener('DOMContentLoaded', function(){
 		pagePanel.className = 'app-page-panel';
 		pagePanel.setAttribute('aria-label', isEnglish ? 'Page actions' : 'பக்க செயல்கள்');
 		var homeLink = document.createElement('a');
+		var homeLabel = isEnglish ? 'Home' : 'முகப்பு';
 		homeLink.className = 'app-panel-home';
 		homeLink.href = 'index.php';
-		homeLink.setAttribute('aria-label', isEnglish ? 'Home' : 'முகப்பு');
-		homeLink.title = isEnglish ? 'Home' : 'முகப்பு';
+		homeLink.setAttribute('aria-label', homeLabel);
+		homeLink.title = homeLabel;
 		homeLink.innerHTML = '<i class="fa fa-home" aria-hidden="true"></i>';
+		var homeText = document.createElement('span');
+		homeText.className = 'app-panel-label';
+		homeText.textContent = homeLabel;
+		homeLink.appendChild(homeText);
 		pagePanel.appendChild(homeLink);
 		document.body.appendChild(pagePanel);
 	}
@@ -135,7 +140,8 @@ document.addEventListener('DOMContentLoaded', function(){
 		var pdfCandidates = document.querySelectorAll('a, button, input[type="button"], input[type="submit"]');
 		for (var i = 0; i < pdfCandidates.length; i++) {
 			var candidate = pdfCandidates[i];
-			if (candidate.closest('.app-page-panel') || candidate.disabled) continue;
+			if (candidate.closest('.app-page-panel') || candidate.disabled ||
+				candidate.getAttribute('data-app-pdf-trigger') === 'exclude') continue;
 			var description = [
 				candidate.id,
 				candidate.getAttribute('aria-label'),
@@ -159,6 +165,10 @@ document.addEventListener('DOMContentLoaded', function(){
 			downloadButton.setAttribute('aria-label', downloadLabel);
 			downloadButton.setAttribute('title', downloadLabel);
 			downloadButton.innerHTML = '<span class="app-pdf-download-icon" aria-hidden="true"><i class="fa fa-file-pdf-o app-pdf-download-file"></i><i class="fa fa-download app-pdf-download-arrow"></i></span>';
+			var downloadText = document.createElement('span');
+			downloadText.className = 'app-panel-label';
+			downloadText.textContent = downloadLabel;
+			downloadButton.appendChild(downloadText);
 			downloadButton.addEventListener('click', function(){
 				pdfTrigger.click();
 			});

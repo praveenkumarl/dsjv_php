@@ -151,6 +151,13 @@ return [
     'current_bukthi_influence' => 'Current Bukthi Influence',
     'birth_jamakol' => 'Birth Jamakol',
     'birth_wallpaper' => 'Birth Wallpaper',
+    'wallpaper_reason_nak_symbol' => 'Birth star %2$s → Sampat Tara %1$s.',
+    'wallpaper_reason_nak_temple' => 'Temple linked to Sampat Tara %1$s.',
+    'wallpaper_reason_nak_tree' => 'Tree linked to Sampat Tara %1$s.',
+    'wallpaper_reason_karanam' => 'Birth karanam: %1$s.',
+    'wallpaper_reason_yogi' => 'Yogi planet %1$s; Yogi star %2$s.',
+    'wallpaper_reason_pakshi' => 'Birth star %1$s → Pancha Pakshi %2$s.',
+    'wallpaper_reason_thithi' => 'Birth thithi: %1$s.',
     // Menu labels
     'menu_top' => 'Top',
     'menu_jump_to_section' => 'Jump to section',
@@ -1420,6 +1427,12 @@ return [
     'யோகம்' => "Yogam",
 
     // PDF-specific labels (onepage_birthchart_pdf.php)
+    'pdf_full_version' => 'Full chart PDF',
+    'pdf_full_report_title' => 'Complete Birth Chart Report',
+    'pdf_full_report_subtitle' => 'Every section from this birth chart',
+    'pdf_full_report_preparing' => 'Preparing full PDF...',
+    'pdf_full_report_error' => 'The full birth chart PDF could not be created. Please try again.',
+    'pdf_full_report_missing_birth_data' => 'Enter a birth date, time and place before downloading the full chart PDF.',
     'pdf_father_name' => 'Father Name',
     'pdf_mother_name' => 'Mother Name',
     'pdf_caste' => 'Caste',
@@ -1466,11 +1479,13 @@ return [
     'pdf_rasi_chart' => 'Rasi',
     'pdf_navamsam' => 'Navamsa',
     'pdf_birth_horoscope' => 'Birth Horoscope',
+    'pdf_birth_chart_subtitle' => 'Birth Chart · Janma Patrika',
+    'pdf_dasa_journey' => 'Dasa Timeline',
     'pdf_house' => 'th House',
     'pdf_naadi_chart' => 'Naadi Chart',
 
     // PDF Sloka
-    'pdf_sloka' => 'Janani Janma Soukhyanam Vardhani Kulasampatham\nPadhavi Poorva Punyanam Likhyathe Janma Pathrika !',
+    'pdf_sloka' => 'Janani Janma Soukhyanam Vardhani Kulasampatham Padhavi Poorva Punyanam Likhyathe Janma Pathrika !',
 
     // One page form labels
     'form_onepage_heading' => 'One Page Birth Chart Input',

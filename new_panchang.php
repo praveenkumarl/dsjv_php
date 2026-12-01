@@ -51,6 +51,11 @@ $lang = isset($_POST["lang"]) ? $_POST["lang"] : "tamil";
 
 // Initialize the language system
 init_language($language);
+if ($language === 'tamil') {
+	$GLOBALS['translations']['date'] = 'ஆங்கில தேதி';
+	$GLOBALS['translations']['tamil_date'] = 'தமிழ் தேதி';
+	$GLOBALS['translations']['nakshatra_division'] = 'நட்சத்திரப் பகிர்வு';
+}
 
 $panchangProfile = isset($_SESSION['userinfo']) && is_array($_SESSION['userinfo'])
 	? $_SESSION['userinfo']
@@ -75,7 +80,7 @@ $panchangPrintPlanetaryTitle = htmlspecialchars($language === 'english' ? 'Plane
 $panchangPrintVivahaTitle = htmlspecialchars($language === 'english' ? 'Vivaha Chakra' : 'விவாஹ சக்ரம்', ENT_QUOTES, 'UTF-8');
 $panchangPrintTransitTitle = htmlspecialchars(__('current_transit'), ENT_QUOTES, 'UTF-8');
 $panchangPrintGrahaTitle = htmlspecialchars($language === 'english' ? 'Graha Saaram' : 'கிரக சாரம்', ENT_QUOTES, 'UTF-8');
-$panchangPrintDateLabel = htmlspecialchars($language === 'english' ? 'DATE' : 'தேதி', ENT_QUOTES, 'UTF-8');
+$panchangPrintDateLabel = htmlspecialchars($language === 'english' ? 'DATE' : __('date'), ENT_QUOTES, 'UTF-8');
 $panchangPrintTimeLabel = htmlspecialchars($language === 'english' ? 'TIME' : 'நேரம்', ENT_QUOTES, 'UTF-8');
 $panchangPrintPlaceLabel = htmlspecialchars($language === 'english' ? 'LOCATION' : 'இடம்', ENT_QUOTES, 'UTF-8');
 
@@ -274,7 +279,7 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		#mybody1 .panchang-bottom-nav {
 			position:fixed;
 			right:auto;
-			bottom:calc(10px + env(safe-area-inset-bottom));
+			bottom:max(4px,env(safe-area-inset-bottom,0px));
 			left:50%;
 			z-index:130;
 			display:flex;
@@ -1056,10 +1061,11 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			position:absolute;
 			top:50%;
 			right:14px;
-			display:grid;
+			display:flex;
 			width:38px;
 			height:38px;
-			place-items:center;
+			align-items:center;
+			justify-content:center;
 			padding:0;
 			transform:translateY(-50%);
 			border:1px solid var(--theme-border);
@@ -1067,6 +1073,8 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			background:var(--theme-surface-field);
 			color:var(--theme-text-secondary);
 			font-size:17px;
+			line-height:1;
+			text-align:center;
 			cursor:pointer;
 		}
 		#mybody1 .panchang-modal-close:hover,
@@ -1212,16 +1220,19 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			position:absolute;
 			top:14px;
 			right:14px;
-			display:grid;
+			display:flex;
 			width:40px;
 			height:40px;
-			place-items:center;
+			align-items:center;
+			justify-content:center;
 			padding:0;
 			border:1px solid var(--theme-border-accent);
 			border-radius:12px;
 			background:var(--theme-button-gradient-close);
 			color:var(--theme-button-text);
 			font-size:18px;
+			line-height:1;
+			text-align:center;
 			cursor:pointer;
 		}
 		#monthlyPanchangForm {
@@ -1505,10 +1516,11 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			top:14px;
 			right:14px;
 			z-index:1;
-			display:grid;
+			display:flex;
 			width:38px;
 			height:38px;
-			place-items:center;
+			align-items:center;
+			justify-content:center;
 			padding:0;
 			border:1px solid var(--theme-border-on-accent);
 			border-radius:12px;
@@ -1517,6 +1529,7 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			color:var(--theme-button-text);
 			font-size:24px;
 			line-height:1;
+			text-align:center;
 			cursor:pointer;
 		}
 		#mybody1 .remedy-dialog-card .parigaaram-grid-item-head:last-child {
@@ -4794,6 +4807,9 @@ calculateBirthPanchang();
 $formDateLabel = htmlspecialchars(__('date'), ENT_QUOTES, 'UTF-8');
 $formTimeLabel = htmlspecialchars(__('time'), ENT_QUOTES, 'UTF-8');
 $formPlaceLabel = htmlspecialchars(__('place'), ENT_QUOTES, 'UTF-8');
+$formSummaryDate = htmlspecialchars(date('j M Y', strtotime($chart_date)), ENT_QUOTES, 'UTF-8');
+$formSummaryTime = htmlspecialchars(date('g:i A', strtotime($chart_time)), ENT_QUOTES, 'UTF-8');
+$panchangFormExpanded = isset($_SERVER['REQUEST_METHOD']) && strtoupper($_SERVER['REQUEST_METHOD']) === 'POST' ? ' open' : '';
 $placeSegments = explode('|', (string)$place);
 $placeDisplayValue = trim($placeSegments[0]);
 if (count($placeSegments) > 2) {
@@ -4854,60 +4870,82 @@ echo <<<EOL
 				<input type='hidden' id='nPlace' name='nPlace' value='$place'>
 				<input type='hidden' id='place_flag' name='place_flag' value=0>
 				<input type='hidden' id='time_mode' name='time_mode' value='$timeMode'>
-				<div class='panchang-form-fields'>
-					<label class='panchang-form-field panchang-date-time-field' for='nDate'>
-						<span>$formDateLabel</span>
-						<input type='date' id='nDate' name='nDate' onChange='onDateChange();' value='$chart_date'>
-						<span class='panchang-date-time-value' id='nDateDisplay' aria-hidden='true'></span>
-					</label>
-					<label class='panchang-form-field panchang-date-time-field' for='nTime'>
-						<span>$formTimeLabel</span>
-						<input type='time' id='nTime' name='nTime' onChange='onTimeChange();' step='1' value='$chart_time'>
-						<span class='panchang-date-time-value' id='nTimeDisplay' aria-hidden='true'></span>
-					</label>
-					<div class='panchang-form-field panchang-place-field'>
-						<label for='place'>$formPlaceLabel</label>
-						<div class='search-box panchang-place-search'>
-							<input type='text' name='place' id='place' autocomplete='off' placeholder='$formPlacePlaceholder' onfocus=this.value='' onBlur='placeOnBlur();'>
-							<span class='panchang-place-display' id='placeDisplay' aria-hidden='true'>
-								<span>$formPlaceDisplay</span>
-								<span class='panchang-place-timezone'>$formPlaceTimezone</span>
+				<details class='panchang-form-disclosure'$panchangFormExpanded id='panchangFormDisclosure'>
+					<summary class='panchang-form-summary'>
+						<span class='panchang-form-summary-item'>
+							<span class='panchang-form-summary-label'>$formDateLabel</span>
+							<strong id='panchangSummaryDate'>$formSummaryDate</strong>
+						</span>
+						<span class='panchang-form-summary-item'>
+							<span class='panchang-form-summary-label'>$formTimeLabel</span>
+							<strong id='panchangSummaryTime'>$formSummaryTime</strong>
+						</span>
+						<span class='panchang-form-summary-item panchang-form-summary-place'>
+							<span class='panchang-form-summary-label'>$formPlaceLabel</span>
+							<span class='panchang-form-summary-place-value'>
+								<strong id='panchangSummaryPlace'>$formPlaceDisplay</strong>
+								<span class='panchang-form-summary-timezone'>$formPlaceTimezone</span>
 							</span>
-							<i class='fa fa-angle-right panchang-place-chevron' aria-hidden='true'></i>
-							<div class='result'></div>
-						</div>
-					</div>
-				</div>
-				<div class='panchang-form-navigation'>
-					<section class='panchang-control-section' aria-labelledby='panchangNavigationLabel'>
-						<h3 class='panchang-control-heading' id='panchangNavigationLabel'>$formNavigationLabel</h3>
-						<div class='panchang-timeline' data-locale='$timelineLocale'>
-							<div class='panchang-timeline-header'>
-								<div class='panchang-timeline-month-controls' role='group' aria-label='$formNavigationLabel'>
-									<button type='button' class='panchang-period-button' aria-label='$timelinePrevYearLabel' onclick="movePanchangPeriod(-1, 'year')"><i class='fa fa-angle-double-left' aria-hidden='true'></i></button>
-									<button type='button' class='panchang-period-button' aria-label='$timelinePrevMonthLabel' onclick="movePanchangPeriod(-1, 'month')"><i class='fa fa-angle-left' aria-hidden='true'></i></button>
-									<span class='panchang-timeline-month' id='panchangTimelineMonth' aria-live='polite'></span>
-									<button type='button' class='panchang-period-button' aria-label='$timelineNextMonthLabel' onclick="movePanchangPeriod(1, 'month')"><i class='fa fa-angle-right' aria-hidden='true'></i></button>
-									<button type='button' class='panchang-period-button' aria-label='$timelineNextYearLabel' onclick="movePanchangPeriod(1, 'year')"><i class='fa fa-angle-double-right' aria-hidden='true'></i></button>
-								</div>
-								<div class='panchang-timeline-shortcuts'>
-									<button type='button' class='actionBtnSmall' id='now' onclick="updateNow();document.forms['updatePanchang'].submit();">$formNowLabel</button>
-									<button type='button' class='actionBtnSmall' id='todayBtn' onclick='updateToday();'>$formTodayLabel</button>
+						</span>
+						<i class='fa fa-angle-down panchang-form-summary-chevron' aria-hidden='true'></i>
+					</summary>
+					<div class='panchang-form-content'>
+						<div class='panchang-form-fields'>
+							<label class='panchang-form-field panchang-date-time-field' for='nDate'>
+								<span>$formDateLabel</span>
+								<input type='date' id='nDate' name='nDate' onChange='onDateChange();' value='$chart_date'>
+								<span class='panchang-date-time-value' id='nDateDisplay' aria-hidden='true'></span>
+							</label>
+							<label class='panchang-form-field panchang-date-time-field' for='nTime'>
+								<span>$formTimeLabel</span>
+								<input type='time' id='nTime' name='nTime' onChange='onTimeChange();' step='1' value='$chart_time'>
+								<span class='panchang-date-time-value' id='nTimeDisplay' aria-hidden='true'></span>
+							</label>
+							<div class='panchang-form-field panchang-place-field'>
+								<label for='place'>$formPlaceLabel</label>
+								<div class='search-box panchang-place-search'>
+									<input type='text' name='place' id='place' autocomplete='off' placeholder='$formPlacePlaceholder' onfocus=this.value='' onBlur='placeOnBlur();'>
+									<span class='panchang-place-display' id='placeDisplay' aria-hidden='true'>
+										<span>$formPlaceDisplay</span>
+										<span class='panchang-place-timezone'>$formPlaceTimezone</span>
+									</span>
+									<i class='fa fa-angle-right panchang-place-chevron' aria-hidden='true'></i>
+									<div class='result'></div>
 								</div>
 							</div>
-							<div class='panchang-timeline-track' id='panchangTimelineTrack' role='group' aria-label='$formNavigationLabel'>
-								$timelineDateItemsMarkup
+						</div>
+						<div class='panchang-form-navigation'>
+							<section class='panchang-control-section' aria-labelledby='panchangNavigationLabel'>
+								<h3 class='panchang-control-heading' id='panchangNavigationLabel'>$formNavigationLabel</h3>
+								<div class='panchang-timeline' data-locale='$timelineLocale'>
+									<div class='panchang-timeline-header'>
+										<div class='panchang-timeline-month-controls' role='group' aria-label='$formNavigationLabel'>
+											<button type='button' class='panchang-period-button' aria-label='$timelinePrevYearLabel' onclick="movePanchangPeriod(-1, 'year')"><i class='fa fa-angle-double-left' aria-hidden='true'></i></button>
+											<button type='button' class='panchang-period-button' aria-label='$timelinePrevMonthLabel' onclick="movePanchangPeriod(-1, 'month')"><i class='fa fa-angle-left' aria-hidden='true'></i></button>
+											<span class='panchang-timeline-month' id='panchangTimelineMonth' aria-live='polite'></span>
+											<button type='button' class='panchang-period-button' aria-label='$timelineNextMonthLabel' onclick="movePanchangPeriod(1, 'month')"><i class='fa fa-angle-right' aria-hidden='true'></i></button>
+											<button type='button' class='panchang-period-button' aria-label='$timelineNextYearLabel' onclick="movePanchangPeriod(1, 'year')"><i class='fa fa-angle-double-right' aria-hidden='true'></i></button>
+										</div>
+										<div class='panchang-timeline-shortcuts'>
+											<button type='button' class='actionBtnSmall' id='now' onclick="updateNow();document.forms['updatePanchang'].submit();">$formNowLabel</button>
+											<button type='button' class='actionBtnSmall' id='todayBtn' onclick='updateToday();'>$formTodayLabel</button>
+										</div>
+									</div>
+									<div class='panchang-timeline-track' id='panchangTimelineTrack' role='group' aria-label='$formNavigationLabel'>
+										$timelineDateItemsMarkup
+									</div>
+								</div>
+							</section>
+							<div class='panchang-advanced-options'>
+								<button type='button' class='panchang-advanced-trigger' id='panchangActionsTrigger' aria-haspopup='dialog' aria-controls='panchangActionsOverlay' onclick='openPanchangActionsOverlay()'>
+									<i class='fa fa-sliders' aria-hidden='true'></i>
+									<span>$formAdvancedOptionsLabel</span>
+									<i class='fa fa-angle-right panchang-advanced-trigger-arrow' aria-hidden='true'></i>
+								</button>
 							</div>
 						</div>
-					</section>
-					<div class='panchang-advanced-options'>
-						<button type='button' class='panchang-advanced-trigger' id='panchangActionsTrigger' aria-haspopup='dialog' aria-controls='panchangActionsOverlay' onclick='openPanchangActionsOverlay()'>
-							<i class='fa fa-sliders' aria-hidden='true'></i>
-							<span>$formAdvancedOptionsLabel</span>
-							<i class='fa fa-angle-right panchang-advanced-trigger-arrow' aria-hidden='true'></i>
-						</button>
 					</div>
-				</div>
+				</details>
 			</form>
 			<script>
 				document.addEventListener('DOMContentLoaded', function() {
@@ -4915,6 +4953,8 @@ echo <<<EOL
 					const timeInput = document.getElementById('nTime');
 					const dateDisplay = document.getElementById('nDateDisplay');
 					const timeDisplay = document.getElementById('nTimeDisplay');
+					const summaryDate = document.getElementById('panchangSummaryDate');
+					const summaryTime = document.getElementById('panchangSummaryTime');
 					const dateTimeDateFormatter = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 					const timeDisplayFormatter = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
 					const updateDateTimeDisplay = function() {
@@ -4922,11 +4962,13 @@ echo <<<EOL
 						dateDisplay.textContent = dateParts
 							? dateTimeDateFormatter.format(new Date(Number(dateParts[1]), Number(dateParts[2]) - 1, Number(dateParts[3]), 12))
 							: '';
+						if (summaryDate) summaryDate.textContent = dateDisplay.textContent;
 
 						const timeParts = timeInput.value.match(/^(\d{2}):(\d{2})/);
 						timeDisplay.textContent = timeParts
 							? timeDisplayFormatter.format(new Date(2000, 0, 1, Number(timeParts[1]), Number(timeParts[2])))
 							: '';
+						if (summaryTime) summaryTime.textContent = timeDisplay.textContent;
 					};
 					updateDateTimeDisplay();
 					dateInput.addEventListener('input', updateDateTimeDisplay);
@@ -4946,6 +4988,12 @@ echo <<<EOL
 						if (!selectedDate) return;
 						track.scrollLeft += selectedDate.getBoundingClientRect().left - track.getBoundingClientRect().left - (track.clientWidth - selectedDate.offsetWidth) / 2;
 					};
+					const formDisclosure = document.getElementById('panchangFormDisclosure');
+					if (formDisclosure) {
+						formDisclosure.addEventListener('toggle', function() {
+							if (formDisclosure.open) requestAnimationFrame(centerSelectedDate);
+						});
+					}
 
 					let previousMonth = '';
 					track.querySelectorAll('.panchang-timeline-date').forEach(function(button, index) {
@@ -5632,9 +5680,6 @@ window.addEventListener('resize', fitTransitChartPlanetText);
 <?php if ($flag == 0 && $home !== "none") { ?>
 <nav class="bottom-nav panchang-bottom-nav" aria-label="<?php echo ($language === 'english') ? 'Main navigation' : 'முதன்மை வழிசெலுத்தல்'; ?>">
 	<a href="index.php" aria-label="<?php echo ($language === 'english') ? 'Home' : 'முகப்பு'; ?>" title="<?php echo ($language === 'english') ? 'Home' : 'முகப்பு'; ?>"><i class="fa fa-home" aria-hidden="true"></i></a>
-	<a class="is-active" href="new_panchang.php" aria-label="<?php echo htmlspecialchars(__('panchangam'), ENT_QUOTES, 'UTF-8'); ?>" aria-current="page"><i class="fa fa-calendar" aria-hidden="true"></i></a>
-	<a href="star_thaara_palan.php" aria-label="<?php echo htmlspecialchars(__('tara_palan'), ENT_QUOTES, 'UTF-8'); ?>"><i class="fa fa-star-o" aria-hidden="true"></i></a>
-	<a href="hora.php" aria-label="<?php echo htmlspecialchars(__('horai'), ENT_QUOTES, 'UTF-8'); ?>"><i class="fa fa-clock-o" aria-hidden="true"></i></a>
 	<button type="button" id="onePagePanchangDownload" aria-label="<?php echo ($language === 'english') ? 'Download PDF' : 'PDF பதிவிறக்கம்'; ?>" title="<?php echo ($language === 'english') ? 'Download PDF' : 'PDF பதிவிறக்கம்'; ?>" onclick="displayOnePagePanchang()"><span class="app-pdf-download-icon" aria-hidden="true"><i class="fa fa-file-pdf-o app-pdf-download-file"></i><i class="fa fa-download app-pdf-download-arrow"></i></span></button>
 </nav>
 <?php } ?>

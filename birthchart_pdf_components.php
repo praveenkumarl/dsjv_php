@@ -6,12 +6,14 @@ function birthChartPdfPlainText($value)
 		return '';
 	}
 
-	$value = str_replace(array('<br>', '<br/>', '<br />'), ' · ', (string)$value);
+	$value = str_replace('\\n', ' ', (string)$value);
+	$value = preg_replace('/<br\s*\/?>/i', ' · ', $value);
 	if (function_exists('map_display_text')) {
 		$value = map_display_text($value);
 	}
 	$value = html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 	$value = preg_replace('/\s+/u', ' ', $value);
+	$value = preg_replace('/(?<=\p{L})\((?!s\))/iu', ' (', $value);
 
 	return trim($value);
 }
@@ -19,6 +21,33 @@ function birthChartPdfPlainText($value)
 function birthChartPdfEscape($value)
 {
 	return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function birthChartPdfDasaBalance($value, $language)
+{
+	if (!is_scalar($value) || (int)$language !== 2) {
+		return $value;
+	}
+
+	$lords = array(
+		'கேது' => 'Ketu',
+		'சுக்ர' => 'Venus',
+		'சூரிய' => 'Sun',
+		'சந்திர' => 'Moon',
+		'செவ்வாய்' => 'Mars',
+		'ராகு' => 'Rahu',
+		'குரு' => 'Jupiter',
+		'சனி' => 'Saturn',
+		'புதன்' => 'Mercury'
+	);
+	$value = (string)$value;
+	foreach ($lords as $tamilLord => $englishLord) {
+		if (strpos($value, $tamilLord) === 0) {
+			return $englishLord . substr($value, strlen($tamilLord));
+		}
+	}
+
+	return $value;
 }
 
 function birthChartPdfPlanetTokens()
@@ -59,6 +88,35 @@ function birthChartPdfFormatDate($value)
 {
 	$timestamp = birthChartPdfTimestamp($value);
 	return $timestamp === false ? (string)$value : date('d-m-Y', $timestamp);
+}
+
+function birthChartPdfFormatDegreesMinutes($value)
+{
+	if (!is_numeric($value)) {
+		return birthChartPdfPlainText($value);
+	}
+
+	$decimal = (float)$value;
+	$absolute = abs($decimal);
+	$degrees = (int)floor($absolute);
+	$minutes = (int)round(($absolute - $degrees) * 60);
+	if ($minutes >= 60) {
+		$degrees++;
+		$minutes = 0;
+	}
+
+	return ($decimal < 0 ? '-' : '') . $degrees . '°' . str_pad((string)$minutes, 2, '0', STR_PAD_LEFT) . "'";
+}
+
+function birthChartPdfDegreeCell($longitude, $signDegree)
+{
+	$longitudeText = birthChartPdfFormatDegreesMinutes($longitude);
+	$signDegreeText = is_numeric($signDegree) ? birthChartPdfFormatDegreesMinutes($signDegree) : '';
+	$signDegreeMarkup = $signDegreeText !== '' && $signDegreeText !== $longitudeText
+		? '<span class="bc-degree-sign">(' . birthChartPdfEscape($signDegreeText) . ')</span>'
+		: '';
+
+	return '<span class="bc-degree-main">' . birthChartPdfEscape($longitudeText) . '</span>' . $signDegreeMarkup;
 }
 
 function birthChartPdfTimestamp($value)
@@ -154,7 +212,7 @@ function birthChartPdfRenderChart($title, $chartCells, $planets, $lagnaSign, $is
 			$label = birthChartPdfPlainText($token);
 			$degree = '';
 			if ($isD1 && isset($planets[$token][3]) && is_numeric($planets[$token][3])) {
-				$degree = '-' . DECtoDMS($planets[$token][3]);
+				$degree = '-' . birthChartPdfFormatDegreesMinutes($planets[$token][3]);
 			}
 			$lines[] = array(
 				'key' => $planet['key'],
@@ -192,8 +250,8 @@ function birthChartPdfRenderChart($title, $chartCells, $planets, $lagnaSign, $is
 	}
 
 	return '<article class="bc-chart-card"><h2 class="bc-card-title">' . $svgTitle . '</h2>'
-		. '<svg class="bc-chart-svg" viewBox="0 0 384 384" role="img" aria-label="' . $svgTitle . '">'
-		. '<rect class="c-outer" x="1.5" y="1.5" width="381" height="381"/>'
+		. '<svg class="bc-chart-svg" width="384" height="384" viewBox="0 0 384 384" role="img" aria-label="' . $svgTitle . '">'
+		. '<rect class="c-outer" x="1.5" y="1.5" width="381" height="381" rx="14"/>'
 		. $cellMarkup
 		. '<rect class="c-mid" x="96" y="96" width="192" height="192"/>'
 		. '<circle class="c-ring1" cx="192" cy="192" r="63"/>'
@@ -219,7 +277,7 @@ function renderBirthChartPdf()
 	global $g_thithi_soonyam, $g_sunrise, $g_sunset, $lat, $lon, $gmt_offset, $TZ, $moon_house;
 	global $g_vayadhotta_lagna, $lagna_house, $sw_planet, $g_navamsam_arr, $planet_starlord;
 	global $g_thithi_soonyam_arr, $starlord_arr, $planetKaranaLord, $dasa, $g_dasa_arr, $g_bukthi_arr;
-	global $office_name, $office_phone, $pdf_footer_text, $pdf_sloka, $chart_date;
+	global $office_name, $office_phone, $pdf_footer_text, $pdf_sloka, $chart_date, $LANG;
 
 	$today = date('d-m-Y');
 	$birthTimestamp = birthChartPdfTimestamp($chart_date);
@@ -286,7 +344,7 @@ function renderBirthChartPdf()
 		array(array(__('pdf_ucha'), translate_tamil_text($g_ucha_details)), array(__('pdf_neecham'), translate_tamil_text($g_neecha_details)), array(__('pdf_asthangam'), $asthangam), array(__('pdf_chandra_ashtama'), $chandrashtamam)),
 		array(array(__('pdf_avayogi'), $ayogiValue), array(__('pdf_thithi_soonyam'), translate_tamil_text($g_thithi_soonyam), 1, birthChartPdfHighlightText($g_thithi_soonyam)), array(__('pdf_mudakku'), translate_tamil_text($g_mudakku_detail), 2)),
 		array(array(__('pdf_sunrise'), $g_sunrise), array(__('pdf_sunset'), $g_sunset), array(__('pdf_lat_lon'), $lat . ' / ' . $lon), array(__('pdf_timezone'), $gmt_offset . ' (' . $TZ . ')')),
-		array(array(__('pdf_birth_dasa'), translate_tamil_text($g_dasaBalance), 2), array(__('pdf_calc_method'), $calculationMethod, 2))
+		array(array(__('pdf_birth_dasa'), birthChartPdfDasaBalance($g_dasaBalance, $LANG), 2), array(__('pdf_calc_method'), $calculationMethod, 2))
 	);
 
 	$detailsMarkup = '';
@@ -318,7 +376,7 @@ function renderBirthChartPdf()
 		$starTable .= '<tr><td><span class="bc-planet-dot bc-dot-' . $token . '"></span>' . birthChartPdfEscape(birthChartPdfPlainText($planet)) . '</td>'
 			. '<td>' . birthChartPdfEscape(translate_tamil_text($data[0])) . '</td>'
 			. '<td>' . birthChartPdfEscape(translate_tamil_text($data[1])) . '</td>'
-			. '<td>' . birthChartPdfEscape(DECtoDMS($data[2])) . '</td>'
+			. '<td>' . birthChartPdfDegreeCell($data[2], isset($data[3]) ? $data[3] : '') . '</td>'
 			. '<td>' . birthChartPdfEscape(translate_tamil_text($karanaLord)) . '</td></tr>';
 	}
 	$starTable .= '</tbody></table>';
@@ -357,8 +415,9 @@ function renderBirthChartPdf()
 	$phoneText = trim((string)$office_phone) !== '' ? '<span class="bc-header-phone">' . birthChartPdfEscape($office_phone) . '</span>' : '';
 	$lagnaSign = (int)$lagna_house - 1;
 	$themeClass = 'theme-bc-light';
+	$pageLanguage = (int)$LANG === 2 ? 'en' : 'ta';
 
-	echo '<main id="onepage" class="bc-page ' . $themeClass . '" lang="ta">'
+	echo '<main id="onepage" class="bc-page ' . $themeClass . '" lang="' . $pageLanguage . '">'
 		. '<svg class="bc-zodiac-ring" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="142"/><circle cx="150" cy="150" r="118"/>';
 	for ($spoke = 0; $spoke < 12; $spoke++) {
 		$angle = deg2rad($spoke * 30);
@@ -369,7 +428,7 @@ function renderBirthChartPdf()
 		echo '<line x1="' . round($x1, 2) . '" y1="' . round($y1, 2) . '" x2="' . round($x2, 2) . '" y2="' . round($y2, 2) . '"/>';
 	}
 	echo '</svg><div class="bc-stars" aria-hidden="true"></div><div class="bc-content">'
-		. '<header class="bc-header"><div><h1>' . birthChartPdfEscape(__('pdf_birth_horoscope')) . '</h1><p>BIRTH CHART · ஜன்ம பத்ரிகா</p></div>'
+		. '<header class="bc-header"><div><h1>' . birthChartPdfEscape(__('pdf_birth_horoscope')) . '</h1><p>' . birthChartPdfEscape(__('pdf_birth_chart_subtitle')) . '</p></div>'
 		. '<div class="bc-brand">' . $brandMarkup . $phoneText . '</div></header>'
 		. '<p class="bc-mantra">' . birthChartPdfEscape(birthChartPdfPlainText($pdf_sloka)) . '</p>'
 		. '<section class="bc-hero"><article class="bc-name-card"><div class="bc-name-line"><h2>' . birthChartPdfEscape($name) . '</h2>'
@@ -380,8 +439,8 @@ function renderBirthChartPdf()
 		. '<div class="bc-big-three">' . birthChartPdfDetailCell(__('pdf_lagnam'), $lagnaValue) . birthChartPdfDetailCell(__('pdf_rasi'), $rasiValue)
 		. birthChartPdfDetailCell(__('pdf_nakshatram'), $nakshatra) . '</div></section>'
 		. '<section class="bc-details" aria-label="' . birthChartPdfEscape(__('pdf_birth_horoscope')) . '">' . $detailsMarkup . '</section>'
-		. '<section class="bc-dasha-card"><div class="bc-section-heading"><h2>தசா பயணம்</h2>' . $timelineChip . '</div>'
-		. '<div class="bc-track" data-bc-timeline="' . $timelineData . '" data-bc-birth="' . birthChartPdfEscape($birthIsoDate) . '"></div>'
+		. '<section class="bc-dasha-card"><div class="bc-section-heading"><h2>' . birthChartPdfEscape(__('pdf_dasa_journey')) . '</h2>' . $timelineChip . '</div>'
+		. '<div class="bc-track" data-bc-timeline="' . $timelineData . '" data-bc-birth="' . birthChartPdfEscape($birthIsoDate) . '" data-bc-today-label="' . birthChartPdfEscape(__('today')) . '"></div>'
 		. '<div class="bc-track-years" aria-hidden="true"></div></section>'
 		. '<section class="bc-charts"><div class="bc-chart-wrap">' . birthChartPdfRenderChart(__('pdf_rasi_chart'), $sw_planet, $planet_starlord, $lagnaSign, true, $g_thithi_soonyam_arr) . '</div>'
 		. '<div class="bc-chart-wrap">' . birthChartPdfRenderChart(__('pdf_navamsam'), $g_navamsam_arr, $planet_starlord, $lagnaSign, false) . '</div></section>'
