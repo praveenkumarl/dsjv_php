@@ -1,0 +1,113 @@
+{
+  "version": "1.0.0",
+  "birds": ["VALLURU", "ANDHAI", "KAAGAM", "KOZHI", "MAYIL"],
+  "birdLabels": {
+    "VALLURU": {"ta": "வல்லூறு", "en": "Vulture / Hawk"},
+    "ANDHAI": {"ta": "ஆந்தை", "en": "Owl"},
+    "KAAGAM": {"ta": "காகம்", "en": "Crow"},
+    "KOZHI": {"ta": "கோழி", "en": "Cock"},
+    "MAYIL": {"ta": "மயில்", "en": "Peacock"}
+  },
+  "letterBirds": {
+    "அ": {"WAXING": "VALLURU", "WANING": "KOZHI"},
+    "இ": {"WAXING": "ANDHAI", "WANING": "VALLURU"},
+    "உ": {"WAXING": "KAAGAM", "WANING": "ANDHAI"},
+    "எ": {"WAXING": "KOZHI", "WANING": "MAYIL"},
+    "ஒ": {"WAXING": "MAYIL", "WANING": "KAAGAM"}
+  },
+  "activities": ["ARASU", "OON", "NADAI", "THUYIL", "SAAVU"],
+  "activityLabels": {
+    "ARASU": {"ta": "அரசு", "en": "Ruling"},
+    "OON": {"ta": "ஊண்", "en": "Eating"},
+    "NADAI": {"ta": "நடை", "en": "Walking"},
+    "THUYIL": {"ta": "துயில்", "en": "Sleeping"},
+    "SAAVU": {"ta": "சாவு", "en": "Dying"}
+  },
+  "activityStrengthPercent": {
+    "ARASU": 100,
+    "OON": 80,
+    "NADAI": 60,
+    "THUYIL": 40,
+    "SAAVU": 20
+  },
+  "cycle": {
+    "WAXING": ["VALLURU", "ANDHAI", "KAAGAM", "KOZHI", "MAYIL"],
+    "WANING": ["KOZHI", "KAAGAM", "ANDHAI", "VALLURU", "MAYIL"]
+  },
+  "activitySequence": {
+    "WAXING_DAY": ["OON", "NADAI", "ARASU", "THUYIL", "SAAVU"],
+    "WAXING_NIGHT": ["OON", "ARASU", "SAAVU", "NADAI", "THUYIL"],
+    "WANING_DAY": ["OON", "SAAVU", "THUYIL", "ARASU", "NADAI"],
+    "WANING_NIGHT": ["OON", "THUYIL", "NADAI", "SAAVU", "ARASU"]
+  },
+  "defaultDurationProfile": "PRINTED_TABLES",
+  "durationMinutes": {
+    "PRINTED_TABLES": {
+      "WAXING_DAY": {"OON": 30, "NADAI": 36, "ARASU": 48, "THUYIL": 18, "SAAVU": 12},
+      "WAXING_NIGHT": {"OON": 30, "NADAI": 36, "ARASU": 48, "THUYIL": 18, "SAAVU": 12},
+      "WANING_DAY": {"OON": 48, "NADAI": 36, "ARASU": 18, "THUYIL": 12, "SAAVU": 30},
+      "WANING_NIGHT": {"OON": 42, "NADAI": 42, "ARASU": 18, "THUYIL": 18, "SAAVU": 24}
+    },
+    "NOTES_AND_EXCEL": {
+      "WAXING_DAY": {"OON": 30, "NADAI": 36, "ARASU": 48, "THUYIL": 18, "SAAVU": 12},
+      "WAXING_NIGHT": {"OON": 30, "NADAI": 30, "ARASU": 24, "THUYIL": 24, "SAAVU": 36},
+      "WANING_DAY": {"OON": 48, "NADAI": 36, "ARASU": 18, "THUYIL": 12, "SAAVU": 30},
+      "WANING_NIGHT": {"OON": 42, "NADAI": 42, "ARASU": 18, "THUYIL": 18, "SAAVU": 24}
+    }
+  },
+  "rulingBird": {
+    "WAXING_DAY": {"SUN": "VALLURU", "MON": "ANDHAI", "TUE": "VALLURU", "WED": "ANDHAI", "THU": "KAAGAM", "FRI": "KOZHI", "SAT": "MAYIL"},
+    "WAXING_NIGHT": {"SUN": "KAAGAM", "MON": "KOZHI", "TUE": "KAAGAM", "WED": "KOZHI", "THU": "MAYIL", "FRI": "VALLURU", "SAT": "ANDHAI"},
+    "WANING_DAY": {"SUN": "KOZHI", "MON": "MAYIL", "TUE": "KOZHI", "WED": "KAAGAM", "THU": "ANDHAI", "FRI": "VALLURU", "SAT": "MAYIL"},
+    "WANING_NIGHT": {"SUN": "VALLURU", "MON": "KOZHI", "TUE": "VALLURU", "WED": "ANDHAI", "THU": "KAAGAM", "FRI": "MAYIL", "SAT": "KOZHI"}
+  },
+  "dyingBird": {
+    "WAXING": {"SUN": "ANDHAI", "MON": "KAAGAM", "TUE": "KOZHI", "WED": "MAYIL", "THU": "VALLURU", "FRI": "ANDHAI", "SAT": "VALLURU"},
+    "WANING": {"SUN": "KAAGAM", "MON": "ANDHAI", "TUE": "VALLURU", "WED": "MAYIL", "THU": "KOZHI", "FRI": "MAYIL", "SAT": "KOZHI"}
+  },
+  "birthBirdByNakshatra": [
+    {"number": 1, "code": "ASHWINI", "ta": "அசுவினி", "WAXING": "VALLURU", "WANING": "MAYIL"},
+    {"number": 2, "code": "BHARANI", "ta": "பரணி", "WAXING": "VALLURU", "WANING": "MAYIL"},
+    {"number": 3, "code": "KRITTIKA", "ta": "கார்த்திகை", "WAXING": "VALLURU", "WANING": "MAYIL"},
+    {"number": 4, "code": "ROHINI", "ta": "ரோகிணி", "WAXING": "VALLURU", "WANING": "MAYIL"},
+    {"number": 5, "code": "MRIGASHIRA", "ta": "மிருகசீரிடம்", "WAXING": "VALLURU", "WANING": "MAYIL"},
+    {"number": 6, "code": "ARDRA", "ta": "திருவாதிரை", "WAXING": "ANDHAI", "WANING": "KOZHI"},
+    {"number": 7, "code": "PUNARVASU", "ta": "புனர்பூசம்", "WAXING": "ANDHAI", "WANING": "KOZHI"},
+    {"number": 8, "code": "PUSHYA", "ta": "பூசம்", "WAXING": "ANDHAI", "WANING": "KOZHI"},
+    {"number": 9, "code": "ASHLESHA", "ta": "ஆயில்யம்", "WAXING": "ANDHAI", "WANING": "KOZHI"},
+    {"number": 10, "code": "MAGHA", "ta": "மகம்", "WAXING": "ANDHAI", "WANING": "KOZHI"},
+    {"number": 11, "code": "PURVA_PHALGUNI", "ta": "பூரம்", "WAXING": "ANDHAI", "WANING": "KOZHI"},
+    {"number": 12, "code": "UTTARA_PHALGUNI", "ta": "உத்திரம்", "WAXING": "KAAGAM", "WANING": "KAAGAM"},
+    {"number": 13, "code": "HASTA", "ta": "அஸ்தம்", "WAXING": "KAAGAM", "WANING": "KAAGAM"},
+    {"number": 14, "code": "CHITRA", "ta": "சித்திரை", "WAXING": "KAAGAM", "WANING": "KAAGAM"},
+    {"number": 15, "code": "SWATI", "ta": "சுவாதி", "WAXING": "KAAGAM", "WANING": "KAAGAM"},
+    {"number": 16, "code": "VISHAKHA", "ta": "விசாகம்", "WAXING": "KAAGAM", "WANING": "KAAGAM"},
+    {"number": 17, "code": "ANURADHA", "ta": "அனுஷம்", "WAXING": "KOZHI", "WANING": "ANDHAI"},
+    {"number": 18, "code": "JYESHTHA", "ta": "கேட்டை", "WAXING": "KOZHI", "WANING": "ANDHAI"},
+    {"number": 19, "code": "MOOLA", "ta": "மூலம்", "WAXING": "KOZHI", "WANING": "ANDHAI"},
+    {"number": 20, "code": "PURVASHADHA", "ta": "பூராடம்", "WAXING": "KOZHI", "WANING": "ANDHAI"},
+    {"number": 21, "code": "UTTARASHADHA", "ta": "உத்திராடம்", "WAXING": "KOZHI", "WANING": "ANDHAI"},
+    {"number": 22, "code": "SHRAVANA", "ta": "திருவோணம்", "WAXING": "MAYIL", "WANING": "VALLURU"},
+    {"number": 23, "code": "DHANISHTA", "ta": "அவிட்டம்", "WAXING": "MAYIL", "WANING": "VALLURU"},
+    {"number": 24, "code": "SHATABHISHA", "ta": "சதயம்", "WAXING": "MAYIL", "WANING": "VALLURU"},
+    {"number": 25, "code": "PURVABHADRA", "ta": "பூரட்டாதி", "WAXING": "MAYIL", "WANING": "VALLURU"},
+    {"number": 26, "code": "UTTARABHADRA", "ta": "உத்திரட்டாதி", "WAXING": "MAYIL", "WANING": "VALLURU"},
+    {"number": 27, "code": "REVATI", "ta": "ரேவதி", "WAXING": "MAYIL", "WANING": "VALLURU"}
+  ],
+  "relations": {
+    "WAXING": {
+      "VALLURU": {"enemies": ["KAAGAM", "KOZHI"], "friends": ["MAYIL", "ANDHAI"]},
+      "ANDHAI": {"enemies": ["MAYIL", "KOZHI"], "friends": ["VALLURU", "KAAGAM"]},
+      "KAAGAM": {"enemies": ["VALLURU", "MAYIL"], "friends": ["KOZHI", "ANDHAI"]},
+      "KOZHI": {"enemies": ["VALLURU", "ANDHAI"], "friends": ["MAYIL", "KAAGAM"]},
+      "MAYIL": {"enemies": ["ANDHAI", "KAAGAM"], "friends": ["VALLURU", "KOZHI"]}
+    },
+    "WANING": {
+      "VALLURU": {"enemies": ["ANDHAI", "KOZHI"], "friends": ["MAYIL", "KAAGAM"]},
+      "ANDHAI": {"enemies": ["VALLURU", "MAYIL"], "friends": ["KOZHI", "KAAGAM"]},
+      "KAAGAM": {"enemies": ["MAYIL", "KOZHI"], "friends": ["ANDHAI", "VALLURU"]},
+      "KOZHI": {"enemies": ["KAAGAM", "VALLURU"], "friends": ["MAYIL", "ANDHAI"]},
+      "MAYIL": {"enemies": ["ANDHAI", "KAAGAM"], "friends": ["VALLURU", "KOZHI"]}
+    }
+  }
+}

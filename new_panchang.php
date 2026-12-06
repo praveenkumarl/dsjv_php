@@ -253,22 +253,64 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 	<script src="pdf_bridge.js?v=4" type="text/javascript"></script>
 	<style>
 		#mybody1 {
-			min-height:100vh;
-			padding-bottom:100px;
-			background:var(--landing-background);
-			color:var(--theme-text);
+			display:flex;
+			flex-direction:column;
+			height:100vh;
+			height:100dvh;
+			min-height:0;
+			overflow:hidden;
+			padding:0!important;
+			background:var(--ui-bg-app);
+			color:var(--ui-text-on-card);
 		}
 		#mybody1 > .app-topbar {
-			margin-top:env(safe-area-inset-top);
+			position:sticky;
+			top:env(safe-area-inset-top,0px);
+			z-index:220;
+			flex:0 0 auto;
+			width:min(calc(100vw - 24px),640px);
+			max-width:640px;
+			min-height:var(--header-h);
+			margin:0 auto;
+			padding:var(--sp-1) var(--sp-3);
+			transform:none;
+			border:1px solid var(--ui-border-glass);
+			border-radius:var(--radius-card);
+			background:var(--ui-bg-panel)!important;
+			box-shadow:none;
+			color:var(--ui-text-on-dark);
+			backdrop-filter:none;
+			-webkit-backdrop-filter:none;
+			box-sizing:border-box;
 		}
 		#mybody1 .app-topbar .welcome,
 		#mybody1 .app-topbar .subscription-details {
-			color:var(--theme-button-text)!important;
+			color:var(--ui-text-on-dark)!important;
+		}
+		#mybody1 .app-topbar .profile-trigger,
+		#mybody1 .app-topbar .topbar-settings,
+		#mybody1 .app-topbar .language-option {
+			flex-basis:var(--touch-min);
+			width:var(--touch-min);
+			height:var(--touch-min);
+			min-width:var(--touch-min);
+			min-height:var(--touch-min);
+			box-sizing:border-box;
+		}
+		#mybody1 .app-topbar .language-switch {
+			gap:0;
+			padding:0;
+		}
+		#mybody1 .app-topbar .welcome {
+			font-size:var(--fs-md);
+		}
+		#mybody1 .app-topbar .subscription-details {
+			font-size:var(--fs-xs);
 		}
 		#mybody1 .app-topbar .profile-trigger {
-			border-color:var(--theme-border-accent)!important;
-			background:var(--theme-button-gradient)!important;
-			color:var(--theme-button-text)!important;
+			border-color:var(--ui-border)!important;
+			background:var(--ui-accent)!important;
+			color:var(--ui-on-accent)!important;
 		}
 		#mybody1 .panchang-form-navigation .actionBtn,
 		#mybody1 .panchang-form-navigation .actionBtnSmall {
@@ -283,50 +325,61 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			left:50%;
 			z-index:130;
 			display:flex;
-			gap:6px;
-			width:max-content;
+			gap:0;
+			width:min(calc(100vw - 24px),640px);
 			max-width:calc(100vw - 24px);
+			height:var(--nav-h);
+			min-height:var(--nav-h);
+			align-items:center;
 			margin:0;
-			padding:7px;
+			padding:var(--sp-1);
 			transform:translateX(-50%);
-			border:1px solid var(--theme-border-accent,rgba(255,214,230,.12));
-			border-radius:22px;
-			background:var(--theme-surface-panel-solid,rgba(42,22,64,.95));
-			box-shadow:0 8px 26px rgba(0,0,0,.32);
+			border:1px solid var(--ui-border-glass);
+			border-radius:var(--radius-card);
+			background:var(--ui-bg-glass-strong);
+			box-shadow:var(--shadow-sheet);
 			backdrop-filter:blur(14px);
 			-webkit-backdrop-filter:blur(14px);
+			box-sizing:border-box;
 		}
-		#mybody1 .panchang-bottom-nav a {
-			display:grid;
-			width:46px;
-			height:42px;
-			place-items:center;
-			border-radius:15px;
-			color:var(--theme-text-secondary,#c4afd2);
-			font-size:17px;
+		#mybody1 .panchang-bottom-nav a,
+		#mybody1 .panchang-bottom-nav button {
+			display:flex;
+			width:auto;
+			min-width:64px;
+			height:48px;
+			min-height:44px;
+			flex:1 1 64px;
+			flex-direction:column;
+			align-items:center;
+			justify-content:center;
+			gap:2px;
+			border-radius:var(--radius-ctl);
+			color:var(--ui-text-muted-dark);
+			font-size:18px;
 			text-decoration:none;
-			transition:background .18s ease,color .18s ease;
+			box-sizing:border-box;
+		}
+		#mybody1 .panchang-bottom-nav .bottom-nav-label {
+			display:block;
+			max-width:100%;
+			overflow:hidden;
+			font-size:10px;
+			line-height:1.15;
+			text-align:center;
+			text-overflow:ellipsis;
+			white-space:nowrap;
 		}
 		#mybody1 .panchang-bottom-nav button {
-			display:grid;
-			width:46px;
-			height:42px;
-			place-items:center;
 			padding:0;
-			border:1px solid var(--theme-border-accent);
-			border-radius:15px;
-			background:var(--theme-button-gradient);
-			color:var(--theme-button-text)!important;
-			font-size:17px;
+			border:0!important;
+			background:transparent!important;
+			color:var(--ui-text-muted-dark)!important;
+			box-shadow:none!important;
 			cursor:pointer;
-			transition:background .18s ease,color .18s ease;
-		}
-		#mybody1 .panchang-bottom-nav button:hover {
-			background:var(--theme-button-gradient-hover);
 		}
 		#mybody1 .panchang-bottom-nav a.is-active {
-			background:var(--client-accent);
-			color:var(--client-on-accent);
+			color:var(--ui-accent);
 		}
 		#mybody1 .panchang-bottom-nav a:focus-visible {
 			outline:2px solid var(--client-accent);
@@ -339,15 +392,23 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		#mybody1 .column-body {
 			display:block;
 			float:none;
-			width:calc(100% - 24px);
-			max-width:1080px;
-			margin:0 auto 20px;
-			padding:16px;
-			border:1px solid var(--theme-glass-border);
-			border-radius:24px;
-			background:var(--theme-surface-panel-solid)!important;
-			box-shadow:0 16px 42px var(--theme-shadow-panel),inset 0 1px var(--theme-glass-highlight);
-			color:var(--theme-text);
+			flex:1 1 auto;
+			min-height:0;
+			width:min(calc(100% - 24px),640px)!important;
+			max-width:640px;
+			margin:0 auto var(--sp-2)!important;
+			padding:var(--sp-3)!important;
+			border:0;
+			border-radius:0;
+			background:transparent!important;
+			box-shadow:none;
+			color:var(--ui-text-on-card);
+			overflow-y:auto;
+			overscroll-behavior:contain;
+			box-sizing:border-box;
+		}
+		#mybody1::after {
+			display:none!important;
 		}
 		#divOrigContainer .divTable.blueTable {
 			width:min(100%,760px)!important;
@@ -665,7 +726,7 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		}
 		#starlordBodyMutable .divTableRow {
 			display:grid!important;
-			grid-template-columns:minmax(78px,.8fr) minmax(108px,1fr) minmax(100px,.95fr) minmax(125px,1.15fr) minmax(140px,1.3fr);
+			grid-template-columns:minmax(62px,.8fr) minmax(65px,.85fr) minmax(72px,.95fr) minmax(58px,.75fr) minmax(58px,.75fr) minmax(68px,.9fr) minmax(90px,1.15fr) minmax(68px,.9fr);
 			min-width:560px;
 			background:var(--theme-surface-panel-solid);
 		}
@@ -734,6 +795,13 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			white-space:nowrap;
 			font-size:11px;
 			font-variant-numeric:tabular-nums;
+		}
+		@media (max-width:600px) {
+			#divOrigContainer #starlordBodyMutable .divTableRow {
+				width:560px;
+				min-width:560px;
+				grid-template-columns:minmax(62px,.8fr) minmax(65px,.85fr) minmax(72px,.95fr) minmax(58px,.75fr) minmax(58px,.75fr) minmax(68px,.9fr) minmax(90px,1.15fr) minmax(68px,.9fr);
+			}
 		}
 		#starlordBodyMutable #hidePdf1 {
 			display:none!important;
@@ -1586,6 +1654,58 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			-webkit-backdrop-filter:blur(10px);
 		}
 		@media (max-width:600px) {
+			#mybody1 {
+				--header-h:44px;
+				overflow-x:hidden;
+			}
+			#mybody1 > .app-topbar {
+				top:env(safe-area-inset-top,0px);
+				width:100vw;
+				max-width:100vw;
+				min-height:var(--header-h);
+				margin:0;
+				padding:0 var(--sp-3);
+				border:0;
+				border-radius:0;
+				box-shadow:none;
+			}
+			#mybody1 .app-topbar .welcome {
+				font-size:clamp(12px,4vw,14px);
+			}
+			#mybody1 .app-topbar .subscription-details {
+				font-size:10px;
+			}
+			#mybody1 .app-topbar .profile-trigger i {
+				font-size:16px;
+			}
+			#mybody1 .app-topbar .profile-badge {
+				font-size:8px;
+			}
+			#mybody1 .app-topbar .language-option {
+				flex:0 0 var(--touch-min);
+				padding:0 var(--sp-1);
+				font-size:var(--fs-xs);
+			}
+			#mybody1 .panchang-bottom-nav {
+				bottom:env(safe-area-inset-bottom,0px);
+				width:100vw;
+				max-width:100vw;
+				height:clamp(44px,16vw,var(--nav-h));
+				min-height:var(--touch-min);
+				overflow:hidden;
+				padding:0 var(--sp-2);
+				border:0;
+				border-radius:0;
+				box-shadow:none;
+			}
+			#mybody1 .panchang-bottom-nav a,
+			#mybody1 .panchang-bottom-nav button {
+				min-width:0;
+				height:100%;
+				min-height:var(--touch-min);
+				flex:1 1 0;
+				font-size:clamp(16px,5vw,18px);
+			}
 			#mybody1 .panchang-modal-overlay {
 				padding:10px!important;
 			}
@@ -1652,9 +1772,13 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 				height:36px;
 			}
 			#mybody1 .column-body {
-				width:calc(100% - 16px);
-				padding:10px;
-				border-radius:20px;
+				width:100vw!important;
+				max-width:100vw;
+				margin:0 0 var(--sp-2)!important;
+				padding:var(--sp-3) var(--sp-3) calc(clamp(44px,16vw,var(--nav-h)) + env(safe-area-inset-bottom,0px) + var(--sp-4))!important;
+				border:0!important;
+				border-radius:0!important;
+				box-shadow:none;
 			}
 			#panchangDetails .divTableRow {
 				grid-template-columns:minmax(92px,.78fr) minmax(0,1.22fr);
@@ -5679,8 +5803,9 @@ window.addEventListener('resize', fitTransitChartPlanetText);
 
 <?php if ($flag == 0 && $home !== "none") { ?>
 <nav class="bottom-nav panchang-bottom-nav" aria-label="<?php echo ($language === 'english') ? 'Main navigation' : 'முதன்மை வழிசெலுத்தல்'; ?>">
-	<a href="index.php" aria-label="<?php echo ($language === 'english') ? 'Home' : 'முகப்பு'; ?>" title="<?php echo ($language === 'english') ? 'Home' : 'முகப்பு'; ?>"><i class="fa fa-home" aria-hidden="true"></i></a>
-	<button type="button" id="onePagePanchangDownload" aria-label="<?php echo ($language === 'english') ? 'Download PDF' : 'PDF பதிவிறக்கம்'; ?>" title="<?php echo ($language === 'english') ? 'Download PDF' : 'PDF பதிவிறக்கம்'; ?>" onclick="displayOnePagePanchang()"><span class="app-pdf-download-icon" aria-hidden="true"><i class="fa fa-file-pdf-o app-pdf-download-file"></i><i class="fa fa-download app-pdf-download-arrow"></i></span></button>
+	<a href="index.php" aria-label="<?php echo htmlspecialchars(__('home'), ENT_QUOTES, 'UTF-8'); ?>" title="<?php echo htmlspecialchars(__('home'), ENT_QUOTES, 'UTF-8'); ?>"><i class="fa fa-home" aria-hidden="true"></i><span class="bottom-nav-label"><?php echo htmlspecialchars(__('home'), ENT_QUOTES, 'UTF-8'); ?></span></a>
+	<a href="pancha_pakshi.php" aria-label="<?php echo htmlspecialchars(__('pancha_pakshi'), ENT_QUOTES, 'UTF-8'); ?>" title="<?php echo htmlspecialchars(__('pancha_pakshi'), ENT_QUOTES, 'UTF-8'); ?>"><i class="fa fa-leaf" aria-hidden="true"></i><span class="bottom-nav-label"><?php echo htmlspecialchars(__('pancha_pakshi'), ENT_QUOTES, 'UTF-8'); ?></span></a>
+	<button type="button" id="onePagePanchangDownload" aria-label="<?php echo htmlspecialchars($language === 'english' ? 'Download PDF' : 'PDF ' . __('download'), ENT_QUOTES, 'UTF-8'); ?>" title="<?php echo htmlspecialchars($language === 'english' ? 'Download PDF' : 'PDF ' . __('download'), ENT_QUOTES, 'UTF-8'); ?>" onclick="displayOnePagePanchang()"><span class="app-pdf-download-icon" aria-hidden="true"><i class="fa fa-file-pdf-o app-pdf-download-file"></i><i class="fa fa-download app-pdf-download-arrow"></i></span><span class="bottom-nav-label"><?php echo htmlspecialchars(__('download'), ENT_QUOTES, 'UTF-8'); ?></span></button>
 </nav>
 <?php } ?>
 

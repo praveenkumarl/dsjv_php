@@ -56,6 +56,9 @@ $chart = birthChartPdfRenderChart(
 if (strpos($chart, 'லக்-0°56&#039;') === false) {
 	throw new RuntimeException('The chart should show zero-padded local degrees.');
 }
+if (strpos(birthChartPdfRenderChartSvg('ராசி', array(7 => 'லக்'), array(), 7, true), '<svg xmlns="http://www.w3.org/2000/svg" class="bc-chart-svg"') !== 0) {
+	throw new RuntimeException('The reusable chart renderer should return a standalone SVG.');
+}
 if (strpos($chart, '>D1</text>') !== false
 	|| strpos($chart, 'dominant-baseline="central"') === false
 	|| strpos($chart, 'width="384" height="384"') === false) {

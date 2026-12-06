@@ -1,0 +1,623 @@
+<?php
+ob_start();
+require_once __DIR__ . '/lib.php';
+ob_end_clean();
+require_once __DIR__ . '/includes/pancha_pakshi_service.php';
+
+function pp_page_city_coordinates($place, $timezone)
+{
+	if (trim($place) === '' || trim($timezone) === '') {
+		return null;
+	}
+
+	$conn = null;
+	try {
+		ob_start();
+		$conn = dbConnect('');
+		$dbMessage = ob_get_clean();
+		if (!($conn instanceof mysqli)) {
+			error_log('Pancha Pakshi location lookup could not connect to the database: ' . trim($dbMessage));
+			return null;
+		}
+		$stmt = $conn->prepare('SELECT Latitude, Longitude FROM world_cities WHERE Place = ? AND TZ = ? LIMIT 1');
+		$stmt->bind_param('ss', $place, $timezone);
+		$stmt->execute();
+		$stmt->bind_result($latitude, $longitude);
+		$found = $stmt->fetch();
+		$stmt->close();
+		dbDisconnect($conn);
+		return $found ? array('latitude' => (float)$latitude, 'longitude' => (float)$longitude) : null;
+	} catch (mysqli_sql_exception $exception) {
+		if ($conn instanceof mysqli) {
+			dbDisconnect($conn);
+		}
+		error_log('Pancha Pakshi location lookup failed: ' . $exception->getMessage());
+		return null;
+	}
+}
+
+function pp_page_parts($value)
+{
+	$parts = explode('|', (string)$value);
+	return array(trim($parts[0]), isset($parts[1]) ? trim($parts[1]) : '');
+}
+
+function pp_load_saved_birth_charts($phone, &$unavailable)
+{
+	$unavailable = false;
+	$phone = trim((string)$phone);
+	if ($phone === '') {
+		$unavailable = true;
+		error_log('Pancha Pakshi saved birth charts could not be loaded because the user phone is unavailable.');
+		return array();
+	}
+
+	$dbOutput = '';
+	ob_start();
+	$conn = dbConnect('');
+	$dbOutput = ob_get_clean();
+	if (!($conn instanceof mysqli)) {
+		$unavailable = true;
+		error_log('Pancha Pakshi saved birth chart lookup could not connect to the database: ' . trim($dbOutput));
+		return array();
+	}
+
+	$stmt = null;
+	try {
+		$stmt = $conn->prepare('SELECT rowid, name, place, birth_date, birth_time FROM birth_chart WHERE phone = ? ORDER BY rowid DESC');
+		$stmt->bind_param('s', $phone);
+		$stmt->execute();
+		$stmt->bind_result($rowid, $name, $place, $birthDate, $birthTime);
+		$charts = array();
+		while ($stmt->fetch()) {
+			$charts[] = array(
+				'rowid' => (int)$rowid,
+				'name' => (string)$name,
+				'place' => (string)$place,
+				'birth_date' => (string)$birthDate,
+				'birth_time' => (string)$birthTime
+			);
+		}
+		$stmt->close();
+		dbDisconnect($conn);
+		return $charts;
+	} catch (mysqli_sql_exception $exception) {
+		if ($stmt instanceof mysqli_stmt) {
+			$stmt->close();
+		}
+		dbDisconnect($conn);
+		$unavailable = true;
+		error_log('Pancha Pakshi saved birth chart lookup failed: ' . $exception->getMessage());
+		return array();
+	}
+}
+
+$language = isset($_COOKIE['language']) && strtolower($_COOKIE['language']) === 'english' ? 'en' : 'ta';
+$isEnglish = $language === 'en';
+$text = array(
+	'title' => $isEnglish ? 'Pancha Pakshi' : 'பஞ்ச பட்சி',
+	'intro' => $isEnglish ? 'Read this moment through the five-bird timing tradition.' : 'ஐந்து பட்சிகளின் காலக் கணிப்பில் இந்த நேரத்தை அறியுங்கள்.',
+	'location' => $isEnglish ? 'Location' : 'இடம்',
+	'home' => $isEnglish ? 'Home' : 'முகப்பு',
+	'brand' => 'PANCHA PAKSHI',
+	'calculationDetails' => $isEnglish ? 'Calculation details' : 'கணிப்பு விவரங்கள்',
+	'screenNow' => $isEnglish ? 'Now' : 'இப்போது',
+	'screenDay' => $isEnglish ? 'Today' : 'இன்று',
+	'screenBirds' => $isEnglish ? 'Birds' : 'பட்சி',
+	'screenActivities' => $isEnglish ? 'Activities' : 'தொழில்',
+	'noCalculationYet' => $isEnglish ? 'Your timing will appear here after you calculate.' : 'கணித்த பிறகு உங்கள் நேரம் இங்கே தோன்றும்.',
+	'calculateToSeeTimeline' => $isEnglish ? 'Calculate a moment to see its day and night timeline.' : 'பகல் மற்றும் இரவு நேர வரிசையைப் பார்க்க ஒரு நேரத்தைக் கணிக்கவும்.',
+	'currentYamaSequence' => $isEnglish ? 'This yama’s activity sequence' : 'இந்த யாமத்தின் செயல் வரிசை',
+	'mainStrength' => $isEnglish ? 'Main strength' : 'முதன்மை வலிமை',
+	'subStrength' => $isEnglish ? 'Sub-activity strength' : 'உட்செயல் வலிமை',
+	'birdScreenTitle' => $isEnglish ? 'My bird' : 'என் பட்சி',
+	'chooseBirthBird' => $isEnglish ? 'Choose your birth bird' : 'உங்கள் பிறந்த பட்சியைத் தேர்ந்தெடுக்கவும்',
+	'selectBirthBird' => $isEnglish ? 'Choose a bird for manual calculation' : 'கைமுறை கணிப்புக்கு ஒரு பட்சியைத் தேர்ந்தெடுக்கவும்',
+	'calculatedBirthBird' => $isEnglish ? 'Birth details' : 'பிறந்த விவரங்கள்',
+	'manualBirdSource' => $isEnglish ? 'Manual selection' : 'கைமுறைத் தேர்வு',
+	'relationHint' => $isEnglish ? 'Friend and enemy relationships are mutual.' : 'நட்பும் பகையும் இருவழி உறவு: ஒரு பட்சி மற்றொன்றுக்குப் பகை என்றால், அதுவும் அதற்குப் பகை.',
+	'useBirdAndCalculate' => $isEnglish ? 'Use this bird and calculate' : 'இந்தப் பட்சியுடன் கணிக்கவும்',
+	'birdLetters' => $isEnglish ? 'Birth-letter groups' : 'பிறப்பு எழுத்துக் குழுக்கள்',
+	'waxingLetter' => $isEnglish ? 'Waxing birth letter' : 'வளர்பிறை அட்சரம்',
+	'waningLetter' => $isEnglish ? 'Waning birth letter' : 'தேய்பிறை அட்சரம்',
+	'pakshaRelations' => $isEnglish ? 'Friends and enemies' : 'நட்பும் பகையும்',
+	'activityScreenIntro' => $isEnglish ? 'Activity strength and sub-activity lengths used by the calculation.' : 'கணிப்பில் பயன்படுத்தப்படும் செயல் வலிமை மற்றும் உட்செயல் நேர அளவுகள்.',
+	'durationTableTitle' => $isEnglish ? 'Sub-activity lengths per yama (minutes)' : 'ஒரு யாமத்திற்கான உட்செயல் நேரம் (நிமிடங்கள்)',
+	'durationTableNote' => $isEnglish ? 'The five durations in each row total 144 minutes.' : 'ஒவ்வொரு வரியிலும் உள்ள ஐந்து நேரங்களின் கூட்டுத்தொகை 144 நிமிடங்கள்.',
+	'dayNightSwitch' => $isEnglish ? 'Day or night' : 'பகல் அல்லது இரவு',
+	'periodSummary' => $isEnglish ? 'Local period and bird rulership' : 'உள்ளூர் காலமும் பட்சி ஆதிக்கமும்',
+	'selectedBird' => $isEnglish ? 'Selected bird' : 'தேர்ந்தெடுத்த பட்சி',
+	'activityOrder' => $isEnglish ? 'Strength is highest for ruling and lowest for dying.' : 'அரசு செயலுக்கு வலிமை அதிகம்; சாவு செயலுக்கு குறைவு.',
+	'birdInitials' => $isEnglish
+		? array('VALLURU' => 'V', 'ANDHAI' => 'O', 'KAAGAM' => 'C', 'KOZHI' => 'K', 'MAYIL' => 'P')
+		: array('VALLURU' => 'வ', 'ANDHAI' => 'ஆ', 'KAAGAM' => 'கா', 'KOZHI' => 'கோ', 'MAYIL' => 'ம'),
+	'birthDetails' => $isEnglish ? 'Birth details' : 'பிறந்த விவரங்கள்',
+	'birthDate' => $isEnglish ? 'Birth date' : 'பிறந்த தேதி',
+	'birthTime' => $isEnglish ? 'Birth time' : 'பிறந்த நேரம்',
+	'birthPlace' => $isEnglish ? 'Birth place and time zone' : 'பிறந்த இடம் மற்றும் நேர மண்டலம்',
+	'birthMethod' => $isEnglish ? 'Birth bird source' : 'பிறந்த பட்சியைத் தேர்வு செய்யும் முறை',
+	'savedBirthChart' => $isEnglish ? 'Saved birth chart' : 'சேமித்த பிறப்பு ஜாதகம்',
+	'chooseSavedBirthChart' => $isEnglish ? 'Choose a saved birth chart' : 'சேமித்த பிறப்பு ஜாதகத்தைத் தேர்ந்தெடுக்கவும்',
+	'noSavedBirthCharts' => $isEnglish ? 'No saved birth charts found. Enter the birth details below.' : 'சேமித்த பிறப்பு ஜாதகம் இல்லை. கீழே பிறந்த விவரங்களை உள்ளிடவும்.',
+	'savedBirthChartsUnavailable' => $isEnglish ? 'Saved birth charts could not be loaded. Enter the birth details below.' : 'சேமித்த பிறப்பு ஜாதகங்களைப் பெற முடியவில்லை. கீழே பிறந்த விவரங்களை உள்ளிடவும்.',
+	'fromDetails' => $isEnglish ? 'Calculate from birth details' : 'பிறந்த விவரங்களிலிருந்து கணக்கிடு',
+	'manual' => $isEnglish ? 'Choose the bird manually' : 'பட்சியைத் தேர்ந்தெடு',
+	'birthBird' => $isEnglish ? 'Birth bird' : 'பிறந்த பட்சி',
+	'moment' => $isEnglish ? 'Moment to evaluate' : 'கணிக்க வேண்டிய நேரம்',
+	'calculate' => $isEnglish ? 'Show the timing' : 'நேரக் கணிப்பைக் காட்டு',
+	'calculating' => $isEnglish ? 'Calculating the timing…' : 'நேரக் கணிப்பு கணக்கிடப்படுகிறது…',
+	'refreshNow' => $isEnglish ? 'Refresh to current time' : 'தற்போதைய நேரத்திற்கு புதுப்பி',
+	'currentTimeUnavailable' => $isEnglish ? 'Could not get the current time for this location.' : 'இந்த இடத்திற்கான தற்போதைய நேரத்தைப் பெற முடியவில்லை.',
+	'settings' => $isEnglish ? 'Calculation settings' : 'கணிப்பு அமைப்புகள்',
+	'timeMode' => $isEnglish ? 'Day and night boundary' : 'பகல் / இரவு கணக்கீடு',
+	'sunrise' => $isEnglish ? 'Local sunrise and sunset' : 'உள்ளூர் சூரிய உதயம் / மறைவு',
+	'fixed' => $isEnglish ? 'Fixed 06:00–18:00' : 'நிலையான 06:00–18:00',
+	'pakshaAt' => $isEnglish ? 'Paksha reference' : 'பட்சக் கணிப்பு நேரம்',
+	'atSunrise' => $isEnglish ? 'At Vedic-day sunrise' : 'வேத நாளின் சூரிய உதயத்தில்',
+	'atMoment' => $isEnglish ? 'At the selected moment' : 'தேர்ந்தெடுத்த நேரத்தில்',
+	'durationProfile' => $isEnglish ? 'Sub-activity table' : 'உட்செயல் அட்டவணை',
+	'printed' => $isEnglish ? 'Printed tables' : 'அச்சிடப்பட்ட அட்டவணை',
+	'notes' => $isEnglish ? 'Notes and Excel variant' : 'குறிப்புகள் / Excel மாற்று',
+	'saveSettings' => $isEnglish ? 'Save settings' : 'அமைப்புகளைச் சேமி',
+	'ready' => $isEnglish ? 'Choose a location and birth bird, then calculate.' : 'இடத்தையும் பிறந்த பட்சியையும் தேர்ந்தெடுத்து கணக்கிடுங்கள்.',
+	'searchPlace' => $isEnglish ? 'Type at least 3 letters and choose a city.' : 'குறைந்தது 3 எழுத்துகளைத் தட்டச்சு செய்து நகரத்தைத் தேர்ந்தெடுக்கவும்.',
+	'now' => $isEnglish ? 'Current activity' : 'தற்போதைய செயல்',
+	'day' => $isEnglish ? 'Day' : 'பகல்',
+	'night' => $isEnglish ? 'Night' : 'இரவு',
+	'rulingBird' => $isEnglish ? 'Ruling bird' : 'அதிகாரப் பட்சி',
+	'dyingBird' => $isEnglish ? 'Dying bird' : 'படுபட்சி',
+	'warningDying' => $isEnglish ? 'Your birth bird is the dying bird for this Vedic day.' : 'இந்த வேத நாளின் படுபட்சி உங்கள் பிறந்த பட்சியாகும்.',
+	'mainActivity' => $isEnglish ? 'Main activity' : 'முக்கியச் செயல்',
+	'subActivity' => $isEnglish ? 'Sub-activity' : 'உட்செயல்',
+	'strength' => $isEnglish ? 'Strength' : 'வலிமை',
+	'friend' => $isEnglish ? 'Friend' : 'நண்பர்',
+	'enemy' => $isEnglish ? 'Enemy' : 'பகைவர்',
+	'self' => $isEnglish ? 'Same bird' : 'அதே பட்சி',
+	'neutral' => $isEnglish ? 'Neutral' : 'நடுநிலை',
+	'waxing' => $isEnglish ? 'Waxing' : 'வளர்பிறை',
+	'waning' => $isEnglish ? 'Waning' : 'தேய்பிறை',
+	'weekdayNames' => $isEnglish
+		? array('SUN' => 'Sunday', 'MON' => 'Monday', 'TUE' => 'Tuesday', 'WED' => 'Wednesday', 'THU' => 'Thursday', 'FRI' => 'Friday', 'SAT' => 'Saturday')
+		: array('SUN' => 'ஞாயிறு', 'MON' => 'திங்கள்', 'TUE' => 'செவ்வாய்', 'WED' => 'புதன்', 'THU' => 'வியாழன்', 'FRI' => 'வெள்ளி', 'SAT' => 'சனி'),
+	'hours' => $isEnglish ? 'h' : 'மணி',
+	'minutes' => $isEnglish ? 'm' : 'நிமி',
+	'yama' => $isEnglish ? 'Yama' : 'யாமம்',
+	'subTimeline' => $isEnglish ? 'Sub-activity sequence' : 'உட்செயல் நேர வரிசை',
+	'remaining' => $isEnglish ? 'remaining' : 'மீதம்',
+	'noLocation' => $isEnglish ? 'Select a city from the suggestions before calculating.' : 'கணக்கிடுவதற்கு முன் பரிந்துரைகளிலிருந்து நகரத்தைத் தேர்ந்தெடுக்கவும்.',
+	'noBirthDetails' => $isEnglish ? 'Enter birth date, time and time zone, or switch to manual bird selection.' : 'பிறந்த தேதி, நேரம், நேர மண்டலத்தை உள்ளிடவும் அல்லது பட்சியைத் தேர்ந்தெடுக்கும் முறைக்கு மாறவும்.',
+	'locationUnavailable' => $isEnglish ? 'Location coordinates could not be loaded. Choose another suggested city and try again.' : 'இடத்தின் ஆயத்தொலைவுகளைப் பெற முடியவில்லை. பரிந்துரைகளிலிருந்து வேறு நகரத்தைத் தேர்ந்தெடுத்து மீண்டும் முயற்சிக்கவும்.',
+	'sunriseSource' => $isEnglish ? 'Times use local sunrise and sunset.' : 'நேரங்கள் உள்ளூர் சூரிய உதயம் மற்றும் மறைவை அடிப்படையாகக் கொண்டவை.',
+	'fixedSource' => $isEnglish ? 'Times use the fixed 06:00–18:00 day.' : 'நேரங்கள் நிலையான 06:00–18:00 நாளை அடிப்படையாகக் கொண்டவை.',
+	'settingsSaved' => $isEnglish ? 'Settings saved for this session.' : 'இந்த அமர்விற்கான அமைப்புகள் சேமிக்கப்பட்டன.',
+	'settingsFailed' => $isEnglish ? 'Settings could not be saved.' : 'அமைப்புகளைச் சேமிக்க முடியவில்லை.',
+	'placeSearchError' => $isEnglish ? 'Place search is unavailable. Try again.' : 'இடத் தேடல் கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்.',
+	'noPlaces' => $isEnglish ? 'No matching places found.' : 'பொருந்தும் இடங்கள் இல்லை.',
+	'selectDateTime' => $isEnglish ? 'Enter a valid local date and time.' : 'சரியான உள்ளூர் தேதி மற்றும் நேரத்தை உள்ளிடவும்.'
+);
+
+list($config) = pp_load_config();
+$profilePlace = function_exists('getUserProfilePlace') ? getUserProfilePlace('Chennai|Asia/Kolkata') : 'Chennai|Asia/Kolkata';
+list($defaultPlaceName, $defaultTimezone) = pp_page_parts($profilePlace);
+$userinfo = isset($_SESSION['userinfo']) && is_array($_SESSION['userinfo']) ? $_SESSION['userinfo'] : array();
+$savedChartPhone = isset($userinfo['phone']) ? trim((string)$userinfo['phone']) : '';
+if ($savedChartPhone === '' && isset($_SESSION['phone'])) {
+	$savedChartPhone = trim((string)$_SESSION['phone']);
+}
+$savedBirthCharts = pp_load_saved_birth_charts($savedChartPhone, $savedBirthChartsUnavailable);
+$selectedSavedChartId = isset($_POST['saved_birth_chart']) ? trim((string)$_POST['saved_birth_chart']) : '';
+$birthChartInput = isset($_SESSION['birth_chart_input']) && is_array($_SESSION['birth_chart_input'])
+	? $_SESSION['birth_chart_input']
+	: array();
+$birthPlaceValue = isset($birthChartInput['nPlace']) ? $birthChartInput['nPlace'] : $profilePlace;
+list($defaultBirthPlaceName, $defaultBirthTimezone) = pp_page_parts($birthPlaceValue);
+if ($defaultBirthTimezone === '') {
+	$defaultBirthTimezone = $defaultTimezone;
+}
+
+$savedSettings = isset($_SESSION['pancha_pakshi_settings']) && is_array($_SESSION['pancha_pakshi_settings'])
+	? $_SESSION['pancha_pakshi_settings']
+	: array();
+$options = array(
+	'timeMode' => isset($_POST['timeMode']) ? (string)$_POST['timeMode'] : (isset($savedSettings['timeMode']) ? $savedSettings['timeMode'] : 'SUNRISE_SUNSET'),
+	'pakshaAt' => isset($_POST['pakshaAt']) ? (string)$_POST['pakshaAt'] : (isset($savedSettings['pakshaAt']) ? $savedSettings['pakshaAt'] : 'SUNRISE_OF_VEDIC_DAY'),
+	'durationProfile' => isset($_POST['durationProfile']) ? (string)$_POST['durationProfile'] : (isset($savedSettings['durationProfile']) ? $savedSettings['durationProfile'] : $config['defaultDurationProfile']),
+	'locale' => $language
+);
+$evaluationPlace = isset($_POST['evaluation_place']) ? trim((string)$_POST['evaluation_place']) : $defaultPlaceName;
+$evaluationTimezone = isset($_POST['evaluation_timezone']) ? trim((string)$_POST['evaluation_timezone']) : $defaultTimezone;
+$birthPlace = isset($_POST['birth_place']) ? trim((string)$_POST['birth_place']) : $defaultBirthPlaceName;
+$birthTimezone = isset($_POST['birth_timezone']) ? trim((string)$_POST['birth_timezone']) : $defaultBirthTimezone;
+$birthDate = isset($_POST['birth_date']) ? trim((string)$_POST['birth_date']) : (isset($birthChartInput['nDate']) ? (string)$birthChartInput['nDate'] : '');
+$birthTime = isset($_POST['birth_time']) ? trim((string)$_POST['birth_time']) : (isset($birthChartInput['nTime']) ? (string)$birthChartInput['nTime'] : '');
+$birthSource = isset($_POST['birth_source']) ? (string)$_POST['birth_source'] : (($birthDate !== '' && $birthTime !== '') ? 'details' : 'manual');
+$selectedBird = isset($_POST['birth_bird']) ? (string)$_POST['birth_bird'] : $config['birds'][0];
+$initialBird = in_array($selectedBird, $config['birds'], true) ? $selectedBird : $config['birds'][0];
+$formTimezone = new DateTimeZone('UTC');
+try {
+	if ($evaluationTimezone !== '') {
+		$formTimezone = new DateTimeZone($evaluationTimezone);
+	}
+} catch (Exception $exception) {
+	$evaluationTimezone = '';
+}
+$evaluationAt = isset($_POST['at']) ? trim((string)$_POST['at']) : (new DateTimeImmutable('now', $formTimezone))->format('Y-m-d\TH:i');
+$pageError = '';
+$initialRequest = null;
+$isCalculationPost = isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['calculate']);
+$requestedScreen = isset($_POST['pp_screen']) ? (string)$_POST['pp_screen'] : 'now';
+$initialScreen = in_array($requestedScreen, array('now', 'day', 'birds', 'activities'), true)
+	? $requestedScreen
+	: 'now';
+
+if ($isCalculationPost) {
+	if ($evaluationPlace === '' || $evaluationTimezone === '') {
+		$pageError = $text['noLocation'];
+	} else {
+		$coordinates = pp_page_city_coordinates($evaluationPlace, $evaluationTimezone);
+		if ($coordinates === null) {
+			$pageError = $text['locationUnavailable'];
+		} else {
+			try {
+				$selectedZone = pp_get_timezone($evaluationTimezone);
+				if (!preg_match('/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}(?::\d{2})?)$/', $evaluationAt, $dateTimeParts)) {
+					throw new InvalidArgumentException($text['selectDateTime']);
+				}
+				$at = pp_parse_local_datetime($dateTimeParts[1], $dateTimeParts[2], $selectedZone);
+				$initialRequest = array(
+					'at' => $at->format('Y-m-d\TH:i:sP'),
+					'timezone' => $evaluationTimezone,
+					'latitude' => $coordinates['latitude'],
+					'longitude' => $coordinates['longitude'],
+					'options' => $options
+				);
+				if ($birthSource === 'manual') {
+					if (!in_array($selectedBird, $config['birds'], true)) {
+						throw new InvalidArgumentException($text['noBirthDetails']);
+					}
+					$initialRequest['birthBird'] = $selectedBird;
+				} else {
+					if ($birthDate === '' || $birthTime === '' || $birthTimezone === '') {
+						throw new InvalidArgumentException($text['noBirthDetails']);
+					}
+					pp_parse_local_datetime($birthDate, $birthTime, pp_get_timezone($birthTimezone));
+					$initialRequest['birthDate'] = $birthDate;
+					$initialRequest['birthTime'] = $birthTime;
+					$initialRequest['birthTimezone'] = $birthTimezone;
+				}
+			} catch (InvalidArgumentException $exception) {
+				$pageError = $exception->getMessage();
+			}
+		}
+	}
+}
+
+$e = function($value) {
+	return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+};
+$assetVersion = function($path) {
+	return file_exists(__DIR__ . '/' . $path) ? filemtime(__DIR__ . '/' . $path) : time();
+};
+$boot = array(
+	'locale' => $language,
+	'text' => $text,
+	'birds' => $config['birds'],
+	'activities' => $config['activities'],
+	'api' => 'pancha_pakshi_api.php',
+	'initialRequest' => $initialRequest,
+	'initialScreen' => $initialScreen,
+	'autoRefreshNow' => !$isCalculationPost && $pageError === '' && $initialScreen === 'now'
+);
+?>
+<!doctype html>
+<html lang="<?php echo $isEnglish ? 'en' : 'ta'; ?>">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title><?php echo $e($text['title']); ?> | DSJV</title>
+	<link rel="stylesheet" href="css/main.css?v=<?php echo $assetVersion('css/main.css'); ?>">
+	<link rel="stylesheet" href="css/pancha-pakshi.css?v=<?php echo $assetVersion('css/pancha-pakshi.css'); ?>">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+</head>
+<body class="pp-page">
+	<div class="column-menu">
+		<?php displayUserInfo($userinfo); ?>
+		<div class="desktop"></div>
+		<div class="mobile"></div>
+	</div>
+	<div class="column-body">
+	<main class="pp-main">
+		<header class="pp-heading">
+			<div class="pp-brand">
+				<span><?php echo $e($text['brand']); ?></span>
+				<h1><?php echo $e($text['title']); ?></h1>
+			</div>
+			<button class="pp-bird-chip" id="pp-header-bird-chip" type="button" data-pp-screen-target="birds" aria-label="<?php echo $e($text['selectedBird']); ?>">
+				<span class="pp-bird-initial" id="pp-header-bird-initial"><?php echo $e($text['birdInitials'][$initialBird]); ?></span>
+				<span id="pp-header-bird-name"><?php echo $e($config['birdLabels'][$initialBird][$language]); ?></span>
+			</button>
+		</header>
+
+		<div class="pp-context-strip" id="pp-context-strip">
+			<span class="pp-context-chip" id="pp-context-location"><?php echo $e($evaluationPlace); ?></span>
+			<span class="pp-context-chip" id="pp-context-date"><?php echo $e($evaluationAt); ?></span>
+			<span class="pp-context-chip pp-context-result" id="pp-context-result" hidden></span>
+		</div>
+
+		<nav class="pp-tabs" aria-label="<?php echo $e($text['title']); ?>">
+			<button type="button" data-pp-screen="now" aria-current="page"><i class="fa fa-clock-o" aria-hidden="true"></i><span><?php echo $e($text['screenNow']); ?></span></button>
+			<button type="button" data-pp-screen="day"><i class="fa fa-calendar" aria-hidden="true"></i><span><?php echo $e($text['screenDay']); ?></span></button>
+			<button type="button" data-pp-screen="birds"><i class="fa fa-twitter" aria-hidden="true"></i><span><?php echo $e($text['screenBirds']); ?></span></button>
+			<button type="button" data-pp-screen="activities"><i class="fa fa-bar-chart" aria-hidden="true"></i><span><?php echo $e($text['screenActivities']); ?></span></button>
+		</nav>
+
+		<p class="pp-error" id="pp-error" role="alert"<?php echo $pageError === '' ? ' hidden' : ''; ?>><?php echo $e($pageError); ?></p>
+
+		<details class="pp-config-panel" id="pp-config-panel"<?php echo $initialRequest === null || $pageError !== '' ? ' open' : ''; ?>>
+			<summary>
+				<span><?php echo $e($text['calculationDetails']); ?></span>
+				<span class="pp-config-summary"><?php echo $e($evaluationPlace); ?></span>
+			</summary>
+			<form class="pp-controls" id="pp-form" method="post" action="pancha_pakshi.php">
+				<input id="pp-active-screen" type="hidden" name="pp_screen" value="<?php echo $e($initialScreen); ?>">
+				<div class="pp-control-grid">
+					<div class="pp-control-field pp-location-field">
+						<label for="pp-evaluation-place"><?php echo $e($text['location']); ?></label>
+						<input id="pp-evaluation-place" type="text" value="<?php echo $e($evaluationPlace); ?>" autocomplete="off" required aria-controls="pp-evaluation-results">
+						<input id="pp-evaluation-place-value" name="evaluation_place" type="hidden" value="<?php echo $e($evaluationPlace); ?>">
+						<input id="pp-evaluation-timezone" name="evaluation_timezone" type="hidden" value="<?php echo $e($evaluationTimezone); ?>">
+						<div class="pp-place-results" id="pp-evaluation-results" role="listbox" aria-live="polite"></div>
+					</div>
+					<label class="pp-control-field" for="pp-at">
+						<span><?php echo $e($text['moment']); ?></span>
+						<input id="pp-at" name="at" type="datetime-local" step="1" value="<?php echo $e($evaluationAt); ?>" required>
+					</label>
+					<label class="pp-control-field" for="pp-birth-source">
+						<span><?php echo $e($text['birthMethod']); ?></span>
+						<select id="pp-birth-source" name="birth_source">
+							<option value="details"<?php echo $birthSource === 'details' ? ' selected' : ''; ?>><?php echo $e($text['fromDetails']); ?></option>
+							<option value="manual"<?php echo $birthSource === 'manual' ? ' selected' : ''; ?>><?php echo $e($text['manual']); ?></option>
+						</select>
+					</label>
+				</div>
+
+				<div class="pp-saved-chart-picker">
+					<?php if (count($savedBirthCharts) > 0) { ?>
+					<label class="pp-control-field" for="pp-saved-birth-chart">
+						<span><?php echo $e($text['savedBirthChart']); ?></span>
+						<select id="pp-saved-birth-chart" name="saved_birth_chart">
+							<option value=""><?php echo $e($text['chooseSavedBirthChart']); ?></option>
+							<?php foreach ($savedBirthCharts as $savedChart) {
+								list($savedPlaceName, $savedTimezone) = pp_page_parts($savedChart['place']);
+								if ($savedTimezone === '') {
+									$savedTimezone = $defaultBirthTimezone;
+								}
+								try {
+									new DateTimeZone($savedTimezone);
+								} catch (Exception $exception) {
+									$savedTimezone = $defaultBirthTimezone;
+								}
+								$savedChartLabel = $savedChart['name'] . ' · ' . $savedChart['birth_date'] . ' · ' . $savedPlaceName;
+							?>
+							<option
+								value="<?php echo $e($savedChart['rowid']); ?>"
+								data-birth-date="<?php echo $e($savedChart['birth_date']); ?>"
+								data-birth-time="<?php echo $e($savedChart['birth_time']); ?>"
+								data-birth-place="<?php echo $e($savedPlaceName); ?>"
+								data-birth-timezone="<?php echo $e($savedTimezone); ?>"
+								<?php echo (string)$savedChart['rowid'] === $selectedSavedChartId ? ' selected' : ''; ?>
+							><?php echo $e($savedChartLabel); ?></option>
+							<?php } ?>
+						</select>
+					</label>
+					<?php } elseif ($savedBirthChartsUnavailable) { ?>
+					<p class="pp-saved-chart-note" role="status"><?php echo $e($text['savedBirthChartsUnavailable']); ?></p>
+					<?php } else { ?>
+					<p class="pp-saved-chart-note"><?php echo $e($text['noSavedBirthCharts']); ?></p>
+					<?php } ?>
+				</div>
+
+				<div class="pp-birth-grid" id="pp-birth-details">
+					<label class="pp-control-field" for="pp-birth-date">
+						<span><?php echo $e($text['birthDate']); ?></span>
+						<input id="pp-birth-date" name="birth_date" type="date" value="<?php echo $e($birthDate); ?>">
+					</label>
+					<label class="pp-control-field" for="pp-birth-time">
+						<span><?php echo $e($text['birthTime']); ?></span>
+						<input id="pp-birth-time" name="birth_time" type="time" step="1" value="<?php echo $e($birthTime); ?>">
+					</label>
+					<div class="pp-control-field pp-location-field">
+						<label for="pp-birth-place"><?php echo $e($text['birthPlace']); ?></label>
+						<input id="pp-birth-place" type="text" value="<?php echo $e($birthPlace); ?>" autocomplete="off" aria-controls="pp-birth-results">
+						<input id="pp-birth-place-value" name="birth_place" type="hidden" value="<?php echo $e($birthPlace); ?>">
+						<input id="pp-birth-timezone" name="birth_timezone" type="hidden" value="<?php echo $e($birthTimezone); ?>">
+						<div class="pp-place-results" id="pp-birth-results" role="listbox" aria-live="polite"></div>
+					</div>
+				</div>
+
+				<label class="pp-control-field pp-manual-bird" id="pp-manual-bird" for="pp-birth-bird">
+					<span><?php echo $e($text['birthBird']); ?></span>
+					<select id="pp-birth-bird" name="birth_bird">
+						<?php foreach ($config['birds'] as $bird) { ?>
+							<option value="<?php echo $e($bird); ?>"<?php echo $selectedBird === $bird ? ' selected' : ''; ?>><?php echo $e($config['birdLabels'][$bird][$language]); ?></option>
+						<?php } ?>
+					</select>
+				</label>
+
+				<details class="pp-settings">
+					<summary><?php echo $e($text['settings']); ?></summary>
+					<div class="pp-settings-grid">
+						<label class="pp-control-field" for="pp-time-mode">
+							<span><?php echo $e($text['timeMode']); ?></span>
+							<select id="pp-time-mode" name="timeMode">
+								<option value="SUNRISE_SUNSET"<?php echo $options['timeMode'] === 'SUNRISE_SUNSET' ? ' selected' : ''; ?>><?php echo $e($text['sunrise']); ?></option>
+								<option value="FIXED_0600_1800"<?php echo $options['timeMode'] === 'FIXED_0600_1800' ? ' selected' : ''; ?>><?php echo $e($text['fixed']); ?></option>
+							</select>
+						</label>
+						<label class="pp-control-field" for="pp-paksha-at">
+							<span><?php echo $e($text['pakshaAt']); ?></span>
+							<select id="pp-paksha-at" name="pakshaAt">
+								<option value="SUNRISE_OF_VEDIC_DAY"<?php echo $options['pakshaAt'] === 'SUNRISE_OF_VEDIC_DAY' ? ' selected' : ''; ?>><?php echo $e($text['atSunrise']); ?></option>
+								<option value="QUERY_TIME"<?php echo $options['pakshaAt'] === 'QUERY_TIME' ? ' selected' : ''; ?>><?php echo $e($text['atMoment']); ?></option>
+							</select>
+						</label>
+						<label class="pp-control-field" for="pp-duration-profile">
+							<span><?php echo $e($text['durationProfile']); ?></span>
+							<select id="pp-duration-profile" name="durationProfile">
+								<option value="PRINTED_TABLES"<?php echo $options['durationProfile'] === 'PRINTED_TABLES' ? ' selected' : ''; ?>><?php echo $e($text['printed']); ?></option>
+								<option value="NOTES_AND_EXCEL"<?php echo $options['durationProfile'] === 'NOTES_AND_EXCEL' ? ' selected' : ''; ?>><?php echo $e($text['notes']); ?></option>
+							</select>
+						</label>
+						<button class="pp-button pp-button-secondary" id="pp-save-settings" type="button"><?php echo $e($text['saveSettings']); ?></button>
+						<span id="pp-settings-status" class="pp-settings-status" role="status"></span>
+					</div>
+				</details>
+
+				<div class="pp-form-footer">
+					<p><?php echo $e($text['searchPlace']); ?></p>
+					<button class="pp-button" id="pp-calculate" type="submit" name="calculate" value="1"><?php echo $e($text['calculate']); ?></button>
+				</div>
+			</form>
+		</details>
+
+		<p class="pp-status" id="pp-status" role="status"><?php echo $e($initialRequest === null ? $text['ready'] : ''); ?></p>
+
+		<section class="pp-screen" id="pp-screen-now" data-pp-screen="now">
+			<div class="pp-now-actions">
+				<button class="pp-button pp-button-secondary pp-now-refresh" id="pp-refresh-now" type="button">
+					<i class="fa fa-refresh" aria-hidden="true"></i>
+					<span><?php echo $e($text['refreshNow']); ?></span>
+				</button>
+			</div>
+			<p class="pp-empty-state" id="pp-now-empty"><?php echo $e($text['noCalculationYet']); ?></p>
+			<div id="pp-now-content" hidden>
+				<section class="pp-now-card" aria-labelledby="pp-now-title">
+					<div class="pp-now-heading">
+						<div>
+							<p class="pp-kicker"><?php echo $e($text['now']); ?></p>
+							<h2 id="pp-now-title"><span id="pp-main-activity"></span><span class="pp-activity-slash"> / </span><span id="pp-sub-activity"></span></h2>
+						</div>
+						<p class="pp-now-yama" id="pp-yama"></p>
+					</div>
+					<p class="pp-now-time" id="pp-now-time"></p>
+					<div class="pp-strength-pair">
+						<div class="pp-strength-meter">
+							<span><?php echo $e($text['mainStrength']); ?></span>
+							<strong id="pp-main-strength"></strong>
+							<div class="pp-meter-track"><span id="pp-main-strength-bar"></span></div>
+						</div>
+						<div class="pp-strength-meter">
+							<span><?php echo $e($text['subStrength']); ?></span>
+							<strong id="pp-sub-strength"></strong>
+							<div class="pp-meter-track"><span id="pp-sub-strength-bar"></span></div>
+						</div>
+					</div>
+					<p class="pp-dying-warning" id="pp-dying-warning" hidden></p>
+				</section>
+
+				<div class="pp-now-facts" id="pp-audit-row">
+					<div><span><?php echo $e($text['rulingBird']); ?></span><strong id="pp-ruling-bird"></strong></div>
+					<div><span><?php echo $e($text['dyingBird']); ?></span><strong id="pp-dying-bird"></strong></div>
+					<div><span><?php echo $e($text['birthBird']); ?></span><strong id="pp-now-birth-bird"></strong></div>
+					<div class="pp-now-relation"><span><?php echo $e($text['friend']); ?> / <?php echo $e($text['enemy']); ?></span><strong id="pp-bird-relation"></strong></div>
+				</div>
+
+				<section class="pp-current-sequence" aria-labelledby="pp-current-sequence-title">
+					<h2 id="pp-current-sequence-title"><?php echo $e($text['currentYamaSequence']); ?></h2>
+					<div class="pp-sequence-bars" id="pp-now-sequence-bars" aria-hidden="true"></div>
+					<div class="pp-sequence-list" id="pp-now-subperiod-list"></div>
+				</section>
+
+				<div class="pp-warnings" id="pp-warnings"></div>
+				<p class="pp-source-note" id="pp-source-note"></p>
+				<p class="pp-version-note" id="pp-version-note"></p>
+			</div>
+		</section>
+
+		<section class="pp-screen" id="pp-screen-day" data-pp-screen="day" hidden>
+			<p class="pp-empty-state" id="pp-day-empty"><?php echo $e($text['calculateToSeeTimeline']); ?></p>
+			<div id="pp-day-content" hidden>
+				<div class="pp-period-switch" role="group" aria-label="<?php echo $e($text['dayNightSwitch']); ?>">
+					<button class="is-active" type="button" data-pp-period="DAY" aria-pressed="true"><?php echo $e($text['day']); ?></button>
+					<button type="button" data-pp-period="NIGHT" aria-pressed="false"><?php echo $e($text['night']); ?></button>
+				</div>
+				<p class="pp-period-summary" id="pp-period-summary"></p>
+				<div class="pp-period-facts">
+					<span><?php echo $e($text['rulingBird']); ?>: <strong id="pp-period-ruling"></strong></span>
+					<span><?php echo $e($text['dyingBird']); ?>: <strong id="pp-period-dying"></strong></span>
+				</div>
+				<div class="pp-yama-list" id="pp-day-yamas"></div>
+				<div class="pp-yama-list" id="pp-night-yamas" hidden></div>
+				<section class="pp-subtimeline" id="pp-subtimeline" aria-live="polite">
+					<h2><?php echo $e($text['subTimeline']); ?></h2>
+					<div id="pp-subperiod-list"></div>
+				</section>
+			</div>
+		</section>
+
+		<section class="pp-screen pp-birds-screen" id="pp-screen-birds" data-pp-screen="birds" aria-labelledby="pp-bird-screen-title" hidden>
+			<header class="pp-bird-screen-heading">
+				<p class="pp-kicker"><?php echo $e($text['birdScreenTitle']); ?></p>
+				<h2 id="pp-bird-screen-title"><?php echo $e($text['chooseBirthBird']); ?></h2>
+			</header>
+			<div class="pp-bird-picker" id="pp-bird-options" role="group" aria-label="<?php echo $e($text['selectBirthBird']); ?>"></div>
+			<section class="pp-selected-bird" aria-label="<?php echo $e($text['selectedBird']); ?>">
+				<div class="pp-selected-bird-summary">
+					<div class="pp-bird-emblem" id="pp-bird-current-initial"><?php echo $e($text['birdInitials'][$initialBird]); ?></div>
+					<div class="pp-selected-bird-copy">
+						<h2 id="pp-bird-current-name"><?php echo $e($config['birdLabels'][$initialBird][$language]); ?></h2>
+						<p id="pp-bird-current-en"></p>
+						<p class="pp-bird-source-note" id="pp-bird-source-note"></p>
+					</div>
+				</div>
+				<div class="pp-bird-letters" aria-label="<?php echo $e($text['birdLetters']); ?>">
+					<div><span><?php echo $e($text['waxingLetter']); ?></span><strong id="pp-bird-letter-waxing">—</strong></div>
+					<div><span><?php echo $e($text['waningLetter']); ?></span><strong id="pp-bird-letter-waning">—</strong></div>
+				</div>
+			</section>
+			<section class="pp-bird-relations" aria-labelledby="pp-bird-relations-title">
+				<div class="pp-relations-heading">
+					<h2 id="pp-bird-relations-title"><i class="fa fa-link" aria-hidden="true"></i><?php echo $e($text['pakshaRelations']); ?></h2>
+					<div class="pp-paksha-switch" role="group" aria-label="<?php echo $e($text['pakshaRelations']); ?>">
+						<button class="is-active" type="button" data-pp-paksha="WAXING" aria-pressed="true"><?php echo $e($text['waxing']); ?></button>
+						<button type="button" data-pp-paksha="WANING" aria-pressed="false"><?php echo $e($text['waning']); ?></button>
+					</div>
+				</div>
+				<div class="pp-relation-columns">
+					<div class="pp-relation-group is-friend">
+						<h3><i class="fa fa-check" aria-hidden="true"></i><?php echo $e($text['friend']); ?></h3>
+						<div id="pp-bird-friends"></div>
+					</div>
+					<div class="pp-relation-group is-enemy">
+						<h3><i class="fa fa-times" aria-hidden="true"></i><?php echo $e($text['enemy']); ?></h3>
+						<div id="pp-bird-enemies"></div>
+					</div>
+				</div>
+			</section>
+			<p class="pp-relation-hint"><?php echo $e($text['relationHint']); ?></p>
+			<button class="pp-button pp-use-bird" id="pp-use-bird" type="submit" form="pp-form" name="calculate" value="1"><?php echo $e($text['useBirdAndCalculate']); ?></button>
+		</section>
+
+		<section class="pp-screen" id="pp-screen-activities" data-pp-screen="activities" hidden>
+			<p class="pp-screen-intro"><?php echo $e($text['activityScreenIntro']); ?></p>
+			<div class="pp-activity-strengths" id="pp-activity-strengths"></div>
+			<section class="pp-duration-section" aria-labelledby="pp-duration-title">
+				<h2 id="pp-duration-title"><?php echo $e($text['durationTableTitle']); ?></h2>
+				<div class="pp-duration-scroll" tabindex="0" role="region" aria-label="<?php echo $e($text['durationTableTitle']); ?>">
+					<table class="pp-duration-table">
+						<thead id="pp-duration-head"></thead>
+						<tbody id="pp-duration-body"></tbody>
+					</table>
+				</div>
+				<p class="pp-duration-note"><?php echo $e($text['durationTableNote']); ?></p>
+			</section>
+			<p class="pp-activity-order"><?php echo $e($text['activityOrder']); ?></p>
+		</section>
+	</main>
+	</div>
+	<script>
+		window.panchaPakshiBoot = <?php echo json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT); ?>;
+	</script>
+	<script src="js/pancha-pakshi.js?v=<?php echo $assetVersion('js/pancha-pakshi.js'); ?>" defer></script>
+</body>
+</html>

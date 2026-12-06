@@ -947,9 +947,9 @@ function getApplicationOverlayConfig($scriptName, $currentLanguage)
 			array('href' => 'Birth_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New birth chart' : 'புதிய பிறப்பு ஜாதகம்')
 		),
 		'Birth_Chart.php' => array(
-			array('href' => 'Birth_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New birth chart' : 'புதிய பிறப்பு ஜாதகம்'),
-			array('href' => 'birthChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Saved Chart' : 'சேமித்த ஜாதகம்'),
-			array('href' => '#allParigaaramDiv', 'icon' => 'fa-leaf', 'label' => $isEnglish ? 'Parigaaram' : 'பரிகாரம்', 'onclick' => 'showAllParigaaramDiv(); return false;')
+			array('href' => 'Birth_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New birth chart' : 'புதிய பிறப்பு ஜாதகம்', 'shortLabel' => $isEnglish ? 'New chart' : 'புதிய'),
+			array('href' => 'birthChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Saved Chart' : 'சேமித்த ஜாதகம்', 'shortLabel' => $isEnglish ? 'Saved' : 'சேமிப்பு'),
+			array('href' => '#allParigaaramDiv', 'icon' => 'fa-leaf', 'label' => $isEnglish ? 'Parigaaram' : 'பரிகாரம்', 'shortLabel' => $isEnglish ? 'Remedies' : 'பரிகாரம்', 'onclick' => 'showAllParigaaramDiv(); return false;')
 		),
 		'matchingChartDisplay.php' => array(
 			array('href' => 'Matching_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New matching chart' : 'புதிய திருமணப் பொருத்தம்')
@@ -970,6 +970,12 @@ function getApplicationOverlayConfig($scriptName, $currentLanguage)
 		),
 		'gen_panchang_form.php' => array(
 			array('href' => 'new_panchang.php', 'icon' => 'fa-calendar', 'label' => $isEnglish ? 'Back to Panchangam' : 'பஞ்சாங்கத்திற்குத் திரும்பு')
+		),
+		'new_panchang.php' => array(
+			array('href' => 'pancha_pakshi.php', 'icon' => 'fa-leaf', 'label' => $isEnglish ? 'Pancha Pakshi' : 'பஞ்ச பட்சி')
+		),
+		'pancha_pakshi.php' => array(
+			array('href' => 'new_panchang.php', 'icon' => 'fa-calendar', 'label' => $isEnglish ? 'Panchangam' : 'பஞ்சாங்கம்')
 		),
 		'maintenance.php' => array(
 			array('href' => 'addPlace.php', 'icon' => 'fa-map-marker', 'label' => $isEnglish ? 'Add place' : 'இடம் சேர்')
@@ -994,6 +1000,7 @@ function getApplicationOverlayConfig($scriptName, $currentLanguage)
 		'matchBirthChart.php',
 		'Matching_Chart.php',
 		'gen_panchang_form.php',
+		'pancha_pakshi.php',
 		'onepage_form.php',
 		'help.php',
 		'raasi_kaaragam.php',
@@ -1015,6 +1022,7 @@ function getApplicationFavoriteModules($currentLanguage)
 	$isEnglish = ($currentLanguage === 'english');
 	return array(
 		'panchang' => array('href' => 'new_panchang.php', 'icon' => 'fa-calendar', 'label' => $isEnglish ? 'Panchangam' : 'பஞ்சாங்கம்'),
+		'pancha_pakshi' => array('href' => 'pancha_pakshi.php', 'icon' => 'fa-leaf', 'label' => $isEnglish ? 'Pancha Pakshi' : 'பஞ்ச பட்சி'),
 		'birth' => array('href' => 'Birth_input.php', 'icon' => 'fa-user', 'label' => $isEnglish ? 'Birth Horoscope' : 'பிறப்பு ஜாதகம்'),
 		'jamakol' => array('href' => 'Jamakol_input.php', 'icon' => 'fa-th', 'label' => $isEnglish ? 'Jamakol' : 'ஜாமக்கோள்'),
 		'numerology' => array('href' => 'numerology.php', 'icon' => 'fa-calculator', 'label' => $isEnglish ? 'Numerology' : 'எண் கணிதம்'),
@@ -1050,11 +1058,12 @@ function renderApplicationOverlayPanel($currentLanguage, $scriptName = '', $user
 	echo "<a class='app-panel-home' href='index.php' aria-label='" . htmlspecialchars($homeLabel, ENT_QUOTES, 'UTF-8') . "' title='" . htmlspecialchars($homeLabel, ENT_QUOTES, 'UTF-8') . "'><i class='fa fa-home' aria-hidden='true'></i><span class='app-panel-label'>" . htmlspecialchars($homeLabel, ENT_QUOTES, 'UTF-8') . "</span></a>";
 	foreach ($overlayConfig['actions'] as $action) {
 		$label = htmlspecialchars($action['label'], ENT_QUOTES, 'UTF-8');
+		$visibleLabel = htmlspecialchars(isset($action['shortLabel']) ? $action['shortLabel'] : $action['label'], ENT_QUOTES, 'UTF-8');
 		$href = htmlspecialchars($action['href'], ENT_QUOTES, 'UTF-8');
 		$icon = htmlspecialchars($action['icon'], ENT_QUOTES, 'UTF-8');
 		$actionId = isset($action['id']) ? " id='" . htmlspecialchars($action['id'], ENT_QUOTES, 'UTF-8') . "'" : '';
 		$actionOnclick = isset($action['onclick']) ? " onclick='" . htmlspecialchars($action['onclick'], ENT_QUOTES, 'UTF-8') . "'" : '';
-		echo "<a class='app-panel-action'" . $actionId . " href='" . $href . "' aria-label='" . $label . "' title='" . $label . "'" . $actionOnclick . "><i class='fa " . $icon . "' aria-hidden='true'></i><span class='app-panel-label'>" . $label . "</span></a>";
+		echo "<a class='app-panel-action'" . $actionId . " href='" . $href . "' aria-label='" . $label . "' title='" . $label . "'" . $actionOnclick . "><i class='fa " . $icon . "' aria-hidden='true'></i><span class='app-panel-label'>" . $visibleLabel . "</span></a>";
 	}
 	echo "</nav>";
 }
@@ -3037,7 +3046,8 @@ function resortStarLordArray($inner=true){
 function displayStarLord()
 {
 	global $planetDeg,$sw_planet, $planet_starlord, $g_planetKaranaLord, $g_planetThithiLord, $g_planetYogamLord, 
-	$g_planetVainasigamNak, $g_planetAbhijitNak,$planetDeg_default, $g_nak, $g_padham, $rearranged_arr, $nak_array, $language;
+	$g_planetVainasigamNak, $g_planetAbhijitNak,$planetDeg_default, $g_nak, $g_padham, $rearranged_arr, $nak_array, $language,
+	$g_ucha_details, $g_neecha_details;
 	$retrograde_marker = (isset($language) && $language === 'english') ? '(R)' : '(வ)';
 	
 	//$planet_starlord = array();
@@ -3193,11 +3203,13 @@ function displayStarLord()
 	echo "<center><div class='divTable blueTable' id='starlordBodyMutable' style='height:auto;display:none'>"; 
 	echo "<div class='divTableRow'>";
 				echo "<div class='divTableCell'>" . __('graha') . "</div>";
+				echo "<div class='divTableCell'>" . __('rasi') . "</div>";
 				echo "<div class='divTableCell'>" . __('naksh_pad') . "</div>";
+				echo "<div class='divTableCell'>" . __('planet_degree') . "</div>";
+				echo "<div class='divTableCell'>" . __('planet_status') . "</div>";
 				echo "<div class='divTableCell'>" . __('tharai') . "</div>";
 				echo "<div class='divTableCell'>" . __('sookshma_tharai') . "</div>";
-				echo "<div class='divTableCell'>" . __('bhagai') . "</div>";
-				//echo "<div class='divTableCell'>" . __('rasi_degree') . "</div>";
+				echo "<div class='divTableCell'>" . __('planet_longitude') . "</div>";
 		echo "</div>";
 	
 	//Rearranging raasi/paadham array based on Moon paadham for Thaara palan
@@ -3218,6 +3230,16 @@ function displayStarLord()
 			else{
 				echo "<div class='divPanchangHeadingSmall'>$planet_translated</div>";
 			}
+
+			$exalted_planets = array_map('trim', explode(',', (string)$g_ucha_details));
+			$debilitated_planets = array_map('trim', explode(',', (string)$g_neecha_details));
+			$planet_status = __('planet_normal');
+			if (in_array($planet, $exalted_planets, true)) {
+				$planet_status = __('ucha');
+			} elseif (in_array($planet, $debilitated_planets, true)) {
+				$planet_status = __('neecham');
+			}
+			echo "<div class='divPanchangSmall'>" . map_display_text(getRasi($data[5] - 1)) . "</div>";
 			
 			$star_padham = getShortStar($data[0]);
 			$star_padham_translated = translate_tamil_text($star_padham);
@@ -3228,13 +3250,15 @@ function displayStarLord()
 			else{
 				echo "<div class='divPanchangSmall'>" . $star_padham_translated ."</div>";
 			}
+
+			echo "<div class='divPanchangSmall'>" . DECtoDMS($data[3]) . "</div>";
+			echo "<div class='divPanchangSmall'>" . $planet_status . "</div>";
 			
 			echo getThaaraPalan($data[0]);
 			debug("planet-----".$data[0]."--------moon".$g_nak . ' ' . $g_padham);
 			echo getThaaraHtml($data[0]);
 			
-			echo "<div class='divPanchangSmall'>" . DECtoDMS($data[2]) . " (" . DECtoDMS($data[3]) . ")" . "</div>";
-			//echo "<div class='divPanchangSmall'>" . DECtoDMS($data[3]) . "</div>";
+			echo "<div class='divPanchangSmall'>" . DECtoDMS($data[2]) . "</div>";
 			
 		echo "</div>";
 	}
@@ -6479,7 +6503,7 @@ function getThithiParigaaram($thithi_idx)
 	$data = getDataFromThithiById($conn, $thithi_idx+1);
 	
 	//$details = "<DIV class='parigaraDiv'><div id='labelParigaraDiv'>திதி பரிகாரம்</div>$temple_arr[$thithi_idx]</DIV>";
-	$details = "<DIV class='parigaaram-grid-container'>";
+	$details = "<DIV class='parigaaram-grid-container' data-remedy-key='thithi'>";
 	$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-head'>".translate_text('திதி விவரங்கள்')."</DIV>";
 
 		$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-left'>".translate_text('திதி')."</DIV>";
@@ -6511,7 +6535,7 @@ function getKaranaParigaaram($karan)
 	$kar = isset($karan_parts[1]) ? $karan_parts[1] : $karan_parts[0];
 	//$details = "<DIV class='parigaraDiv'><div id='labelParigaraDiv'>கரண பரிகாரம்</div><img src='images/karanam_gods/$kar.jpg' /></DIV>";
 	
-	$details = "<DIV class='parigaaram-grid-container'>";
+	$details = "<DIV class='parigaaram-grid-container' data-remedy-key='karana'>";
 	$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-head'>".translate_text('கரண விவரங்கள்')."</DIV>";
         
 		$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-left'>".translate_text('கரணம்')."</DIV>";
@@ -6560,7 +6584,7 @@ function getYogiParigaaram($yogi_idx)
 		$starPlanetDisplay .= ' (' . (is_english() ? ($planetTranslations[$planetName] ?? translate_text($planetName)) : $planetName) . ')';
 	}
 	
-	$details = "<DIV class='parigaaram-grid-container'>";
+	$details = "<DIV class='parigaaram-grid-container' data-remedy-key='yogi'>";
 	$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-head'>".translate_text('யோகி விவரங்கள்')."</DIV>";
 		$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-left'>".translate_text('யோகம்')."</DIV>";
 		$details = $details . "<DIV class='parigaaram-grid-item parigaaram-grid-item-right'>".translate_text(trim($data['yogam']))."</DIV>";
@@ -6596,7 +6620,7 @@ function getAvaYogiParigaaram($ayogi_idx)
 	global $timestamp, $g_all_parigaaram;
 	//$details = "<DIV class='parigaraDiv'><div id='labelParigaraDiv'>அவயோகி பரிகாரம்</div><img src='images/avayogi_parigaaram/$ayogi_idx.png' /></DIV>";
 	
-	$details = "<DIV class='parigaaram-grid-container'>";
+	$details = "<DIV class='parigaaram-grid-container' data-remedy-key='avayogi'>";
 	$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-head'>".__('avayogi_details')."</DIV>";
 		
 		$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-left'>".__('avayogi_temple')."</DIV>";
@@ -6618,7 +6642,7 @@ function getNakParigaaram($nak_idx)
 	
 	//$details = "<DIV class='parigaraDiv'><div id='labelParigaraDiv'>நட் பரிகாரம்</div><img src='images/nak_parigaaram/$nak_idx.png' /></DIV>";
 	
-	$details = "<DIV class='parigaaram-grid-container'>";
+	$details = "<DIV class='parigaaram-grid-container' data-remedy-key='nakshatra'>";
 	$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-head'>".translate_text('நக்ஷ் விவரங்கள்')."</DIV>";
 
 		$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-left'>".translate_text('நக்ஷ்')."</DIV>";
@@ -6647,7 +6671,7 @@ function getMudakkuParigaaram($mudakku_idx)
 	
 	//$details = "<DIV class='parigaraDiv'><div id='labelParigaraDiv'>நட் பரிகாரம்</div><img src='images/nak_parigaaram/$nak_idx.png' /></DIV>";
 	
-	$details = "<DIV class='parigaaram-grid-container'>";
+	$details = "<DIV class='parigaaram-grid-container' data-remedy-key='mudakku'>";
 	$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-head'>முடக்கு விவரங்கள்</DIV>";
 		
 		$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-left'>முடக்கு கோவில்</DIV>";
@@ -6667,7 +6691,7 @@ function getKuberaParigaaram($nak_idx)
 	
 	$data = getDataFromStarById($conn, $nak_idx);
 	
-	$details = "<DIV class='parigaaram-grid-container'>";
+	$details = "<DIV class='parigaaram-grid-container' data-remedy-key='kubera'>";
 	$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-head'>குபேர நக்ஷ் விவரங்கள்</DIV>";
 
 		$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-left'>குபேர நக்ஷ்</DIV>";
@@ -6696,7 +6720,7 @@ function getDestinyPointParigaaram($nak_idx)
 	
 	$data = getDataFromStarById($conn, $nak_idx);
 	
-	$details = "<DIV class='parigaaram-grid-container'>";
+	$details = "<DIV class='parigaaram-grid-container' data-remedy-key='destiny'>";
 	$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-head'>தலைவிதி  நக்ஷ் விவரங்கள்</DIV>";
 
 		$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-left'>தலைவிதி  நக்ஷ்</DIV>";
@@ -6725,7 +6749,7 @@ function getAthrishtaPointParigaaram($nak_idx)
 	
 	$data = getDataFromStarById($conn, $nak_idx);
 	
-	$details = "<DIV class='parigaaram-grid-container'>";
+	$details = "<DIV class='parigaaram-grid-container' data-remedy-key='fortune'>";
 	$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-head'>அதிர்ஷ்ட நக்ஷ் விவரங்கள்</DIV>";
 
 		$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-left'>அதிர்ஷ்ட நக்ஷ்</DIV>";
@@ -6754,7 +6778,7 @@ function getDhurathrishtaPointParigaaram($nak_idx)
 	
 	$data = getDataFromStarById($conn, $nak_idx);
 	
-	$details = "<DIV class='parigaaram-grid-container'>";
+	$details = "<DIV class='parigaaram-grid-container' data-remedy-key='misfortune'>";
 	$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-head'>துரதிர்ஷ்ட பரிகார நக்ஷ் விவரங்கள்</DIV>";
 
 		$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-left'>துரதிர்ஷ்ட பரிகார நக்ஷ்</DIV>";
@@ -6783,7 +6807,7 @@ function getSugaPointParigaaram($nak_idx)
 	
 	$data = getDataFromStarById($conn, $nak_idx);
 	
-	$details = "<DIV class='parigaaram-grid-container'>";
+	$details = "<DIV class='parigaaram-grid-container' data-remedy-key='suga'>";
 	$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-head'>சுக நக்ஷ் விவரங்கள்</DIV>";
 
 		$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-left'>சுக நக்ஷ்</DIV>";
@@ -6825,7 +6849,7 @@ function getRasiParigaaram()
 				"மீனம்" => "வைதீஸ்வரன் கோவில் (மயிலாடுதுறை)"
 			];
 	
-	$details = "<DIV class='parigaaram-grid-container'>";
+	$details = "<DIV class='parigaaram-grid-container' data-remedy-key='rasi'>";
 	$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-head'>".translate_text('ராசி பரிகாரம்')."</DIV>";
 		$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-left'>".translate_text('ராசி')."</DIV>";
 		$details = $details . "<DIV class='parigaaram-grid-item parigaaram-grid-item-right'>".map_display_text($g_rasi)."</DIV>";
@@ -7166,12 +7190,10 @@ function displayDetailsDiv($in_dataType,$in_data){
 function displayAllParigaaramDiv(){
 	global $g_all_parigaaram;
 	
-	$title = htmlspecialchars(__('menu_remedies'), ENT_QUOTES, 'UTF-8');
-	$close_label = htmlspecialchars(__('close', 'Close'), ENT_QUOTES, 'UTF-8');
+	$title = htmlspecialchars(__('sub.remedies.list'), ENT_QUOTES, 'UTF-8');
 	$pdf_label = htmlspecialchars(is_english() ? 'Download PDF' : 'PDF பதிவிறக்கம்', ENT_QUOTES, 'UTF-8');
-	echo "<DIV class='parigaaram-overlay-backdrop' id='parigaaramOverlayBackdrop' aria-hidden='true' onclick='hideAllParigaaramDiv()'></DIV>";
-	echo "<SECTION class='allParigaaramDiv' id='allParigaaramDiv' role='dialog' aria-modal='true' aria-labelledby='parigaaramOverlayTitle' aria-hidden='true' tabindex='-1'>";
-	echo "<HEADER class='parigaaram-overlay-header'><h2 id='parigaaramOverlayTitle'>$title</h2><div class='parigaaram-overlay-actions'><button class='parigaaram-pdf-download hide-in-pdf' type='button' aria-label='$pdf_label' title='$pdf_label' onclick='downloadAllParigaaramPdf(this)'><i class='fa fa-file-pdf-o' aria-hidden='true'></i><span class='parigaaram-pdf-download-label'>$pdf_label</span></button><button class='close-btn' type='button' aria-label='$close_label' onclick='hideAllParigaaramDiv()'>&times;</button></div></HEADER>";
+	echo "<SECTION class='allParigaaramDiv birth-remedies-list' id='allParigaaramDiv' aria-labelledby='parigaaramOverlayTitle'>";
+	echo "<HEADER class='parigaaram-overlay-header'><h2 id='parigaaramOverlayTitle'>$title</h2><div class='parigaaram-overlay-actions'><button class='parigaaram-pdf-download hide-in-pdf' type='button' aria-label='$pdf_label' title='$pdf_label' onclick='downloadAllParigaaramPdf(this)'><i class='fa fa-file-pdf-o' aria-hidden='true'></i><span class='parigaaram-pdf-download-label'>$pdf_label</span></button></div></HEADER>";
 	echo "<DIV class='parigaaram-overlay-content'>$g_all_parigaaram</DIV>";
 	echo "</SECTION>";
 

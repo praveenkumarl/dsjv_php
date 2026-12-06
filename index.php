@@ -119,7 +119,7 @@ $landingIsAdmin = in_array($landingUserType, array('ADMIN', 'SUPER'), true);
 $landingFavoriteHelpText = ($currentLanguage === 'english')
 	? "Tap a module's star to add it to Favorites (up to 3)."
 	: 'ஒரு தொகுதியை விருப்பமாகச் சேர்க்க, அதன் நட்சத்திரக் குறியைத் தேர்ந்தெடுக்கவும் (அதிகபட்சம் 3).';
-$landingVisibleModules = array('jamakol', 'panchang', 'numerology', 'matching', 'birth', 'tara', 'hora', 'prasannam', 'planet', 'rasi');
+$landingVisibleModules = array('jamakol', 'panchang', 'pancha_pakshi', 'numerology', 'matching', 'birth', 'tara', 'hora', 'prasannam', 'planet', 'rasi');
 switch ($landingUserType) {
 	case FREE:
 	$landingVisibleModules = array();
@@ -131,19 +131,19 @@ switch ($landingUserType) {
 		$landingVisibleModules = array('matching', 'planet');
 		break;
 	case BIRTHMATCH:
-		$landingVisibleModules = array('birth', 'matching');
+		$landingVisibleModules = array('birth', 'matching', 'pancha_pakshi');
 		break;
 	case BIRTHPANCH:
-		$landingVisibleModules = array('birth', 'panchang', 'tara', 'hora');
+		$landingVisibleModules = array('birth', 'panchang', 'pancha_pakshi', 'tara', 'hora');
 		break;
 	case BIRTHPANCHMATCH:
-		$landingVisibleModules = array('birth', 'matching', 'panchang', 'tara', 'hora', 'planet');
+		$landingVisibleModules = array('birth', 'matching', 'panchang', 'pancha_pakshi', 'tara', 'hora', 'planet');
 		break;
 	case BIRTHTHARA:
-		$landingVisibleModules = array('birth', 'tara', 'planet');
+		$landingVisibleModules = array('birth', 'pancha_pakshi', 'tara', 'planet');
 		break;
 	case PANCHANG:
-		$landingVisibleModules = array('panchang', 'tara', 'hora', 'planet');
+		$landingVisibleModules = array('panchang', 'pancha_pakshi', 'tara', 'hora', 'planet');
 		break;
 	case JAMAKOL:
 		$landingVisibleModules = array('jamakol', 'planet');
@@ -152,7 +152,7 @@ switch ($landingUserType) {
 		$landingVisibleModules = array('jamakol', 'matching', 'planet');
 		break;
 	case JAMA_BIRTH:
-		$landingVisibleModules = array('jamakol', 'birth', 'planet');
+		$landingVisibleModules = array('jamakol', 'birth', 'pancha_pakshi', 'planet');
 		break;
 	case PRASANNAM:
 		$landingVisibleModules = array('prasannam');
@@ -176,7 +176,8 @@ $landingToolDescriptions = ($currentLanguage === 'english')
 		'Star-based guidance',
 		"Today's hora timings",
 		'A live prasannam reading',
-		'The role of each planet'
+		'The role of each planet',
+		'Daily timing guidance from the five birds'
 	)
 	: array(
 		'கேட்ட நேரத்தின் பதில்',
@@ -187,7 +188,8 @@ $landingToolDescriptions = ($currentLanguage === 'english')
 		'நட்சத்திர பலன்',
 		'இன்றைய ஹோரை நேரம்',
 		'நேரடி பிரசன்ன குறிப்பு',
-		'ஒவ்வொரு கிரகத்தின் பொறுப்பு'
+		'ஒவ்வொரு கிரகத்தின் பொறுப்பு',
+		'ஐந்து பட்சிகளின் தினசரி கால வழிகாட்டி'
 	);
 
 ?>
@@ -514,6 +516,9 @@ function handleSwipe(){
 		<?php if (in_array('panchang', $landingVisibleModules, true)) { ?>
 		<a class="card" data-favorite-module="panchang" href="new_panchang.php"><img class="card-image" src="images/panchang.jpg" alt="" loading="lazy" decoding="async"><span class="card-content"><span class="card-label"><?php echo htmlspecialchars(__('panchangam'), ENT_QUOTES, 'UTF-8'); ?></span><span class="card-sub"><?php echo htmlspecialchars($landingToolDescriptions[1], ENT_QUOTES, 'UTF-8'); ?></span></span></a>
 		<?php } ?>
+		<?php if (in_array('pancha_pakshi', $landingVisibleModules, true)) { ?>
+		<a class="card" data-favorite-module="pancha_pakshi" href="pancha_pakshi.php"><img class="card-image" src="images/pancha_pakshi.jpg" alt="" loading="lazy" decoding="async"><span class="card-content"><span class="card-label"><?php echo ($currentLanguage === 'english') ? 'Pancha Pakshi' : 'பஞ்ச பட்சி'; ?></span></span></a>
+		<?php } ?>
 		<?php if (in_array('numerology', $landingVisibleModules, true)) { ?>
 		<a class="card" data-favorite-module="numerology" href="numerology.php"><img class="card-image" src="images/numerology.jpg" alt="" loading="lazy" decoding="async"><span class="card-content"><span class="card-label"><?php echo htmlspecialchars(__('numerology'), ENT_QUOTES, 'UTF-8'); ?></span><span class="card-sub"><?php echo htmlspecialchars($landingToolDescriptions[2], ENT_QUOTES, 'UTF-8'); ?></span></span></a>
 		<?php } ?>
@@ -537,6 +542,8 @@ function handleSwipe(){
 		<?php } ?>
 	</div>
 	<p class="module-favorites-hint"><i class="fa fa-star-o" aria-hidden="true"></i><span><?php echo htmlspecialchars($landingFavoriteHelpText, ENT_QUOTES, 'UTF-8'); ?></span></p>
+	<footer class="site-footer">Developed &amp; Maintained by PNK Astro Labs</footer>
+	<?php } ?>
 	<nav class="bottom-nav" id="favoriteModules" aria-label="<?php echo ($currentLanguage === 'english') ? 'Main navigation and favorites' : 'முதன்மை வழிசெலுத்தல் மற்றும் விருப்பங்கள்'; ?>" data-favorites-storage-key="<?php echo htmlspecialchars($landingFavoritesStorageKey, ENT_QUOTES, 'UTF-8'); ?>" data-favorite-modules="<?php echo $landingFavoriteModulesJson; ?>">
 		<a class="bottom-nav-home is-active" href="index.php" aria-label="<?php echo ($currentLanguage === 'english') ? 'Home' : 'முகப்பு'; ?>" title="<?php echo ($currentLanguage === 'english') ? 'Home' : 'முகப்பு'; ?>" aria-current="page"><i class="fa fa-home" aria-hidden="true"></i><span class="bottom-nav-label"><?php echo ($currentLanguage === 'english') ? 'Home' : 'முகப்பு'; ?></span></a>
 		<?php if ($landingIsAdmin) { ?>
@@ -544,8 +551,6 @@ function handleSwipe(){
 		<?php } ?>
 		<span class="bottom-nav-status" id="favoriteStatus" role="status" aria-live="polite"></span>
 	</nav>
-	<footer class="site-footer">Developed &amp; Maintained by PNK Astro Labs</footer>
-	<?php } ?>
 </main>
 
 <?php if (!isFreeUser($_SESSION['user_type']) && isset($_GET['profile_saved'])) { ?>

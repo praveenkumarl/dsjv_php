@@ -511,18 +511,27 @@ body.module-planet .column-body form h5 {
 }
 
 body.module-numerology .numerology-page-panel {
-	display: block;
-	width: min(calc(100% - 32px), 960px);
-	margin: 14px auto 28px;
-	padding: clamp(16px, 3vw, 28px);
-	border: 1px solid var(--module-border) !important;
-	border-radius: 24px;
-	background: var(--module-panel) !important;
-	box-shadow: 0 18px 42px var(--theme-shadow-panel, rgba(0,0,0,.14)) !important;
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-height: 0;
+	width: min(calc(100% - 24px), 640px);
+	max-width: 640px;
+	margin: 0 auto var(--sp-2);
+	padding: var(--sp-3) var(--sp-3) calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + var(--sp-4));
+	border: 0 !important;
+	border-radius: 0;
+	background: transparent !important;
+	box-shadow: none !important;
+	overflow-x: hidden;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-gutter: stable;
 	box-sizing: border-box;
 }
 
 body.module-numerology .numerology-page-panel > .column-body {
+	flex: 0 0 auto;
 	width: 100% !important;
 	max-width: none !important;
 	margin: 0 !important;
@@ -531,6 +540,7 @@ body.module-numerology .numerology-page-panel > .column-body {
 	border-radius: 0;
 	background: transparent !important;
 	box-shadow: none !important;
+	overflow: visible;
 }
 
 body.module-numerology .numerology-chart-frame {
@@ -623,6 +633,50 @@ body.module-numerology #birthIframe {
 	border: 0;
 }
 
+body.module-numerology .numerology-info {
+	max-width: 100%;
+	margin-top: var(--sp-4);
+}
+
+body.module-numerology .numerology-info-table-wrap {
+	max-width: 100%;
+	overflow-x: auto;
+	overscroll-behavior-inline: contain;
+	-webkit-overflow-scrolling: touch;
+}
+
+body.module-numerology .numerology-info-table {
+	width: 100%;
+	min-width: 720px;
+	border-collapse: collapse;
+	color: var(--module-text);
+}
+
+body.module-numerology .numerology-info-table caption {
+	padding: 0 0 var(--sp-2);
+	color: var(--theme-text-heading, var(--module-text));
+	font-size: var(--fs-md);
+	font-weight: 700;
+	text-align: left;
+}
+
+body.module-numerology .numerology-info-table th,
+body.module-numerology .numerology-info-table td {
+	padding: var(--sp-2) var(--sp-3);
+	border: 1px solid var(--module-border);
+	text-align: center;
+	white-space: nowrap;
+}
+
+body.module-numerology .numerology-info-table thead th {
+	background: var(--module-panel);
+	color: var(--theme-text-heading, var(--module-text));
+}
+
+body.module-numerology .numerology-info-table tbody th {
+	font-weight: 700;
+}
+
 body.module-form-page.module-numerology-embed {
 	min-height: 0;
 	background: transparent !important;
@@ -645,6 +699,31 @@ body.module-numerology-embed .column-body {
 	border-radius: 0;
 	background: transparent !important;
 	box-shadow: none !important;
+}
+
+body.module-numerology-embed:has(.app-page-panel) {
+	display: block !important;
+	height: auto !important;
+	min-height: 0 !important;
+	overflow: visible !important;
+	padding: 0 !important;
+}
+
+body.module-numerology-embed:has(.app-page-panel) .column-body {
+	display: block;
+	flex: none !important;
+	height: auto !important;
+	min-height: 0 !important;
+	width: 100% !important;
+	max-width: none !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	overflow: visible !important;
+	scrollbar-gutter: auto !important;
 }
 
 body.module-numerology-embed #chart.divTable.blueTable:not(#transitChart) {
@@ -1105,8 +1184,11 @@ body.module-history .pagination {
 	}
 
 	body.module-numerology .numerology-page-panel {
-		padding: 14px !important;
-		border-radius: 20px;
+		width: 100vw;
+		max-width: 100vw;
+		margin: 0;
+		padding: var(--sp-3) var(--sp-3) calc(clamp(44px, 16vw, var(--nav-h)) + env(safe-area-inset-bottom, 0px) + var(--sp-4)) !important;
+		border-radius: 0;
 	}
 
 	body.module-numerology #birthIframe {
@@ -3863,7 +3945,7 @@ body.module-birth-chart .dasa-period-table .divTableRow.is-current-period > :fir
 }
 
 @media (max-width: 600px) {
-	body.module-birth-chart #birthReportPanel-horoscope,
+	body.module-birth-chart #birthReportPanel-birth-chart,
 	body.module-birth-chart #birthReportPanel-varga,
 	body.module-birth-chart #birthReportPanel-ashtavarga {
 		width: calc(100% + 33px);

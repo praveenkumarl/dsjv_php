@@ -19,6 +19,25 @@ body.theme-landing {
 	--landing-glass-shadow: var(--theme-glass-shadow,rgba(48,22,44,.2));
 	--landing-card-shadow: 0 10px 30px rgba(0,0,0,.45);
 	--landing-panel-shadow: 0 12px 36px rgba(0,0,0,.35);
+	--ui-bg-app: var(--theme-page-background, var(--landing-background));
+	--ui-bg-panel: var(--theme-surface-navbar, var(--theme-surface-menu, var(--landing-menu-gradient)));
+	--ui-bg-card: var(--theme-surface-panel-solid, var(--theme-surface-panel, var(--theme-surface-field)));
+	--ui-bg-card-alt: var(--theme-surface-table-light, var(--theme-surface-field));
+	--ui-text-on-dark: var(--theme-menu-text, var(--theme-text, var(--landing-text)));
+	--ui-text-muted-dark: var(--theme-text-muted, var(--landing-text-muted));
+	--ui-text-on-card: var(--theme-text, var(--landing-text));
+	--ui-text-muted-card: var(--theme-text-muted, var(--landing-text-muted));
+	--ui-accent: var(--theme-menu-heading-background, var(--theme-text-gold, var(--landing-gold)));
+	--ui-on-accent: var(--theme-menu-heading-color, var(--theme-text-on-accent, var(--landing-gold-dark)));
+	--ui-border: var(--theme-border, var(--theme-glass-border));
+	--ui-border-card: var(--theme-border-subtle, var(--theme-border));
+	--ui-status-good: var(--theme-text-success, var(--theme-summary-good));
+	--ui-status-warn: var(--theme-summary-caution, var(--theme-text-gold));
+	--ui-status-bad: var(--theme-text-error, var(--theme-summary-caution));
+	--ui-highlight: var(--theme-highlight-inset, var(--theme-accent-soft));
+	--ui-bg-glass: var(--theme-surface-panel, var(--theme-surface-menu));
+	--ui-bg-glass-strong: var(--theme-surface-navbar, var(--theme-surface-menu));
+	--ui-border-glass: var(--theme-glass-border, var(--theme-border));
 	--landing-gold-gradient: linear-gradient(135deg,var(--landing-gold),var(--landing-gold-end));
 	--landing-heading-gradient: linear-gradient(90deg,var(--landing-text-light),var(--landing-gold),var(--landing-purple-light),var(--landing-text-light));
 	--landing-menu-gradient: linear-gradient(145deg,rgba(30,22,58,.985) 0%,rgba(24,22,48,.985) 58%,rgba(54,27,50,.99) 100%);
@@ -225,6 +244,12 @@ body.theme-landing *::before,
 body.theme-landing *::after {
 	box-sizing: border-box;
 	-webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body.theme-landing {
+		--dur: 0ms;
+	}
 }
 
 body.theme-landing .panchang-summary-card {
@@ -3039,7 +3064,7 @@ body.theme-landing.theme-index-preview .deck .card.hero {
 	min-height: 130px;
 	aspect-ratio: auto;
 	flex-direction: column;
-	justify-content: flex-end;
+	justify-content: flex-start;
 	padding: 0;
 	overflow: hidden;
 	border: 1px solid rgba(255,214,230,.12);
@@ -3052,7 +3077,7 @@ body.theme-landing.theme-index-preview .deck .card.hero {
 body.theme-landing.theme-index-preview .deck .card-image {
 	display: block;
 	width: 100%;
-	height: 78px;
+	height: 112px;
 	flex: 0 0 auto;
 	border-bottom: 1px solid rgba(255,255,255,.14);
 	object-fit: cover;
@@ -3060,10 +3085,11 @@ body.theme-landing.theme-index-preview .deck .card-image {
 
 body.theme-landing.theme-index-preview .deck .card-content {
 	display: flex;
-	flex: 1;
+	flex: 0 0 auto;
 	flex-direction: column;
 	justify-content: center;
-	padding: 9px 12px 11px;
+	align-items: center;
+	padding: 2px 10px 3px;
 	background: transparent;
 }
 
@@ -3084,12 +3110,13 @@ body.theme-landing.theme-index-preview .deck .card-label {
 	font-size: 16.5px;
 	font-weight: 600;
 	line-height: 1.3;
-	text-align: left;
+	width: 100%;
+	text-align: center;
 	text-shadow: none;
 }
 
 body.theme-landing.theme-index-preview .deck .card-sub {
-	display: block;
+	display: none;
 	margin-top: 2px;
 	color: rgba(247,239,250,.66);
 	font-size: 11.5px;
@@ -3334,7 +3361,7 @@ body.theme-landing.theme-index-preview .bottom-nav a.is-active {
 
 @media (min-width: 480px) {
 	body.theme-landing.theme-index-preview .deck .card-image {
-		height: 92px;
+		height: 112px;
 	}
 
 	body.theme-landing.theme-index-preview .deck .card-label {

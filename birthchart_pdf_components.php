@@ -179,7 +179,7 @@ function birthChartPdfDetailCell($label, $value, $span = 1, $highlight = '')
 		. '<span class="bc-value">' . $valueMarkup . '</span></div>';
 }
 
-function birthChartPdfRenderChart($title, $chartCells, $planets, $lagnaSign, $isD1, $thithiSoonyam = array())
+function birthChartPdfRenderChartSvg($title, $chartCells, $planets, $lagnaSign, $isD1, $thithiSoonyam = array())
 {
 	$tokens = birthChartPdfPlanetTokens();
 	$positions = array(
@@ -249,15 +249,22 @@ function birthChartPdfRenderChart($title, $chartCells, $planets, $lagnaSign, $is
 		}
 	}
 
-	return '<article class="bc-chart-card"><h2 class="bc-card-title">' . $svgTitle . '</h2>'
-		. '<svg class="bc-chart-svg" width="384" height="384" viewBox="0 0 384 384" role="img" aria-label="' . $svgTitle . '">'
+	return '<svg xmlns="http://www.w3.org/2000/svg" class="bc-chart-svg" width="384" height="384" viewBox="0 0 384 384" role="img" aria-label="' . $svgTitle . '">'
 		. '<rect class="c-outer" x="1.5" y="1.5" width="381" height="381" rx="14"/>'
 		. $cellMarkup
 		. '<rect class="c-mid" x="96" y="96" width="192" height="192"/>'
 		. '<circle class="c-ring1" cx="192" cy="192" r="63"/>'
 		. '<circle class="c-ring2" cx="192" cy="192" r="52"/>'
 		. '<text class="c-title" x="192" y="192" dominant-baseline="central" text-anchor="middle">' . $svgTitle . '</text>'
-		. '</svg></article>';
+		. '</svg>';
+}
+
+function birthChartPdfRenderChart($title, $chartCells, $planets, $lagnaSign, $isD1, $thithiSoonyam = array())
+{
+	$titleMarkup = birthChartPdfEscape(birthChartPdfPlainText($title));
+	return '<article class="bc-chart-card"><h2 class="bc-card-title">' . $titleMarkup . '</h2>'
+		. birthChartPdfRenderChartSvg($title, $chartCells, $planets, $lagnaSign, $isD1, $thithiSoonyam)
+		. '</article>';
 }
 
 function birthChartPdfTableHeader($labels)

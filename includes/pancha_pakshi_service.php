@@ -1,0 +1,480 @@
+<?php
+
+require_once __DIR__ . '/pancha_pakshi_engine.php';
+require_once __DIR__ . '/../plib.php';
+
+function pp_normalize_options($requestOptions, $savedSettings = array())
+{
+	$requestOptions = is_array($requestOptions) ? $requestOptions : array();
+	$savedSettings = is_array($savedSettings) ? $savedSettings : array();
+	$configPair = pp_load_config();
+	$config = $configPair[0];
+	$defaults = array(
+		'timeMode' => 'SUNRISE_SUNSET',
+		'pakshaAt' => 'SUNRISE_OF_VEDIC_DAY',
+		'durationProfile' => $config['defaultDurationProfile'],
+		'locale' => 'ta'
+	);
+	$options = array();
+
+	foreach ($defaults as $key => $default) {
+		if (array_key_exists($key, $requestOptions) && $requestOptions[$key] !== null) {
+			$options[$key] = $requestOptions[$key];
+		} elseif (array_key_exists($key, $savedSettings) && $savedSettings[$key] !== null) {
+			$options[$key] = $savedSettings[$key];
+		} else {
+			$options[$key] = $default;
+		}
+	}
+
+	if (!in_array($options['timeMode'], array('SUNRISE_SUNSET', 'FIXED_0600_1800'), true)) {
+		throw new InvalidArgumentException('Choose a supported Pancha Pakshi time mode.');
+	}
+	if (!in_array($options['pakshaAt'], array('SUNRISE_OF_VEDIC_DAY', 'QUERY_TIME'), true)) {
+		throw new InvalidArgumentException('Choose a supported paksha reference time.');
+	}
+	if (!isset($config['durationMinutes'][$options['durationProfile']])) {
+		throw new InvalidArgumentException('Choose a supported duration profile.');
+	}
+	if (!in_array($options['locale'], array('ta', 'en'), true)) {
+		throw new InvalidArgumentException('Choose Tamil or English.');
+	}
+
+	return $options;
+}
+
+function pp_get_timezone($timezoneName)
+{
+	if (!is_string($timezoneName) || trim($timezoneName) === '') {
+		throw new InvalidArgumentException('An IANA time zone is required.');
+	}
+
+	try {
+		return new DateTimeZone($timezoneName);
+	} catch (Exception $exception) {
+		throw new InvalidArgumentException('The selected IANA time zone is not valid.');
+	}
+}
+
+function pp_parse_local_datetime($date, $time, $timezone)
+{
+	if (!is_string($date) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+		throw new InvalidArgumentException('Enter a valid date.');
+	}
+	if (!is_string($time) || !preg_match('/^\d{2}:\d{2}(:\d{2})?$/', $time)) {
+		throw new InvalidArgumentException('Enter a valid local time.');
+	}
+
+	$format = strlen($time) === 5 ? '!Y-m-d H:i' : '!Y-m-d H:i:s';
+	$dateTime = DateTimeImmutable::createFromFormat($format, $date . ' ' . $time, $timezone);
+	$parseErrors = DateTimeImmutable::getLastErrors();
+	if ($dateTime === false
+		|| ($parseErrors !== false && ($parseErrors['warning_count'] > 0 || $parseErrors['error_count'] > 0))
+		|| $dateTime->format('Y-m-d') !== $date) {
+		throw new InvalidArgumentException('Enter a valid local date and time.');
+	}
+
+	return $dateTime;
+}
+
+function pp_parse_iso_datetime($value, $timezone)
+{
+	if ($value instanceof DateTimeInterface) {
+		return DateTimeImmutable::createFromFormat('U.u', $value->format('U.u'))
+			->setTimezone($timezone);
+	}
+	if (!is_string($value) || !preg_match('/(?:Z|[+-]\d{2}:\d{2})$/i', $value)) {
+		throw new InvalidArgumentException('The evaluation time must include a UTC offset.');
+	}
+
+	$normalized = preg_replace('/Z$/i', '+00:00', $value);
+	$dateTime = DateTimeImmutable::createFromFormat('Y-m-d\TH:i:sP', $normalized);
+	$parseErrors = DateTimeImmutable::getLastErrors();
+	if ($dateTime === false
+		|| ($parseErrors !== false && ($parseErrors['warning_count'] > 0 || $parseErrors['error_count'] > 0))) {
+		throw new InvalidArgumentException('Enter the evaluation time as an ISO date-time with a UTC offset.');
+	}
+
+	return $dateTime->setTimezone($timezone);
+}
+
+function pp_validate_coordinates($latitude, $longitude)
+{
+	if (!is_numeric($latitude) || !is_numeric($longitude)) {
+		throw new InvalidArgumentException('Latitude and longitude must be numeric.');
+	}
+	$latitude = (float)$latitude;
+	$longitude = (float)$longitude;
+	if (!is_finite($latitude) || $latitude < -90 || $latitude > 90) {
+		throw new InvalidArgumentException('Latitude must be between -90 and 90 degrees.');
+	}
+	if (!is_finite($longitude) || $longitude < -180 || $longitude > 180) {
+		throw new InvalidArgumentException('Longitude must be between -180 and 180 degrees.');
+	}
+
+	return array($latitude, $longitude);
+}
+
+function pp_get_solar_events($date, $timezone, $latitude, $longitude)
+{
+	$localDate = DateTimeImmutable::createFromFormat('!Y-m-d', $date, $timezone);
+	if ($localDate === false || $localDate->format('Y-m-d') !== $date) {
+		throw new InvalidArgumentException('Enter a valid local date.');
+	}
+
+	$systemTimezone = date_default_timezone_get();
+	try {
+		date_default_timezone_set($timezone->getName());
+		$solar = date_sun_info($localDate->getTimestamp(), $latitude, $longitude);
+	} finally {
+		date_default_timezone_set($systemTimezone);
+	}
+	if (!isset($solar['sunrise'], $solar['sunset'])
+		|| !is_int($solar['sunrise']) || !is_int($solar['sunset'])
+		|| $solar['sunrise'] >= $solar['sunset']) {
+		return null;
+	}
+
+	return array(
+		'sunrise' => (float)$solar['sunrise'],
+		'sunset' => (float)$solar['sunset']
+	);
+}
+
+function pp_get_fixed_events($date, $timezone)
+{
+	$start = pp_parse_local_datetime($date, '06:00:00', $timezone);
+	$end = pp_parse_local_datetime($date, '18:00:00', $timezone);
+	return array(
+		'sunrise' => (float)$start->format('U'),
+		'sunset' => (float)$end->format('U')
+	);
+}
+
+function pp_resolve_vedic_window($at, $timezone, $latitude, $longitude, $requestedTimeMode)
+{
+	$calendarDate = $at->format('Y-m-d');
+	$warnings = array();
+	$effectiveTimeMode = $requestedTimeMode;
+
+	if ($requestedTimeMode === 'FIXED_0600_1800') {
+		$todayEvents = pp_get_fixed_events($calendarDate, $timezone);
+	} else {
+		$todayEvents = pp_get_solar_events($calendarDate, $timezone, $latitude, $longitude);
+		if ($todayEvents === null) {
+			$effectiveTimeMode = 'FIXED_0600_1800';
+			$warnings[] = 'Sunrise or sunset is unavailable at this location; fixed 06:00–18:00 timing is being used.';
+			$todayEvents = pp_get_fixed_events($calendarDate, $timezone);
+		}
+	}
+
+	$atTimestamp = (float)$at->format('U.u');
+	if ($atTimestamp < $todayEvents['sunrise']) {
+		$vedicDate = $at->modify('-1 day')->format('Y-m-d');
+		if ($effectiveTimeMode === 'FIXED_0600_1800') {
+			$vedicEvents = pp_get_fixed_events($vedicDate, $timezone);
+			$nextSunrise = $todayEvents['sunrise'];
+		} else {
+			$vedicEvents = pp_get_solar_events($vedicDate, $timezone, $latitude, $longitude);
+			if ($vedicEvents === null) {
+				$effectiveTimeMode = 'FIXED_0600_1800';
+				$warnings[] = 'Sunrise or sunset is unavailable at this location; fixed 06:00–18:00 timing is being used.';
+				$vedicEvents = pp_get_fixed_events($vedicDate, $timezone);
+				$nextSunrise = pp_get_fixed_events($calendarDate, $timezone)['sunrise'];
+			} else {
+				$nextSunrise = $todayEvents['sunrise'];
+			}
+		}
+		$sunrise = $vedicEvents['sunrise'];
+		$sunset = $vedicEvents['sunset'];
+		$period = 'NIGHT';
+	} else {
+		$vedicDate = $calendarDate;
+		$vedicEvents = $todayEvents;
+		if ($effectiveTimeMode === 'FIXED_0600_1800') {
+			$nextSunrise = pp_get_fixed_events($at->modify('+1 day')->format('Y-m-d'), $timezone)['sunrise'];
+		} else {
+			$nextEvents = pp_get_solar_events($at->modify('+1 day')->format('Y-m-d'), $timezone, $latitude, $longitude);
+			if ($nextEvents === null) {
+				$effectiveTimeMode = 'FIXED_0600_1800';
+				$warnings[] = 'Sunrise or sunset is unavailable at this location; fixed 06:00–18:00 timing is being used.';
+				$vedicEvents = pp_get_fixed_events($calendarDate, $timezone);
+				$nextSunrise = pp_get_fixed_events($at->modify('+1 day')->format('Y-m-d'), $timezone)['sunrise'];
+			} else {
+				$nextSunrise = $nextEvents['sunrise'];
+			}
+		}
+		$sunrise = $vedicEvents['sunrise'];
+		$sunset = $vedicEvents['sunset'];
+		$period = ($atTimestamp < $sunset) ? 'DAY' : 'NIGHT';
+	}
+
+	$windowStart = ($period === 'DAY') ? $sunrise : $sunset;
+	$windowEnd = ($period === 'DAY') ? $sunset : $nextSunrise;
+	if ($windowEnd <= $windowStart) {
+		throw new RuntimeException('The resolved Pancha Pakshi time window is invalid.');
+	}
+
+	return array(
+		'vedicDate' => $vedicDate,
+		'weekday' => strtoupper((new DateTimeImmutable($vedicDate, $timezone))->format('D')),
+		'period' => $period,
+		'sunrise' => $sunrise,
+		'sunset' => $sunset,
+		'nextSunrise' => $nextSunrise,
+		'windowStart' => $windowStart,
+		'windowEnd' => $windowEnd,
+		'effectiveTimeMode' => $effectiveTimeMode,
+		'warnings' => array_values(array_unique($warnings))
+	);
+}
+
+function pp_panchang_at($dateTime)
+{
+	$local = $dateTime;
+	$year = (int)$local->format('Y');
+	$month = (int)$local->format('n');
+	$day = (int)$local->format('j');
+	$hours = (int)$local->format('G')
+		+ ((int)$local->format('i') / 60)
+		+ ((int)$local->format('s') / 3600);
+	$timezoneOffsetHours = $local->getOffset() / 3600;
+	$dayNumber = (367 * $year - 7 * ($year + ($month + 9) / 12) / 4 + 275 * $month / 9 + $day - 730530);
+	$julianDays = $dayNumber + (($hours - $timezoneOffsetHours) / 24);
+
+	$panchang = new Panchang();
+	$data = $panchang->calcPanchanga($day, $month, $year, $hours, $timezoneOffsetHours);
+	$sunLongitude = $panchang->sunLongitude($julianDays);
+	$moonLongitude = $panchang->moonLongitude($julianDays);
+	$ayanamsa = $panchang->ayanamsa($dayNumber);
+	$siderealMoon = $panchang->REV($moonLongitude + $ayanamsa);
+	$phase = $panchang->REV($moonLongitude - $sunLongitude);
+	$tithiIndex = (int)floor($phase / 12);
+	$nakshatraNumber = (int)floor($siderealMoon / (360 / 27)) + 1;
+	$nakshatraNumber = min(27, max(1, $nakshatraNumber));
+	$nakshatraSegmentPosition = fmod($siderealMoon, 360 / 27);
+	$tithiSegmentPosition = fmod($phase, 12);
+
+	return array(
+		'paksha' => ($tithiIndex < 15) ? 'WAXING' : 'WANING',
+		'tithiIndex' => $tithiIndex + 1,
+		'nakshatraNumber' => $nakshatraNumber,
+		'nakshatraName' => $panchang->nakshatra[$nakshatraNumber - 1],
+		'nakshatraBoundaryDistance' => min($nakshatraSegmentPosition, (360 / 27) - $nakshatraSegmentPosition),
+		'tithiBoundaryDistance' => min($tithiSegmentPosition, 12 - $tithiSegmentPosition),
+		'calculationSource' => 'Panchang::calcPanchanga (Lahiri sidereal model)'
+	);
+}
+
+function pp_resolve_birth_bird($birthDate, $birthTime, $birthTimezone, $config)
+{
+	$timezone = pp_get_timezone($birthTimezone);
+	$birthInstant = pp_parse_local_datetime($birthDate, $birthTime, $timezone);
+	$birthPanchang = pp_panchang_at($birthInstant);
+	$birthBird = pp_birth_bird_from_number($config, $birthPanchang['nakshatraNumber'], $birthPanchang['paksha']);
+	$warnings = array();
+
+	if ($birthPanchang['nakshatraBoundaryDistance'] <= 0.05
+		|| $birthPanchang['tithiBoundaryDistance'] <= 0.05) {
+		$warnings[] = 'Birth time is close to a nakshatra or tithi boundary. Verify its accuracy or choose the bird manually.';
+	}
+
+	return array(
+		'birthBird' => $birthBird,
+		'birthPaksha' => $birthPanchang['paksha'],
+		'nakshatraNumber' => $birthPanchang['nakshatraNumber'],
+		'nakshatraName' => $birthPanchang['nakshatraName'],
+		'warnings' => $warnings
+	);
+}
+
+function pp_build_public_period($config, $checksum, $paksha, $period, $weekday, $birthBird, $start, $end, $timezone, $durationProfile)
+{
+	$context = $paksha . '_' . $period;
+	$timeline = pp_generate_period_timeline(
+		$config,
+		$context,
+		$weekday,
+		$birthBird,
+		$start,
+		$end,
+		$durationProfile
+	);
+	$pakshaKey = explode('_', $context, 2)[0];
+	$yamas = array();
+	foreach ($timeline['yamas'] as $yama) {
+		$subPeriods = array();
+		foreach ($yama['subTimeline'] as $subPeriod) {
+			$subPeriods[] = array(
+				'activity' => $subPeriod['activity'],
+				'start' => pp_iso_time($subPeriod['startTs'], $timezone),
+				'end' => pp_iso_time($subPeriod['endTs'], $timezone)
+			);
+		}
+		$yamas[] = array(
+			'yamaIndex' => $yama['yamaIndex'],
+			'start' => pp_iso_time($yama['startTs'], $timezone),
+			'end' => pp_iso_time($yama['endTs'], $timezone),
+			'mainActivity' => $yama['mainActivity'],
+			'strengthPercent' => $config['activityStrengthPercent'][$yama['mainActivity']],
+			'subTimeline' => $subPeriods
+		);
+	}
+
+	return array(
+		'context' => $context,
+		'rulingBird' => $timeline['rulingBird'],
+		'dyingBird' => $config['dyingBird'][$pakshaKey][$weekday],
+		'yamas' => $yamas
+	);
+}
+
+function pp_calculate_request($request, $savedSettings = array())
+{
+	if (!is_array($request)) {
+		throw new InvalidArgumentException('The Pancha Pakshi request must be an object.');
+	}
+	list($config, $checksum) = pp_load_config();
+	$options = pp_normalize_options(
+		isset($request['options']) ? $request['options'] : array(),
+		$savedSettings
+	);
+	$timezone = pp_get_timezone(isset($request['timezone']) ? $request['timezone'] : '');
+	$coordinates = pp_validate_coordinates(
+		isset($request['latitude']) ? $request['latitude'] : null,
+		isset($request['longitude']) ? $request['longitude'] : null
+	);
+	$latitude = $coordinates[0];
+	$longitude = $coordinates[1];
+	$birthBirdResolution = null;
+	if (isset($request['birthBird']) && $request['birthBird'] !== '') {
+		$birthBird = $request['birthBird'];
+		if (!in_array($birthBird, $config['birds'], true)) {
+			throw new InvalidArgumentException('Choose a valid birth bird.');
+		}
+	} elseif (isset($request['birthDate'], $request['birthTime'])) {
+		$birthTimezone = isset($request['birthTimezone']) && $request['birthTimezone'] !== ''
+			? $request['birthTimezone']
+			: $timezone->getName();
+		$birthBirdResolution = pp_resolve_birth_bird(
+			$request['birthDate'],
+			$request['birthTime'],
+			$birthTimezone,
+			$config
+		);
+		$birthBird = $birthBirdResolution['birthBird'];
+	} else {
+		throw new InvalidArgumentException('Choose a birth bird or enter birth date and time details.');
+	}
+	$at = pp_parse_iso_datetime(isset($request['at']) ? $request['at'] : null, $timezone);
+	$window = pp_resolve_vedic_window($at, $timezone, $latitude, $longitude, $options['timeMode']);
+	$atTimestamp = (float)$at->format('U.u');
+	$pakshaInstantTimestamp = ($options['pakshaAt'] === 'SUNRISE_OF_VEDIC_DAY')
+		? $window['sunrise']
+		: $atTimestamp;
+	$pakshaInstant = (new DateTimeImmutable('@' . (int)floor($pakshaInstantTimestamp)))->setTimezone($timezone);
+	$paksha = pp_panchang_at($pakshaInstant)['paksha'];
+	$context = $paksha . '_' . $window['period'];
+	$durationProfile = $options['durationProfile'];
+	$result = pp_evaluate_context(
+		$config,
+		$checksum,
+		$context,
+		$window['weekday'],
+		$window['vedicDate'],
+		$birthBird,
+		$atTimestamp,
+		$window['windowStart'],
+		$window['windowEnd'],
+		$timezone,
+		$durationProfile
+	);
+	$result['warnings'] = array_merge($result['warnings'], $window['warnings']);
+	$result['birthBird'] = $birthBird;
+	$result['birthBirdSource'] = ($birthBirdResolution === null) ? 'MANUAL' : 'BIRTH_DETAILS';
+	$result['evaluatedAt'] = $at->format('Y-m-d\TH:i:sP');
+	if ($birthBirdResolution !== null) {
+		$result['birthNakshatra'] = array(
+			'number' => $birthBirdResolution['nakshatraNumber'],
+			'name' => $birthBirdResolution['nakshatraName'],
+			'birthPaksha' => $birthBirdResolution['birthPaksha']
+		);
+		$result['warnings'] = array_merge($result['warnings'], $birthBirdResolution['warnings']);
+	}
+	if ($options['pakshaAt'] === 'QUERY_TIME') {
+		$result['warnings'][] = 'Paksha is based on the evaluation time, not the Vedic-day sunrise.';
+	}
+	if ($durationProfile === 'NOTES_AND_EXCEL') {
+		$result['warnings'][] = 'The NOTES_AND_EXCEL duration profile changes the waxing-night sub-activity lengths.';
+	}
+	$result['timeMode'] = $window['effectiveTimeMode'];
+	$result['pakshaAt'] = $options['pakshaAt'];
+	$result['timezone'] = $timezone->getName();
+	$result['warnings'] = array_values(array_unique($result['warnings']));
+
+	$dayEvents = ($window['effectiveTimeMode'] === 'FIXED_0600_1800')
+		? pp_get_fixed_events($window['vedicDate'], $timezone)
+		: array('sunrise' => $window['sunrise'], 'sunset' => $window['sunset']);
+	$vedicDateTime = new DateTimeImmutable($window['vedicDate'], $timezone);
+	$nextDate = $vedicDateTime->modify('+1 day')->format('Y-m-d');
+	if ($window['effectiveTimeMode'] === 'FIXED_0600_1800') {
+		$nextSunrise = pp_get_fixed_events($nextDate, $timezone)['sunrise'];
+	} else {
+		$nextSunrise = $window['nextSunrise'];
+	}
+
+	$dayPeriod = pp_build_public_period(
+		$config,
+		$checksum,
+		$paksha,
+		'DAY',
+		$window['weekday'],
+		$birthBird,
+		$dayEvents['sunrise'],
+		$dayEvents['sunset'],
+		$timezone,
+		$durationProfile
+	);
+	$nightPeriod = pp_build_public_period(
+		$config,
+		$checksum,
+		$paksha,
+		'NIGHT',
+		$window['weekday'],
+		$birthBird,
+		$dayEvents['sunset'],
+		$nextSunrise,
+		$timezone,
+		$durationProfile
+	);
+
+	return array(
+		'result' => $result,
+		'day' => $dayPeriod,
+		'night' => $nightPeriod,
+		'paksha' => $paksha,
+		'options' => $options
+	);
+}
+
+function pp_calculate_day_request($request, $savedSettings = array())
+{
+	if (!isset($request['date']) || !is_string($request['date'])
+		|| !preg_match('/^\d{4}-\d{2}-\d{2}$/', $request['date'])) {
+		throw new InvalidArgumentException('Enter the day as YYYY-MM-DD.');
+	}
+	$timezone = pp_get_timezone(isset($request['timezone']) ? $request['timezone'] : '');
+	$noon = pp_parse_local_datetime($request['date'], '12:00:00', $timezone);
+	$request['at'] = $noon->format('Y-m-d\TH:i:sP');
+	$computed = pp_calculate_request($request, $savedSettings);
+
+	return array(
+		'vedicDate' => $computed['result']['vedicDate'],
+		'paksha' => $computed['paksha'],
+		'weekday' => $computed['result']['weekday'],
+		'day' => $computed['day'],
+		'night' => $computed['night'],
+		'warnings' => $computed['result']['warnings'],
+		'configVersion' => $computed['result']['configVersion']
+	);
+}

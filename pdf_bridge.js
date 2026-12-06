@@ -33,7 +33,16 @@ async function generateAppPdf(customFilename) {
             return false;
         }
 
-        var isBirthChartPage = !!(element && element.classList && element.classList.contains('bc-page'));
+        var isFullBirthChartReport = !!(
+            element &&
+            element.classList &&
+            element.classList.contains('birth-chart-full-report')
+        );
+        var isBirthChartPage = !!(
+            element &&
+            element.classList &&
+            (element.classList.contains('bc-page') || isFullBirthChartReport)
+        );
         var filename = customFilename || (typeof PDF_FILENAME !== 'undefined' ? PDF_FILENAME : 'document.pdf');
         if (!filename.toLowerCase().endsWith('.pdf')) {
             filename += '.pdf';
@@ -43,12 +52,15 @@ async function generateAppPdf(customFilename) {
             await document.fonts.ready;
         }
 
+        var fullBirthChartScale = isFullBirthChartReport
+            ? Math.min(1.25, 30000 / Math.max(element.scrollHeight, 1))
+            : 1.5;
         var opt = {
             margin: isBirthChartPage ? 0 : [3, 2, 3, 2],
             filename: filename,
             image: { type: 'jpeg', quality: 0.95 },
             html2canvas: {
-                scale: 1.5,
+                scale: fullBirthChartScale,
                 useCORS: true,
                 logging: false,
                 windowWidth: 820,
@@ -140,6 +152,7 @@ async function generateAppPdf(customFilename) {
                     }
                 }
             },
+            pagebreak: isFullBirthChartReport ? { mode: ['css'] } : undefined,
             jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
         };
 

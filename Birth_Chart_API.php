@@ -5,19 +5,24 @@ ini_set('display_errors', 0);
 
 /**
  * Birth Chart API
- * Generates a birth chart in PDF format.
+ * Returns reusable birth chart data as JSON, an HTML preview, or a PDF.
  * 
  * Parameters (GET or POST):
  * - name: Name of the person
- * - sex: Male/Female
+ * - sex: Male/Female (Tamil values are also accepted)
  * - date: YYYY-MM-DD
  * - time: HH:MM:SS
  * - place: City|Timezone (e.g., Chennai|Asia/Kolkata)
+ * - type: json, html, or pdf (default)
+ * - lang: ta or en
  * - father: Father's name (optional)
  * - mother: Mother's name (optional)
  * - caste: Caste (optional)
  * - office_name: Office name for header (optional)
  * - office_phone: Office phone for header (optional)
+ *
+ * The JSON response retains the legacy fields and adds schema_version,
+ * structured D1/D9 cells, and SVGs rendered by the one-page PDF chart renderer.
  * 
  * example URL
  * http://127.0.0.1/dsjv_home/birth_Chart_API.php?name=Praveen&date=1976-07-17&time=14:14:00&place=Chennai|Asia/Kolkata
@@ -31,6 +36,10 @@ $_GET['nDate'] = $_REQUEST['date'] ?? date('Y-m-d');
 $_GET['nTime'] = $_REQUEST['time'] ?? date('H:i:s');
 $_GET['place'] = $_REQUEST['place'] ?? 'Chennai|Asia/Kolkata';
 $_GET['rowid'] = $_REQUEST['rowid'] ?? 'Not saved';
+
+$requestedLanguage = strtolower(trim($_REQUEST['lang'] ?? 'ta'));
+$apiLanguage = in_array($requestedLanguage, array('en', 'english'), true) ? 'english' : 'tamil';
+$_COOKIE['language'] = $apiLanguage;
 
 $requestedDate = $_REQUEST['date'] ?? date('Y-m-d');
 
@@ -124,21 +133,12 @@ $_POST['office_phone'] = $_REQUEST['office_phone'] ?? '';
 
 // Capture the HTML output from onepage_birthchart_pdf.php
 ob_start();
-include 'onepage_birthchart_pdf.php';
+include __DIR__ . '/onepage_birthchart_pdf.php';
 $html = ob_get_clean();
 
 // wkhtmltopdf configuration
-// Use absolute path for wkhtmltopdf
 $wkhtmltopdf = 'd:\praveen\dsjv_home\vendor\wkhtmltopdf\bin\wkhtmltopdf.exe';
-
-// Create temporary files for HTML and PDF
 $tmpDir = 'd:\praveen\dsjv_home\pdfs';
-if (!is_dir($tmpDir)) {
-    mkdir($tmpDir, 0777, true);
-}
-
-$tmp_html = $tmpDir . '\temp_' . uniqid() . '.html';
-$tmp_pdf = $tmpDir . '\temp_' . uniqid() . '.pdf';
 
 // 6. Reconstruct HTML with Modern Layout
 
@@ -685,13 +685,20 @@ if (file_exists($fontPath)) {
 
 $html = finalize_html($html, $fontStyle, $g_dasaCurrent, $bukthi_table);
 // Support output types: pdf (default), html (preview) and json (structured data)
-$lang = strtolower($_REQUEST['lang'] ?? 'ta'); // 'ta' or 'en'
+$lang = $apiLanguage === 'english' ? 'en' : 'ta';
 $type = strtolower($_REQUEST['type'] ?? 'pdf');
 if ($type === 'json') {
     output_json_data($lang);
 } elseif ($type === 'html') {
     output_html_preview($html);
 } else {
+    if (!is_dir($tmpDir) && !mkdir($tmpDir, 0777, true) && !is_dir($tmpDir)) {
+        http_response_code(500);
+        echo 'Failed to prepare the PDF output directory.';
+        exit;
+    }
+    $tmp_html = $tmpDir . '\temp_' . uniqid() . '.html';
+    $tmp_pdf = $tmpDir . '\temp_' . uniqid() . '.pdf';
     output_pdf_report($html, $tmp_html, $tmp_pdf, $wkhtmltopdf);
 }
 
@@ -762,9 +769,58 @@ function build_dasa_summary($g_dasaCurrent, $bukthi_table) {
     return $summary;
 }
 
+function birth_chart_api_cells($chartCells, $lagnaSignIndex, $isD1, $thithiSoonyam = array()) {
+    $result = array();
+    $indhuAbbr = function_exists('__') ? birthChartPdfPlainText(__('indhu_abbr')) : 'இந்';
+    $planetNames = array(
+        'la' => 'ascendant',
+        'su' => 'sun',
+        'mo' => 'moon',
+        'ma' => 'mars',
+        'bu' => 'mercury',
+        'ju' => 'jupiter',
+        've' => 'venus',
+        'sa' => 'saturn',
+        'ra' => 'rahu',
+        'ke' => 'ketu',
+        'mn' => 'mandi'
+    );
+
+    for ($signIndex = 0; $signIndex < 12; $signIndex++) {
+        $rawCell = isset($chartCells[$signIndex]) ? $chartCells[$signIndex] : '';
+        $plainCell = birthChartPdfPlainText($rawCell);
+        $cellPlanets = array();
+        foreach (birthChartPdfPlanetTokens() as $token => $planet) {
+            if (birthChartPdfTokenAppears($plainCell, $token)) {
+                $cellPlanets[] = $planetNames[$planet['key']];
+            }
+        }
+
+        $hasIndhu = mb_stripos($plainCell, 'இந்') !== false
+            || mb_stripos($plainCell, 'Indhu') !== false
+            || ($indhuAbbr !== '' && mb_stripos($plainCell, $indhuAbbr) !== false);
+        $result[] = array(
+            'sign_index' => $signIndex,
+            'sign' => function_exists('getRasi') ? getRasi($signIndex) : null,
+            'planets' => $cellPlanets,
+            'is_lagna' => $isD1
+                ? $lagnaSignIndex !== null && $signIndex === $lagnaSignIndex
+                : birthChartPdfTokenAppears($plainCell, 'லக்'),
+            'thithi_soonyam' => $isD1 && isset($thithiSoonyam[$signIndex])
+                ? birthChartPdfPlainText($thithiSoonyam[$signIndex])
+                : null,
+            'indhu' => $isD1 && $hasIndhu
+        );
+    }
+
+    return $result;
+}
+
 function output_json_data($lang = 'ta') {
     global $tot_degree, $sw_planet, $retro_planets, $planet_starlord, $bukthi_table, $panchang;
     global $g_rasi, $g_lagnam, $thithi_display, $header_nak, $header_yoga, $tamil_day, $birth_date, $birth_time, $place, $g_paksham;
+    global $g_navamsam_arr, $g_thithi_soonyam_arr, $lagna_house, $lat, $lon, $TZ, $gmt_offset;
+    global $g_dasaCurrent, $g_dasaBalance, $dasa, $g_dasa_arr;
 
     $short_map = array('Sun' => 'Sun', 'Moon' => 'Moon', 'Mercury' => 'Mercury', 'Venus' => 'Venus', 'Mars' => 'Mars', 'Jupiter' => 'Jupiter', 'Saturn' => 'Saturn', 'mean Node' => 'Node', 'Ascendant' => 'Asc');
 
@@ -810,6 +866,20 @@ function output_json_data($lang = 'ta') {
         }
     }
 
+    $d1Cells = isset($sw_planet) && is_array($sw_planet) ? array_slice(array_values($sw_planet), 0, 12) : [];
+    $d9Cells = isset($g_navamsam_arr) && is_array($g_navamsam_arr) ? array_slice(array_values($g_navamsam_arr), 0, 12) : [];
+    $lagnaSignIndex = isset($lagna_house) && (int)$lagna_house >= 1 && (int)$lagna_house <= 12
+        ? (int)$lagna_house - 1
+        : null;
+    $d1Title = function_exists('__') ? __('pdf_rasi_chart') : 'Rasi';
+    $d9Title = function_exists('__') ? __('pdf_navamsam') : 'Navamsam';
+    $d1Svg = count($d1Cells) === 12
+        ? birthChartPdfRenderChartSvg($d1Title, $d1Cells, $planet_starlord, $lagnaSignIndex, true, $g_thithi_soonyam_arr ?? array())
+        : null;
+    $d9Svg = count($d9Cells) === 12
+        ? birthChartPdfRenderChartSvg($d9Title, $d9Cells, $planet_starlord, $lagnaSignIndex, false)
+        : null;
+
     // Clean raw panchang entries to prefer Tamil-only segments (matching HTML view)
     $panchang_raw_clean = [];
     if (is_array($panchang)) {
@@ -831,11 +901,19 @@ function output_json_data($lang = 'ta') {
     }
 
     $json = [
+        'schema_version' => '1.0',
+        'language' => $lang === 'en' ? 'en' : 'ta',
         'meta' => [
             'name' => $_GET['name'] ?? $_REQUEST['name'] ?? null,
+            'rowid' => $_GET['rowid'] ?? $_REQUEST['rowid'] ?? null,
+            'sex' => $_REQUEST['sex'] ?? null,
             'date' => $birth_date ?? null,
             'time' => $birth_time ?? null,
             'place' => $place ?? null,
+            'latitude' => $lat ?? null,
+            'longitude' => $lon ?? null,
+            'timezone' => $TZ ?? null,
+            'gmt_offset' => $gmt_offset ?? null,
             'rasi' => $g_rasi ?? null,
             'lagnam' => $g_lagnam ?? null,
             'weekday' => $tamil_day ?? null,
@@ -848,13 +926,48 @@ function output_json_data($lang = 'ta') {
             'yoga' => $header_yoga ?? null,
             'raw' => $panchang_raw_clean ?? []
         ],
+        'charts' => [
+            'system' => 'south_indian',
+            'd1' => [
+                'title' => $d1Title,
+                'cells' => birth_chart_api_cells($d1Cells, $lagnaSignIndex, true, $g_thithi_soonyam_arr ?? array()),
+                'svg' => $d1Svg
+            ],
+            'd9' => [
+                'title' => $d9Title,
+                'cells' => birth_chart_api_cells($d9Cells, $lagnaSignIndex, false),
+                'svg' => $d9Svg
+            ]
+        ],
+        'birth_details' => [
+            'name' => $_GET['name'] ?? $_REQUEST['name'] ?? null,
+            'rowid' => $_GET['rowid'] ?? $_REQUEST['rowid'] ?? null,
+            'sex' => $_REQUEST['sex'] ?? null,
+            'date' => $_REQUEST['date'] ?? null,
+            'time' => $_REQUEST['time'] ?? null,
+            'place' => $_REQUEST['place'] ?? null,
+            'latitude' => $lat ?? null,
+            'longitude' => $lon ?? null,
+            'timezone' => $TZ ?? null,
+            'gmt_offset' => $gmt_offset ?? null,
+            'father' => $_REQUEST['father'] ?? null,
+            'mother' => $_REQUEST['mother'] ?? null,
+            'caste' => $_REQUEST['caste'] ?? null
+        ],
         'planets' => $planets,
         // include rendered chart cell contents (if available) so clients can render exact HTML layout
-        'sw_planet' => isset($sw_planet) && is_array($sw_planet) ? array_values($sw_planet) : [],
-        'navamsam' => isset($g_navamsam_arr) && is_array($g_navamsam_arr) ? array_values($g_navamsam_arr) : [],
+        'sw_planet' => $d1Cells,
+        'navamsam' => $d9Cells,
         'retro_planets' => array_values(array_keys($retro_planets ?? [])),
         'starlord' => $starlord,
-        'bukthi' => $bukthi
+        'bukthi' => $bukthi,
+        'dasha' => [
+            'current' => $g_dasaCurrent ?? null,
+            'balance' => $g_dasaBalance ?? null,
+            'mahadashas' => isset($dasa) && is_array($dasa) ? $dasa : [],
+            'periods' => isset($g_dasa_arr) && is_array($g_dasa_arr) ? $g_dasa_arr : [],
+            'bhukti' => $bukthi
+        ]
     ];
 
     if (php_sapi_name() !== 'cli') {
