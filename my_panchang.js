@@ -1,5 +1,5 @@
 function generatePDF() {
-		generateAppPdf(typeof PDF_FILENAME !== 'undefined' ? PDF_FILENAME : 'panchang.pdf');
+		return generateAppPdf(typeof PDF_FILENAME !== 'undefined' ? PDF_FILENAME : 'panchang.pdf');
 	}
 	
 	function getFirstDayOfMonth(month, year) {
@@ -250,8 +250,77 @@ function generatePDF() {
 	  return lastDay.getDate();
 	}
 	
+	function getMonthlyPanchangDateKey(date) {
+		var month = ('0' + (date.getMonth() + 1)).slice(-2);
+		var day = ('0' + date.getDate()).slice(-2);
+		return date.getFullYear() + '-' + month + '-' + day;
+	}
+
+	async function fetchMonthlyPanchangDetails(month, year) {
+		if (typeof MONTHLY_PLACE !== 'string' || !MONTHLY_PLACE.trim()) {
+			throw new Error('A place is required to calculate monthly Panchang details.');
+		}
+
+		const dates = [];
+		const firstDay = getFirstDayOfMonth(month, year);
+		for (let i = 0; i < daysInMonth(month, year); i++) {
+			let date = new Date(firstDay.getFullYear(), firstDay.getMonth(), firstDay.getDate() + i, firstDay.getHours() + 6);
+			date = changeTimezone(date, timezone);
+			dates.push(getMonthlyPanchangDateKey(date));
+		}
+
+		const detailsByDate = {};
+		let nextDateIndex = 0;
+		let hasFailed = false;
+		const worker = async function() {
+			while (!hasFailed && nextDateIndex < dates.length) {
+				const date = dates[nextDateIndex++];
+				try {
+					const params = new URLSearchParams({
+						format: 'json',
+						monthly_details: '1',
+						date: date,
+						time: '06:00:00',
+						place: MONTHLY_PLACE,
+						lang: typeof IS_ENGLISH !== 'undefined' && IS_ENGLISH ? 'english' : 'tamil'
+					});
+					const response = await fetch('new_panchang_api.php?' + params.toString(), { credentials: 'same-origin' });
+					let details;
+					try {
+						details = await response.json();
+					} catch (error) {
+						throw new Error('Invalid Panchang response for ' + date + '.');
+					}
+					if (!response.ok || details.error) {
+						throw new Error('Unable to calculate Panchang details for ' + date + ': ' + (details.error || response.statusText));
+					}
+					detailsByDate[date] = details;
+				} catch (error) {
+					hasFailed = true;
+					if (error.message.indexOf(date) !== -1) {
+						throw error;
+					}
+					throw new Error('Unable to request Panchang details for ' + date + ': ' + error.message);
+				}
+			}
+		};
+
+		const workerCount = Math.min(4, dates.length);
+		await Promise.all(Array.from({ length: workerCount }, worker));
+		return detailsByDate;
+	}
+
+	function escapeMonthlyHtml(value) {
+		return String(value == null ? '' : value)
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;')
+			.replace(/'/g, '&#39;');
+	}
+
 	//This is new implementation of same above generatePanchangOrig replacing document.write which has some performance issues
-	function generatePanchang(month, year) {
+	async function generatePanchang(month, year) {
 		let container = document.getElementById("panchangContainer");
 
 		// If the container doesn't exist, create it and append it to the body (or another parent element)
@@ -262,7 +331,19 @@ function generatePDF() {
 			document.body.appendChild(container); // You can append it to another element instead of body
 		}
 
-		container.innerHTML = ""; // Clear previous content
+		const isDetailed = typeof MONTHLY_DETAILED !== 'undefined' && MONTHLY_DETAILED;
+		let monthlyDetailsByDate = {};
+		if (isDetailed) {
+			monthlyDetailsByDate = await fetchMonthlyPanchangDetails(month, year);
+			if (typeof window.renderDetailedMonthlyPanchang !== 'function') {
+				throw new Error('The detailed monthly Panchang renderer is unavailable.');
+			}
+			await window.renderDetailedMonthlyPanchang(month, year, monthlyDetailsByDate);
+			const loadingOverlay = document.getElementById('monthlyPanchangLoadingOverlay');
+			const pdfWillGenerate = (typeof AUTO_DOWNLOAD !== 'undefined' && AUTO_DOWNLOAD) || window.FlutterPdfBridge;
+			if (loadingOverlay && !pdfWillGenerate) loadingOverlay.hidden = true;
+			return true;
+		}
 
 		let html = `<br><center><div class="divTable blueTable" style="height:100%;width:95%">`;
 
@@ -273,6 +354,19 @@ function generatePDF() {
 		const vTITH = (typeof L_TITHI !== 'undefined') ? L_TITHI : 'திதி';
 		const vKAR = (typeof L_KARANAM !== 'undefined') ? L_KARANAM : 'கரணம்';
 		const vYOG = (typeof L_YOGA !== 'undefined') ? L_YOGA : 'யோகம்';
+		const vRASI = (typeof L_RASI !== 'undefined') ? L_RASI : 'ராசி';
+		const vTAMILDATE = (typeof L_TAMIL_DATE !== 'undefined') ? L_TAMIL_DATE : 'த.தேதி';
+		const monthlyDetailLabels = [
+			[typeof L_AMRITHATHI_YOGAM !== 'undefined' ? L_AMRITHATHI_YOGAM : 'அமிர்தாதி யோகம்', 'amirthathi_yogam'],
+			[typeof L_NETHRAM !== 'undefined' ? L_NETHRAM : 'நேத்திரம்', 'nethram'],
+			[typeof L_JEEVAN !== 'undefined' ? L_JEEVAN : 'ஜீவன்', 'jeevan'],
+			[typeof L_NAKSHATRA_DIRECTION !== 'undefined' ? L_NAKSHATRA_DIRECTION : 'நட்சத்திர நோக்கு', 'nakshatra_direction'],
+			[vRASI, 'rasi'],
+			[typeof L_THITHI_SOONYAM !== 'undefined' ? L_THITHI_SOONYAM : 'திதி சூன்யம்', 'thithi_soonyam'],
+			[typeof L_CHANDRAASHTAMAM !== 'undefined' ? L_CHANDRAASHTAMAM : 'சந்திராஷ்டமம்', 'chandraashtamam'],
+			[typeof L_KARI_NAAL !== 'undefined' ? L_KARI_NAAL : 'கரி நாள்', 'kari_naal']
+		];
+		const vTIMINGS = (typeof L_DAILY_TIMINGS !== 'undefined') ? L_DAILY_TIMINGS : 'தினசரி நேரங்கள்';
 		const vFROM = (typeof L_FROM !== 'undefined') ? L_FROM : 'முதல்';
 		const vTO = (typeof L_TO !== 'undefined') ? L_TO : 'வரை';
 		const vAFTER = (typeof L_AFTER !== 'undefined') ? L_AFTER : 'பிறகு';
@@ -282,9 +376,11 @@ function generatePDF() {
 				<div class="divTablePanchangHeading">${vDATE}</div>
 				<div class="divTablePanchangHeading">${vWEEKDAY}</div>
 				<div class="divTablePanchangHeading">${vNAK}</div>
+				<div class="divTablePanchangHeading">${vRASI}</div>
 				<div class="divTablePanchangHeading">${vTITH}</div>
 				<div class="divTablePanchangHeading">${vKAR}</div>
 				<div class="divTablePanchangHeading">${vYOG}</div>
+				<div class="divTablePanchangHeading">${vTIMINGS}</div>
 			</div>`;
 
 	const total_days = daysInMonth(month, year);
@@ -323,13 +419,42 @@ function generatePDF() {
 				}
 			}
 			var tithiDisplay = tithiBase + (pakshaLabel ? '(' + pakshaLabel + ')' : '');
+			var dateKey = getMonthlyPanchangDateKey(newdate);
+			var sunTimes = typeof MONTHLY_SUN_TIMES !== 'undefined' ? MONTHLY_SUN_TIMES[dateKey] : null;
+			var dayDetails = isDetailed ? monthlyDetailsByDate[dateKey] : null;
+			if (isDetailed && !dayDetails) {
+				throw new Error('Missing Panchang details for ' + dateKey + '.');
+			}
+			var timingEntries = [
+				[typeof L_SUNRISE !== 'undefined' ? L_SUNRISE : 'Sunrise', sunTimes && sunTimes.sunrise],
+				[typeof L_SUNSET !== 'undefined' ? L_SUNSET : 'Sunset', sunTimes && sunTimes.sunset],
+				[typeof L_RAHU !== 'undefined' ? L_RAHU : 'Rahu Kaalam', sunTimes && sunTimes.rahu],
+				[typeof L_EMA !== 'undefined' ? L_EMA : 'Ema Kantam', sunTimes && sunTimes.ema],
+				[typeof L_KULIGAI !== 'undefined' ? L_KULIGAI : 'Kuligai', sunTimes && sunTimes.kuligai],
+				[typeof L_ABHIJIT !== 'undefined' ? L_ABHIJIT : 'Abhijit', sunTimes && sunTimes.abhijit]
+			];
+			var timingMarkup = '<div class="monthly-timing-grid">' + timingEntries.map(function(entry) {
+				var value = entry[1] ? entry[1] : '-';
+				return '<span class="monthly-timing-item"><strong>' + entry[0] + '</strong><span>' + value + '</span></span>';
+			}).join('') + '</div>';
+			var detailMarkup = isDetailed ? monthlyDetailLabels.map(function(item) {
+				var value = item[1] === 'rasi'
+					? (panchang.Raasi && panchang.Raasi.name)
+					: dayDetails[item[1]];
+				value = value || '-';
+				return '<div class="monthly-detail-cell"><span class="monthly-detail-label">' +
+					escapeMonthlyHtml(item[0]) + '</span><strong class="monthly-detail-value">' +
+					escapeMonthlyHtml(value) + '</strong></div>';
+			}).join('') : '';
 			html += `
+				${isDetailed ? '<div class="monthly-day-group">' : ''}
 				<div class="divTableRow">
-					<div class="divTablePanchangMedium" style="width:80px">${formatDate(newdate)}</div>
-					<div class="divTablePanchangMedium" style="width:50px">${panchang.Day.name}</div>
+					<div class="divTablePanchangMedium">${formatDate(newdate)}${isDetailed ? '<small class="monthly-tamil-date">' + escapeMonthlyHtml(vTAMILDATE) + ': ' + escapeMonthlyHtml(dayDetails.tamil_date || '-') + '</small>' : ''}</div>
+					<div class="divTablePanchangMedium">${panchang.Day.name}</div>
 						    <div class="divTablePanchangMedium" style="width:160px">
 								${(typeof IS_ENGLISH !== 'undefined' && IS_ENGLISH) ? (panchang.Nakshatra.name + ' ' + vTO + ' ' + formatDateTime(panchang.Nakshatra.end) + (displayNextNak(newdate, panchang.Nakshatra) ? ' ' + vAFTER + ' ' + displayNextNak(newdate, panchang.Nakshatra) : '')) : (panchang.Nakshatra.name + ' ' + formatDateTime(panchang.Nakshatra.end) + ' ' + vTO + (displayNextNak(newdate, panchang.Nakshatra) ? ' ' + vAFTER + ' ' + displayNextNak(newdate, panchang.Nakshatra) : ''))}
 						    </div>
+					<div class="divTablePanchangMedium">${panchang.Raasi && panchang.Raasi.name ? panchang.Raasi.name : ''}</div>
 						    <div class="divTablePanchangMedium" style="width:160px">
 						${(typeof IS_ENGLISH !== 'undefined' && IS_ENGLISH) ? (tithiDisplay + ' ' + vTO + ' ' + formatDateTime(panchang.Tithi.end) + (displayNextThithi(newdate, panchang.Tithi) ? ' ' + vAFTER + ' ' + displayNextThithi(newdate, panchang.Tithi) : '')) : (tithiDisplay + ' ' + formatDateTime(panchang.Tithi.end) + ' ' + vTO + (displayNextThithi(newdate, panchang.Tithi) ? ' ' + vAFTER + ' ' + displayNextThithi(newdate, panchang.Tithi) : ''))}
 						    </div>
@@ -339,10 +464,18 @@ function generatePDF() {
 						    <div class="divTablePanchangMedium" style="width:160px">
 								${(typeof IS_ENGLISH !== 'undefined' && IS_ENGLISH) ? (panchang.Yoga.name + ' ' + vFROM + ' ' + formatDateTime(panchang.Yoga.start) + ' ' + vTO + ' ' + formatDateTime(panchang.Yoga.end) + (displayNextYoga(newdate, panchang.Yoga) ? ' ' + vAFTER + ' ' + displayNextYoga(newdate, panchang.Yoga) : '')) : (panchang.Yoga.name + ' ' + formatDateTime(panchang.Yoga.start) + ' ' + vFROM + ' ' + formatDateTime(panchang.Yoga.end) + ' ' + vTO + (displayNextYoga(newdate, panchang.Yoga) ? ' ' + vAFTER + ' ' + displayNextYoga(newdate, panchang.Yoga) : ''))}
 						    </div>
-				</div>`;
+					<div class="divTablePanchangMedium monthly-panchang-timings">${timingMarkup}</div>
+				</div>
+				${isDetailed ? '<div class="monthly-detail-row">' + detailMarkup + '</div></div>' : ''}`;
 		});
 	}
 
 	html += `</div></center>`;
 	container.innerHTML = html; // Insert the generated HTML into the container
+	if (isDetailed) {
+		const loadingOverlay = document.getElementById('monthlyPanchangLoadingOverlay');
+		const pdfWillGenerate = (typeof AUTO_DOWNLOAD !== 'undefined' && AUTO_DOWNLOAD) || window.FlutterPdfBridge;
+		if (loadingOverlay && !pdfWillGenerate) loadingOverlay.hidden = true;
+	}
+	return true;
 }

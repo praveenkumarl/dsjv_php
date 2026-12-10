@@ -4,11 +4,7 @@ include_once "lib.php";
 include_once "lang/lang.php";
 
 $DEBUG= (int) isset($_GET['debug']) ? $_GET['debug'] : 0;
-$allowPanchangPdfAnyTime = isset($_GET['pdf_any_time']) && $_GET['pdf_any_time'] === '1';
 $panchangFormAction = 'new_panchang.php?debug=' . $DEBUG;
-if ($allowPanchangPdfAnyTime) {
-	$panchangFormAction .= '&pdf_any_time=1';
-}
 $phone = isset($_COOKIE["phone"]) ? $_COOKIE["phone"] : 1;
 
 $home = isset($_GET['home'])? "none" : "";
@@ -250,7 +246,7 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		var PDF_FILENAME = <?php echo json_encode('panchang_' . date('Ymd', strtotime($chart_date)) . '.pdf'); ?>;
 		var PANCHANG_PDF_ERROR = <?php echo json_encode($language === 'english' ? 'Unable to download the Panchang PDF. Please try again.' : 'பஞ்சாங்கம் PDF பதிவிறக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.'); ?>;
 	</script>
-	<script src="pdf_bridge.js?v=4" type="text/javascript"></script>
+	<script src="pdf_bridge.js?v=<?php echo filemtime(__DIR__ . '/pdf_bridge.js'); ?>" type="text/javascript"></script>
 	<style>
 		#mybody1 {
 			display:flex;
@@ -265,7 +261,7 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		}
 		#mybody1 > .app-topbar {
 			position:sticky;
-			top:env(safe-area-inset-top,0px);
+			top:0;
 			z-index:220;
 			flex:0 0 auto;
 			width:min(calc(100vw - 24px),640px);
@@ -1105,6 +1101,16 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		#mybody1 .panchang-modal-dialog.panchang-actions-dialog {
 			width:min(520px,100%);
 		}
+		#mybody1 .panchang-modal-overlay.panchang-actions-overlay {
+			align-items:flex-end!important;
+			padding:12px 12px max(10px,env(safe-area-inset-bottom,0px))!important;
+		}
+		#mybody1 .panchang-modal-dialog.panchang-actions-dialog {
+			border-radius:20px;
+		}
+		#mybody1 .panchang-actions-dialog .panchang-action-grid {
+			grid-template-columns:minmax(0,1fr);
+		}
 		#mybody1 .panchang-modal-header {
 			position:relative;
 			display:flex;
@@ -1257,6 +1263,8 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			display:none;
 			align-items:center;
 			justify-content:center;
+			box-sizing:border-box;
+			overflow-y:auto;
 			padding:16px;
 			background:var(--theme-overlay)!important;
 			backdrop-filter:blur(8px);
@@ -1269,8 +1277,12 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			position:relative;
 			width:min(100%,480px);
 			max-height:100%;
+			max-height:calc(100vh - var(--panchang-overlay-top,76px) - 32px);
+			max-height:calc(100dvh - var(--panchang-overlay-top,76px) - 32px);
 			overflow:auto;
-			padding:24px;
+			overscroll-behavior:contain;
+			box-sizing:border-box;
+			padding:30px;
 			border:1px solid var(--theme-border-strong);
 			border-radius:22px;
 			background:var(--theme-surface-panel-solid);
@@ -1278,7 +1290,7 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			color:var(--theme-text);
 		}
 		#monthlyPanchangTitle {
-			margin:0 48px 20px 0;
+			margin:0 48px 24px 0;
 			color:var(--theme-text-heading);
 			font-size:clamp(20px,5vw,25px);
 			font-weight:800;
@@ -1305,11 +1317,16 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		}
 		#monthlyPanchangForm {
 			display:grid;
-			gap:14px;
+			box-sizing:border-box;
+			width:100%;
+			min-width:0;
+			padding:0 6px 6px;
+			gap:16px;
 		}
 		#monthlyPanchangForm label {
 			display:grid;
-			gap:7px;
+			min-width:0;
+			gap:8px;
 			color:var(--theme-text-heading);
 			font-size:14px;
 			font-weight:700;
@@ -1330,6 +1347,7 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		}
 		#monthlyPanchangForm .monthly-panchang-place-search {
 			position:relative;
+			min-width:0;
 		}
 		#monthlyPanchangPlaceResults:not(:empty) {
 			position:absolute;
@@ -1365,16 +1383,26 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		#monthlyPanchangForm .monthly-panchang-form-actions {
 			display:flex;
 			justify-content:flex-end;
-			gap:10px;
-			margin-top:6px;
+			flex-wrap:wrap;
+			width:100%;
+			min-width:0;
+			gap:12px;
+			margin-top:8px;
 		}
 		#monthlyPanchangForm .monthly-panchang-form-actions button {
-			min-height:42px;
-			padding:9px 16px;
+			box-sizing:border-box;
+			min-width:0;
+			max-width:100%;
+			min-height:44px;
+			height:auto;
+			padding:10px 16px;
 			border:1px solid var(--theme-border-accent);
 			border-radius:12px;
 			font:inherit;
 			font-weight:700;
+			line-height:1.45;
+			white-space:normal;
+			overflow-wrap:anywhere;
 			cursor:pointer;
 		}
 		#monthlyPanchangForm .monthly-panchang-cancel {
@@ -1394,7 +1422,10 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		}
 		@media (max-width:480px) {
 			#monthlyPanchangDialog {
-				padding:20px 16px;
+				padding:24px 28px;
+			}
+			#monthlyPanchangForm .monthly-panchang-form-actions button {
+				flex:1 1 100%;
 			}
 		}
 		#muhurthamDiv .table-container {
@@ -1659,7 +1690,7 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 				overflow-x:hidden;
 			}
 			#mybody1 > .app-topbar {
-				top:env(safe-area-inset-top,0px);
+				top:0;
 				width:100vw;
 				max-width:100vw;
 				min-height:var(--header-h);
@@ -1965,9 +1996,7 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 	
 	// Language handled server-side; client-side translation removed
 	
-	const panchangTime = "<?php echo $defaultPanchangTime; ?>";
 	const panchangDate = "<?php echo date('Y-m-d'); ?>";
-	const allowPanchangPdfAnyTime = <?php echo $allowPanchangPdfAnyTime ? 'true' : 'false'; ?>;
 	
 	function init(){
 			if(getCookie(focus)=='date'){
@@ -2368,13 +2397,6 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		}*/
 		
 		document.onreadystatechange = function() {
-			const pdfButton = document.getElementById('onePagePanchangDownload');
-			if (pdfButton) {
-				const selectedTime = document.getElementById('nTime');
-				pdfButton.disabled = !allowPanchangPdfAnyTime &&
-					(!selectedTime || selectedTime.value !== panchangTime);
-			}
-		
 			if(document.getElementById('dummy') != null){	//chart not loaded
 				if(document.getElementById('loader'))
 					//document.querySelector("#loader").style.display = "none";
@@ -2485,8 +2507,41 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			alert(monthlyPleaseFillMessage);
 			return false;
 		}
+		form.action = form.report_type.value === 'detailed'
+			? 'gen_detailed_panchang_pdf.php'
+			: 'gen_panchang_pdf.php';
+		if (window.FlutterPdfBridge) {
+			event.preventDefault();
+			window.__dsjvPendingPdfAction = 'monthly_panchang';
+			window.FlutterPdfBridge.postMessage(JSON.stringify({
+				type: 'open_pdf_options',
+				filename: (form.report_type.value === 'detailed' ? 'detailed_panchang_' : 'panchang_') + form.month.value + '_' + form.year.value + '.pdf',
+				action: 'monthly_panchang'
+			}));
+			return false;
+		}
 		return true;
 	}
+
+	function submitMonthlyPanchangPdf() {
+		var form = document.getElementById('monthlyPanchangForm');
+		if (!form || !form.month.value || !form.year.value || !form.place.value.trim()) {
+			alert(monthlyPleaseFillMessage);
+			return false;
+		}
+		form.action = form.report_type.value === 'detailed'
+			? 'gen_detailed_panchang_pdf.php'
+			: 'gen_panchang_pdf.php';
+		form.submit();
+		return true;
+	}
+
+	document.addEventListener('click', function(event) {
+		var target = event.target && event.target.closest
+			? event.target.closest('.app-panel-download, #onePagePanchangDownload')
+			: null;
+		if (target) window.__dsjvPendingPdfAction = null;
+	}, true);
 		
 	function validateForm() {
 		  p = document.getElementById("place").value;
@@ -3451,6 +3506,13 @@ function closePushkaraTable() {
 	}
 	
 	function displayOnePagePanchang() {
+		if (window.__dsjvPendingPdfAction === 'monthly_panchang'
+			|| window.__dsjvPendingPdfAction === 'detailed_monthly_panchang') {
+			window.__dsjvPendingPdfAction = null;
+			submitMonthlyPanchangPdf();
+			return;
+		}
+
 		const snap = window.panchangSnapshot || {};
 		const needed = ['hora', 'thithi', 'nak', 'karanam', 'yogam'];
 		if (!needed.every(key => (snap[key] || '').trim())) {
@@ -4931,9 +4993,11 @@ calculateBirthPanchang();
 $formDateLabel = htmlspecialchars(__('date'), ENT_QUOTES, 'UTF-8');
 $formTimeLabel = htmlspecialchars(__('time'), ENT_QUOTES, 'UTF-8');
 $formPlaceLabel = htmlspecialchars(__('place'), ENT_QUOTES, 'UTF-8');
+$formEditSummaryLabel = htmlspecialchars($language === 'english' ? 'Edit date, time and place' : 'தேதி, நேரம், இடத்தைத் திருத்து', ENT_QUOTES, 'UTF-8');
 $formSummaryDate = htmlspecialchars(date('j M Y', strtotime($chart_date)), ENT_QUOTES, 'UTF-8');
 $formSummaryTime = htmlspecialchars(date('g:i A', strtotime($chart_time)), ENT_QUOTES, 'UTF-8');
-$panchangFormExpanded = isset($_SERVER['REQUEST_METHOD']) && strtoupper($_SERVER['REQUEST_METHOD']) === 'POST' ? ' open' : '';
+$panchangFormExpandedState = isset($_POST['panchang_form_expanded']) && (string)$_POST['panchang_form_expanded'] === '1' ? '1' : '0';
+$panchangFormExpanded = $panchangFormExpandedState === '1' ? ' open' : '';
 $placeSegments = explode('|', (string)$place);
 $placeDisplayValue = trim($placeSegments[0]);
 if (count($placeSegments) > 2) {
@@ -4946,17 +5010,47 @@ $formNavigationLabel = htmlspecialchars(__('date_navigation'), ENT_QUOTES, 'UTF-
 $formAdvancedOptionsLabel = htmlspecialchars(__('advanced_options'), ENT_QUOTES, 'UTF-8');
 $formNowLabel = htmlspecialchars(__('now'), ENT_QUOTES, 'UTF-8');
 $formTodayLabel = htmlspecialchars(__('today'), ENT_QUOTES, 'UTF-8');
+$panchangSummaryTitle = htmlspecialchars(__('panchang_summary'), ENT_QUOTES, 'UTF-8');
+$panchangSummaryElementsLabel = htmlspecialchars($language === 'english' ? 'Panchang elements' : 'பஞ்சாங்க அங்கங்கள்', ENT_QUOTES, 'UTF-8');
+$panchangSummaryThithiLabel = htmlspecialchars(__('thithi'), ENT_QUOTES, 'UTF-8');
+$panchangSummaryNakshatraLabel = htmlspecialchars(__('nakshatra'), ENT_QUOTES, 'UTF-8');
+$panchangSummaryYogaLabel = htmlspecialchars(__('yogam'), ENT_QUOTES, 'UTF-8');
+$panchangSummaryKaranaLabel = htmlspecialchars(__('karanam'), ENT_QUOTES, 'UTF-8');
+$panchangSummaryWeekdayLabel = htmlspecialchars(__('weekday'), ENT_QUOTES, 'UTF-8');
+$panchangSummaryPlaceLabel = htmlspecialchars(__('place'), ENT_QUOTES, 'UTF-8');
+$panchangSummarySunriseLabel = htmlspecialchars(__('sunrise'), ENT_QUOTES, 'UTF-8');
+$panchangSummarySunsetLabel = htmlspecialchars(__('sunset'), ENT_QUOTES, 'UTF-8');
+$panchangSummaryInauspiciousLabel = htmlspecialchars(__('inauspicious_times'), ENT_QUOTES, 'UTF-8');
+$panchangSummaryHoraLabel = htmlspecialchars(__('current_horai'), ENT_QUOTES, 'UTF-8');
+$panchangSummaryEmaLabel = htmlspecialchars(__('ema_kantam'), ENT_QUOTES, 'UTF-8');
+$panchangSummaryKuligaiLabel = htmlspecialchars(__('kuligai_time'), ENT_QUOTES, 'UTF-8');
+$panchangSummaryRahuLabel = htmlspecialchars(__('rahu_kaalam'), ENT_QUOTES, 'UTF-8');
+$panchangSummaryDefaultPlace = htmlspecialchars((string)$place, ENT_QUOTES, 'UTF-8');
+$panchangSummaryDefaultTime = htmlspecialchars((string)$chart_time, ENT_QUOTES, 'UTF-8');
+$panchangSummaryUnavailableJson = json_encode($language === 'english' ? 'Unavailable' : 'கிடைக்கவில்லை', JSON_UNESCAPED_UNICODE);
+$panchangSummaryErrorJson = json_encode($language === 'english' ? 'Unable to load the Panchang summary.' : 'பஞ்சாங்க சுருக்கத்தை ஏற்ற முடியவில்லை.', JSON_UNESCAPED_UNICODE);
 $timelinePrevYearLabel = htmlspecialchars(__('previous_year'), ENT_QUOTES, 'UTF-8');
 $timelinePrevMonthLabel = htmlspecialchars(__('previous_month'), ENT_QUOTES, 'UTF-8');
 $timelineNextMonthLabel = htmlspecialchars(__('next_month_full'), ENT_QUOTES, 'UTF-8');
 $timelineNextYearLabel = htmlspecialchars(__('next_year_full'), ENT_QUOTES, 'UTF-8');
 $timelineLocale = ($language === 'tamil') ? 'ta-IN' : 'en-IN';
+$panchangAdvancedOptionsMarkup = '';
+if ($flag != 0 || $home === "none") {
+	$panchangAdvancedOptionsMarkup = "<div class='panchang-advanced-options'>"
+		. "<button type='button' class='panchang-advanced-trigger' id='panchangActionsTrigger' aria-haspopup='dialog' aria-controls='panchangActionsOverlay' onclick='openPanchangActionsOverlay()'>"
+		. "<i class='fa fa-sliders' aria-hidden='true'></i>"
+		. "<span>$formAdvancedOptionsLabel</span>"
+		. "<i class='fa fa-angle-right panchang-advanced-trigger-arrow' aria-hidden='true'></i>"
+		. "</button></div>";
+}
+$panchangFormNavigationMarkup = $panchangAdvancedOptionsMarkup === ''
+	? ''
+	: "<div class='panchang-form-navigation'>$panchangAdvancedOptionsMarkup</div>";
 $monthlyPanchangTitle = htmlspecialchars(__('panchang_input'), ENT_QUOTES, 'UTF-8');
 $monthlyMonthLabel = htmlspecialchars(__('month'), ENT_QUOTES, 'UTF-8');
 $monthlyYearLabel = htmlspecialchars(__('year'), ENT_QUOTES, 'UTF-8');
 $monthlyPlaceLabel = htmlspecialchars(__('place'), ENT_QUOTES, 'UTF-8');
 $monthlyCloseLabel = htmlspecialchars($language === 'english' ? 'Close' : 'மூடு', ENT_QUOTES, 'UTF-8');
-$monthlySubmitLabel = htmlspecialchars(__('submit'), ENT_QUOTES, 'UTF-8');
 $monthlyPlacePlaceholder = htmlspecialchars(__('search_place_placeholder'), ENT_QUOTES, 'UTF-8');
 $monthlyPlaceValue = htmlspecialchars((string)$place, ENT_QUOTES, 'UTF-8');
 $monthlyPlaceDisplayValue = htmlspecialchars($placeDisplayValue, ENT_QUOTES, 'UTF-8');
@@ -4994,6 +5088,7 @@ echo <<<EOL
 				<input type='hidden' id='nPlace' name='nPlace' value='$place'>
 				<input type='hidden' id='place_flag' name='place_flag' value=0>
 				<input type='hidden' id='time_mode' name='time_mode' value='$timeMode'>
+				<input type='hidden' id='panchangFormExpandedState' name='panchang_form_expanded' value='$panchangFormExpandedState'>
 				<details class='panchang-form-disclosure'$panchangFormExpanded id='panchangFormDisclosure'>
 					<summary class='panchang-form-summary'>
 						<span class='panchang-form-summary-item'>
@@ -5011,7 +5106,10 @@ echo <<<EOL
 								<span class='panchang-form-summary-timezone'>$formPlaceTimezone</span>
 							</span>
 						</span>
-						<i class='fa fa-angle-down panchang-form-summary-chevron' aria-hidden='true'></i>
+						<span class='panchang-form-summary-action' role='img' aria-label='$formEditSummaryLabel' title='$formEditSummaryLabel'>
+							<i class='fa fa-pencil panchang-form-summary-edit' aria-hidden='true'></i>
+							<i class='fa fa-angle-down panchang-form-summary-chevron' aria-hidden='true'></i>
+						</span>
 					</summary>
 					<div class='panchang-form-content'>
 						<div class='panchang-form-fields'>
@@ -5038,39 +5136,71 @@ echo <<<EOL
 								</div>
 							</div>
 						</div>
-						<div class='panchang-form-navigation'>
-							<section class='panchang-control-section' aria-labelledby='panchangNavigationLabel'>
-								<h3 class='panchang-control-heading' id='panchangNavigationLabel'>$formNavigationLabel</h3>
-								<div class='panchang-timeline' data-locale='$timelineLocale'>
-									<div class='panchang-timeline-header'>
-										<div class='panchang-timeline-month-controls' role='group' aria-label='$formNavigationLabel'>
-											<button type='button' class='panchang-period-button' aria-label='$timelinePrevYearLabel' onclick="movePanchangPeriod(-1, 'year')"><i class='fa fa-angle-double-left' aria-hidden='true'></i></button>
-											<button type='button' class='panchang-period-button' aria-label='$timelinePrevMonthLabel' onclick="movePanchangPeriod(-1, 'month')"><i class='fa fa-angle-left' aria-hidden='true'></i></button>
-											<span class='panchang-timeline-month' id='panchangTimelineMonth' aria-live='polite'></span>
-											<button type='button' class='panchang-period-button' aria-label='$timelineNextMonthLabel' onclick="movePanchangPeriod(1, 'month')"><i class='fa fa-angle-right' aria-hidden='true'></i></button>
-											<button type='button' class='panchang-period-button' aria-label='$timelineNextYearLabel' onclick="movePanchangPeriod(1, 'year')"><i class='fa fa-angle-double-right' aria-hidden='true'></i></button>
-										</div>
-										<div class='panchang-timeline-shortcuts'>
-											<button type='button' class='actionBtnSmall' id='now' onclick="updateNow();document.forms['updatePanchang'].submit();">$formNowLabel</button>
-											<button type='button' class='actionBtnSmall' id='todayBtn' onclick='updateToday();'>$formTodayLabel</button>
-										</div>
-									</div>
-									<div class='panchang-timeline-track' id='panchangTimelineTrack' role='group' aria-label='$formNavigationLabel'>
-										$timelineDateItemsMarkup
-									</div>
-								</div>
-							</section>
-							<div class='panchang-advanced-options'>
-								<button type='button' class='panchang-advanced-trigger' id='panchangActionsTrigger' aria-haspopup='dialog' aria-controls='panchangActionsOverlay' onclick='openPanchangActionsOverlay()'>
-									<i class='fa fa-sliders' aria-hidden='true'></i>
-									<span>$formAdvancedOptionsLabel</span>
-									<i class='fa fa-angle-right panchang-advanced-trigger-arrow' aria-hidden='true'></i>
-								</button>
-							</div>
-						</div>
+						$panchangFormNavigationMarkup
 					</div>
 				</details>
+				<section class='panchang-control-section panchang-timeline-section' aria-labelledby='panchangNavigationLabel'>
+					<h3 class='panchang-control-heading' id='panchangNavigationLabel'>$formNavigationLabel</h3>
+					<div class='panchang-timeline' data-locale='$timelineLocale'>
+						<div class='panchang-timeline-header'>
+							<div class='panchang-timeline-month-controls' role='group' aria-label='$formNavigationLabel'>
+								<button type='button' class='panchang-period-button' aria-label='$timelinePrevYearLabel' onclick="movePanchangPeriod(-1, 'year')"><i class='fa fa-angle-double-left' aria-hidden='true'></i></button>
+								<button type='button' class='panchang-period-button' aria-label='$timelinePrevMonthLabel' onclick="movePanchangPeriod(-1, 'month')"><i class='fa fa-angle-left' aria-hidden='true'></i></button>
+								<span class='panchang-timeline-month' id='panchangTimelineMonth' aria-live='polite'></span>
+								<button type='button' class='panchang-period-button' aria-label='$timelineNextMonthLabel' onclick="movePanchangPeriod(1, 'month')"><i class='fa fa-angle-right' aria-hidden='true'></i></button>
+								<button type='button' class='panchang-period-button' aria-label='$timelineNextYearLabel' onclick="movePanchangPeriod(1, 'year')"><i class='fa fa-angle-double-right' aria-hidden='true'></i></button>
+							</div>
+							<div class='panchang-timeline-shortcuts'>
+								<button type='button' class='actionBtnSmall' id='now' onclick="updateNow();document.forms['updatePanchang'].submit();">$formNowLabel</button>
+								<button type='button' class='actionBtnSmall' id='todayBtn' onclick='updateToday();'>$formTodayLabel</button>
+							</div>
+						</div>
+						<div class='panchang-timeline-track' id='panchangTimelineTrack' role='group' aria-label='$formNavigationLabel'>
+							$timelineDateItemsMarkup
+						</div>
+					</div>
+				</section>
 			</form>
+			<section class='panchang-live-summary' id='panchangLiveSummary' data-default-place='$panchangSummaryDefaultPlace' data-default-time='$panchangSummaryDefaultTime' aria-labelledby='panchangLiveSummaryTitle'>
+				<h2 id='panchangLiveSummaryTitle'>$panchangSummaryTitle</h2>
+				<div class='panchang-live-summary-error' id='panchangLiveSummaryError' role='alert' hidden></div>
+				<div class='panchang-live-summary-hero'>
+					<div class='panchang-live-summary-date'>
+						<strong data-panchang-value='gregorian_day'>...</strong>
+						<span data-panchang-value='gregorian_month_year'>...</span>
+					</div>
+					<div class='panchang-live-summary-primary'>
+						<div class='panchang-live-summary-weekday-row'>
+							<strong data-panchang-value='weekday'>...</strong>
+							<span class='panchang-live-summary-location'><i class='fa fa-map-marker' aria-hidden='true'></i><span data-panchang-value='place'>$formPlaceDisplay</span></span>
+						</div>
+						<span class='panchang-live-summary-tamil-date' data-panchang-value='tamil_date'>...</span>
+						<div class='panchang-live-summary-sun-times'>
+							<span><i class='fa fa-sun-o' aria-hidden='true'></i>$panchangSummarySunriseLabel <strong data-panchang-value='sunrise'>...</strong></span>
+							<span><i class='fa fa-moon-o' aria-hidden='true'></i>$panchangSummarySunsetLabel <strong data-panchang-value='sunset'>...</strong></span>
+						</div>
+					</div>
+				</div>
+				<div class='panchang-live-summary-limbs' role='list' aria-label='$panchangSummaryElementsLabel'>
+					<div role='listitem'><span>$panchangSummaryThithiLabel</span><strong data-panchang-value='thithi'>...</strong></div>
+					<div role='listitem'><span>$panchangSummaryNakshatraLabel</span><strong data-panchang-value='nakshatra'>...</strong></div>
+					<div role='listitem'><span>$panchangSummaryYogaLabel</span><strong data-panchang-value='yoga'>...</strong></div>
+					<div role='listitem'><span>$panchangSummaryKaranaLabel</span><strong data-panchang-value='karanam'>...</strong></div>
+				</div>
+				<details class='panchang-live-summary-periods'>
+					<summary>
+						<strong>$panchangSummaryInauspiciousLabel</strong>
+						<span class='panchang-live-summary-status' data-panchang-value='period_status' aria-live='polite'>...</span>
+						<span class='panchang-live-summary-hora'><span>$panchangSummaryHoraLabel</span><strong data-panchang-value='hora_name'>...</strong><time data-panchang-value='hora_time'>...</time></span>
+						<span class='panchang-live-summary-chevron' aria-hidden='true'></span>
+					</summary>
+					<div class='panchang-live-summary-period-list'>
+						<div class='panchang-live-summary-period' data-period-key='ema_kantam'><strong>$panchangSummaryEmaLabel</strong><span data-panchang-value='ema_kantam'>...</span></div>
+						<div class='panchang-live-summary-period' data-period-key='kuligai_time'><strong>$panchangSummaryKuligaiLabel</strong><span data-panchang-value='kuligai_time'>...</span></div>
+						<div class='panchang-live-summary-period' data-period-key='rahu_kaalam'><strong>$panchangSummaryRahuLabel</strong><span data-panchang-value='rahu_kaalam'>...</span></div>
+					</div>
+				</details>
+			</section>
 			<script>
 				document.addEventListener('DOMContentLoaded', function() {
 					const dateInput = document.getElementById('nDate');
@@ -5098,6 +5228,66 @@ echo <<<EOL
 					dateInput.addEventListener('input', updateDateTimeDisplay);
 					timeInput.addEventListener('input', updateDateTimeDisplay);
 
+					const formDisclosure = document.getElementById('panchangFormDisclosure');
+					const formDisclosureState = document.getElementById('panchangFormExpandedState');
+					if (formDisclosure && formDisclosureState) {
+						const syncFormDisclosureState = function() {
+							formDisclosureState.value = formDisclosure.open ? '1' : '0';
+						};
+						syncFormDisclosureState();
+						formDisclosure.addEventListener('toggle', syncFormDisclosureState);
+					}
+
+					const summary = document.getElementById('panchangLiveSummary');
+					if (summary) {
+						const summaryError = document.getElementById('panchangLiveSummaryError');
+						const summaryUrl = new URL('new_panchang_api.php', window.location.href);
+						summaryUrl.searchParams.set('format', 'json');
+						summaryUrl.searchParams.set('place', document.getElementById('nPlace').value || summary.dataset.defaultPlace);
+						summaryUrl.searchParams.set('date', dateInput.value);
+						summaryUrl.searchParams.set('time', timeInput.value || summary.dataset.defaultTime);
+
+						fetch(summaryUrl.toString(), {
+							headers: { 'X-Requested-With': 'XMLHttpRequest' }
+						})
+							.then(function(response) {
+								return response.json().then(function(data) {
+									if (!response.ok) throw new Error(data.error || 'Panchang summary request failed.');
+									return data;
+								});
+							})
+							.then(function(data) {
+								summary.querySelectorAll('[data-panchang-value]').forEach(function(element) {
+									const key = element.getAttribute('data-panchang-value');
+									if (Object.prototype.hasOwnProperty.call(data, key)) {
+										element.textContent = data[key];
+									}
+								});
+
+								const periodStatus = summary.querySelector('.panchang-live-summary-status');
+								if (periodStatus) {
+									periodStatus.classList.remove('is-active', 'is-upcoming', 'is-clear');
+									if (['active', 'upcoming', 'clear'].indexOf(data.period_status_type) !== -1) {
+										periodStatus.classList.add('is-' + data.period_status_type);
+									}
+								}
+								summary.querySelectorAll('.panchang-live-summary-period').forEach(function(period) {
+									period.classList.remove('is-active', 'is-upcoming');
+									if (period.getAttribute('data-period-key') === data.highlighted_period) {
+										period.classList.add('is-' + data.period_status_type);
+									}
+								});
+							})
+							.catch(function(error) {
+								summary.querySelectorAll('[data-panchang-value]').forEach(function(element) {
+									element.textContent = $panchangSummaryUnavailableJson;
+								});
+								summaryError.textContent = $panchangSummaryErrorJson;
+								summaryError.hidden = false;
+								console.error('Unable to load the Panchang summary.', error);
+							});
+					}
+
 					const timeline = document.querySelector('.panchang-timeline');
 					const track = document.getElementById('panchangTimelineTrack');
 					if (!timeline || !track) return;
@@ -5112,13 +5302,6 @@ echo <<<EOL
 						if (!selectedDate) return;
 						track.scrollLeft += selectedDate.getBoundingClientRect().left - track.getBoundingClientRect().left - (track.clientWidth - selectedDate.offsetWidth) / 2;
 					};
-					const formDisclosure = document.getElementById('panchangFormDisclosure');
-					if (formDisclosure) {
-						formDisclosure.addEventListener('toggle', function() {
-							if (formDisclosure.open) requestAnimationFrame(centerSelectedDate);
-						});
-					}
-
 					let previousMonth = '';
 					track.querySelectorAll('.panchang-timeline-date').forEach(function(button, index) {
 						const date = new Date(button.dataset.date + 'T12:00:00');
@@ -5804,7 +5987,7 @@ window.addEventListener('resize', fitTransitChartPlanetText);
 <?php if ($flag == 0 && $home !== "none") { ?>
 <nav class="bottom-nav panchang-bottom-nav" aria-label="<?php echo ($language === 'english') ? 'Main navigation' : 'முதன்மை வழிசெலுத்தல்'; ?>">
 	<a href="index.php" aria-label="<?php echo htmlspecialchars(__('home'), ENT_QUOTES, 'UTF-8'); ?>" title="<?php echo htmlspecialchars(__('home'), ENT_QUOTES, 'UTF-8'); ?>"><i class="fa fa-home" aria-hidden="true"></i><span class="bottom-nav-label"><?php echo htmlspecialchars(__('home'), ENT_QUOTES, 'UTF-8'); ?></span></a>
-	<a href="pancha_pakshi.php" aria-label="<?php echo htmlspecialchars(__('pancha_pakshi'), ENT_QUOTES, 'UTF-8'); ?>" title="<?php echo htmlspecialchars(__('pancha_pakshi'), ENT_QUOTES, 'UTF-8'); ?>"><i class="fa fa-leaf" aria-hidden="true"></i><span class="bottom-nav-label"><?php echo htmlspecialchars(__('pancha_pakshi'), ENT_QUOTES, 'UTF-8'); ?></span></a>
+	<button type="button" id="panchangActionsTrigger" aria-label="<?php echo $formAdvancedOptionsLabel; ?>" title="<?php echo $formAdvancedOptionsLabel; ?>" aria-haspopup="dialog" aria-controls="panchangActionsOverlay" onclick="openPanchangActionsOverlay()"><i class="fa fa-sliders" aria-hidden="true"></i><span class="bottom-nav-label"><?php echo htmlspecialchars(__('more'), ENT_QUOTES, 'UTF-8'); ?></span></button>
 	<button type="button" id="onePagePanchangDownload" aria-label="<?php echo htmlspecialchars($language === 'english' ? 'Download PDF' : 'PDF ' . __('download'), ENT_QUOTES, 'UTF-8'); ?>" title="<?php echo htmlspecialchars($language === 'english' ? 'Download PDF' : 'PDF ' . __('download'), ENT_QUOTES, 'UTF-8'); ?>" onclick="displayOnePagePanchang()"><span class="app-pdf-download-icon" aria-hidden="true"><i class="fa fa-file-pdf-o app-pdf-download-file"></i><i class="fa fa-download app-pdf-download-arrow"></i></span><span class="bottom-nav-label"><?php echo htmlspecialchars(__('download'), ENT_QUOTES, 'UTF-8'); ?></span></button>
 </nav>
 <?php } ?>
@@ -5842,6 +6025,9 @@ window.addEventListener('resize', fitTransitChartPlanetText);
 		<h2 id="monthlyPanchangTitle"><?php echo $monthlyPanchangTitle; ?></h2>
 		<form id="monthlyPanchangForm" action="gen_panchang_pdf.php" method="post" onsubmit="return handleMonthlyPanchangSubmit(event);">
 			<input type="hidden" name="lang" value="<?php echo htmlspecialchars($language, ENT_QUOTES, 'UTF-8'); ?>">
+			<input type="hidden" name="auto_download" value="1">
+			<input type="hidden" name="return_to" value="new_panchang.php">
+			<input type="hidden" name="report_type" value="simple">
 			<input type="hidden" id="monthlyPanchangPlaceValue" name="place" value="<?php echo $monthlyPlaceValue; ?>">
 			<label for="monthlyPanchangMonth"><?php echo $monthlyMonthLabel; ?>
 				<select id="monthlyPanchangMonth" name="month" required>
@@ -5859,7 +6045,8 @@ window.addEventListener('resize', fitTransitChartPlanetText);
 			</label>
 			<div class="monthly-panchang-form-actions">
 				<button type="button" class="monthly-panchang-cancel" id="monthlyPanchangCancel"><?php echo $monthlyCloseLabel; ?></button>
-				<button type="submit" class="monthly-panchang-submit" id="monthlyPanchangSubmit"><?php echo $monthlySubmitLabel; ?></button>
+				<button type="submit" class="monthly-panchang-submit" id="monthlyPanchangSubmit" onclick="this.form.report_type.value='simple'"><?php echo htmlspecialchars(__('simple_monthly_panchang'), ENT_QUOTES, 'UTF-8'); ?></button>
+				<button type="submit" class="monthly-panchang-submit" id="detailedMonthlyPanchangSubmit" onclick="this.form.report_type.value='detailed'"><?php echo htmlspecialchars(__('detailed_monthly_panchang'), ENT_QUOTES, 'UTF-8'); ?></button>
 			</div>
 		</form>
 	</section>

@@ -606,7 +606,7 @@ return [
     
     // Karanas
     'bava' => 'Bava',
-    'baalaava' => 'Baalaava',
+    'baalaava' => 'Baalava',
     'koulava' => 'Koulava',
     'thaithulai' => 'Thaithulai',
     'vathai' => 'Vathai',
@@ -758,6 +758,7 @@ return [
     'kuligai_time' => 'Kuligai Time',
     'abhijith' => 'Abhijith',
     'abhijit_time' => 'Abhijit Time',
+    'daily_timings' => 'Daily timings',
     'soonyam' => 'Soonyam',
     'thithi_soonyam' => 'Thithi Soonyam',
     'vaara_soolai' => 'Vaara Soolai',
@@ -787,6 +788,7 @@ return [
     'downward_aspect' => 'Downward Aspect',
     'neutral_aspect' => 'Neutral Aspect',
     'nokku' => 'Nokku',
+    'nakshatra_direction' => 'Nakshatra direction',
     
     // Food Items
     'jaggery' => 'Jaggery',
@@ -931,6 +933,11 @@ return [
     'no_growth' => 'No Growth',
     'viba' => 'Viba',
     'kari_naal' => 'Kari Naal',
+    'monthly_panchang_data_error' => 'Unable to load monthly Panchang details. Please try again.',
+    'monthly_panchang_loading' => 'Preparing detailed monthly Panchang...',
+    'monthly_panchang_pdf_generating' => 'Creating your PDF...',
+    'simple_monthly_panchang' => 'Simple Monthly Panchang',
+    'detailed_monthly_panchang' => 'Detailed Monthly Panchang',
     
     // Sun and Moon Stars
     'sun_star' => 'Sun star',
@@ -1008,7 +1015,7 @@ return [
     'சோபகிருது' => 'Shobhakruth',
     'குரோதி' => 'Krodhi',
     'விசுவாவசு' => 'Viswavasu',
-    'பரபாவ' => 'Parabhava',
+    'பராபவ' => 'Parabhava',
     'பிலவங்க' => 'Plavanga',
     'கீலக' => 'Keelaka',
     'சௌமிய' => 'Sowmya',

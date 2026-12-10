@@ -96,8 +96,13 @@ $place = isset($_GET['place']) ? $_GET['place'] : "Chennai|Asia/Kolkata";
 $chart_date = isset($_GET['date']) ? $_GET['date'] : date("Y-m-d");
 $chart_time = isset($_GET['time']) ? $_GET['time'] : date("H:i:s");
 
-$_SESSION["date"] = date("d-m-Y",strtotime($chart_date));
-$_SESSION["time"] = $chart_time;
+$monthlyDetailsRequest = isset($_GET['monthly_details']) && $_GET['monthly_details'] === '1';
+if (!$monthlyDetailsRequest) {
+	$_SESSION["date"] = date("d-m-Y",strtotime($chart_date));
+	$_SESSION["time"] = $chart_time;
+} elseif (session_status() === PHP_SESSION_ACTIVE) {
+	session_write_close();
+}
 
 $dayofweek = date('w', strtotime($chart_date));
 
@@ -404,11 +409,15 @@ calculatePanchang();
 
 if ($jsonResponse) {
 	require_once __DIR__ . '/lang/lang.php';
-	$currentLanguage = isset($_COOKIE['language']) && strtolower($_COOKIE['language']) === 'english'
+	$currentLanguage = (isset($_GET['lang']) && strtolower($_GET['lang']) === 'english')
+		|| (!isset($_GET['lang']) && isset($_COOKIE['language']) && strtolower($_COOKIE['language']) === 'english')
 		? 'english'
 		: 'tamil';
 	$language = $currentLanguage;
 	init_language($currentLanguage);
+	if ($monthlyDetailsRequest) {
+		$g_kariNaal = '';
+	}
 	$thithiParts = explode('/', $panchang['thithi']);
 	if (is_english()) {
 		$thithiName = explode('/', $panchang['thithi'], 2)[0];
@@ -445,6 +454,38 @@ if ($jsonResponse) {
 	$chart_date = $requestedChartDate;
 	if (is_english()) {
 		$tamilDate = translate_tamil_date($tamilDate);
+	}
+
+	if ($monthlyDetailsRequest) {
+		$nakshatraParts = explode('/', $panchang['nak'], 2);
+		$nakshatraTamil = isset($nakshatraParts[1]) ? $nakshatraParts[1] : $nakshatraParts[0];
+		$g_nak = trim(explode(' ', $nakshatraTamil)[0]);
+		$g_nak_idx = (int)ceil($full_moon_deg / 3.333333333333333);
+		$amirthathiYogam = translate_tamil_text(getAmrithathiYogam());
+		$nethram = translate_tamil_text(getNethram());
+		$jeevan = html_entity_decode(translate_tamil_text(getJeevan()), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+		$nakshatraDirection = translate_tamil_text(getDayType());
+		$rasi = translate_tamil_text(getRasi($moon_house - 1));
+		$chandraashtamam = translate_tamil_text(getRasi(targetHouse($moon_house - 1, 6)));
+		updateThithiSoonyam($panchang['thithi']);
+		$thithiSoonyam = isset($g_thithi_soonyam_matching_arr[0])
+			? strip_tags($g_thithi_soonyam_matching_arr[0])
+			: '';
+		$thithiSoonyam = trim(preg_replace('/\s+/', ' ', html_entity_decode($thithiSoonyam, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+		$thithiSoonyam = translate_tamil_text($thithiSoonyam);
+		$kariNaal = !empty($g_kariNaal) ? translate_tamil_text($g_kariNaal) : '';
+
+		sendPanchangJsonResponse(array(
+			'tamil_date' => $tamilDate,
+			'amirthathi_yogam' => $amirthathiYogam,
+			'nethram' => $nethram,
+			'jeevan' => $jeevan,
+			'nakshatra_direction' => $nakshatraDirection,
+			'rasi' => $rasi,
+			'thithi_soonyam' => $thithiSoonyam,
+			'chandraashtamam' => $chandraashtamam,
+			'kari_naal' => $kariNaal
+		), 200);
 	}
 
 	$sunriseTimestamp = strtotime($today_sunrise);

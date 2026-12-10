@@ -19,11 +19,22 @@ function _getFlutterPdfBridge() {
 
 async function generateAppPdf(customFilename) {
     var flutterPdfBridge = _getFlutterPdfBridge();
+    var monthlyLoadingOverlay = document.body &&
+        document.body.classList.contains('astro-pdf-report--detailed-monthly-panchang')
+        ? document.getElementById('monthlyPanchangLoadingOverlay')
+        : null;
     try {
         var element = document.getElementById('onepage') ||
                       document.getElementById('onepage_matching') ||
-                      document.querySelector('.panchang-pdf-view') ||
-                      document.body;
+                      document.querySelector('.panchang-pdf-view, [data-pdf-report]');
+
+        if (!element) {
+            console.error('[pdf_bridge] PDF report element not found');
+            if (flutterPdfBridge) {
+                flutterPdfBridge.postMessage(JSON.stringify({ error: 'pdf_report_element_not_found' }));
+            }
+            return false;
+        }
 
         if (typeof html2pdf === 'undefined') {
             console.error('[pdf_bridge] html2pdf library not loaded');
@@ -43,27 +54,50 @@ async function generateAppPdf(customFilename) {
             element.classList &&
             (element.classList.contains('bc-page') || isFullBirthChartReport)
         );
+        var isMonthlyPanchangReport = !!(
+            document.body &&
+            document.body.classList.contains('astro-pdf-report--monthly-panchang')
+        );
+        var isDetailedMonthlyPanchangReport = !!(
+            document.body &&
+            document.body.classList.contains('astro-pdf-report--detailed-monthly-panchang')
+        );
+        if (isDetailedMonthlyPanchangReport) {
+            if (monthlyLoadingOverlay) {
+                var loadingMessage = document.getElementById('monthlyPanchangLoadingMessage');
+                if (loadingMessage && typeof L_MONTHLY_PDF_GENERATING !== 'undefined') {
+                    loadingMessage.textContent = L_MONTHLY_PDF_GENERATING;
+                }
+                monthlyLoadingOverlay.hidden = false;
+            }
+        }
         var filename = customFilename || (typeof PDF_FILENAME !== 'undefined' ? PDF_FILENAME : 'document.pdf');
         if (!filename.toLowerCase().endsWith('.pdf')) {
             filename += '.pdf';
         }
 
-        if (isBirthChartPage && document.fonts && document.fonts.ready) {
+        if ((isBirthChartPage || isDetailedMonthlyPanchangReport) && document.fonts && document.fonts.ready) {
             await document.fonts.ready;
+        }
+
+        var monthlyPrintMode = 'color';
+        if (isDetailedMonthlyPanchangReport) {
+            var printModeControl = document.getElementById('monthlyPanchangPrintMode');
+            if (printModeControl && printModeControl.value === 'bw') monthlyPrintMode = 'bw';
         }
 
         var fullBirthChartScale = isFullBirthChartReport
             ? Math.min(1.25, 30000 / Math.max(element.scrollHeight, 1))
             : 1.5;
         var opt = {
-            margin: isBirthChartPage ? 0 : [3, 2, 3, 2],
+            margin: isBirthChartPage ? 0 : (isDetailedMonthlyPanchangReport ? [8, 8, 8, 8] : [3, 2, 3, 2]),
             filename: filename,
             image: { type: 'jpeg', quality: 0.95 },
             html2canvas: {
                 scale: fullBirthChartScale,
                 useCORS: true,
                 logging: false,
-                windowWidth: 820,
+                windowWidth: isDetailedMonthlyPanchangReport ? 1063 : (isMonthlyPanchangReport ? 1107 : 820),
                 onclone: function(clonedDocument) {
                     if (isBirthChartPage) {
                         var sourceCharts = element.querySelectorAll('.bc-chart-svg');
@@ -110,7 +144,7 @@ async function generateAppPdf(customFilename) {
                         '#loader, #buttons, .actionBtn, .actionBtnDefault, .actionBtnBoy, .actionBtnGirl, ' +
                         'input[type="button"], input[type="submit"], input[type="reset"], ' +
                         '#menu, #column-menu, #lang-toggle, .hide-in-pdf, ' +
-                        '#panchangPdfProgress, .pdf-action-bar, .pdf-bridge-download-button'
+                        '#panchangPdfProgress, #monthlyPanchangLoadingOverlay, .pdf-action-bar, .pdf-bridge-download-button'
                     );
                     for (var i = 0; i < toHide.length; i++) {
                         toHide[i].style.display = 'none';
@@ -141,7 +175,24 @@ async function generateAppPdf(customFilename) {
                     var ct = clonedDocument.getElementById('onepage') ||
                              clonedDocument.getElementById('onepage_matching') ||
                              clonedDocument.querySelector('.panchang-pdf-view');
-                    if (ct && !ct.classList.contains('pk-page') && !ct.classList.contains('bc-page')) {
+                    if (ct && isDetailedMonthlyPanchangReport) {
+                        ct.style.setProperty('width', '1063px', 'important');
+                        ct.style.setProperty('min-width', '1063px', 'important');
+                        ct.style.setProperty('max-width', '1063px', 'important');
+                        ct.style.setProperty('min-height', '733px', 'important');
+                        ct.style.setProperty('margin', '0 auto', 'important');
+                        ct.style.setProperty('padding', '0', 'important');
+                        ct.style.setProperty('background-color', '#fffaf0', 'important');
+                        ct.style.setProperty('box-shadow', 'none', 'important');
+                        if (monthlyPrintMode === 'bw') ct.classList.add('monthly-pdf-print-bw');
+                    } else if (ct && isMonthlyPanchangReport) {
+                        ct.style.setProperty('width', '1107px', 'important');
+                        ct.style.setProperty('max-width', '1107px', 'important');
+                        ct.style.setProperty('margin', '0 auto', 'important');
+                        ct.style.setProperty('padding', '26px 26px 19px', 'important');
+                        ct.style.backgroundColor = '#fffaf0';
+                        ct.style.boxShadow = 'none';
+                    } else if (ct && !ct.classList.contains('pk-page') && !ct.classList.contains('bc-page')) {
                         ct.style.width = '820px';
                         ct.style.maxWidth = '820px';
                         ct.style.margin = '0 auto';
@@ -152,9 +203,22 @@ async function generateAppPdf(customFilename) {
                     }
                 }
             },
-            pagebreak: isFullBirthChartReport ? { mode: ['css'] } : undefined,
-            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            jsPDF: { unit: 'mm', format: 'a4', orientation: isMonthlyPanchangReport ? 'landscape' : 'portrait' }
         };
+        if (isFullBirthChartReport) {
+            opt.pagebreak = { mode: ['css'] };
+        } else if (isDetailedMonthlyPanchangReport) {
+            opt.pagebreak = {
+                mode: ['css'],
+                before: '.monthly-pdf-page:not(.monthly-pdf-page--first)',
+                avoid: '.monthly-pdf-page'
+            };
+        } else if (isMonthlyPanchangReport) {
+            opt.pagebreak = {
+                mode: ['css', 'legacy'],
+                avoid: '.monthly-day-group, #panchangContainer .divTableRow'
+            };
+        }
 
         var dataUri = await html2pdf().set(opt).from(element).outputPdf('datauristring');
 
@@ -177,6 +241,10 @@ async function generateAppPdf(customFilename) {
             flutterPdfBridge.postMessage(JSON.stringify({ error: err.toString() }));
         }
         return false;
+    } finally {
+        if (monthlyLoadingOverlay) {
+            monthlyLoadingOverlay.hidden = true;
+        }
     }
 }
 
@@ -276,6 +344,7 @@ document.addEventListener('DOMContentLoaded', function() {
     var hasPdfPage = document.getElementById('onepage') ||
                      document.getElementById('onepage_matching') ||
                      document.querySelector('.panchang-pdf-view') ||
+                     document.querySelector('.birth-chart-full-pdf-button') ||
                      document.querySelector('meta[name="pdf-exportable"]');
 
     if (!hasPdfPage) return;
@@ -299,7 +368,7 @@ document.addEventListener('DOMContentLoaded', function() {
             var el = target.closest
                 ? target.closest(
                     '.app-panel-download, ' +
-                    '#onePagePanchangDownload, [onclick*="displayOnePagePanchang"], [onclick*="generateAppPdf"], [onclick*="generatePDF"], ' +
+                    '#onePagePanchangDownload, .birth-chart-full-pdf-button, [onclick*="downloadFullBirthChartPdf"], [onclick*="displayOnePagePanchang"], [onclick*="generateAppPdf"], [onclick*="generatePDF"], ' +
                     'a[href*="generatePDF"], ' +
                     'button[value="Download"], button[value="download"]'
                   )
@@ -311,7 +380,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 _notifyFlutterShowPdfOptions();
             }
         }, true);
-    } else {
+    } else if (!window.AUTO_DOWNLOAD) {
         _addBrowserPdfDownloadButton();
     }
 });

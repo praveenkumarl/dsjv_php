@@ -634,7 +634,7 @@ return [
     'sobakrith' => 'சோபகிருது',
     'krodhi' => 'குரோதி',
     'visuvaasuva' => 'விசுவாசுவ',
-    'parabhaava' => 'பரபாவ',
+    'parabhaava' => 'பராபவ',
     'plavanga' => 'பிலவங்க',
     'keelaka' => 'கீலக',
     'saumya' => 'சௌமிய',
@@ -663,6 +663,7 @@ return [
     'kuligai_time' => 'குளிகை நேரம்',
     'abhijith' => 'அபிஜித்',
     'abhijit_time' => 'அபிஜித் நேரம்',
+    'daily_timings' => 'தினசரி நேரங்கள்',
     'soonyam' => 'சூன்யம்',
     'thithi_soonyam' => 'திதி சூன்யம்',
     'vaara_soolai' => 'வார சூலை',
@@ -692,6 +693,7 @@ return [
     'downward_aspect' => 'கீழ் நோக்கு',
     'neutral_aspect' => 'சம நோக்கு',
     'nokku' => 'நோக்கு',
+    'nakshatra_direction' => 'நட்சத்திர நோக்கு',
     
     // Food Items
     'jaggery' => 'வெல்லம்',
@@ -818,6 +820,11 @@ return [
     'no_growth' => 'வளர்ச்சி இல்லை',
     'viba' => 'விபத்து',
     'kari_naal' => 'கரி நாள்',
+    'monthly_panchang_data_error' => 'மாதாந்திர பஞ்சாங்க விவரங்களை பெற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+    'monthly_panchang_loading' => 'விரிவான மாதாந்திர பஞ்சாங்கம் தயாராகிறது...',
+    'monthly_panchang_pdf_generating' => 'PDF உருவாக்கப்படுகிறது...',
+    'simple_monthly_panchang' => 'எளிய மாதாந்திர பஞ்சாங்கம்',
+    'detailed_monthly_panchang' => 'விரிவான மாதாந்திர பஞ்சாங்கம்',
     
     // Sun and Moon Stars
     'sun_star' => 'சூரியன் நின்ற நட்சத்திரம்',
