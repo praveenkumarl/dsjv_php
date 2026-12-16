@@ -479,13 +479,27 @@ $dayofweek = date('w', strtotime($chart_date));
 			//ele.style.display = 'block';
 		}
 		
-		function generatePdf(){
+		function submitMatchingPdf(){
 			var frm = document.getElementById('matchingChart');
 			
 			$('#loader').show();
 			frm.action = 'matching_pdf.php';
 			frm.submit();
 		}
+
+		function generatePdf(){
+			if (window.FlutterPdfBridge) {
+				window.FlutterPdfBridge.postMessage(JSON.stringify({
+					type: 'open_pdf_options',
+					filename: 'matching_chart.pdf',
+					action: 'matching_chart'
+				}));
+				return;
+			}
+			submitMatchingPdf();
+		}
+
+		window.displayOnePagePanchang = submitMatchingPdf;
 		
 		$(document).ready(function() 
 		{

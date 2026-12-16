@@ -1,0 +1,416 @@
+{
+  "version": "1.0.0",
+  "settings": {
+    "ayanamsa": "SE_SIDM_LAHIRI",
+    "sunrise_definition": "existing_panchang_engine",
+    "tamil_month_rule": "sankranti_before_sunset",
+    "lunar_month_system": "amanta",
+    "festival_reference": "thirukanitha_drik",
+    "ekadasi_tradition": "smartha",
+    "muhurtham_rule_profile": "provisional_general",
+    "default_location": {
+      "name": "Chennai",
+      "latitude": 13.0827,
+      "longitude": 80.2707,
+      "altitude_m": 6,
+      "timezone": "Asia/Kolkata"
+    },
+    "day_start": "sunrise",
+    "pradosha_mode": "sunset_plus_3_night_muhurtas",
+    "nalla_neram_mode": "gowri_derived",
+    "nalla_neram_min_minutes": 20,
+    "abhijit_skip_wednesday": false,
+    "adhika_festival_policy": "nija_only",
+    "tamil_deepavali": "naraka_chaturdashi"
+  },
+  "weekdays": [
+    { "en": "Sunday", "ta": "ஞாயிறு", "lord": "Sun" },
+    { "en": "Monday", "ta": "திங்கள்", "lord": "Moon" },
+    { "en": "Tuesday", "ta": "செவ்வாய்", "lord": "Mars" },
+    { "en": "Wednesday", "ta": "புதன்", "lord": "Mercury" },
+    { "en": "Thursday", "ta": "வியாழன்", "lord": "Jupiter" },
+    { "en": "Friday", "ta": "வெள்ளி", "lord": "Venus" },
+    { "en": "Saturday", "ta": "சனி", "lord": "Saturn" }
+  ],
+  "period_rules": {
+    "durmuhurtham": {
+      "divisor": 15,
+      "segments": [[14], [9, 12], [4], [8], [6, 12], [4, 9], [1]],
+      "reference_status": "corroborated",
+      "source": "Tamil Panchang Spec Part 2, section 4.4; golden test pending"
+    },
+    "rahu_slots": [8, 2, 7, 5, 6, 4, 3],
+    "yamagandam_slots": [5, 4, 3, 2, 1, 7, 6],
+    "kuligai_slots": [7, 6, 5, 4, 3, 2, 1]
+  },
+  "gowri_sequences": {
+    "day": [
+      ["Uthi","Amirdha","Rogam","Laabam","Dhanam","Sugam","Soram","Visham"],
+      ["Amirdha","Visham","Rogam","Laabam","Dhanam","Sugam","Soram","Uthi"],
+      ["Rogam","Laabam","Dhanam","Sugam","Soram","Uthi","Visham","Amirdha"],
+      ["Laabam","Dhanam","Sugam","Soram","Visham","Uthi","Amirdha","Rogam"],
+      ["Dhanam","Sugam","Soram","Uthi","Amirdha","Visham","Rogam","Laabam"],
+      ["Sugam","Soram","Uthi","Visham","Amirdha","Rogam","Laabam","Dhanam"],
+      ["Soram","Uthi","Visham","Amirdha","Rogam","Laabam","Dhanam","Sugam"]
+    ],
+    "night": [
+      ["Dhanam","Sugam","Soram","Visham","Uthi","Amirdha","Rogam","Laabam"],
+      ["Sugam","Soram","Uthi","Amirdha","Visham","Rogam","Laabam","Dhanam"],
+      ["Soram","Uthi","Visham","Amirdha","Rogam","Laabam","Dhanam","Sugam"],
+      ["Uthi","Amirdha","Rogam","Laabam","Dhanam","Sugam","Soram","Visham"],
+      ["Amirdha","Visham","Rogam","Laabam","Dhanam","Sugam","Soram","Uthi"],
+      ["Rogam","Laabam","Dhanam","Sugam","Soram","Uthi","Visham","Amirdha"],
+      ["Laabam","Dhanam","Sugam","Soram","Uthi","Visham","Amirdha","Rogam"]
+    ]
+  },
+  "varjyam_start_ghatis": [51,25,31,41,15,22,31,21,33,31,21,19,22,21,15,15,11,15,57,25,21,11,11,19,17,25,31],
+  "muhurtham_weekday_preferences": {
+    "preferred": [1,3,4,5],
+    "avoided": [0,2,6]
+  },
+  "brahma_muhurtham": {
+    "minutes_before_sunrise": 96,
+    "duration_minutes": 48,
+    "reference_status": "unverified",
+    "source": "Tamil Panchang Extension Spec; golden test pending"
+  },
+  "tamil_months": [
+    { "idx": 1, "name_ta": "சித்திரை", "name_en": "Chithirai" },
+    { "idx": 2, "name_ta": "வைகாசி", "name_en": "Vaikasi" },
+    { "idx": 3, "name_ta": "ஆனி", "name_en": "Aani" },
+    { "idx": 4, "name_ta": "ஆடி", "name_en": "Aadi" },
+    { "idx": 5, "name_ta": "ஆவணி", "name_en": "Aavani" },
+    { "idx": 6, "name_ta": "புரட்டாசி", "name_en": "Purattasi" },
+    { "idx": 7, "name_ta": "ஐப்பசி", "name_en": "Aippasi" },
+    { "idx": 8, "name_ta": "கார்த்திகை", "name_en": "Karthigai" },
+    { "idx": 9, "name_ta": "மார்கழி", "name_en": "Margazhi" },
+    { "idx": 10, "name_ta": "தை", "name_en": "Thai" },
+    { "idx": 11, "name_ta": "மாசி", "name_en": "Maasi" },
+    { "idx": 12, "name_ta": "பங்குனி", "name_en": "Panguni" }
+  ],
+  "tamil_years": [
+    { "idx": 1, "name_ta": "பிரபவ", "name_en": "Prabhava" },
+    { "idx": 2, "name_ta": "விபவ", "name_en": "Vibhava" },
+    { "idx": 3, "name_ta": "சுக்ல", "name_en": "Shukla" },
+    { "idx": 4, "name_ta": "பிரமோதூத", "name_en": "Pramodoota" },
+    { "idx": 5, "name_ta": "பிரசோற்பத்தி", "name_en": "Prajotpatti" },
+    { "idx": 6, "name_ta": "ஆங்கீரச", "name_en": "Angirasa" },
+    { "idx": 7, "name_ta": "ஸ்ரீமுக", "name_en": "Srimukha" },
+    { "idx": 8, "name_ta": "பவ", "name_en": "Bhava" },
+    { "idx": 9, "name_ta": "யுவ", "name_en": "Yuva" },
+    { "idx": 10, "name_ta": "தாது", "name_en": "Dhatu" },
+    { "idx": 11, "name_ta": "ஈஸ்வர", "name_en": "Eeswara" },
+    { "idx": 12, "name_ta": "வெகுதானிய", "name_en": "Bahudhanya" },
+    { "idx": 13, "name_ta": "பிரமாதி", "name_en": "Pramathi" },
+    { "idx": 14, "name_ta": "விக்கிரம", "name_en": "Vikrama" },
+    { "idx": 15, "name_ta": "விஷு", "name_en": "Vishu" },
+    { "idx": 16, "name_ta": "சித்திரபானு", "name_en": "Chitrabhanu" },
+    { "idx": 17, "name_ta": "சுபானு", "name_en": "Subhanu" },
+    { "idx": 18, "name_ta": "தாரண", "name_en": "Tharana" },
+    { "idx": 19, "name_ta": "பார்த்திப", "name_en": "Parthiba" },
+    { "idx": 20, "name_ta": "விய", "name_en": "Viya" },
+    { "idx": 21, "name_ta": "சர்வஜித்", "name_en": "Sarvajit" },
+    { "idx": 22, "name_ta": "சர்வதாரி", "name_en": "Sarvadhari" },
+    { "idx": 23, "name_ta": "விரோதி", "name_en": "Virodhi" },
+    { "idx": 24, "name_ta": "விக்ருதி", "name_en": "Vikruti" },
+    { "idx": 25, "name_ta": "கர", "name_en": "Khara" },
+    { "idx": 26, "name_ta": "நந்தன", "name_en": "Nandana" },
+    { "idx": 27, "name_ta": "விஜய", "name_en": "Vijaya" },
+    { "idx": 28, "name_ta": "ஜய", "name_en": "Jaya" },
+    { "idx": 29, "name_ta": "மன்மத", "name_en": "Manmatha" },
+    { "idx": 30, "name_ta": "துன்முகி", "name_en": "Durmukhi" },
+    { "idx": 31, "name_ta": "ஹேவிளம்பி", "name_en": "Hevilambi" },
+    { "idx": 32, "name_ta": "விளம்பி", "name_en": "Vilambi" },
+    { "idx": 33, "name_ta": "விகாரி", "name_en": "Vikari" },
+    { "idx": 34, "name_ta": "சார்வரி", "name_en": "Sarvari" },
+    { "idx": 35, "name_ta": "பிலவ", "name_en": "Plava" },
+    { "idx": 36, "name_ta": "சுபகிருது", "name_en": "Subakrith" },
+    { "idx": 37, "name_ta": "சோபகிருது", "name_en": "Sobakrith" },
+    { "idx": 38, "name_ta": "குரோதி", "name_en": "Krodhi" },
+    { "idx": 39, "name_ta": "விசுவாவசு", "name_en": "Vishvavasu" },
+    { "idx": 40, "name_ta": "பராபவ", "name_en": "Parabhava" },
+    { "idx": 41, "name_ta": "பிலவங்க", "name_en": "Plavanga" },
+    { "idx": 42, "name_ta": "கீலக", "name_en": "Keelaka" },
+    { "idx": 43, "name_ta": "சௌமிய", "name_en": "Saumya" },
+    { "idx": 44, "name_ta": "சாதாரண", "name_en": "Sadharana" },
+    { "idx": 45, "name_ta": "விரோதிகிருது", "name_en": "Virodhikrithu" },
+    { "idx": 46, "name_ta": "பரிதாபி", "name_en": "Paridhabi" },
+    { "idx": 47, "name_ta": "பிரமாதீச", "name_en": "Pramadhicha" },
+    { "idx": 48, "name_ta": "ஆனந்த", "name_en": "Aanandha" },
+    { "idx": 49, "name_ta": "ராட்சச", "name_en": "Rakshasa" },
+    { "idx": 50, "name_ta": "நள", "name_en": "Nala" },
+    { "idx": 51, "name_ta": "பிங்கள", "name_en": "Pingala" },
+    { "idx": 52, "name_ta": "காளயுக்தி", "name_en": "Kalayukthi" },
+    { "idx": 53, "name_ta": "சித்தார்த்தி", "name_en": "Siddharthi" },
+    { "idx": 54, "name_ta": "ரௌத்திரி", "name_en": "Raudhri" },
+    { "idx": 55, "name_ta": "துன்மதி", "name_en": "Durmathi" },
+    { "idx": 56, "name_ta": "துந்துபி", "name_en": "Dundubhi" },
+    { "idx": 57, "name_ta": "ருத்ரோத்காரி", "name_en": "Rudhirotgari" },
+    { "idx": 58, "name_ta": "ரக்தாட்சி", "name_en": "Raktakshi" },
+    { "idx": 59, "name_ta": "குரோதன", "name_en": "Krodhana" },
+    { "idx": 60, "name_ta": "அட்சய", "name_en": "Akshaya" }
+  ],
+  "solar_festivals": [
+    { "code": "TAMIL_NEW_YEAR", "month_idx": 1, "day": 1, "name_ta": "தமிழ் புத்தாண்டு", "name_en": "Tamil New Year" },
+    { "code": "VAIKASI_PIRAPPU", "month_idx": 2, "day": 1, "name_ta": "வைகாசி பிறப்பு", "name_en": "Vaikasi Pirappu" },
+    { "code": "AANI_PIRAPPU", "month_idx": 3, "day": 1, "name_ta": "ஆனி பிறப்பு", "name_en": "Aani Pirappu" },
+    { "code": "AADI_PIRAPPU", "month_idx": 4, "day": 1, "name_ta": "ஆடி பிறப்பு", "name_en": "Aadi Pirappu" },
+    { "code": "AADI_PERUKKU", "month_idx": 4, "day": 18, "name_ta": "ஆடி பெருக்கு", "name_en": "Aadi Perukku" },
+    { "code": "DAKSHINAYANA_PUNYAKALAM", "month_idx": 4, "day": 1, "name_ta": "தட்சிணாயன புண்ணிய காலம்", "name_en": "Dakshinayana Punyakalam" },
+    { "code": "AAVANI_PIRAPPU", "month_idx": 5, "day": 1, "name_ta": "ஆவணி பிறப்பு", "name_en": "Aavani Pirappu" },
+    { "code": "PURATTASI_PIRAPPU", "month_idx": 6, "day": 1, "name_ta": "புரட்டாசி பிறப்பு", "name_en": "Purattasi Pirappu" },
+    { "code": "AIPPASI_PIRAPPU", "month_idx": 7, "day": 1, "name_ta": "ஐப்பசி பிறப்பு", "name_en": "Aippasi Pirappu" },
+    { "code": "KARTHIGAI_PIRAPPU", "month_idx": 8, "day": 1, "name_ta": "கார்த்திகை பிறப்பு", "name_en": "Karthigai Pirappu" },
+    { "code": "MARGAZHI_PIRAPPU", "month_idx": 9, "day": 1, "name_ta": "மார்கழி பிறப்பு", "name_en": "Margazhi Pirappu" },
+    { "code": "THAI_PONGAL", "month_idx": 10, "day": 1, "name_ta": "தை பொங்கல்", "name_en": "Thai Pongal" },
+    { "code": "UTTARAYANA_PUNYAKALAM", "month_idx": 10, "day": 1, "name_ta": "உத்தராயண புண்ணிய காலம்", "name_en": "Uttarayana Punyakalam" },
+    { "code": "MATTU_PONGAL", "month_idx": 10, "day": 2, "name_ta": "மாட்டுப் பொங்கல்", "name_en": "Mattu Pongal" },
+    { "code": "KAANUM_PONGAL", "month_idx": 10, "day": 3, "name_ta": "காணும் பொங்கல்", "name_en": "Kaanum Pongal" },
+    { "code": "MAASI_PIRAPPU", "month_idx": 11, "day": 1, "name_ta": "மாசி பிறப்பு", "name_en": "Maasi Pirappu" },
+    { "code": "PANGUNI_PIRAPPU", "month_idx": 12, "day": 1, "name_ta": "பங்குனி பிறப்பு", "name_en": "Panguni Pirappu" }
+  ],
+  "observance_importance": {
+    "solar:Tamil New Year": {
+      "ta": "தமிழ் ஆண்டின் முதல் நாள்.",
+      "en": "The first day of the Tamil year."
+    },
+    "solar:Vaikasi Pirappu": {
+      "ta": "வைகாசி மாதத்தின் தொடக்கம்.",
+      "en": "Begins the Tamil month of Vaikasi."
+    },
+    "solar:Aani Pirappu": {
+      "ta": "ஆனி மாதத்தின் தொடக்கம்.",
+      "en": "Begins the Tamil month of Aani."
+    },
+    "solar:Aadi Pirappu": {
+      "ta": "ஆடி மாதத் தொடக்கம்; அம்மன் வழிபாட்டுக்குச் சிறப்பு.",
+      "en": "Aadi begins; a month for Amman worship."
+    },
+    "solar:Aadi Perukku": {
+      "ta": "நதிகளுக்கும் நீர்வளத்திற்கும் நன்றி செலுத்தும் நாள்.",
+      "en": "Thanks are offered for rivers and water."
+    },
+    "solar:Dakshinayana Punyakalam": {
+      "ta": "சூரியனின் தெற்குப் பயணம் தொடங்கும் நாள்.",
+      "en": "The Sun begins its southward course."
+    },
+    "solar:Aavani Pirappu": {
+      "ta": "ஆவணி மாதத்தின் தொடக்கம்.",
+      "en": "Begins the Tamil month of Aavani."
+    },
+    "solar:Purattasi Pirappu": {
+      "ta": "புரட்டாசி தொடக்கம்; பெருமாள் வழிபாட்டுக்குச் சிறப்பு.",
+      "en": "Purattasi begins; a month for Vishnu worship."
+    },
+    "solar:Aippasi Pirappu": {
+      "ta": "ஐப்பசி மாதத்தின் தொடக்கம்.",
+      "en": "Begins the Tamil month of Aippasi."
+    },
+    "solar:Karthigai Pirappu": {
+      "ta": "கார்த்திகை தொடக்கம்; தீபம் ஏற்றி வழிபடும் மாதம்.",
+      "en": "Karthigai begins; a month of lamps and worship."
+    },
+    "solar:Margazhi Pirappu": {
+      "ta": "மார்கழி தொடக்கம்; பக்திப் பாடல்களுக்கும் வழிபாட்டுக்கும் சிறப்பு.",
+      "en": "Margazhi begins; known for devotional songs."
+    },
+    "solar:Thai Pongal": {
+      "ta": "அறுவடைக்கும் சூரியனுக்கும் நன்றி செலுத்தும் திருநாள்.",
+      "en": "Harvest thanksgiving to the Sun."
+    },
+    "solar:Uttarayana Punyakalam": {
+      "ta": "சூரியனின் வடக்குப் பயணம் தொடங்கும் நாள்.",
+      "en": "The Sun begins its northward course."
+    },
+    "solar:Mattu Pongal": {
+      "ta": "உழவுக்கு உதவும் கால்நடைகளுக்கு நன்றி செலுத்தும் நாள்.",
+      "en": "Thanks are offered to working cattle."
+    },
+    "solar:Kaanum Pongal": {
+      "ta": "குடும்பத்தினரும் நண்பர்களும் கூடும் நாள்.",
+      "en": "A day for family visits and gatherings."
+    },
+    "solar:Maasi Pirappu": {
+      "ta": "மாசி மாதத்தின் தொடக்கம்.",
+      "en": "Begins the Tamil month of Maasi."
+    },
+    "solar:Panguni Pirappu": {
+      "ta": "பங்குனி மாதத்தின் தொடக்கம்.",
+      "en": "Begins the Tamil month of Panguni."
+    },
+    "lunar:PRADOSHAM": {
+      "ta": "பிரதோஷ வேளையில் சிவ வழிபாடு மற்றும் விரதம்.",
+      "en": "Evening worship and fasting for Shiva."
+    },
+    "lunar:SANKATAHARA_CHATURTHI": {
+      "ta": "விநாயகர் வழிபாடு; சந்திர உதயத்திற்குப் பின் விரத நிறைவு.",
+      "en": "Ganesha worship; fast traditionally ends after moonrise."
+    },
+    "lunar:EKADASI": {
+      "ta": "விஷ்ணு வழிபாடு மற்றும் விரதத்திற்குரிய நாள்.",
+      "en": "A Vishnu-focused day of prayer and fasting."
+    },
+    "lunar:SASHTI": {
+      "ta": "முருக வழிபாடு மற்றும் விரதத்திற்குரிய நாள்.",
+      "en": "Murugan worship and fasting."
+    },
+    "lunar:AMAVASAI": {
+      "ta": "முன்னோர் வழிபாடு மற்றும் தர்ப்பணத்திற்குரிய அமாவாசை.",
+      "en": "New moon prayers for departed ancestors."
+    },
+    "lunar:POURNAMI": {
+      "ta": "வழிபாடு மற்றும் விரதத்திற்குரிய முழுநிலவு நாள்.",
+      "en": "Full moon prayers and worship."
+    },
+    "lunar:SIVARATHIRI_MONTHLY": {
+      "ta": "இரவு சிவ வழிபாடு மற்றும் விரதத்திற்குரிய நாள்.",
+      "en": "Night vigil and worship for Shiva."
+    },
+    "lunar:THAI_POOSAM": {
+      "ta": "முருக வழிபாடு மற்றும் காவடி நேர்த்திக்குரிய திருநாள்.",
+      "en": "A Murugan festival marked by kavadi vows."
+    },
+    "lunar:AADI_KRITHIGAI": {
+      "ta": "கிருத்திகை நட்சத்திரத்தில் முருக வழிபாட்டிற்குச் சிறப்பு.",
+      "en": "Special Murugan worship under the Krittika star."
+    },
+    "lunar:PANGUNI_UTHIRAM": {
+      "ta": "தெய்வீகத் திருமணங்களையும் முருகனையும் போற்றும் நாள்.",
+      "en": "Honours divine unions and Lord Murugan."
+    },
+    "lunar:VAIKASI_VISAKAM": {
+      "ta": "விசாக நட்சத்திரத்தில் முருகனின் அவதாரத் திருநாள்.",
+      "en": "Celebrates Murugan's birth under the Visakha star."
+    },
+    "lunar:MAASI_MAGAM": {
+      "ta": "மாக நட்சத்திரத்தில் தீர்த்தவாரி மற்றும் கோயில் உற்சவம்.",
+      "en": "Temple processions and bathing at sacred waters."
+    },
+    "lunar:ARUDRA_DARSHAN": {
+      "ta": "நடராஜரின் ஆனந்தத் தாண்டவத்தைப் போற்றும் நாள்.",
+      "en": "Honours Nataraja and the cosmic dance."
+    },
+    "lunar:AADI_POORAM": {
+      "ta": "ஆண்டாள் அவதாரமும் அம்மன் வழிபாடும் சிறக்கும் நாள்.",
+      "en": "Celebrates Andal and Amman worship."
+    },
+    "lunar:KARTHIGAI_DEEPAM": {
+      "ta": "சிவனின் முடிவிலா ஜோதி நினைவாகத் தீபம் ஏற்றும் நாள்.",
+      "en": "Lamps honour Shiva as the infinite flame."
+    },
+    "lunar:KARTHIGAI_MONTHLY": {
+      "ta": "கார்த்திகை நட்சத்திரத்தில் முருக வழிபாட்டிற்குரிய நாள்.",
+      "en": "Monthly Krittika-star worship, especially for Murugan."
+    },
+    "lunar:VINAYAKA_CHATURTHI": {
+      "ta": "விநாயகரின் அவதாரத் திருநாள்; புதிய தொடக்கங்களுக்கு வழிபாடு.",
+      "en": "Ganesha's festival; worship for auspicious beginnings."
+    },
+    "lunar:GOKULASHTAMI": {
+      "ta": "கிருஷ்ணரின் அவதாரத் திருநாள்.",
+      "en": "Celebrates the birth of Krishna."
+    },
+    "lunar:SRI_RAMA_NAVAMI": {
+      "ta": "ஸ்ரீராமரின் அவதாரத் திருநாள்.",
+      "en": "Celebrates the birth of Lord Rama."
+    },
+    "lunar:MAHA_SHIVARATRI": {
+      "ta": "சிவ வழிபாடு, விரதம் மற்றும் இரவு விழிப்பிற்குரிய நாள்.",
+      "en": "A major night of Shiva worship, fasting and vigil."
+    },
+    "lunar:NAVARATRI_START": {
+      "ta": "சக்தி வழிபாட்டிற்குரிய நவராத்திரி தொடக்கம்.",
+      "en": "Begins nine nights of worship for the Goddess."
+    },
+    "lunar:SARASWATHI_POOJA": {
+      "ta": "கல்வி மற்றும் கலைக்காக சரஸ்வதி வழிபாடு.",
+      "en": "Saraswati worship for learning and the arts."
+    },
+    "lunar:VIJAYADASAMI": {
+      "ta": "நன்மையின் வெற்றியும் புதிய கல்வி தொடக்கமும் சிறக்கும் நாள்.",
+      "en": "Celebrates good's victory; auspicious for beginning studies."
+    },
+    "lunar:VAIKUNTA_EKADASI": {
+      "ta": "விஷ்ணு வழிபாடு மற்றும் வைகுண்ட வாசல் தரிசனத்திற்குச் சிறப்பு.",
+      "en": "Vishnu worship and the Vaikunta entrance ritual."
+    },
+    "lunar:CHITRA_POURNAMI": {
+      "ta": "சித்ரகுப்தர் வழிபாடு மற்றும் நல்வழியை நினைவுகூரும் நாள்.",
+      "en": "Honours Chitragupta and reflection on one's actions."
+    },
+    "lunar:SOORASAMHARAM": {
+      "ta": "சூரபத்மன் மீது முருகன் பெற்ற வெற்றியைப் போற்றும் நாள்.",
+      "en": "Honours Murugan's victory over Surapadman."
+    },
+    "lunar:AADI_AMAVASAI": {
+      "ta": "ஆடி அமாவாசையில் முன்னோர் வழிபாடு மற்றும் தர்ப்பணம்.",
+      "en": "Aadi new moon for ancestor rites and remembrance."
+    },
+    "lunar:THAI_AMAVASAI": {
+      "ta": "தை அமாவாசையில் முன்னோர் வழிபாடு.",
+      "en": "Thai new moon for ancestor remembrance."
+    },
+    "lunar:MAHALAYA_AMAVASAI": {
+      "ta": "பித்ரு பட்ச நிறைவு; முன்னோருக்குத் தர்ப்பணம்.",
+      "en": "Concludes the ancestral fortnight with prayers."
+    },
+    "lunar:LAKSHMI_PUJA": {
+      "ta": "நலனும் வளமும் வேண்டி லட்சுமி வழிபாடு.",
+      "en": "Lakshmi worship for well-being and prosperity."
+    },
+    "lunar:NARAKA_CHATURDASHI": {
+      "ta": "நரகாசுரன் மீது கிருஷ்ணர் பெற்ற வெற்றியைப் போற்றும் தீபாவளி நாள்.",
+      "en": "Deepavali day recalling Krishna's victory over Narakasura."
+    },
+    "lunar:SRI_JAYANTHI": {
+      "ta": "ரோகிணி நட்சத்திர வழக்கில் கிருஷ்ணர் அவதாரத் திருநாள்.",
+      "en": "Krishna's birth observance associated with the Rohini star."
+    }
+  },
+  "lunar_festivals": [
+    { "code": "PRADOSHAM", "element": "tithi", "indices": [13, 28], "kala": "pradosha", "name_ta": "பிரதோஷம்", "name_en": "Pradosham" },
+    { "code": "SANKATAHARA_CHATURTHI", "element": "tithi", "indices": [19], "kala": "moonrise", "name_ta": "சங்கடஹர சதுர்த்தி", "name_en": "Sankatahara Chaturthi", "fallback_nearest_moonrise": true },
+    { "code": "EKADASI", "element": "tithi", "indices": [11, 26], "kala": "sunrise", "name_ta": "ஏகாதசி", "name_en": "Ekadasi", "selection": "first_sunrise" },
+    { "code": "SASHTI", "element": "tithi", "indices": [6, 21], "kala": "madhyahna", "name_ta": "சஷ்டி", "name_en": "Sashti" },
+    { "code": "AMAVASAI", "element": "tithi", "indices": [30], "kala": "sunrise", "name_ta": "அமாவாசை", "name_en": "Amavasai", "selection": "sunrise_or_max_daylight" },
+    { "code": "POURNAMI", "element": "tithi", "indices": [15], "kala": "sunrise", "name_ta": "பௌர்ணமி", "name_en": "Pournami", "selection": "sunrise_or_max_daylight" },
+    { "code": "SIVARATHIRI_MONTHLY", "element": "tithi", "indices": [29], "kala": "nishita", "name_ta": "மாத சிவராத்திரி", "name_en": "Monthly Shivaratri" },
+    { "code": "THAI_POOSAM", "element": "nakshatra", "indices": [8], "tamil_month_idx": 10, "kala": "sunrise", "name_ta": "தைப்பூசம்", "name_en": "Thai Poosam", "prefer_tithi": 15, "fallback_next_dawn": true },
+    { "code": "AADI_KRITHIGAI", "element": "nakshatra", "indices": [3], "tamil_month_idx": 4, "kala": "sunrise", "name_ta": "ஆடி கிருத்திகை", "name_en": "Aadi Krithigai", "fallback_next_dawn": true },
+    { "code": "PANGUNI_UTHIRAM", "element": "nakshatra", "indices": [12], "tamil_month_idx": 12, "kala": "sunrise", "name_ta": "பங்குனி உத்திரம்", "name_en": "Panguni Uthiram", "prefer_tithi": 15, "fallback_next_dawn": true },
+    { "code": "VAIKASI_VISAKAM", "element": "nakshatra", "indices": [16], "tamil_month_idx": 2, "kala": "sunrise", "name_ta": "வைகாசி விசாகம்", "name_en": "Vaikasi Visakam", "fallback_next_dawn": true },
+    { "code": "MAASI_MAGAM", "element": "nakshatra", "indices": [10], "tamil_month_idx": 11, "kala": "sunrise", "name_ta": "மாசி மகம்", "name_en": "Maasi Magam", "prefer_tithi": 15, "fallback_next_dawn": true },
+    { "code": "ARUDRA_DARSHAN", "element": "nakshatra", "indices": [6], "tamil_month_idx": 9, "kala": "sunrise", "name_ta": "ஆருத்ரா தரிசனம்", "name_en": "Arudra Darshan", "fallback_next_dawn": true },
+    { "code": "AADI_POORAM", "element": "nakshatra", "indices": [11], "tamil_month_idx": 4, "kala": "sunrise", "name_ta": "ஆடிப்பூரம்", "name_en": "Aadi Pooram", "fallback_next_dawn": true },
+    { "code": "KARTHIGAI_DEEPAM", "element": "nakshatra", "indices": [3], "tamil_month_idx": 8, "kala": "sayahna", "name_ta": "கார்த்திகை தீபம்", "name_en": "Karthigai Deepam", "prefer_tithi": 15, "fallback_next_dawn": true },
+    { "code": "KARTHIGAI_MONTHLY", "element": "nakshatra", "indices": [3], "kala": "sunrise", "name_ta": "கார்த்திகை", "name_en": "Karthigai", "fallback_next_dawn": true },
+    { "code": "VINAYAKA_CHATURTHI", "element": "tithi", "indices": [4], "lunar_month_idx": 6, "kala": "madhyahna", "name_ta": "விநாயகர் சதுர்த்தி", "name_en": "Vinayaka Chaturthi" },
+    { "code": "GOKULASHTAMI", "element": "tithi", "indices": [23], "lunar_month_idx": 5, "kala": "nishita", "name_ta": "கோகுலாஷ்டமி", "name_en": "Gokulashtami" },
+    { "code": "SRI_RAMA_NAVAMI", "element": "tithi", "indices": [9], "lunar_month_idx": 1, "kala": "madhyahna", "name_ta": "ஸ்ரீராம நவமி", "name_en": "Sri Rama Navami" },
+    { "code": "MAHA_SHIVARATRI", "element": "tithi", "indices": [29], "lunar_month_idx": 11, "kala": "nishita", "name_ta": "மகா சிவராத்திரி", "name_en": "Maha Shivaratri" },
+    { "code": "NAVARATRI_START", "element": "tithi", "indices": [1], "lunar_month_idx": 7, "kala": "sunrise", "name_ta": "நவராத்திரி தொடக்கம்", "name_en": "Navaratri Start", "selection": "first_sunrise" },
+    { "code": "SARASWATHI_POOJA", "element": "tithi", "indices": [9], "lunar_month_idx": 7, "kala": "aparahna", "name_ta": "சரஸ்வதி பூஜை", "name_en": "Saraswathi Pooja" },
+    { "code": "VIJAYADASAMI", "element": "tithi", "indices": [10], "lunar_month_idx": 7, "kala": "aparahna", "name_ta": "விஜயதசமி", "name_en": "Vijayadasami", "prefer_nakshatra": 22 },
+    { "code": "VAIKUNTA_EKADASI", "element": "tithi", "indices": [11], "lunar_month_idx": 9, "kala": "sunrise", "name_ta": "வைகுண்ட ஏகாதசி", "name_en": "Vaikunta Ekadasi", "selection": "first_sunrise" },
+    { "code": "CHITRA_POURNAMI", "element": "tithi", "indices": [15], "lunar_month_idx": 1, "kala": "sunrise", "name_ta": "சித்திரை பௌர்ணமி", "name_en": "Chitra Pournami" },
+    { "code": "SOORASAMHARAM", "element": "tithi", "indices": [6], "tamil_month_idx": 7, "kala": "madhyahna", "name_ta": "சூரசம்ஹாரம் / கந்த சஷ்டி", "name_en": "Soorasamharam / Skanda Sashti", "prefer_tithi": 5 },
+    { "code": "AADI_AMAVASAI", "element": "tithi", "indices": [30], "tamil_month_idx": 4, "kala": "sunrise", "name_ta": "ஆடி அமாவாசை", "name_en": "Aadi Amavasai", "selection": "sunrise_or_max_daylight" },
+    { "code": "THAI_AMAVASAI", "element": "tithi", "indices": [30], "tamil_month_idx": 10, "kala": "sunrise", "name_ta": "தை அமாவாசை", "name_en": "Thai Amavasai", "selection": "sunrise_or_max_daylight" },
+    { "code": "MAHALAYA_AMAVASAI", "element": "tithi", "indices": [30], "tamil_month_idx": 6, "kala": "sunrise", "name_ta": "மகாளய அமாவாசை", "name_en": "Mahalaya Amavasai", "selection": "sunrise_or_max_daylight" },
+    { "code": "LAKSHMI_PUJA", "element": "tithi", "indices": [30], "lunar_month_idx": 7, "kala": "pradosha", "name_ta": "லட்சுமி பூஜை", "name_en": "Lakshmi Puja" },
+    { "code": "NARAKA_CHATURDASHI", "element": "tithi", "indices": [29], "tamil_month_idx": 7, "kala": "arunodaya", "name_ta": "நரக சதுர்த்தசி / தீபாவளி", "name_en": "Naraka Chaturdashi / Deepavali" },
+    { "code": "SRI_JAYANTHI", "element": "tithi", "indices": [23], "lunar_month_idx": 5, "kala": "nishita", "name_ta": "ஸ்ரீ ஜெயந்தி", "name_en": "Sri Jayanthi", "required_nakshatra": 4 }
+  ],
+  "reference_status": {
+    "durmuhurtham": "corroborated",
+    "brahma_muhurtham": "unverified",
+    "solar_festivals": "unverified",
+    "lunar_festivals": "unverified"
+  },
+  "reference_sources": {
+    "durmuhurtham": "Tamil Panchang Spec Part 2, section 4.4; golden test pending",
+    "brahma_muhurtham": "Tamil Panchang Extension Spec; golden test pending",
+    "solar_festivals": "Tamil Panchang Spec Part 2, section 3.5; golden tests pending",
+    "lunar_festivals": "Tamil Panchang Spec Part 2, sections 3.1-3.7; golden tests pending"
+  }
+}

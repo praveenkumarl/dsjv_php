@@ -241,6 +241,17 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 	<link rel="stylesheet" href="style.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/landing-theme.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/panchang-pdf.css?<?php echo date('ymdhis'); ?>">
+	<link rel="preload" href="images/festival-icons.v1.svg" as="image" type="image/svg+xml">
+	<script>
+		(function() {
+			var festivalIconSprite = document.querySelector('link[rel="preload"][href="images/festival-icons.v1.svg"]');
+			if (festivalIconSprite) {
+				festivalIconSprite.addEventListener('error', function() {
+					document.documentElement.classList.add('festival-icons-unavailable');
+				});
+			}
+		})();
+	</script>
 	<script src="html2pdf.bundle.min.js" type="text/javascript"></script>
 	<script>
 		var PDF_FILENAME = <?php echo json_encode('panchang_' . date('Ymd', strtotime($chart_date)) . '.pdf'); ?>;
@@ -481,6 +492,13 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			font-weight:800;
 			text-align:center;
 		}
+		#vivahaChakram .vivaha-card-note {
+			margin:0 0 12px;
+			color:var(--theme-text-secondary);
+			font-size:12px;
+			line-height:1.45;
+			text-align:center;
+		}
 		#vivahaChakram .vivagaResultRed,
 		#vivahaChakram .vivagaResultGreen {
 			display:block;
@@ -528,85 +546,178 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		}
 		#panchangDetails {
 			display:block;
-			padding:10px!important;
+			padding:clamp(14px,2.4vw,24px)!important;
+		}
+		#panchangDetails .panchang-details-title {
+			margin:0 0 10px;
+			padding:0;
+			color:var(--theme-text-heading);
+			font-size:clamp(18px,2vw,21px);
+			font-weight:750;
+			line-height:1.2;
+			text-align:left;
+		}
+		#panchangDetails .panchang-details-calendar {
+			margin-bottom:12px;
+			padding:0 0 12px;
+			border-bottom:1px solid var(--theme-border-subtle);
+		}
+		#panchangDetails .panchang-details-date-pair {
+			display:grid;
+			grid-template-columns:repeat(2,minmax(0,1fr));
+			gap:12px;
+			align-items:stretch;
+		}
+		#panchangDetails .panchang-details-date-hero,
+		#panchangDetails .panchang-details-tamil-date {
+			display:flex;
+			min-width:0;
+			flex-direction:column;
+			justify-content:center;
+			gap:5px;
+		}
+		#panchangDetails .panchang-details-tamil-date {
+			padding-left:12px;
+			border-left:1px solid var(--theme-border-accent);
+		}
+		#panchangDetails .panchang-details-calendar-label {
+			padding:0!important;
+			color:var(--theme-text-secondary);
+			font-size:13px;
+			font-weight:700;
+			text-align:left;
+		}
+		#panchangDetails .panchang-details-weekday {
+			color:var(--theme-text-accent-strong);
+			font-size:14px;
+			font-weight:700;
+		}
+		#panchangDetails .panchang-details-gregorian-date,
+		#panchangDetails .panchang-details-tamil-month-day {
+			color:var(--theme-text-heading);
+			font-size:clamp(17px,2vw,20px);
+			font-weight:750;
+			line-height:1.3;
+			overflow-wrap:anywhere;
+		}
+		#panchangDetails .panchang-details-tamil-year {
+			color:var(--theme-text-secondary);
+			font-size:13px;
+			font-weight:600;
+		}
+		#panchangDetails .panchang-details-source-value {
+			position:absolute;
+			width:1px;
+			height:1px;
+			padding:0;
+			overflow:hidden;
+			clip:rect(0,0,0,0);
+			white-space:nowrap;
+			border:0;
+		}
+		#panchangDetails .panchang-details-calendar-context {
+			display:grid;
+			grid-template-columns:repeat(2,minmax(0,1fr));
+			gap:12px;
+			margin-top:10px;
+		}
+		#panchangDetails .panchang-details-context-item {
+			display:flex;
+			min-width:0;
+			flex-direction:column;
+			gap:4px;
+		}
+		#panchangDetails .panchang-details-context-label {
+			padding:0!important;
+			color:var(--theme-text-secondary)!important;
+			font-size:11px!important;
+		}
+		#panchangDetails .panchang-details-context-item .divPanchang {
+			padding:0!important;
+			border:0!important;
+			background:transparent!important;
+			box-shadow:none!important;
+			font-size:13px;
+			font-weight:650;
+		}
+		#panchangDetails .panchang-details-facts {
+			display:grid;
+			grid-template-columns:repeat(2,minmax(0,1fr));
+			gap:7px;
 		}
 		#panchangDetails .divTableRow {
 			display:grid;
-			grid-template-columns:minmax(108px,.8fr) minmax(0,1.2fr);
-			align-items:stretch;
-			gap:8px;
-			padding:4px 0;
-			border-bottom:1px solid var(--theme-border-subtle);
-		}
-		#panchangDetails .divTableRow:last-child {
-			border-bottom:0;
+			grid-template-columns:minmax(0,1fr);
+			align-content:start;
+			gap:3px;
+			min-width:0;
+			padding:8px;
+			border:1px solid var(--theme-border-subtle);
+			border-radius:9px;
+			background:var(--theme-surface-panel-solid,rgba(255,255,255,.78));
 		}
 		#panchangDetails .divPanchangHeading,
 		#panchangDetails .divPanchangHeadingRed {
 			display:block;
 			width:auto;
 			height:auto;
-			padding:10px 12px;
+			padding:0;
 			border:0;
-			border-radius:12px;
 			background:transparent!important;
 			color:var(--theme-text-secondary);
-			font-size:clamp(13px,.75vw + 10px,15px);
-			font-weight:700;
-			line-height:1.4;
+			font-size:11px;
+			font-weight:500;
+			line-height:1.25;
 			text-align:left;
 		}
 		#panchangDetails .divPanchangHeadingRed {
-			color:var(--theme-text-error-strong);
+			color:var(--theme-text-secondary);
 		}
 		#panchangDetails .divPanchang {
 			display:block;
 			width:auto;
 			height:auto;
 			min-width:0;
-			padding:10px 12px;
-			border:1px solid var(--theme-border-soft);
-			border-radius:12px;
-			background:var(--theme-surface-cell);
-			color:var(--theme-text);
-			font-size:clamp(14px,.75vw + 11px,16px);
-			font-weight:600;
-			line-height:1.45;
+			padding:0;
+			border:0!important;
+			border-radius:0;
+			background:transparent!important;
+			color:var(--theme-text-heading);
+			font-size:13px;
+			font-weight:650;
+			line-height:1.35;
 			overflow-wrap:anywhere;
 		}
 		#panchangDetails .divPanchang[onclick] {
 			position:relative;
-			padding-right:38px;
-			border-color:var(--theme-border-accent);
-			background:var(--theme-accent-soft);
+			padding-right:22px;
 			color:var(--theme-text-accent)!important;
-			cursor:pointer;
-			box-shadow:inset 3px 0 0 var(--theme-text-accent);
+			cursor:pointer!important;
+			text-decoration:underline;
+			text-decoration-color:transparent;
+			text-underline-offset:2px;
 		}
 		#panchangDetails .divPanchang[onclick]::after {
-			content:"+";
 			position:absolute;
-			top:10px;
-			right:10px;
-			display:flex;
-			width:19px;
-			height:19px;
+			top:2px;
+			right:0;
+			display:inline-flex;
+			width:18px;
+			height:18px;
 			align-items:center;
 			justify-content:center;
-			border:1px solid currentColor;
-			border-radius:50%;
+			color:var(--theme-text-accent-strong);
+			content:"\f25a";
+			font-family:FontAwesome;
 			font-size:14px;
-			font-weight:700;
 			line-height:1;
-			opacity:.75;
+			pointer-events:none;
 		}
 		#panchangDetails .panchang-next-value {
 			font-weight:400;
 		}
 		#panchangDetails .divPanchang[onclick]:hover {
-			border-color:var(--theme-border-accent);
-			background:var(--theme-accent-soft);
-			color:var(--theme-text-accent-strong)!important;
+			text-decoration-color:currentColor;
 		}
 		#divOrigContainer .divTable.blueTable:not(#transitChart) .divTableCell,
 		#divOrigContainer .divTable.blueTable:not(#transitChart) .divTableHead {
@@ -1064,9 +1175,9 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			position:fixed!important;
 			top:var(--panchang-overlay-top,76px)!important;
 			right:0!important;
-			bottom:0!important;
+			bottom:calc(var(--nav-h,64px) + env(safe-area-inset-bottom,0px) + 14px)!important;
 			left:0!important;
-			z-index:1800!important;
+			z-index:129!important;
 			display:none;
 			align-items:center;
 			justify-content:center;
@@ -1075,10 +1186,10 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			max-height:none!important;
 			padding:clamp(12px,3vw,24px)!important;
 			overflow:hidden;
-			background:var(--theme-overlay)!important;
+			background:rgba(17,9,28,.42)!important;
 			color:var(--theme-text);
-			backdrop-filter:blur(var(--theme-glass-blur)) saturate(var(--theme-glass-saturation));
-			-webkit-backdrop-filter:blur(var(--theme-glass-blur)) saturate(var(--theme-glass-saturation));
+			backdrop-filter:blur(12px) saturate(.85);
+			-webkit-backdrop-filter:blur(12px) saturate(.85);
 			box-sizing:border-box;
 		}
 		body.panchang-modal-open {
@@ -1102,8 +1213,8 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			width:min(520px,100%);
 		}
 		#mybody1 .panchang-modal-overlay.panchang-actions-overlay {
-			align-items:flex-end!important;
-			padding:12px 12px max(10px,env(safe-area-inset-bottom,0px))!important;
+			align-items:center!important;
+			padding:12px!important;
 		}
 		#mybody1 .panchang-modal-dialog.panchang-actions-dialog {
 			border-radius:20px;
@@ -1257,18 +1368,18 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			position:fixed;
 			top:var(--panchang-overlay-top,76px);
 			right:0;
-			bottom:0;
+			bottom:calc(var(--nav-h,64px) + env(safe-area-inset-bottom,0px) + 14px);
 			left:0;
-			z-index:1600;
+			z-index:129;
 			display:none;
 			align-items:center;
 			justify-content:center;
 			box-sizing:border-box;
 			overflow-y:auto;
 			padding:16px;
-			background:var(--theme-overlay)!important;
-			backdrop-filter:blur(8px);
-			-webkit-backdrop-filter:blur(8px);
+			background:rgba(17,9,28,.42)!important;
+			backdrop-filter:blur(12px) saturate(.85);
+			-webkit-backdrop-filter:blur(12px) saturate(.85);
 		}
 		body.monthly-panchang-overlay-open {
 			overflow:hidden;
@@ -1278,7 +1389,7 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			width:min(100%,480px);
 			max-height:100%;
 			max-height:calc(100vh - var(--panchang-overlay-top,76px) - 32px);
-			max-height:calc(100dvh - var(--panchang-overlay-top,76px) - 32px);
+			max-height:calc(100dvh - var(--panchang-overlay-top,76px) - var(--nav-h,64px) - env(safe-area-inset-bottom,0px) - 30px);
 			overflow:auto;
 			overscroll-behavior:contain;
 			box-sizing:border-box;
@@ -1811,14 +1922,25 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 				border-radius:0!important;
 				box-shadow:none;
 			}
+			#panchangDetails .panchang-details-date-pair {
+				gap:12px;
+			}
+			#panchangDetails .panchang-details-tamil-date {
+				padding-left:12px;
+			}
+			#panchangDetails .panchang-details-calendar-context {
+				gap:12px;
+			}
+			#panchangDetails .panchang-details-facts {
+				grid-template-columns:repeat(2,minmax(0,1fr));
+			}
 			#panchangDetails .divTableRow {
-				grid-template-columns:minmax(92px,.78fr) minmax(0,1.22fr);
-				gap:5px;
+				padding:8px;
 			}
 			#panchangDetails .divPanchangHeading,
 			#panchangDetails .divPanchangHeadingRed,
 			#panchangDetails .divPanchang {
-				padding:9px 8px;
+				min-width:0;
 			}
 			#muhurthamDiv .table-container {
 				width:100%;
@@ -2661,6 +2783,7 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 	
 	
 	var panchangModalCloseLabel = <?php echo json_encode(__('close'), JSON_UNESCAPED_UNICODE); ?>;
+	var activePanchangCalendarDayTrigger = null;
 
 	function positionPanchangOverlay(overlay) {
 		var topbar = document.querySelector('#mybody1 .app-topbar');
@@ -2690,14 +2813,20 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		overlay.setAttribute('aria-hidden', 'true');
 		if (overlay.id === 'muhurthamDiv') {
 			overlay.innerHTML = '';
-		} else if (overlay.id !== 'panchangActionsOverlay') {
+		} else if (overlay.id !== 'panchangActionsOverlay' && overlay.id !== 'panchangMonthDayOverlay') {
 			overlay.remove();
 		}
 		if (!document.querySelector('.panchang-modal-overlay[aria-hidden="false"]')) {
 			document.body.classList.remove('panchang-modal-open');
 		}
-		var trigger = document.getElementById('panchangActionsTrigger');
-		if (trigger) trigger.focus();
+		var trigger = overlay.id === 'panchangMonthDayOverlay'
+			? activePanchangCalendarDayTrigger
+			: document.getElementById('panchangActionsTrigger');
+		if (trigger && trigger.isConnected) {
+			if (overlay.id === 'panchangMonthDayOverlay') trigger.setAttribute('aria-expanded', 'false');
+			trigger.focus();
+		}
+		if (overlay.id === 'panchangMonthDayOverlay') activePanchangCalendarDayTrigger = null;
 	}
 
 	function openPanchangActionsOverlay() {
@@ -2707,6 +2836,24 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 
 	function closePanchangActionsOverlay() {
 		closePanchangModal(document.getElementById('panchangActionsOverlay'));
+	}
+
+	function openPanchangFestivalIconLegend() {
+		var actionGrid = document.getElementById('panchangActionGrid');
+		var iconLegend = document.getElementById('panchangFestivalIconLegend');
+		if (!actionGrid || !iconLegend) return;
+		actionGrid.hidden = true;
+		iconLegend.hidden = false;
+		document.getElementById('panchangFestivalIconLegendBack').focus();
+	}
+
+	function closePanchangFestivalIconLegend() {
+		var actionGrid = document.getElementById('panchangActionGrid');
+		var iconLegend = document.getElementById('panchangFestivalIconLegend');
+		if (!actionGrid || !iconLegend) return;
+		iconLegend.hidden = true;
+		actionGrid.hidden = false;
+		document.getElementById('showFestivalIconLegendBtn').focus();
 	}
 
 	document.addEventListener('keydown', function(event) {
@@ -2873,7 +3020,7 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		
 		if(param==1){ //Panchang details alone
 			document.getElementById('panchangForm').style.display = 'none';
-			document.getElementById('panchangDetails').style.display = 'table';
+			document.getElementById('panchangDetails').style.display = 'block';
 			document.getElementById('transitChartHeading').style.display = 'none';
 			document.getElementById('transitChart').style.display = 'none';
 		}
@@ -3526,7 +3673,7 @@ function closePushkaraTable() {
 		try {
 			const sourceText = sourceId => {
 				const source = document.getElementById(sourceId);
-				return source ? source.innerText.trim() : '';
+				return source ? (source.innerText || source.textContent).trim() : '';
 			};
 			const sourceHeading = sourceId => {
 				const source = document.getElementById(sourceId);
@@ -4142,6 +4289,7 @@ function closePushkaraTable() {
 
 		const originalId = container.id;
 		const reportTheme = container.classList.contains('theme-panchang-dark') ? 'theme-panchang-dark' : 'theme-panchang-light';
+		positionPanchangOverlay(progress);
 		progress.hidden = false;
 		progress.classList.add('is-visible');
 		progress.classList.remove('theme-panchang-light', 'theme-panchang-dark');
@@ -4495,32 +4643,59 @@ function displayHoroDetails()
 	
 	// Determine language index: 0 for English, 1 for Tamil
 	$lang_index = ($language === 'english') ? 0 : 1;
+	$gregorianDateTimestamp = strtotime($chart_date);
+	$gregorianWeekday = explode('/', $panchang['vaaram'])[$lang_index];
+	$gregorianMonthLabel = __('greg_month_' . (int)date('n', $gregorianDateTimestamp));
+	$gregorianDateDisplay = date('j', $gregorianDateTimestamp) . ' ' . $gregorianMonthLabel
+		. ', ' . date('Y', $gregorianDateTimestamp);
+	$tamilDate = getTamilDate();
+	$tamilDateParts = explode(',', trim(preg_replace('/\s+/', ' ', strip_tags($tamilDate))), 2);
+	$isThaniyaNaal = false;
+	if (isset($tamilDateParts[1])
+		&& preg_match('/^(.+?)\s+([0-9]+)$/u', trim($tamilDateParts[1]), $tamilDateMatch)) {
+		$isThaniyaNaal = tpp_is_thaniya_naal($tamilDateMatch[1], (int)$tamilDateMatch[2]);
+	}
+	$tamilDateDisplay = trim(preg_replace(
+		'/\s+/',
+		' ',
+		strip_tags(translate_tamil_date($tamilDate))
+	));
+	$tamilDateDisplayParts = explode(',', $tamilDateDisplay, 2);
+	$tamilYearDisplay = trim($tamilDateDisplayParts[0] ?? '');
+	$tamilMonthDayDisplay = trim($tamilDateDisplayParts[1] ?? '');
 	
 	echo "<div class='divTable blueTable' style='height:0;display:none;' id='panchangDetailsHeading'></div>";
 	
 	//display panchang table 
-	echo "<div class='divTable blueTable' id='panchangDetails'>"; 
-		echo "<div class='divTableRow'>";
-			echo "<div class='divPanchangHeading'>" . __('date') . "</div>";
-			echo "<div class='divPanchang' id='edate'>".date('d-m-Y',strtotime($chart_date))."</div>";
-		echo "</div>";
-		echo "<div class='divTableRow'>";
-			echo "<div class='divPanchangHeading'>" . __('tamil_date') . "</div>";
-			echo "<div class='divPanchang'>".translate_tamil_date(getTamilDate())."</div>";
-		echo "</div>";
-		echo "<div class='divTableRow'>";
-			echo "<div class='divPanchangHeading'>" . __('time') . "</div>";
-			echo "<div class='divPanchang' id='etime'>".date('h:i:s A',strtotime($chart_time))."</div>";
-		echo "</div>";
-		echo "<div class='divTableRow'>";
-			echo "<div class='divPanchangHeading'>" . __('place') . "</div>";
-			echo "<div class='divPanchang' id='placename'>".$city."<BR>(".$lat."°, ".$lon."°)</div>";
-		echo "</div>";
-		echo "<div class='divTableRow'>";
-			echo "<div class='divPanchangHeading'>" . __('weekday') . "</div>";
-			echo "<div class='divPanchang' id='day'>".explode('/',$panchang['vaaram'])[$lang_index]."&nbsp;</div>";
-		echo "</div>";
-		
+	echo "<div class='divTable blueTable' id='panchangDetails'>";
+	echo "<h2 class='panchang-details-title'>" . htmlspecialchars(__('detailed_view'), ENT_QUOTES, 'UTF-8') . "</h2>";
+	echo "<div class='panchang-details-calendar'>";
+	echo "<div class='panchang-details-date-pair'>";
+	echo "<div class='panchang-details-date-hero'>";
+	echo "<span class='panchang-details-calendar-label divPanchangHeading'>" . htmlspecialchars(__('weekday'), ENT_QUOTES, 'UTF-8') . "</span>";
+	echo "<span class='panchang-details-weekday' id='day'>" . htmlspecialchars($gregorianWeekday, ENT_QUOTES, 'UTF-8') . "</span>";
+	echo "<strong class='panchang-details-gregorian-date'>" . htmlspecialchars($gregorianDateDisplay, ENT_QUOTES, 'UTF-8') . "</strong>";
+	echo "<span class='panchang-details-source-value' id='edate' aria-hidden='true'>"
+		. date('d-m-Y', $gregorianDateTimestamp) . "</span>";
+	echo "</div>";
+	echo "<div class='panchang-details-tamil-date'>";
+	echo "<span class='panchang-details-calendar-label'>" . htmlspecialchars(__('tamil_date'), ENT_QUOTES, 'UTF-8') . "</span>";
+	echo "<span class='panchang-details-tamil-year'>" . htmlspecialchars($tamilYearDisplay, ENT_QUOTES, 'UTF-8') . "</span>";
+	echo "<strong class='panchang-details-tamil-month-day'>" . htmlspecialchars($tamilMonthDayDisplay, ENT_QUOTES, 'UTF-8') . "</strong>";
+	echo "</div>";
+	echo "</div>";
+	echo "<div class='panchang-details-calendar-context'>";
+	echo "<div class='panchang-details-context-item'>";
+	echo "<span class='panchang-details-context-label divPanchangHeading'>" . htmlspecialchars(__('time'), ENT_QUOTES, 'UTF-8') . "</span>";
+	echo "<strong class='divPanchang' id='etime'>" . date('h:i:s A', strtotime($chart_time)) . "</strong>";
+	echo "</div>";
+	echo "<div class='panchang-details-context-item'>";
+	echo "<span class='panchang-details-context-label divPanchangHeading'>" . htmlspecialchars(__('place'), ENT_QUOTES, 'UTF-8') . "</span>";
+	echo "<strong class='divPanchang' id='placename'>" . $city . "<br>(" . $lat . "°, " . $lon . "°)</strong>";
+	echo "</div>";
+	echo "</div>";
+	echo "</div>";
+	echo "<div class='panchang-details-facts'>";
 	echo "<div class='divTableRow'>";
 		echo "<div class='divPanchangHeading'>" . __('thithi') . "</div>";
 			echo "<div class='divPanchang' id='thithi' OnClick='showDetailsDiv(event,1)'></div>";
@@ -4650,6 +4825,10 @@ function displayHoroDetails()
 			echo "<div class='divPanchangHeadingRed'>" . __('kari_naal') . "</div>";
 			echo "<div class='divPanchang'>".translate_tamil_text($g_kariNaal)."</div>";
 		echo "</div>";
+		echo "<div class='divTableRow'>";
+			echo "<div class='divPanchangHeading'>" . __('thaniya_day') . "</div>";
+			echo "<div class='divPanchang'>".($isThaniyaNaal ? __('yes') : __('no'))."</div>";
+		echo "</div>";
 		//echo "<div class='divTableRow'>";
 			//echo "<div class='divPanchangHeading'>பிறப்பு தசா இருப்பு</div>";
 			//echo "<div class='divPanchang'>".$g_dasaBalance[0]."</div>";
@@ -4669,6 +4848,7 @@ function displayHoroDetails()
 		echo "<div class='divTableRow'>";
 			echo "<div class='divPanchangHeading'>" . __('calculation_method') . "</div>";
 			echo "<div class='divPanchang'>" . __('thirukanitham') . "<BR>(" . __('lahiri_ayanamsa') . ")</div>";
+		echo "</div>";
 		echo "</div>";
 	echo "</div>";
 }
@@ -5025,9 +5205,140 @@ $panchangSummaryHoraLabel = htmlspecialchars(__('current_horai'), ENT_QUOTES, 'U
 $panchangSummaryEmaLabel = htmlspecialchars(__('ema_kantam'), ENT_QUOTES, 'UTF-8');
 $panchangSummaryKuligaiLabel = htmlspecialchars(__('kuligai_time'), ENT_QUOTES, 'UTF-8');
 $panchangSummaryRahuLabel = htmlspecialchars(__('rahu_kaalam'), ENT_QUOTES, 'UTF-8');
+$panchangExtensionTitle = htmlspecialchars(__('panchang_extension_title'), ENT_QUOTES, 'UTF-8');
+$panchangExtensionYearLabel = htmlspecialchars(__('panchang_extension_tamil_year'), ENT_QUOTES, 'UTF-8');
+$panchangExtensionMonthLabel = htmlspecialchars(__('panchang_extension_tamil_month'), ENT_QUOTES, 'UTF-8');
+$panchangExtensionValluvarLabel = htmlspecialchars(__('panchang_extension_valluvar_year'), ENT_QUOTES, 'UTF-8');
+$panchangExtensionDurmuhurthamLabel = htmlspecialchars(__('panchang_extension_durmuhurtham'), ENT_QUOTES, 'UTF-8');
+$panchangExtensionBrahmaLabel = htmlspecialchars(__('panchang_extension_brahma'), ENT_QUOTES, 'UTF-8');
+$panchangExtensionFestivalsLabel = htmlspecialchars(__('panchang_extension_festivals'), ENT_QUOTES, 'UTF-8');
+$panchangExtensionTodayFestivalsLabel = htmlspecialchars(
+	$language === 'english' ? 'Today’s festivals and observances' : 'இன்றைய விழாக்களும் விரத நாட்களும்',
+	ENT_QUOTES,
+	'UTF-8'
+);
+$panchangExtensionNoFestivalsLabel = htmlspecialchars(__('panchang_extension_no_festivals'), ENT_QUOTES, 'UTF-8');
+$panchangExtensionMonthFestivalsLabel = htmlspecialchars(__('panchang_extension_month_festivals'), ENT_QUOTES, 'UTF-8');
+$panchangExtensionNoMonthFestivalsLabel = htmlspecialchars(__('panchang_extension_no_month_festivals'), ENT_QUOTES, 'UTF-8');
+$panchangExtensionReferenceNote = htmlspecialchars(__('panchang_extension_reference_note'), ENT_QUOTES, 'UTF-8');
+$panchangExtensionHoraLabel = htmlspecialchars(__('horai_table'), ENT_QUOTES, 'UTF-8');
+$panchangExtensionTimeNote = htmlspecialchars(__('panchang_extension_time_note'), ENT_QUOTES, 'UTF-8');
+$panchangMonthCalendarTitle = htmlspecialchars(
+	$language === 'english' ? 'Monthly Panchang' : 'மாதப் பஞ்சாங்கம்',
+	ENT_QUOTES,
+	'UTF-8'
+);
+$panchangMonthCalendarDescription = htmlspecialchars(
+	$language === 'english'
+		? 'Daily Tamil dates, Panchang elements, timings and festivals.'
+		: 'தினசரி தமிழ் தேதி, பஞ்சாங்க அங்கங்கள், நேரங்கள் மற்றும் விழாக்கள்.',
+	ENT_QUOTES,
+	'UTF-8'
+);
+$panchangMonthCalendarMobileHint = htmlspecialchars(
+	$language === 'english' ? 'Tap a date to view its Panchang details.' : 'பஞ்சாங்க விவரங்களைக் காண தேதியைத் தொடவும்.',
+	ENT_QUOTES,
+	'UTF-8'
+);
+$panchangMonthCalendarLanguage = $language === 'english' ? 'en' : 'ta';
+$panchangMonthCalendarLocale = $language === 'english' ? 'en-IN' : 'ta-IN';
+$panchangMonthCalendarStringsJson = json_encode(
+	$language === 'english'
+		? array(
+			'loading'=>'Loading month…',
+			'error'=>'Could not load this month. Check the date and location, then try again.',
+			'previous'=>'Previous month',
+			'next'=>'Next month',
+			'today'=>'This month',
+			'print'=>'Print view',
+			'csv'=>'CSV',
+			'pdf'=>'PDF',
+			'empty'=>'No Panchang data',
+			'place'=>__('place'),
+			'tamilDate'=>__('tamil_date'),
+			'tithi'=>'Tithi',
+			'nakshatra'=>'Nakshatra',
+			'yoga'=>__('yogam'),
+			'karana'=>__('karanam'),
+			'rahu'=>'Rahu Kalam',
+			'sunrise'=>__('sunrise'),
+			'sunset'=>__('sunset'),
+			'emaKantam'=>__('ema_kantam'),
+			'kuligai'=>__('kuligai_time'),
+			'amirthaYoga'=>__('amirthathi') . ' ' . __('yogam'),
+			'nethram'=>__('nethram'),
+			'jeevan'=>__('jeevan'),
+			'nakshatraDirection'=>__('star_direction'),
+			'rasi'=>__('rasi'),
+			'soolai'=>__('vaara_soolai'),
+			'chandrashtamam'=>__('chandraashtamam'),
+			'kariNaal'=>__('kari_naal'),
+			'thaniyaDay'=>__('thaniya_day'),
+			'yes'=>__('yes'),
+			'no'=>__('no'),
+			'festivals'=>'Festivals',
+			'loadingDetails'=>'Loading daily details…',
+			'detailsError'=>'Could not load all daily details. Please try again later.',
+			'notes'=>'Reference and verification notes ({count})',
+			'noteMarker'=>'See reference and verification notes',
+			'notesHelp'=>'A missing lookup table uses the bundled names until you apply the migration listed below. A festival marked * uses a rule that has not yet been checked against trusted dates; this is a verification note, not a page error.'
+		)
+		: array(
+			'loading'=>'மாதப் பஞ்சாங்கம் ஏற்றப்படுகிறது…',
+			'error'=>'இந்த மாதத்தைக் காட்ட முடியவில்லை. தேதி, இடத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.',
+			'previous'=>'முந்தைய மாதம்',
+			'next'=>'அடுத்த மாதம்',
+			'today'=>'இந்த மாதம்',
+			'print'=>'அச்சு வடிவம்',
+			'csv'=>'CSV',
+			'pdf'=>'PDF',
+			'empty'=>'பஞ்சாங்க விவரம் இல்லை',
+			'place'=>__('place'),
+			'tamilDate'=>__('tamil_date'),
+			'tithi'=>'திதி',
+			'nakshatra'=>'நட்சத்திரம்',
+			'yoga'=>__('yogam'),
+			'karana'=>__('karanam'),
+			'rahu'=>'ராகு காலம்',
+			'sunrise'=>__('sunrise'),
+			'sunset'=>__('sunset'),
+			'emaKantam'=>__('ema_kantam'),
+			'kuligai'=>__('kuligai_time'),
+			'amirthaYoga'=>__('amirthathi') . ' ' . __('yogam'),
+			'nethram'=>__('nethram'),
+			'jeevan'=>__('jeevan'),
+			'nakshatraDirection'=>__('star_direction'),
+			'rasi'=>__('rasi'),
+			'soolai'=>__('vaara_soolai'),
+			'chandrashtamam'=>__('chandraashtamam'),
+			'kariNaal'=>__('kari_naal'),
+			'thaniyaDay'=>__('thaniya_day'),
+			'yes'=>__('yes'),
+			'no'=>__('no'),
+			'festivals'=>'விழாக்கள்',
+			'loadingDetails'=>'தினசரி விவரங்கள் ஏற்றப்படுகின்றன…',
+			'detailsError'=>'தினசரி விவரங்களை ஏற்ற முடியவில்லை. பின்னர் மீண்டும் முயற்சிக்கவும்.',
+			'notes'=>'குறிப்பு மற்றும் சரிபார்ப்பு விவரங்கள் ({count})',
+			'noteMarker'=>'குறிப்பு மற்றும் சரிபார்ப்பு விவரங்களைப் பார்க்கவும்',
+			'notesHelp'=>'குறிப்பிட்ட தேடல் அட்டவணை இல்லாதபோது, கீழே உள்ள migration-ஐப் பயன்படுத்தும் வரை உள்ளமைந்த பெயர்கள் காட்டப்படும். * குறியீடு உள்ள விழாவின் விதி நம்பகமான தேதிகளுடன் இன்னும் சரிபார்க்கப்படவில்லை; இது பக்கப் பிழை அல்ல.'
+		),
+		JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT
+	);
 $panchangSummaryDefaultPlace = htmlspecialchars((string)$place, ENT_QUOTES, 'UTF-8');
 $panchangSummaryDefaultTime = htmlspecialchars((string)$chart_time, ENT_QUOTES, 'UTF-8');
+$panchangSummaryLanguageJson = json_encode($language === 'english' ? 'english' : 'tamil');
 $panchangSummaryUnavailableJson = json_encode($language === 'english' ? 'Unavailable' : 'கிடைக்கவில்லை', JSON_UNESCAPED_UNICODE);
+$panchangExtensionNoFestivalsJson = json_encode(__('panchang_extension_no_festivals'), JSON_UNESCAPED_UNICODE);
+$panchangExtensionNoMonthFestivalsJson = json_encode(__('panchang_extension_no_month_festivals'), JSON_UNESCAPED_UNICODE);
+$panchangExtensionMonthFestivalsLoading = htmlspecialchars(
+	$language === 'english' ? 'Loading monthly observances...' : 'மாத வழிபாடுகள் ஏற்றப்படுகின்றன...',
+	ENT_QUOTES,
+	'UTF-8'
+);
+$panchangExtensionMonthFestivalsErrorJson = json_encode(
+	$language === 'english' ? 'Unable to load this month\'s observances.' : 'இந்த மாத வழிபாடுகளை ஏற்ற முடியவில்லை.',
+	JSON_UNESCAPED_UNICODE
+);
 $panchangSummaryErrorJson = json_encode($language === 'english' ? 'Unable to load the Panchang summary.' : 'பஞ்சாங்க சுருக்கத்தை ஏற்ற முடியவில்லை.', JSON_UNESCAPED_UNICODE);
 $timelinePrevYearLabel = htmlspecialchars(__('previous_year'), ENT_QUOTES, 'UTF-8');
 $timelinePrevMonthLabel = htmlspecialchars(__('previous_month'), ENT_QUOTES, 'UTF-8');
@@ -5065,7 +5376,7 @@ for ($monthNumber = 1; $monthNumber <= 12; $monthNumber++) {
 }
 $timelineDateItemsMarkup = '';
 $timelineSelectedTimestamp = strtotime($chart_date);
-for ($timelineOffset = -14; $timelineOffset <= 14; $timelineOffset++) {
+for ($timelineOffset = -15; $timelineOffset <= 15; $timelineOffset++) {
 	$timelineDateTimestamp = strtotime(($timelineOffset < 0 ? $timelineOffset : '+' . $timelineOffset) . ' days', $timelineSelectedTimestamp);
 	$timelineDate = date('Y-m-d', $timelineDateTimestamp);
 	$timelineCurrent = ($timelineOffset === 0) ? " aria-current='date'" : '';
@@ -5076,7 +5387,7 @@ for ($timelineOffset = -14; $timelineOffset <= 14; $timelineOffset++) {
 		. "</button>";
 }
 ob_start();
-displayUserInfo($_SESSION['userinfo'], false);
+displayUserInfo($panchangProfile, false);
 $pageHeader = ob_get_clean();
 
 echo <<<EOL
@@ -5181,6 +5492,10 @@ echo <<<EOL
 						</div>
 					</div>
 				</div>
+				<div class='panchang-extension-festivals panchang-extension-festivals-today' hidden>
+						<strong>$panchangExtensionTodayFestivalsLabel</strong>
+						<ul aria-live='polite' aria-busy='true' data-extension-list='daily-festivals'><li>$panchangExtensionMonthFestivalsLoading</li></ul>
+				</div>
 				<div class='panchang-live-summary-limbs' role='list' aria-label='$panchangSummaryElementsLabel'>
 					<div role='listitem'><span>$panchangSummaryThithiLabel</span><strong data-panchang-value='thithi'>...</strong></div>
 					<div role='listitem'><span>$panchangSummaryNakshatraLabel</span><strong data-panchang-value='nakshatra'>...</strong></div>
@@ -5200,6 +5515,78 @@ echo <<<EOL
 						<div class='panchang-live-summary-period' data-period-key='rahu_kaalam'><strong>$panchangSummaryRahuLabel</strong><span data-panchang-value='rahu_kaalam'>...</span></div>
 					</div>
 				</details>
+				<details class='panchang-live-summary-extension'>
+					<summary>
+						<strong>$panchangExtensionTitle</strong>
+						<span class='panchang-extension-chevron' aria-hidden='true'></span>
+					</summary>
+					<div class='panchang-extension-calendar' aria-label='$panchangExtensionTitle'>
+						<div><span>$panchangExtensionYearLabel</span><strong data-extension-value='tamil_year'>...</strong></div>
+						<div><span>$panchangExtensionMonthLabel</span><strong data-extension-value='tamil_month_day'>...</strong></div>
+						<div><span>$panchangExtensionValluvarLabel</span><strong data-extension-value='thiruvalluvar_year'>...</strong></div>
+					</div>
+					<div class='panchang-extension-periods'>
+						<div><span>$panchangExtensionDurmuhurthamLabel</span><strong data-extension-value='durmuhurtham'>...</strong></div>
+						<div><span>$panchangExtensionBrahmaLabel</span><strong data-extension-value='brahma_muhurtham'>...</strong></div>
+					</div>
+					<div class='panchang-extension-month-festivals'>
+						<strong>$panchangExtensionMonthFestivalsLabel</strong>
+						<ul aria-live='polite' aria-busy='true' data-extension-list='month-festivals'><li>$panchangExtensionMonthFestivalsLoading</li></ul>
+					</div>
+					<p class='panchang-extension-warning' data-extension-warning hidden>$panchangExtensionReferenceNote</p>
+					<a class='panchang-extension-hora-link' data-extension-hora-link href='hora.php' target='_blank' rel='noopener'>$panchangExtensionHoraLabel</a>
+					<p class='panchang-extension-note'>$panchangExtensionTimeNote</p>
+				</details>
+			</section>
+			<section class='panchang-month-calendar' id='panchangMonthCalendar'
+				data-locale='$panchangMonthCalendarLocale'
+				data-language='$panchangMonthCalendarLanguage'
+				aria-labelledby='panchangMonthCalendarTitle'>
+				<header class='panchang-month-calendar-header'>
+					<div class='panchang-month-calendar-heading'>
+						<h2 id='panchangMonthCalendarTitle'>$panchangMonthCalendarTitle</h2>
+						<p>$panchangMonthCalendarDescription</p>
+						<p class='panchang-month-calendar-mobile-hint'>$panchangMonthCalendarMobileHint</p>
+					</div>
+					<div class='panchang-month-calendar-controls' role='group' aria-label='$panchangMonthCalendarTitle'>
+						<button type='button' data-calendar-previous aria-label='Previous month'>&lsaquo;</button>
+						<strong data-calendar-month-title aria-live='polite'>$formSummaryDate</strong>
+						<button type='button' data-calendar-next aria-label='Next month'>&rsaquo;</button>
+						<button type='button' data-calendar-current>$formTodayLabel</button>
+					</div>
+					<nav class='panchang-month-calendar-exports' aria-label='$panchangMonthCalendarTitle'>
+						<a data-calendar-export='html' target='_blank' rel='noopener'>$panchangMonthCalendarTitle</a>
+						<a data-calendar-export='csv'>CSV</a>
+						<a data-calendar-export='pdf'>PDF</a>
+					</nav>
+				</header>
+				<p class='panchang-month-calendar-status' data-calendar-status role='status' aria-live='polite'>$panchangMonthCalendarDescription</p>
+				<div class='panchang-month-calendar-scroll'>
+					<div class='panchang-month-calendar-weekdays' data-calendar-weekdays role='row'></div>
+					<div class='panchang-month-calendar-grid' data-calendar-grid role='grid' aria-busy='true'></div>
+				</div>
+				<details class='panchang-month-calendar-notes' data-calendar-notes hidden>
+					<summary data-calendar-notes-summary></summary>
+					<p data-calendar-notes-help></p>
+					<ul data-calendar-warnings></ul>
+					<ol data-calendar-footnotes></ol>
+				</details>
+				<div id='panchangMonthDayOverlay' class='panchang-modal-overlay panchang-month-day-overlay' aria-hidden='true'>
+					<section id='panchangMonthDayDialog' class='panchang-modal-dialog panchang-month-day-dialog'
+						role='dialog' aria-modal='true' aria-labelledby='panchangMonthDayTitle'>
+						<header class='panchang-modal-header'>
+						<div class='panchang-month-day-heading'>
+							<h2 id='panchangMonthDayTitle' data-calendar-day-title></h2>
+							<p data-calendar-day-place></p>
+						</div>
+							<button type='button' class='panchang-modal-close' data-calendar-day-close
+								aria-label='$monthlyCloseLabel' title='$monthlyCloseLabel'>
+								<i class='fa fa-times' aria-hidden='true'></i>
+							</button>
+						</header>
+						<div class='panchang-modal-body panchang-month-day-content' data-calendar-day-content></div>
+					</section>
+				</div>
 			</section>
 			<script>
 				document.addEventListener('DOMContentLoaded', function() {
@@ -5241,11 +5628,214 @@ echo <<<EOL
 					const summary = document.getElementById('panchangLiveSummary');
 					if (summary) {
 						const summaryError = document.getElementById('panchangLiveSummaryError');
+						const monthFestivalsList = summary.querySelector('[data-extension-list="month-festivals"]');
+						const dailyFestivalsList = summary.querySelector('[data-extension-list="daily-festivals"]');
+						const dailyFestivalsPanel = dailyFestivalsList
+							? dailyFestivalsList.closest('.panchang-extension-festivals-today')
+							: null;
+						const horaLink = summary.querySelector('[data-extension-hora-link]');
+						const placeInput = document.getElementById('nPlace');
+						const festivalIconKeys = [
+							'ganesha', 'vel', 'trishul', 'newmoon', 'fullmoon', 'lamp', 'lotus',
+							'feather', 'sun', 'pongal', 'bow', 'gada', 'kalasam', 'star'
+						];
+						const festivalIconByCode = {
+							VINAYAKA_CHATURTHI: 'ganesha',
+							SANKATAHARA_CHATURTHI: 'ganesha',
+							SASHTI: 'vel',
+							SOORASAMHARAM: 'vel',
+							THAI_POOSAM: 'vel',
+							AADI_KRITHIGAI: 'vel',
+							VAIKASI_VISAKAM: 'vel',
+							PANGUNI_UTHIRAM: 'vel',
+							PRADOSHAM: 'trishul',
+							MAHA_SHIVARATRI: 'trishul',
+							SIVARATHIRI_MONTHLY: 'trishul',
+							ARUDRA_DARSHAN: 'trishul',
+							AMAVASAI: 'newmoon',
+							AADI_AMAVASAI: 'newmoon',
+							THAI_AMAVASAI: 'newmoon',
+							MAHALAYA_AMAVASAI: 'newmoon',
+							POURNAMI: 'fullmoon',
+							CHITRA_POURNAMI: 'fullmoon',
+							KARTHIGAI_DEEPAM: 'lamp',
+							NARAKA_CHATURDASHI: 'lamp',
+							EKADASI: 'lotus',
+							VAIKUNTA_EKADASI: 'lotus',
+							LAKSHMI_PUJA: 'lotus',
+							SARASWATHI_POOJA: 'lotus',
+							GOKULASHTAMI: 'feather',
+							SRI_JAYANTHI: 'feather',
+							TAMIL_NEW_YEAR: 'sun',
+							THAI_PONGAL: 'pongal',
+							MATTU_PONGAL: 'pongal',
+							KAANUM_PONGAL: 'pongal',
+							SRI_RAMA_NAVAMI: 'bow',
+							HANUMAN_JAYANTHI: 'gada',
+							NAVARATRI_START: 'kalasam',
+							VIJAYADASAMI: 'kalasam',
+							VARALAKSHMI_VIRATHAM: 'kalasam'
+						};
+						const festivalIconByName = [
+							['ganesha', ['vinayaka', 'sankatahara', 'விநாயகர்', 'சங்கடஹர']],
+							['vel', ['sashti', 'soorasamharam', 'thai poosam', 'aadi krithigai', 'vaikasi visakam', 'panguni uthiram', 'சஷ்டி', 'சூரசம்ஹாரம்', 'தைப்பூசம்', 'ஆடி கிருத்திகை', 'வைகாசி விசாகம்', 'பங்குனி உத்திரம்']],
+							['trishul', ['pradosham', 'shivaratri', 'sivarathiri', 'பிரதோஷம்', 'சிவராத்திரி']],
+							['newmoon', ['amavasai', 'அமாவாசை']],
+							['fullmoon', ['pournami', 'பௌர்ணமி']],
+							['lamp', ['deepavali', 'deepam', 'தீபாவளி', 'தீபம்']],
+							['lotus', ['ekadasi', 'lakshmi pooja', 'saraswathi pooja', 'pooja', 'ஏகாதசி', 'லட்சுமி பூஜை', 'சரஸ்வதி பூஜை']],
+							['feather', ['gokulashtami', 'sri jayanthi', 'கோகுலாஷ்டமி', 'ஸ்ரீ ஜெயந்தி']],
+							['pongal', ['pongal', 'பொங்கல்']],
+							['sun', ['tamil new year', 'pirappu', 'sankranti', 'புத்தாண்டு', 'பிறப்பு', 'சங்கராந்தி']],
+							['bow', ['ram navami', 'ராம நவமி']],
+							['gada', ['hanuman jayanthi', 'அனுமன் ஜெயந்தி']],
+							['kalasam', ['navaratri', 'varalakshmi', 'நவராத்திரி', 'வரலக்ஷ்மி']]
+						];
+						const festivalIconKind = function(festival) {
+							const code = typeof festival === 'string' ? '' : String(festival.code || '').toUpperCase();
+							const apiIconKey = typeof festival === 'string' ? '' : String(festival.icon_key || '').toLowerCase();
+							if (festivalIconKeys.indexOf(apiIconKey) !== -1) return apiIconKey;
+							if (Object.prototype.hasOwnProperty.call(festivalIconByCode, code)) return festivalIconByCode[code];
+							const festivalName = typeof festival === 'string' ? festival : String(festival.name || '');
+							const identity = (code + ' ' + festivalName).toLowerCase();
+							for (let index = 0; index < festivalIconByName.length; index++) {
+								const category = festivalIconByName[index];
+								for (let keywordIndex = 0; keywordIndex < category[1].length; keywordIndex++) {
+									if (identity.indexOf(category[1][keywordIndex]) !== -1) return category[0];
+								}
+							}
+							return 'star';
+						};
+						const createFestivalIcon = function(festival) {
+							const kind = festivalIconKind(festival);
+							const svgNamespace = 'http://www.w3.org/2000/svg';
+							const icon = document.createElementNS(svgNamespace, 'svg');
+							const use = document.createElementNS(svgNamespace, 'use');
+							const spriteSymbol = 'images/festival-icons.v1.svg#' + kind;
+							icon.setAttribute('viewBox', '0 0 24 24');
+							icon.setAttribute('class', 'panchang-festival-icon panchang-festival-icon--' + kind);
+							icon.setAttribute('aria-hidden', 'true');
+							icon.setAttribute('focusable', 'false');
+							use.setAttribute('href', spriteSymbol);
+							use.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', spriteSymbol);
+							icon.appendChild(use);
+							return icon;
+						};
+						const appendFestivalName = function(element, festival) {
+							const nameText = typeof festival === 'string' ? festival : String(festival.name || '');
+							element.className = 'panchang-extension-festival-name';
+							element.appendChild(createFestivalIcon(festival));
+							element.appendChild(document.createTextNode(nameText));
+						};
+						const renderDailyFestivals = function(festivals, names) {
+							if (!dailyFestivalsList) return;
+							dailyFestivalsList.textContent = '';
+							dailyFestivalsList.setAttribute('aria-busy', 'false');
+
+							const selectedDate = dateInput.value;
+							const detailedFestivals = (festivals || []).filter(function(festival) {
+								return festival.date === selectedDate;
+							});
+
+							if (!detailedFestivals.length) {
+								if (Array.isArray(names) && names.length) {
+									names.forEach(function(name) {
+										const item = document.createElement('li');
+										const copy = document.createElement('div');
+										const festivalName = document.createElement('strong');
+										copy.className = 'panchang-extension-festival-copy';
+										appendFestivalName(festivalName, name);
+										copy.appendChild(festivalName);
+										item.appendChild(copy);
+										dailyFestivalsList.appendChild(item);
+									});
+									if (dailyFestivalsPanel) dailyFestivalsPanel.hidden = false;
+									return;
+								}
+								if (dailyFestivalsPanel) dailyFestivalsPanel.hidden = true;
+								return;
+							}
+
+							detailedFestivals.forEach(function(festival) {
+								const item = document.createElement('li');
+								const copy = document.createElement('div');
+								const name = document.createElement('strong');
+								const importance = document.createElement('small');
+								copy.className = 'panchang-extension-festival-copy';
+								appendFestivalName(name, festival);
+								copy.appendChild(name);
+								if (festival.importance) {
+									importance.className = 'panchang-extension-festival-importance';
+									importance.textContent = festival.importance;
+									copy.appendChild(importance);
+								}
+								if (festival.note) {
+									const note = document.createElement('small');
+									note.className = 'panchang-extension-festival-note';
+									note.textContent = festival.note;
+									copy.appendChild(note);
+								}
+								item.appendChild(copy);
+								dailyFestivalsList.appendChild(item);
+							});
+							if (dailyFestivalsPanel) dailyFestivalsPanel.hidden = false;
+						};
+						const renderMonthFestivals = function(festivals) {
+							if (!monthFestivalsList) return;
+							monthFestivalsList.textContent = '';
+							monthFestivalsList.setAttribute('aria-busy', 'false');
+							if (!festivals.length) {
+								const item = document.createElement('li');
+								item.textContent = $panchangExtensionNoMonthFestivalsJson;
+								monthFestivalsList.appendChild(item);
+								return;
+							}
+							festivals.forEach(function(festival) {
+								const item = document.createElement('li');
+								const date = document.createElement('span');
+								const copy = document.createElement('div');
+								const name = document.createElement('strong');
+								const importance = document.createElement('small');
+								copy.className = 'panchang-extension-festival-copy';
+								date.textContent = festival.tamil_month + ' ' + festival.tamil_day
+									+ ' (' + festival.date_display + ')';
+								appendFestivalName(name, festival);
+								importance.className = 'panchang-extension-festival-importance';
+								importance.textContent = festival.importance || '';
+								copy.appendChild(name);
+								if (festival.importance) {
+									copy.appendChild(importance);
+								}
+								if (festival.note) {
+									const note = document.createElement('small');
+									note.className = 'panchang-extension-festival-note';
+									note.textContent = festival.note;
+									copy.appendChild(note);
+								}
+								item.appendChild(date);
+								item.appendChild(copy);
+								monthFestivalsList.appendChild(item);
+							});
+						};
+						const updateHoraLink = function() {
+							if (!horaLink) return;
+							const horaUrl = new URL('hora.php', window.location.href);
+							horaUrl.searchParams.set('date', dateInput.value);
+							horaUrl.searchParams.set('time', timeInput.value || summary.dataset.defaultTime);
+							horaUrl.searchParams.set('place', placeInput.value || summary.dataset.defaultPlace);
+							horaLink.href = horaUrl.toString();
+						};
+						updateHoraLink();
+						dateInput.addEventListener('input', updateHoraLink);
+						timeInput.addEventListener('input', updateHoraLink);
+						placeInput.addEventListener('change', updateHoraLink);
 						const summaryUrl = new URL('new_panchang_api.php', window.location.href);
 						summaryUrl.searchParams.set('format', 'json');
-						summaryUrl.searchParams.set('place', document.getElementById('nPlace').value || summary.dataset.defaultPlace);
+						summaryUrl.searchParams.set('place', placeInput.value || summary.dataset.defaultPlace);
 						summaryUrl.searchParams.set('date', dateInput.value);
 						summaryUrl.searchParams.set('time', timeInput.value || summary.dataset.defaultTime);
+						summaryUrl.searchParams.set('lang', $panchangSummaryLanguageJson);
+						summaryUrl.searchParams.set('defer_month_festivals', '1');
 
 						fetch(summaryUrl.toString(), {
 							headers: { 'X-Requested-With': 'XMLHttpRequest' }
@@ -5277,15 +5867,521 @@ echo <<<EOL
 										period.classList.add('is-' + data.period_status_type);
 									}
 								});
+
+								const extension = data.extension;
+								const extensionValues = summary.querySelectorAll('[data-extension-value]');
+								if (extension && extension.calendar) {
+									const extensionWarning = summary.querySelector('[data-extension-warning]');
+									if (extensionWarning && Array.isArray(extension.warnings) && extension.warnings.length) {
+										extensionWarning.hidden = false;
+									}
+									extensionValues.forEach(function(element) {
+										const key = element.getAttribute('data-extension-value');
+										let value = '';
+										if (key === 'tamil_year') {
+											value = extension.calendar.tamil_year
+												? extension.calendar.tamil_year + ' (' + extension.calendar.tamil_year_index + ')'
+												: '';
+										} else if (key === 'tamil_month_day') {
+											value = extension.calendar.tamil_month
+												? extension.calendar.tamil_month + ' ' + extension.calendar.tamil_day
+												: '';
+										} else if (key === 'thiruvalluvar_year') {
+											value = extension.calendar.thiruvalluvar_year || '';
+										} else if (key === 'durmuhurtham') {
+											value = extension.durmuhurtham_display || '';
+										} else if (key === 'brahma_muhurtham') {
+											value = extension.brahma_muhurtham ? extension.brahma_muhurtham.display : '';
+										} else if (key === 'festivals') {
+												value = '';
+										}
+										element.textContent = value || $panchangSummaryUnavailableJson;
+									});
+
+									if (extension && Array.isArray(extension.month_festivals) && !data.month_festivals_deferred) {
+										renderMonthFestivals(extension.month_festivals);
+											renderDailyFestivals(extension.month_festivals, extension.festivals);
+									}
+								}
 							})
 							.catch(function(error) {
 								summary.querySelectorAll('[data-panchang-value]').forEach(function(element) {
+									element.textContent = $panchangSummaryUnavailableJson;
+								});
+								summary.querySelectorAll('[data-extension-value]').forEach(function(element) {
 									element.textContent = $panchangSummaryUnavailableJson;
 								});
 								summaryError.textContent = $panchangSummaryErrorJson;
 								summaryError.hidden = false;
 								console.error('Unable to load the Panchang summary.', error);
 							});
+
+							const monthFestivalsUrl = new URL('new_panchang_api.php', window.location.href);
+							monthFestivalsUrl.searchParams.set('format', 'json');
+							monthFestivalsUrl.searchParams.set('month_festivals_only', '1');
+							monthFestivalsUrl.searchParams.set('place', placeInput.value || summary.dataset.defaultPlace);
+							monthFestivalsUrl.searchParams.set('date', dateInput.value);
+							monthFestivalsUrl.searchParams.set('time', timeInput.value || summary.dataset.defaultTime);
+							monthFestivalsUrl.searchParams.set('lang', $panchangSummaryLanguageJson);
+							fetch(monthFestivalsUrl.toString(), {
+								headers: { 'X-Requested-With': 'XMLHttpRequest' }
+							})
+								.then(function(response) {
+									return response.json().then(function(data) {
+										if (!response.ok) throw new Error(data.error || 'Monthly observance request failed.');
+										return data;
+									});
+								})
+								.then(function(data) {
+									if (!Array.isArray(data.month_festivals) || !Array.isArray(data.festivals)) {
+										throw new Error('Monthly observance response is incomplete.');
+									}
+									renderMonthFestivals(data.month_festivals);
+									renderDailyFestivals(data.month_festivals, data.festivals);
+								})
+								.catch(function(error) {
+									if (monthFestivalsList) {
+										monthFestivalsList.textContent = '';
+										monthFestivalsList.setAttribute('aria-busy', 'false');
+										const item = document.createElement('li');
+										item.textContent = $panchangExtensionMonthFestivalsErrorJson;
+										monthFestivalsList.appendChild(item);
+									}
+									if (dailyFestivalsList) {
+										dailyFestivalsList.textContent = '';
+										dailyFestivalsList.setAttribute('aria-busy', 'false');
+										const item = document.createElement('li');
+										item.textContent = $panchangExtensionMonthFestivalsErrorJson;
+										dailyFestivalsList.appendChild(item);
+									}
+									console.error('Unable to load this month\'s observances.', error);
+								});
+					}
+
+					const monthCalendar = document.getElementById('panchangMonthCalendar');
+					if (monthCalendar) {
+						const calendarLabels = $panchangMonthCalendarStringsJson;
+						const calendarLanguage = monthCalendar.dataset.language;
+						const calendarLocale = monthCalendar.dataset.locale;
+						const calendarGrid = monthCalendar.querySelector('[data-calendar-grid]');
+						const calendarWeekdays = monthCalendar.querySelector('[data-calendar-weekdays]');
+						const calendarStatus = monthCalendar.querySelector('[data-calendar-status]');
+						const calendarMonthTitle = monthCalendar.querySelector('[data-calendar-month-title]');
+						const calendarNotes = monthCalendar.querySelector('[data-calendar-notes]');
+						const calendarNotesSummary = monthCalendar.querySelector('[data-calendar-notes-summary]');
+						const calendarNotesHelp = monthCalendar.querySelector('[data-calendar-notes-help]');
+						const calendarWarnings = monthCalendar.querySelector('[data-calendar-warnings]');
+						const calendarFootnotes = monthCalendar.querySelector('[data-calendar-footnotes]');
+						const calendarDayOverlay = monthCalendar.querySelector('#panchangMonthDayOverlay');
+						const calendarDayDialog = monthCalendar.querySelector('#panchangMonthDayDialog');
+						const calendarDayTitle = monthCalendar.querySelector('[data-calendar-day-title]');
+						const calendarDayPlace = monthCalendar.querySelector('[data-calendar-day-place]');
+						const calendarDayContent = monthCalendar.querySelector('[data-calendar-day-content]');
+						const calendarDayClose = monthCalendar.querySelector('[data-calendar-day-close]');
+						const calendarPlaceInput = document.getElementById('nPlace');
+						const allowedIconKeys = [
+							'ganesha', 'vel', 'trishul', 'newmoon', 'fullmoon', 'lamp', 'lotus',
+							'feather', 'sun', 'pongal', 'bow', 'gada', 'kalasam', 'star'
+						];
+						let visibleMonth = new Date(dateInput.value + 'T12:00:00');
+						let calendarRequest = 0;
+						let calendarDayDetailsRequest = 0;
+						let calendarDayDetailsByDate = new Map();
+						const calendarDayDetailsCache = new Map();
+						const monthFormatter = new Intl.DateTimeFormat(calendarLocale, { month: 'long', year: 'numeric' });
+						const weekdayFormatter = new Intl.DateTimeFormat(calendarLocale, { weekday: 'short' });
+						const fullDateFormatter = new Intl.DateTimeFormat(calendarLocale, {
+							weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+						});
+						const compactCalendarQuery = window.matchMedia('(max-width: 700px)');
+						const calendarDate = function(year, month, day) {
+							return new Date(year, month, day, 12, 0, 0);
+						};
+						const nameFor = function(value) {
+							if (!value) return '';
+							return typeof value === 'string' ? value : String(value.name || '');
+						};
+						const detailNameFor = function(value, label) {
+							const name = nameFor(value);
+							const prefix = label + ' ';
+							return name.indexOf(prefix) === 0 ? name.substring(prefix.length) : name;
+						};
+						const appendDetail = function(cell, label, value) {
+							if (!value) return;
+							const detail = document.createElement('span');
+							detail.className = 'panchang-month-calendar-detail';
+							detail.textContent = label + ': ' + value;
+							cell.appendChild(detail);
+						};
+						const appendCalendarDayFact = function(facts, label, value, isWide) {
+							if (value === undefined || value === null || value === '') return;
+							const fact = document.createElement('div');
+							const term = document.createElement('dt');
+							const description = document.createElement('dd');
+							fact.className = 'panchang-month-calendar-fact' + (isWide ? ' is-wide' : '');
+							term.textContent = label;
+							description.textContent = String(value);
+							fact.appendChild(term);
+							fact.appendChild(description);
+							facts.appendChild(fact);
+						};
+						const formatCalendarRange = function(range) {
+							return range && range.start && range.end ? range.start + '–' + range.end : '';
+						};
+						const renderCalendarDayDetails = function(day, extra, loadError) {
+							const details = document.createElement('div');
+							details.className = 'panchang-month-calendar-day-details';
+							const tamilDate = document.createElement('span');
+							tamilDate.className = 'panchang-month-calendar-tamil-date';
+							const tamilMonth = calendarLanguage === 'ta'
+								? (day.tamil_date.month_ta || day.tamil_date.month)
+								: (day.tamil_date.month_en || day.tamil_date.month);
+							tamilDate.textContent = tamilMonth + ' ' + String(day.tamil_date.day || '');
+							details.appendChild(tamilDate);
+
+							const facts = document.createElement('dl');
+							facts.className = 'panchang-month-calendar-day-facts';
+							appendCalendarDayFact(facts, calendarLabels.tithi, nameFor(day.tithi));
+							appendCalendarDayFact(facts, calendarLabels.nakshatra, nameFor(day.nakshatra));
+							appendCalendarDayFact(facts, calendarLabels.yoga, nameFor(day.yoga));
+							appendCalendarDayFact(facts, calendarLabels.karana, nameFor(day.karana));
+							appendCalendarDayFact(facts, calendarLabels.sunrise, (extra && extra.sunrise) || day.sunrise);
+							appendCalendarDayFact(facts, calendarLabels.sunset, (extra && extra.sunset) || day.sunset);
+							appendCalendarDayFact(facts, calendarLabels.emaKantam, extra && extra.ema_kantam);
+							appendCalendarDayFact(
+								facts,
+								calendarLabels.kuligai,
+								(extra && extra.kuligai_time) || formatCalendarRange(day.kuligai)
+							);
+							appendCalendarDayFact(facts, calendarLabels.rahu, formatCalendarRange(day.rahu_kalam));
+							appendCalendarDayFact(facts, calendarLabels.amirthaYoga, extra && extra.amirthathi_yogam);
+							appendCalendarDayFact(facts, calendarLabels.nethram, extra && extra.nethram);
+							appendCalendarDayFact(facts, calendarLabels.jeevan, extra && extra.jeevan);
+							appendCalendarDayFact(
+								facts,
+								calendarLabels.nakshatraDirection,
+								extra && extra.nakshatra_direction
+							);
+							appendCalendarDayFact(facts, calendarLabels.rasi, extra && extra.rasi);
+							appendCalendarDayFact(facts, calendarLabels.soolai, extra && extra.vaara_soolai, true);
+							appendCalendarDayFact(
+								facts,
+								calendarLabels.chandrashtamam,
+								extra && extra.chandraashtamam
+							);
+							appendCalendarDayFact(
+								facts,
+								calendarLabels.kariNaal,
+								typeof day.kari_naal === 'boolean'
+									? (day.kari_naal ? calendarLabels.yes : calendarLabels.no)
+									: (extra && extra.kari_naal)
+							);
+							appendCalendarDayFact(
+								facts,
+								calendarLabels.thaniyaDay,
+								typeof day.thaniya_naal === 'boolean'
+									? (day.thaniya_naal ? calendarLabels.yes : calendarLabels.no)
+									: (extra && typeof extra.thaniya_naal === 'boolean'
+										? (extra.thaniya_naal ? calendarLabels.yes : calendarLabels.no)
+										: '')
+							);
+							details.appendChild(facts);
+
+							const festivals = document.createElement('ul');
+							festivals.className = 'panchang-month-calendar-day-festivals';
+							(day.festivals || []).forEach(function(festival) {
+								appendFestival(festivals, festival);
+							});
+							if (festivals.children.length) {
+								const festivalHeading = document.createElement('strong');
+								festivalHeading.textContent = calendarLabels.festivals;
+								details.appendChild(festivalHeading);
+								details.appendChild(festivals);
+							}
+
+							if (!extra || loadError) {
+								const status = document.createElement('p');
+								status.className = 'panchang-month-calendar-day-load-status';
+								status.setAttribute('role', 'status');
+								status.textContent = loadError
+									? calendarLabels.detailsError
+									: calendarLabels.loadingDetails;
+								details.appendChild(status);
+							}
+							return details;
+						};
+						const updateCalendarDayFocusability = function() {
+							calendarGrid.querySelectorAll('.panchang-month-calendar-day:not(.is-empty)').forEach(function(cell) {
+								if (compactCalendarQuery.matches) {
+									cell.tabIndex = 0;
+									cell.setAttribute('aria-haspopup', 'dialog');
+									cell.setAttribute('aria-controls', calendarDayOverlay.id);
+								} else {
+									cell.tabIndex = -1;
+									cell.removeAttribute('aria-haspopup');
+									cell.removeAttribute('aria-controls');
+								}
+							});
+						};
+						const openCalendarDayDetails = function(cell) {
+							if (!compactCalendarQuery.matches) return;
+							const localDate = new Date(cell.dataset.date + 'T12:00:00');
+							const day = calendarDayDetailsByDate.get(cell.dataset.date);
+							if (!day) return;
+							const placeValue = calendarPlaceInput ? calendarPlaceInput.value : '';
+							const cacheKey = cell.dataset.date + '|' + placeValue + '|' + calendarLanguage;
+							const cachedDetails = calendarDayDetailsCache.get(cacheKey);
+							const requestId = ++calendarDayDetailsRequest;
+							calendarDayTitle.textContent = fullDateFormatter.format(localDate);
+							calendarDayPlace.textContent = calendarLabels.place + ': ' + (placeValue.split('|')[0].trim() || placeValue);
+							calendarDayContent.replaceChildren(renderCalendarDayDetails(day, cachedDetails, false));
+							activePanchangCalendarDayTrigger = cell;
+							cell.setAttribute('aria-expanded', 'true');
+							openPanchangModal(calendarDayOverlay, calendarDayDialog);
+							if (cachedDetails) return;
+
+							const detailsUrl = new URL('new_panchang_api.php', window.location.href);
+							detailsUrl.searchParams.set('format', 'json');
+							detailsUrl.searchParams.set('monthly_details', '1');
+							detailsUrl.searchParams.set('date', day.date);
+							detailsUrl.searchParams.set('time', (day.sunrise || '06:00') + ':00');
+							detailsUrl.searchParams.set('place', placeValue);
+							detailsUrl.searchParams.set('lang', calendarLanguage === 'en' ? 'english' : 'tamil');
+							fetch(detailsUrl.toString(), {
+								headers: { 'X-Requested-With': 'XMLHttpRequest' }
+							})
+								.then(function(response) {
+									return response.json().then(function(data) {
+										if (!response.ok) throw new Error(data.error || 'Daily Panchang details request failed.');
+										if (!Object.prototype.hasOwnProperty.call(data, 'thaniya_naal')) {
+											throw new Error('Daily Panchang details response is incomplete.');
+										}
+										return data;
+									});
+								})
+								.then(function(details) {
+									if (requestId !== calendarDayDetailsRequest) return;
+									calendarDayDetailsCache.set(cacheKey, details);
+									calendarDayContent.replaceChildren(renderCalendarDayDetails(day, details, false));
+								})
+								.catch(function(error) {
+									if (requestId !== calendarDayDetailsRequest) return;
+									calendarDayContent.replaceChildren(renderCalendarDayDetails(day, null, true));
+									console.error('Unable to load daily Panchang details.', error);
+								});
+						};
+						calendarGrid.addEventListener('click', function(event) {
+							const cell = event.target.closest('.panchang-month-calendar-day:not(.is-empty)');
+							if (cell && calendarGrid.contains(cell)) openCalendarDayDetails(cell);
+						});
+						calendarGrid.addEventListener('keydown', function(event) {
+							if (event.key !== 'Enter' && event.key !== ' ') return;
+							const cell = event.target.closest('.panchang-month-calendar-day:not(.is-empty)');
+							if (!cell || !calendarGrid.contains(cell) || !compactCalendarQuery.matches) return;
+							event.preventDefault();
+							openCalendarDayDetails(cell);
+						});
+						calendarDayClose.addEventListener('click', function() {
+							calendarDayDetailsRequest++;
+							closePanchangModal(calendarDayOverlay);
+						});
+						window.addEventListener('resize', function() {
+							updateCalendarDayFocusability();
+							if (!compactCalendarQuery.matches && calendarDayOverlay.getAttribute('aria-hidden') === 'false') {
+								closePanchangModal(calendarDayOverlay);
+							}
+						});
+						const appendFestival = function(list, festival) {
+							const item = document.createElement('li');
+							const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+							const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+							const iconKey = allowedIconKeys.indexOf(String(festival.icon_key || '').toLowerCase()) !== -1
+								? String(festival.icon_key).toLowerCase()
+								: 'star';
+							const name = calendarLanguage === 'ta'
+								? String(festival.name_ta || festival.name_en || festival.code || '')
+								: String(festival.name_en || festival.name_ta || festival.code || '');
+							icon.setAttribute('viewBox', '0 0 24 24');
+							icon.setAttribute('class', 'panchang-festival-icon panchang-festival-icon--' + iconKey);
+							icon.setAttribute('aria-hidden', 'true');
+							use.setAttribute('href', 'images/festival-icons.v1.svg#' + iconKey);
+							use.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', 'images/festival-icons.v1.svg#' + iconKey);
+							icon.appendChild(use);
+							item.className = 'panchang-month-calendar-festival';
+							item.appendChild(icon);
+							item.appendChild(document.createTextNode(name));
+							if (festival.reference_status && festival.reference_status !== 'verified') {
+								const marker = document.createElement('sup');
+								marker.textContent = '*';
+								marker.setAttribute('aria-label', calendarLabels.noteMarker);
+								item.appendChild(marker);
+							}
+							list.appendChild(item);
+						};
+						const updateExportLinks = function() {
+							monthCalendar.querySelectorAll('[data-calendar-export]').forEach(function(link) {
+								const url = new URL('api/v1/export/month.php', window.location.href);
+								url.searchParams.set('year', String(visibleMonth.getFullYear()));
+								url.searchParams.set('month', String(visibleMonth.getMonth() + 1));
+								url.searchParams.set('format', link.dataset.calendarExport);
+								url.searchParams.set('lang', calendarLanguage);
+								url.searchParams.set('place', calendarPlaceInput.value);
+								link.href = url.toString();
+								link.textContent = calendarLabels[link.dataset.calendarExport === 'html' ? 'print' : link.dataset.calendarExport];
+							});
+						};
+						const renderCalendar = function(data) {
+							if (!data || !Array.isArray(data.weeks)) {
+								throw new Error('Monthly Panchang response is incomplete.');
+							}
+							const year = Number(data.meta.year);
+							const month = Number(data.meta.month);
+							calendarMonthTitle.textContent = monthFormatter.format(calendarDate(year, month - 1, 15));
+							calendarWeekdays.textContent = '';
+							calendarGrid.textContent = '';
+							calendarDayDetailsByDate = new Map();
+							for (let weekday = 0; weekday < 7; weekday++) {
+								const heading = document.createElement('span');
+								heading.setAttribute('role', 'columnheader');
+								heading.textContent = weekdayFormatter.format(calendarDate(2023, 0, weekday + 1));
+								calendarWeekdays.appendChild(heading);
+							}
+							const selectedDate = dateInput.value;
+							data.weeks.forEach(function(week) {
+								const weekRow = document.createElement('div');
+								weekRow.className = 'panchang-month-calendar-week';
+								weekRow.setAttribute('role', 'row');
+								week.forEach(function(day) {
+									const cell = document.createElement('div');
+									cell.className = 'panchang-month-calendar-day';
+									cell.setAttribute('role', 'gridcell');
+									if (!day) {
+										cell.classList.add('is-empty');
+										cell.setAttribute('aria-hidden', 'true');
+										weekRow.appendChild(cell);
+										return;
+									}
+									calendarDayDetailsByDate.set(day.date, day);
+									if (day.date === selectedDate) {
+										cell.classList.add('is-selected');
+										cell.setAttribute('aria-current', 'date');
+									}
+									cell.dataset.date = day.date;
+									const localDate = new Date(day.date + 'T12:00:00');
+									const dateNumber = document.createElement('strong');
+									dateNumber.className = 'panchang-month-calendar-date';
+									dateNumber.textContent = String(localDate.getDate());
+									cell.appendChild(dateNumber);
+									const tamilDate = document.createElement('span');
+									tamilDate.className = 'panchang-month-calendar-tamil-date';
+									tamilDate.textContent = (calendarLanguage === 'ta'
+										? (day.tamil_date.month_ta || day.tamil_date.month)
+										: (day.tamil_date.month_en || day.tamil_date.month))
+										+ ' ' + String(day.tamil_date.day || '');
+									cell.appendChild(tamilDate);
+									appendDetail(cell, calendarLabels.tithi, detailNameFor(day.tithi, calendarLabels.tithi));
+									appendDetail(cell, calendarLabels.nakshatra, detailNameFor(day.nakshatra, calendarLabels.nakshatra));
+									const festivals = document.createElement('ul');
+									festivals.className = 'panchang-month-calendar-festivals';
+									(day.festivals || []).forEach(function(festival) {
+										appendFestival(festivals, festival);
+									});
+									if (festivals.children.length) cell.appendChild(festivals);
+									if (day.rahu_kalam && day.rahu_kalam.start && day.rahu_kalam.end) {
+										appendDetail(cell, calendarLabels.rahu, day.rahu_kalam.start + '–' + day.rahu_kalam.end);
+									}
+									const ariaParts = [
+										fullDateFormatter.format(localDate),
+										tamilDate.textContent,
+										nameFor(day.tithi),
+										nameFor(day.nakshatra)
+									];
+									(day.festivals || []).forEach(function(festival) {
+										ariaParts.push(calendarLanguage === 'ta'
+											? (festival.name_ta || festival.name_en || festival.code)
+											: (festival.name_en || festival.name_ta || festival.code));
+									});
+									cell.setAttribute('aria-label', ariaParts.filter(Boolean).join(', '));
+									weekRow.appendChild(cell);
+								});
+								calendarGrid.appendChild(weekRow);
+							});
+							updateCalendarDayFocusability();
+							calendarWarnings.textContent = '';
+							calendarFootnotes.textContent = '';
+							let noteCount = 0;
+							(data.meta.warnings || []).forEach(function(warning) {
+								const item = document.createElement('li');
+								item.textContent = warning;
+								calendarWarnings.appendChild(item);
+								noteCount += 1;
+							});
+							(data.footnotes || []).forEach(function(footnote) {
+								const item = document.createElement('li');
+								item.textContent = footnote.text;
+								calendarFootnotes.appendChild(item);
+								noteCount += 1;
+							});
+							calendarNotesSummary.textContent = calendarLabels.notes.replace('{count}', String(noteCount));
+							calendarNotesHelp.textContent = calendarLabels.notesHelp;
+							calendarNotes.hidden = noteCount === 0;
+						};
+						const loadMonthCalendar = function() {
+							const requestId = ++calendarRequest;
+							calendarMonthTitle.textContent = monthFormatter.format(visibleMonth);
+							calendarStatus.hidden = false;
+							calendarStatus.textContent = calendarLabels.loading;
+							calendarGrid.setAttribute('aria-busy', 'true');
+							updateExportLinks();
+							const url = new URL('api/v1/export/month.php', window.location.href);
+							url.searchParams.set('year', String(visibleMonth.getFullYear()));
+							url.searchParams.set('month', String(visibleMonth.getMonth() + 1));
+							url.searchParams.set('format', 'json');
+							url.searchParams.set('lang', calendarLanguage);
+							url.searchParams.set('place', calendarPlaceInput.value);
+							fetch(url.toString(), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+								.then(function(response) {
+									return response.json().then(function(data) {
+										if (!response.ok) throw new Error(data.error || calendarLabels.error);
+										return data;
+									});
+								})
+								.then(function(data) {
+									if (requestId !== calendarRequest) return;
+									renderCalendar(data);
+									calendarStatus.hidden = true;
+									calendarStatus.textContent = '';
+									calendarGrid.setAttribute('aria-busy', 'false');
+								})
+								.catch(function(error) {
+									if (requestId !== calendarRequest) return;
+									calendarStatus.hidden = false;
+									calendarStatus.textContent = calendarLabels.error;
+									calendarGrid.setAttribute('aria-busy', 'false');
+									console.error('Unable to load the monthly Panchang calendar.', error);
+								});
+						};
+						monthCalendar.querySelector('[data-calendar-previous]').addEventListener('click', function() {
+							visibleMonth = calendarDate(visibleMonth.getFullYear(), visibleMonth.getMonth() - 1, 1);
+							loadMonthCalendar();
+						});
+						monthCalendar.querySelector('[data-calendar-next]').addEventListener('click', function() {
+							visibleMonth = calendarDate(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 1);
+							loadMonthCalendar();
+						});
+						monthCalendar.querySelector('[data-calendar-current]').addEventListener('click', function() {
+							visibleMonth = new Date();
+							loadMonthCalendar();
+						});
+						monthCalendar.querySelector('[data-calendar-previous]').setAttribute('aria-label', calendarLabels.previous);
+						monthCalendar.querySelector('[data-calendar-next]').setAttribute('aria-label', calendarLabels.next);
+						monthCalendar.querySelector('[data-calendar-current]').textContent = calendarLabels.today;
+						dateInput.addEventListener('change', function() {
+							visibleMonth = new Date(dateInput.value + 'T12:00:00');
+							loadMonthCalendar();
+						});
+						calendarPlaceInput.addEventListener('change', loadMonthCalendar);
+						loadMonthCalendar();
 					}
 
 					const timeline = document.querySelector('.panchang-timeline');
@@ -5358,6 +6454,7 @@ EOL;
 					/***** Vivaha chakram *****/
 
 					displayDisclaimer();
+					echo "<script>(function(){var container=document.getElementById('divOrigContainer');var calendar=document.getElementById('panchangMonthCalendar');if(container&&calendar){container.appendChild(calendar);}})();</script>";
 					
 
 echo <<<EOL
@@ -6000,7 +7097,7 @@ window.addEventListener('resize', fitTransitChartPlanetText);
 				<i class="fa fa-times" aria-hidden="true"></i>
 			</button>
 		</header>
-		<div class="panchang-action-grid">
+		<div class="panchang-action-grid" id="panchangActionGrid">
 			<button type="button" id="monthlyPanchangAction" class="panchang-action-button" onclick="closePanchangActionsOverlay();genPanchang(document.getElementById('place').value);">
 				<i class="fa fa-calendar" aria-hidden="true"></i><span><?php echo htmlspecialchars(__('monthly'), ENT_QUOTES, 'UTF-8'); ?></span>
 			</button>
@@ -6013,7 +7110,31 @@ window.addEventListener('resize', fitTransitChartPlanetText);
 			<button type="button" class="panchang-action-button" id="showMuhurtamBtn" onclick="closePanchangActionsOverlay();generateMuhurtam_default()">
 				<i class="fa fa-clock-o" aria-hidden="true"></i><span><?php echo htmlspecialchars(__('muhurtham'), ENT_QUOTES, 'UTF-8'); ?></span>
 			</button>
+			<button type="button" class="panchang-action-button" id="showFestivalIconLegendBtn" onclick="openPanchangFestivalIconLegend()">
+				<svg class="panchang-festival-icon panchang-festival-icon--star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="images/festival-icons.v1.svg#star" xlink:href="images/festival-icons.v1.svg#star"></use></svg>
+				<span>Festival icons / திருவிழா சின்னங்கள்</span>
+			</button>
 		</div>
+		<section class="panchang-festival-icon-legend" id="panchangFestivalIconLegend" hidden aria-labelledby="panchangFestivalIconLegendTitle">
+			<button type="button" class="panchang-icon-legend-back" id="panchangFestivalIconLegendBack" onclick="closePanchangFestivalIconLegend()">Back / பின்செல்</button>
+			<h3 id="panchangFestivalIconLegendTitle">Festival icons / திருவிழா சின்னங்கள்</h3>
+			<ul>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--ganesha" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#ganesha" xlink:href="images/festival-icons.v1.svg#ganesha"></use></svg><span><strong>Ganesha</strong><small>விநாயகர் - Chaturthi / சதுர்த்தி</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--vel" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#vel" xlink:href="images/festival-icons.v1.svg#vel"></use></svg><span><strong>Vel</strong><small>வேல் - Murugan festivals / முருகன் விழாக்கள்</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--trishul" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#trishul" xlink:href="images/festival-icons.v1.svg#trishul"></use></svg><span><strong>Trishul</strong><small>திரிசூலம் - Shiva festivals / சிவ வழிபாடு</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--newmoon" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#newmoon" xlink:href="images/festival-icons.v1.svg#newmoon"></use></svg><span><strong>New moon</strong><small>அமாவாசை - Amavasai</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--fullmoon" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#fullmoon" xlink:href="images/festival-icons.v1.svg#fullmoon"></use></svg><span><strong>Full moon</strong><small>பௌர்ணமி - Pournami</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--lamp" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#lamp" xlink:href="images/festival-icons.v1.svg#lamp"></use></svg><span><strong>Lamp</strong><small>அகல் விளக்கு - Deepam / தீபம்</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--lotus" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#lotus" xlink:href="images/festival-icons.v1.svg#lotus"></use></svg><span><strong>Lotus</strong><small>தாமரை - Pooja days / பூஜை நாட்கள்</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--feather" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#feather" xlink:href="images/festival-icons.v1.svg#feather"></use></svg><span><strong>Peacock feather</strong><small>மயில் இறகு - Krishna festivals / கிருஷ்ணர் விழாக்கள்</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--sun" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#sun" xlink:href="images/festival-icons.v1.svg#sun"></use></svg><span><strong>Sun</strong><small>சூரியன் - New Year / புத்தாண்டு, Pirappu / பிறப்பு</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--pongal" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#pongal" xlink:href="images/festival-icons.v1.svg#pongal"></use></svg><span><strong>Pongal pot</strong><small>பொங்கல் பானை - Pongal festivals / பொங்கல் விழாக்கள்</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--bow" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#bow" xlink:href="images/festival-icons.v1.svg#bow"></use></svg><span><strong>Bow</strong><small>வில் - Rama Navami / ராம நவமி</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--gada" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#gada" xlink:href="images/festival-icons.v1.svg#gada"></use></svg><span><strong>Mace</strong><small>கதாயுதம் - Hanuman Jayanti / அனுமன் ஜெயந்தி</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--kalasam" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#kalasam" xlink:href="images/festival-icons.v1.svg#kalasam"></use></svg><span><strong>Kalasam</strong><small>கலசம் - Navaratri / நவராத்திரி</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--star" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#star" xlink:href="images/festival-icons.v1.svg#star"></use></svg><span><strong>Other observances</strong><small>பிற வழிபாடுகள் - Default symbol / இயல்புச் சின்னம்</small></span></li>
+			</ul>
+		</section>
 	</section>
 </div>
 

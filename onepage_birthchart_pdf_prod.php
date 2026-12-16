@@ -160,7 +160,7 @@ function parseTimezoneOffsetHours($offsetText) {
 	<script>
 		var PDF_FILENAME = <?php echo json_encode('birth_chart_' . preg_replace('/[^a-zA-Z0-9_-]/', '_', (string)$in_name) . '.pdf'); ?>;
 	</script>
-	<script src="pdf_bridge.js?v=5" type="text/javascript"></script>
+	<script src="pdf_bridge.js?v=<?php echo filemtime(__DIR__ . '/pdf_bridge.js'); ?>" type="text/javascript"></script>
 	<script src="js/birthchart-pdf.js?v=3" defer></script>
 </head>
 

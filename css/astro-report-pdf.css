@@ -973,6 +973,78 @@
 	page-break-before: always;
 }
 
+.astro-pdf-report--detailed-monthly-panchang .monthly-pdf-observance-content {
+	box-sizing: border-box;
+	width: 281mm;
+	min-height: 0;
+	flex: 1 1 auto;
+	padding: 5mm 7mm 3mm;
+}
+
+.astro-pdf-report--detailed-monthly-panchang .monthly-pdf-observance-content h2 {
+	margin: 0 0 4mm;
+	color: #7a2d43;
+	font-size: 16pt;
+	line-height: 1.2;
+	text-align: center;
+}
+
+.astro-pdf-report--detailed-monthly-panchang .monthly-pdf-observance-list {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 2mm 5mm;
+}
+
+.astro-pdf-report--detailed-monthly-panchang .monthly-pdf-observance-item {
+	display: grid;
+	grid-template-columns: 38mm minmax(0, 1fr);
+	gap: 3mm;
+	box-sizing: border-box;
+	padding: 2mm 2.5mm;
+	border: .35pt solid #d8c6a5;
+	border-left: 1.2mm solid #8b1e4b;
+	border-radius: 2mm;
+	background: #fffdf7;
+	break-inside: avoid;
+	page-break-inside: avoid;
+}
+
+.astro-pdf-report--detailed-monthly-panchang .monthly-pdf-observance-item time {
+	color: #665d52;
+	font-size: 8pt;
+	font-weight: 700;
+	line-height: 1.35;
+}
+
+.astro-pdf-report--detailed-monthly-panchang .monthly-pdf-observance-copy {
+	display: grid;
+	gap: 1mm;
+	min-width: 0;
+}
+
+.astro-pdf-report--detailed-monthly-panchang .monthly-pdf-observance-copy strong {
+	color: #4b3219;
+	font-size: 9.5pt;
+	line-height: 1.35;
+}
+
+.astro-pdf-report--detailed-monthly-panchang .monthly-pdf-observance-importance,
+.astro-pdf-report--detailed-monthly-panchang .monthly-pdf-observance-copy small {
+	color: #604c70;
+	font-size: 7.5pt;
+	line-height: 1.4;
+}
+
+.astro-pdf-report--detailed-monthly-panchang .monthly-pdf-observance-empty {
+	grid-column: 1 / -1;
+	padding: 8mm 4mm;
+	border: .35pt solid #d8c6a5;
+	border-radius: 2mm;
+	color: #604c70;
+	font-size: 10pt;
+	text-align: center;
+}
+
 .astro-pdf-report--detailed-monthly-panchang .monthly-pdf-page-header {
 	display: grid;
 	box-sizing: border-box;
@@ -1095,7 +1167,7 @@
 
 .astro-pdf-report--detailed-monthly-panchang .monthly-pdf-row {
 	position: relative;
-	min-height: 13mm;
+	min-height: 23mm;
 }
 
 .astro-pdf-report--detailed-monthly-panchang .monthly-pdf-row.is-sunday {
@@ -1138,13 +1210,18 @@
 	min-width: 0;
 	overflow: hidden;
 	font-size: 8pt;
-	line-height: 1.05;
+	line-height: 1.15;
 	text-overflow: clip;
 	white-space: nowrap;
 }
 
 .astro-pdf-report--detailed-monthly-panchang .monthly-pdf-date-cell {
-	gap: .15mm;
+	gap: .5mm;
+	padding: .5mm 1mm;
+}
+
+.astro-pdf-report--detailed-monthly-panchang .monthly-pdf-details-cell {
+	gap: .35mm;
 	padding: .5mm 1mm;
 }
 
@@ -1159,9 +1236,14 @@
 	grid-template-columns: minmax(0, 1fr);
 }
 
+.astro-pdf-report--detailed-monthly-panchang .monthly-pdf-date-detail-row.is-status-pair {
+	grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+	gap: .5mm;
+}
+
 .astro-pdf-report--detailed-monthly-panchang .monthly-pdf-detail-field {
-	font-size: 6pt;
-	line-height: 1;
+	font-size: 6.5pt;
+	line-height: 1.2;
 }
 
 .astro-pdf-report--detailed-monthly-panchang .monthly-pdf-detail-label {
@@ -1184,6 +1266,7 @@
 }
 
 .astro-pdf-report--detailed-monthly-panchang .monthly-pdf-date-secondary,
+.astro-pdf-report--detailed-monthly-panchang .monthly-pdf-date-tertiary,
 .astro-pdf-report--detailed-monthly-panchang .monthly-pdf-next,
 .astro-pdf-report--detailed-monthly-panchang .monthly-pdf-secondary-line {
 	color: #665d52;
@@ -1207,10 +1290,6 @@
 	padding: 0 .4mm;
 	border: .3pt solid currentColor;
 	font-weight: 700;
-}
-
-.astro-pdf-report--detailed-monthly-panchang .monthly-pdf-other-cell {
-	border-left: .2pt solid #999080 !important;
 }
 
 .astro-pdf-report--detailed-monthly-panchang .monthly-pdf-page-footer {
@@ -1341,10 +1420,6 @@
 .monthly-pdf-print-bw .monthly-pdf-avoid,
 .monthly-pdf-print-bw .monthly-pdf-favourable {
 	color: #000;
-}
-
-.monthly-pdf-print-bw .monthly-pdf-other-cell {
-	border-left-color: #777 !important;
 }
 
 @media (max-width: 600px) {

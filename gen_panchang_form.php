@@ -91,10 +91,46 @@ for ($i = 1; $i <= 12; $i++) {
         window.open('new_panchang.php','_self');
     }
 
-    function handleFormSubmit(event) {
+    function submitMonthlyPanchangPdf() {
         var form = document.panchangForm;
-        if (!form.month.value || !form.year.value || !form.place.value) {
+        if (!form || !form.month.value || !form.year.value || !form.place.value.trim()) {
             alert(MSG_PLEASE_FILL);
+            return false;
+        }
+        form.action = form.report_type.value === 'detailed'
+            ? 'gen_detailed_panchang_pdf.php'
+            : 'gen_panchang_pdf.php';
+        form.submit();
+        return true;
+    }
+
+    window.displayOnePagePanchang = function() {
+        if (window.__dsjvPendingPdfAction !== 'monthly_panchang'
+            && window.__dsjvPendingPdfAction !== 'detailed_monthly_panchang') return;
+        window.__dsjvPendingPdfAction = null;
+        submitMonthlyPanchangPdf();
+    };
+
+    function handleFormSubmit(event) {
+        var form = event.currentTarget;
+        if (!form.month.value || !form.year.value || !form.place.value.trim()) {
+            event.preventDefault();
+            alert(MSG_PLEASE_FILL);
+            return false;
+        }
+        form.action = form.report_type.value === 'detailed'
+            ? 'gen_detailed_panchang_pdf.php'
+            : 'gen_panchang_pdf.php';
+        if (window.FlutterPdfBridge) {
+            event.preventDefault();
+            window.__dsjvPendingPdfAction = form.report_type.value === 'detailed'
+                ? 'detailed_monthly_panchang'
+                : 'monthly_panchang';
+            window.FlutterPdfBridge.postMessage(JSON.stringify({
+                type: 'open_pdf_options',
+                filename: (form.report_type.value === 'detailed' ? 'detailed_panchang_' : 'panchang_') + form.month.value + '_' + form.year.value + '.pdf',
+                action: 'monthly_panchang'
+            }));
             return false;
         }
         return true;
@@ -113,6 +149,9 @@ for ($i = 1; $i <= 12; $i++) {
     <form name="panchangForm" action="gen_panchang_pdf.php" method="post" target="_self" onsubmit="return handleFormSubmit(event)">
     <?php // ensure the selected language is posted to the PDF generator ?>
     <input type="hidden" name="lang" value="<?php echo htmlspecialchars(get_current_language(), ENT_QUOTES); ?>" />
+    <input type="hidden" name="auto_download" value="1" />
+    <input type="hidden" name="return_to" value="gen_panchang_form.php" />
+    <input type="hidden" name="report_type" value="simple" />
     <table width="350px">
         <tr style="background:none;">
             <td style="vertical-align:middle">
@@ -145,7 +184,8 @@ for ($i = 1; $i <= 12; $i++) {
         <tr style="background:none;">
             <td></td>
             <td style="text-align:left">
-                <input type='submit' class="actionBtn" id='submit' value='<?php echo __('submit'); ?>' />
+                <input type='submit' class="actionBtn" id='monthlyPanchangSubmit' value='<?php echo htmlspecialchars(__('simple_monthly_panchang'), ENT_QUOTES); ?>' onclick="this.form.report_type.value='simple'" />
+                <input type='submit' class="actionBtn" id='detailedMonthlyPanchangSubmit' value='<?php echo htmlspecialchars(__('detailed_monthly_panchang'), ENT_QUOTES); ?>' onclick="this.form.report_type.value='detailed'" />
                 <input type='button' class="actionBtn" onclick="goBack()" value="<?php echo __('back'); ?>" />
             </td>
         </tr>

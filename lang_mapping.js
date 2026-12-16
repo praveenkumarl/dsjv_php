@@ -138,7 +138,7 @@ const tamilToEnglish = {
 			  "சோபகிருது": "Sobakrith", 
 			  "குரோதி": "Krodhi",
 			  "விசுவாசுவ": "Visuvaasuva",
-			  "பரபாவ": "Parabhaava",
+			  "பராபவ": "Parabhaava",
 			  "பிலவங்க": "Plavanga",
 			  "கீலக": "Keelaka",
 			  "சௌமிய": "Saumya",

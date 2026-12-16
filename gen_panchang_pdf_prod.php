@@ -28,14 +28,21 @@ if (is_string($place) && strpos($place, '|') !== false) {
 
 // Determine language (POST > GET > SESSION > COOKIE).
 $detected_lang = 'tamil';
-if (isset($_POST['lang']) && $_POST['lang'] === 'english') {
-	$detected_lang = 'english';
-} elseif (isset($_GET['lang']) && $_GET['lang'] === 'english') {
-	$detected_lang = 'english';
-} elseif (isset($_SESSION['language'])) {
-	$detected_lang = $_SESSION['language'];
-} elseif (isset($_COOKIE['language'])) {
-	$detected_lang = $_COOKIE['language'];
+$languageCandidates = array(
+	isset($_POST['lang']) ? $_POST['lang'] : null,
+	isset($_GET['lang']) ? $_GET['lang'] : null,
+	isset($_SESSION['language']) ? $_SESSION['language'] : null,
+	isset($_COOKIE['language']) ? $_COOKIE['language'] : null
+);
+foreach ($languageCandidates as $languageCandidate) {
+	if (!is_string($languageCandidate)) {
+		continue;
+	}
+	$languageCandidate = strtolower(trim($languageCandidate));
+	if (in_array($languageCandidate, array('english', 'tamil'), true)) {
+		$detected_lang = $languageCandidate;
+		break;
+	}
 }
 init_language($detected_lang);
 
@@ -226,6 +233,7 @@ yog = ["Vishkambham","Preethi","Aayushman","Saubhaghyam","Shobhanam","Adhikandam
 	var L_THITHI_SOONYAM = <?php echo json_encode(__('thithi_soonyam')); ?>;
 	var L_CHANDRAASHTAMAM = <?php echo json_encode(__('chandraashtamam')); ?>;
 	var L_KARI_NAAL = <?php echo json_encode(__('kari_naal')); ?>;
+	var L_THANIYA_DAY = <?php echo json_encode(__('thaniya_day')); ?>;
 	var L_MONTHLY_ERROR = <?php echo json_encode(__('monthly_panchang_data_error')); ?>;
 	var L_MONTHLY_PDF_GENERATING = <?php echo json_encode(__('monthly_panchang_pdf_generating')); ?>;
 	var L_DAILY_TIMINGS = <?php echo json_encode(__('daily_timings')); ?>;

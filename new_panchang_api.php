@@ -1,8 +1,11 @@
 <?php
 
-$jsonResponse = isset($_GET['format']) && $_GET['format'] === 'json';
+$jsonResponse = isset($_GET['format']) && strtolower((string)$_GET['format']) === 'json';
+$requestedEndpoint = isset($_GET['endpoint']) ? strtolower(trim((string)$_GET['endpoint'])) : '';
+$calendarExportRequest = in_array($requestedEndpoint, array('export_month','export_year'), true);
+$bufferedResponse = $jsonResponse || $calendarExportRequest;
 $jsonBufferLevel = ob_get_level();
-if ($jsonResponse) {
+if ($bufferedResponse) {
 	ob_start();
 	register_shutdown_function(function() use ($jsonBufferLevel) {
 		$error = error_get_last();
@@ -35,6 +38,7 @@ function sendPanchangJsonResponse($payload, $statusCode) {
 }
 
 include_once "lib.php";
+require_once __DIR__ . '/includes/tamil_panchang_part2.php';
 
 $DEBUG= (int) isset($_GET['debug']) ? $_GET['debug'] : 0;
 $conn="";
@@ -97,6 +101,8 @@ $chart_date = isset($_GET['date']) ? $_GET['date'] : date("Y-m-d");
 $chart_time = isset($_GET['time']) ? $_GET['time'] : date("H:i:s");
 
 $monthlyDetailsRequest = isset($_GET['monthly_details']) && $_GET['monthly_details'] === '1';
+$monthFestivalsOnly = isset($_GET['month_festivals_only']) && $_GET['month_festivals_only'] === '1';
+$deferMonthFestivals = isset($_GET['defer_month_festivals']) && $_GET['defer_month_festivals'] === '1';
 if (!$monthlyDetailsRequest) {
 	$_SESSION["date"] = date("d-m-Y",strtotime($chart_date));
 	$_SESSION["time"] = $chart_time;
@@ -204,7 +210,7 @@ function planetSortPanchangApi($inArray)
 }
 
 $conn = dbConnect($conn);
-if ($jsonResponse && !($conn instanceof mysqli)) {
+if ($bufferedResponse && !($conn instanceof mysqli)) {
 	sendPanchangJsonResponse(array('error' => 'Panchang data is temporarily unavailable.'), 503);
 }
 
@@ -215,7 +221,7 @@ debug($sql);
 try {
 	$result = $conn->query($sql);
 } catch (mysqli_sql_exception $exception) {
-	if (!$jsonResponse) {
+	if (!$bufferedResponse) {
 		throw $exception;
 	}
 
@@ -224,7 +230,7 @@ try {
 	sendPanchangJsonResponse(array('error' => 'Panchang data is temporarily unavailable.'), 500);
 }
 
-if ($jsonResponse && (!$result || $result->num_rows === 0)) {
+if ($bufferedResponse && (!$result || $result->num_rows === 0)) {
 	dbDisconnect($conn);
 	sendPanchangJsonResponse(array('error' => 'No Panchang data is available for this place.'), 404);
 }
@@ -239,6 +245,333 @@ if ($result && $result->num_rows > 0) {
   }
 } else {
   echo "0 results";
+}
+
+if ($bufferedResponse && isset($_GET['endpoint'])) {
+	$endpoint = strtolower(trim((string)$_GET['endpoint']));
+	$location = array(
+		'name' => $city,
+		'latitude' => (float)$lat,
+		'longitude' => (float)$lon,
+		'timezone' => $TZ
+	);
+	if ($endpoint === 'balam') {
+		$date = isset($_GET['date']) ? (string)$_GET['date'] : date('Y-m-d');
+		$dateObject = DateTimeImmutable::createFromFormat('!Y-m-d', $date, new DateTimeZone($TZ));
+		if (!$dateObject || $dateObject->format('Y-m-d') !== $date) {
+			sendPanchangJsonResponse(array('error' => 'Enter a valid date.'), 400);
+		}
+		$sunInfo = date_sun_info($dateObject->getTimestamp(), (float)$lat, (float)$lon);
+		$tomorrowInfo = date_sun_info($dateObject->modify('+1 day')->getTimestamp(), (float)$lat, (float)$lon);
+		if (!isset($sunInfo['sunrise'],$tomorrowInfo['sunrise'])
+			|| !is_int($sunInfo['sunrise']) || !is_int($tomorrowInfo['sunrise'])) {
+			sendPanchangJsonResponse(array('error'=>'Unable to calculate sunrise boundaries for the selected date.'),500);
+		}
+		$from = (int)$sunInfo['sunrise'];
+		$to = (int)$tomorrowInfo['sunrise'];
+		$rasiSegments = tpp_moon_segments($from,$to,12);
+		$nakshatraSegments = tpp_moon_segments($from,$to,27);
+		$formatInstant = function($timestamp) use ($TZ) {
+			return (new DateTimeImmutable('@'.$timestamp))->setTimezone(new DateTimeZone($TZ))->format('Y-m-d\TH:i:sP');
+		};
+		$chandrashtama = array();
+		$chandraBalam = array();
+		foreach ($rasiSegments as $segment) {
+			$chandrashtama[] = array(
+				'birth_rasi'=>tpp_chandrashtama_birth_rasis($segment['idx'])['birth_rasis'][0],
+				'moon_rasi'=>$segment['idx'],
+				'from'=>$formatInstant($segment['start']),
+				'to'=>$formatInstant($segment['end'])
+			);
+			for ($birthRasi=1;$birthRasi<=12;$birthRasi++) {
+				$chandraBalam[$birthRasi][] = array(
+					'house'=>((($segment['idx']-$birthRasi)%12)+12)%12+1,
+					'quality'=>tpp_chandra_balam($birthRasi,$segment['idx']),
+					'from'=>$formatInstant($segment['start']),
+					'to'=>$formatInstant($segment['end'])
+				);
+			}
+		}
+		$taraBalam = array();
+		foreach ($nakshatraSegments as $segment) {
+			for ($birthNakshatra=1;$birthNakshatra<=27;$birthNakshatra++) {
+				$taraBalam[$birthNakshatra][] = tpp_tara_balam($birthNakshatra,$segment['idx']) + array(
+					'current_nakshatra'=>$segment['idx'],
+					'from'=>$formatInstant($segment['start']),
+					'to'=>$formatInstant($segment['end'])
+				);
+			}
+		}
+		$serializedRasiSegments = array_map(function($segment) use ($formatInstant) {
+			return array('rasi_idx'=>$segment['idx'],'start'=>$formatInstant($segment['start']),'end'=>$formatInstant($segment['end']));
+		},$rasiSegments);
+		$serializedNakshatraSegments = array_map(function($segment) use ($formatInstant) {
+			return array('nakshatra_idx'=>$segment['idx'],'start'=>$formatInstant($segment['start']),'end'=>$formatInstant($segment['end']));
+		},$nakshatraSegments);
+		$birthRasi = isset($_GET['birth_rasi']) ? (int)$_GET['birth_rasi'] : null;
+		$birthNakshatra = isset($_GET['birth_nakshatra']) ? (int)$_GET['birth_nakshatra'] : null;
+		if (($birthRasi !== null && ($birthRasi < 1 || $birthRasi > 12))
+			|| ($birthNakshatra !== null && ($birthNakshatra < 1 || $birthNakshatra > 27))) {
+			sendPanchangJsonResponse(array('error'=>'birth_rasi must be 1..12 and birth_nakshatra must be 1..27.'),400);
+		}
+		$response = array(
+			'date' => $date,
+			'chandrashtama' => $chandrashtama,
+			'chandra_balam' => $birthRasi !== null ? $chandraBalam[$birthRasi] : $chandraBalam,
+			'tara_balam' => $birthNakshatra !== null ? $taraBalam[$birthNakshatra] : $taraBalam,
+			'moon_rasi_segments' => $serializedRasiSegments,
+			'nakshatra_segments' => $serializedNakshatraSegments,
+			'reference_status' => 'corroborated',
+			'warnings' => array('Chandra/Tara Balam tables use corroborated classical rules; golden tests are pending.')
+		);
+		sendPanchangJsonResponse($response, 200);
+	}
+	if ($endpoint === 'periods') {
+		$date = isset($_GET['date']) ? (string)$_GET['date'] : date('Y-m-d');
+		$dateObject = DateTimeImmutable::createFromFormat('!Y-m-d',$date,new DateTimeZone($TZ));
+		if (!$dateObject || $dateObject->format('Y-m-d') !== $date) {
+			sendPanchangJsonResponse(array('error'=>'Enter a valid date.'),400);
+		}
+		$dayInfo = date_sun_info($dateObject->getTimestamp(),(float)$lat,(float)$lon);
+		$nextInfo = date_sun_info($dateObject->modify('+1 day')->getTimestamp(),(float)$lat,(float)$lon);
+		if (!isset($dayInfo['sunrise'],$dayInfo['sunset'],$nextInfo['sunrise'])
+			|| !is_int($dayInfo['sunrise']) || !is_int($dayInfo['sunset']) || !is_int($nextInfo['sunrise'])) {
+			sendPanchangJsonResponse(array('error'=>'Unable to calculate solar boundaries for the selected date.'),500);
+		}
+		$sunrise = (int)$dayInfo['sunrise'];
+		$sunset = (int)$dayInfo['sunset'];
+		$nextSunrise = (int)$nextInfo['sunrise'];
+		$weekday = (int)$dateObject->format('w');
+		$kala = tpp_kala_windows($sunrise,$sunset,$nextSunrise);
+		$gowri = tpp_gowri($weekday,$sunrise,$sunset,$nextSunrise,$TZ);
+		$varjyam = tpp_varjyam_windows($sunrise,$nextSunrise);
+		$extensionConfig = tpp_load_config();
+		$settings = $extensionConfig['settings'] ?? array();
+		$amritRows = array();
+		$amritResult = $conn->query(
+			"SELECT nakshatra_idx,start_ghati,length_ghatis FROM ref_nakshatra_amrit WHERE reference_status='verified' AND start_ghati IS NOT NULL"
+		);
+		while ($row = $amritResult->fetch_assoc()) {
+			$amritRows[(int)$row['nakshatra_idx']] = array(
+				'start_ghati'=>(int)$row['start_ghati'],
+				'length_ghatis'=>(int)$row['length_ghatis']
+			);
+		}
+		$amrit = tpp_amrit_windows($sunrise,$nextSunrise,$amritRows);
+		$blackouts = tpp_day_bad_periods($weekday,$sunrise,$sunset);
+		foreach ($varjyam as $period) $blackouts[] = array($period['start'],$period['end']);
+		$fixedNallaRows = array();
+		if (($settings['nalla_neram_mode'] ?? 'gowri_derived') === 'fixed_weekday_table') {
+			$fixedStmt = $conn->prepare(
+				'SELECT is_night,start_time,end_time,reference_status
+				 FROM nalla_neram_fixed WHERE weekday=? ORDER BY is_night,start_time'
+			);
+			$fixedStmt->bind_param('i',$weekday);
+			$fixedStmt->execute();
+			$fixedStmt->bind_result($isNight,$startTime,$endTime,$referenceStatus);
+			while ($fixedStmt->fetch()) {
+				$fixedNallaRows[] = array(
+					'is_night'=>(int)$isNight,
+					'start_time'=>$startTime,
+					'end_time'=>$endTime,
+					'reference_status'=>$referenceStatus
+				);
+			}
+			$fixedStmt->close();
+		}
+		$nalla = tpp_nalla_neram(
+			$weekday,$sunrise,$sunset,$nextSunrise,$blackouts,
+			$settings['nalla_neram_min_minutes'] ?? null,
+			$settings['nalla_neram_mode'] ?? null,
+			$fixedNallaRows,
+			$TZ
+		);
+		$durmuhurthamConfig = $extensionConfig['period_rules']['durmuhurtham'];
+		$durSlots = $durmuhurthamConfig['segments'];
+		$durmuhurtham = array();
+		foreach ($durSlots[$weekday] as $slot) {
+			$durmuhurtham[] = array(
+				'start'=>$sunrise+(int)round(($sunset-$sunrise)*($slot-1)/15),
+				'end'=>$sunrise+(int)round(($sunset-$sunrise)*$slot/15),
+				'reference_status'=>$durmuhurthamConfig['reference_status'],
+				'warnings'=>array($durmuhurthamConfig['source'])
+			);
+		}
+		$skipWednesdayAbhijit = !empty($settings['abhijit_skip_wednesday']);
+		if (array_key_exists('abhijit_skip_wednesday',$_GET)) {
+			$skipOverride = filter_var($_GET['abhijit_skip_wednesday'],FILTER_VALIDATE_BOOLEAN,FILTER_NULL_ON_FAILURE);
+			if ($skipOverride === null) {
+				sendPanchangJsonResponse(array('error'=>'abhijit_skip_wednesday must be true or false.'),400);
+			}
+			$skipWednesdayAbhijit = $skipOverride;
+		}
+		$abhijit = $weekday === 3 && $skipWednesdayAbhijit
+			? null
+			: array(
+				'start'=>$sunrise+(int)round(($sunset-$sunrise)*7/15),
+				'end'=>$sunrise+(int)round(($sunset-$sunrise)*8/15),
+				'reference_status'=>'unverified',
+				'warnings'=>array('Uses the configured Abhijit eighth daytime muhurta.')
+			);
+		$serializePeriods = function($periods) use ($TZ) {
+			$timezone = new DateTimeZone($TZ);
+			return array_map(function($period) use ($timezone) {
+				foreach (array('start','end') as $key) {
+					if (isset($period[$key]) && is_int($period[$key])) {
+						$period[$key] = (new DateTimeImmutable('@'.$period[$key]))->setTimezone($timezone)->format('Y-m-d\TH:i:sP');
+					}
+				}
+				return $period;
+			},$periods);
+		};
+		$kalaSerialized = array();
+		foreach ($kala as $name=>$period) {
+			$kalaSerialized[$name] = array(
+				'start'=>(new DateTimeImmutable('@'.$period[0]))->setTimezone(new DateTimeZone($TZ))->format('Y-m-d\TH:i:sP'),
+				'end'=>(new DateTimeImmutable('@'.$period[1]))->setTimezone(new DateTimeZone($TZ))->format('Y-m-d\TH:i:sP')
+			);
+		}
+		$gowri = $serializePeriods($gowri);
+		$responseWarnings = empty($amrit) ? array('Amrit Kalam table not calibrated') : array();
+		foreach (array_merge($gowri,$durmuhurtham,$nalla) as $period) {
+			foreach (($period['warnings'] ?? array()) as $warning) {
+				if ($warning !== '' && !in_array($warning,$responseWarnings,true)) $responseWarnings[] = $warning;
+			}
+		}
+		$nallaStatus = 'verified';
+		foreach ($nalla as $period) {
+			if (($period['reference_status'] ?? 'verified') !== 'verified') {
+				$nallaStatus = $period['reference_status'];
+				break;
+			}
+		}
+		sendPanchangJsonResponse(array(
+			'date'=>$date,
+			'kala_windows'=>$kalaSerialized,
+			'gowri'=>$gowri,
+			'varjyam'=>$serializePeriods($varjyam),
+			'amrit_kalam'=>empty($amrit) ? null : $serializePeriods($amrit),
+			'durmuhurtham'=>$serializePeriods($durmuhurtham),
+			'abhijit'=>$abhijit === null ? null : $serializePeriods(array($abhijit))[0],
+			'nalla_neram'=>$serializePeriods($nalla),
+			'reference_status'=>array(
+				'gowri'=>'verified',
+				'varjyam'=>'verified',
+				'amrit_kalam'=>'needs_calibration',
+				'durmuhurtham'=>$durmuhurthamConfig['reference_status'],
+				'nalla_neram'=>$nallaStatus
+			),
+			'warnings'=>$responseWarnings
+		),200);
+	}
+	if ($endpoint === 'export_month') {
+		$year = isset($_GET['year']) ? (int)$_GET['year'] : (int)date('Y');
+		$month = isset($_GET['month']) ? (int)$_GET['month'] : (int)date('n');
+		$format = strtolower((string)($_GET['format'] ?? 'json'));
+		if ($format !== 'json') {
+			while (ob_get_level() > $jsonBufferLevel) ob_end_clean();
+		}
+		$exportOptions = $_GET;
+		$exportOptions['db'] = $conn;
+		$exportOptions['location_id'] = isset($_GET['location_id']) ? (int)$_GET['location_id'] : null;
+		$grid = tpp_month_grid($year, $month, $location, $exportOptions);
+		if ($format === 'csv') {
+			header('Content-Type: text/csv; charset=utf-8');
+			echo "\xEF\xBB\xBF";
+			echo tpp_month_csv($grid);
+			exit;
+		}
+		if ($format === 'ics') {
+			header('Content-Type: text/calendar; charset=utf-8');
+			$fromDate = sprintf('%04d-%02d-01',$year,$month);
+			$toDate = (new DateTimeImmutable($fromDate))->modify('last day of this month')->format('Y-m-d');
+			$locationId = isset($_GET['location_id']) ? (int)$_GET['location_id'] : null;
+			$events = tpp_load_festival_occurrences($conn,$fromDate,$toDate,$locationId);
+			echo tpp_ics_events($year,$events,(string)($_GET['lang'] ?? 'en'),$TZ);
+			exit;
+		}
+		if ($format === 'html') {
+			header('Content-Type: text/html; charset=utf-8');
+			echo tpp_month_html($grid,(string)($_GET['lang'] ?? 'en'));
+			exit;
+		}
+		if ($format === 'pdf') {
+			try {
+				$pdf = tpp_html_to_pdf(tpp_month_html($grid,(string)($_GET['lang'] ?? 'en')));
+			} catch (Throwable $exception) {
+				error_log('new_panchang_api.php: monthly PDF export failed: '.$exception->getMessage());
+				sendPanchangJsonResponse(array('error'=>'Unable to generate the month PDF.'),500);
+			}
+			header('Content-Type: application/pdf');
+			header('Content-Disposition: attachment; filename="panchang-'.$year.'-'.$month.'.pdf"');
+			echo $pdf;
+			exit;
+		}
+		sendPanchangJsonResponse($grid, 200);
+	}
+	if ($endpoint === 'export_year') {
+		$year = isset($_GET['year']) ? (int)$_GET['year'] : (int)date('Y');
+		$format = strtolower((string)($_GET['format'] ?? 'json'));
+		if ($format !== 'json') {
+			while (ob_get_level() > $jsonBufferLevel) ob_end_clean();
+		}
+		$calendar = strtolower((string)($_GET['calendar'] ?? 'gregorian'));
+		$exportOptions = $_GET;
+		$exportOptions['db'] = $conn;
+		$exportOptions['location_id'] = isset($_GET['location_id']) ? (int)$_GET['location_id'] : null;
+		$yearData = tpp_year_grids($year,$calendar,$location,$exportOptions);
+		$months = $yearData['months'];
+		if ($format === 'csv') {
+			header('Content-Type: text/csv; charset=utf-8');
+			echo "\xEF\xBB\xBF";
+			foreach ($months as $index=>$grid) echo tpp_month_csv($grid,$index===0);
+			exit;
+		}
+		if ($format === 'ics') {
+			header('Content-Type: text/calendar; charset=utf-8');
+			$locationId = isset($_GET['location_id']) ? (int)$_GET['location_id'] : null;
+			$events = tpp_load_festival_occurrences($conn,$yearData['start_date'],$yearData['end_date'],$locationId);
+			echo tpp_ics_events($year,$events,(string)($_GET['lang'] ?? 'en'),$TZ);
+			exit;
+		}
+		if ($format === 'html' || $format === 'pdf') {
+			$html = tpp_year_html($months,(string)($_GET['lang'] ?? 'en'));
+			if ($format === 'html') {
+				header('Content-Type: text/html; charset=utf-8');
+				echo $html;
+				exit;
+			}
+			try {
+				$pdf = tpp_html_to_pdf($html);
+			} catch (Throwable $exception) {
+				error_log('new_panchang_api.php: yearly PDF export failed: '.$exception->getMessage());
+				sendPanchangJsonResponse(array('error'=>'Unable to generate the year PDF.'),500);
+			}
+			header('Content-Type: application/pdf');
+			header('Content-Disposition: attachment; filename="panchang-'.$year.'.pdf"');
+			echo $pdf;
+			exit;
+		}
+		sendPanchangJsonResponse(array(
+			'meta'=>array(
+				'year'=>$year,
+				'calendar'=>$yearData['calendar'],
+				'start_date'=>$yearData['start_date'],
+				'end_date'=>$yearData['end_date'],
+				'location'=>$location
+			),
+			'months'=>$months
+		),200);
+	}
+	if ($endpoint === 'muhurtham') {
+		$eventCode = strtoupper((string)($_GET['event'] ?? $_GET['event_code'] ?? ''));
+		$from = (string)($_GET['from'] ?? date('Y-m-d'));
+		$to = (string)($_GET['to'] ?? $from);
+		$muhurthamOptions = $_GET;
+		$muhurthamOptions['db'] = $conn;
+		$muhurthamOptions['location_id'] = isset($_GET['location_id']) ? (int)$_GET['location_id'] : null;
+		sendPanchangJsonResponse(tpp_muhurtham_find($eventCode,$from,$to,$location,$muhurthamOptions),200);
+	}
 }
 
 if($DEBUG==1){
@@ -408,6 +741,8 @@ if($DEBUG==1){
 calculatePanchang();
 
 if ($jsonResponse) {
+	require_once __DIR__ . '/includes/tamil_panchang_extension.php';
+	require_once __DIR__ . '/includes/tamil_panchang_part2.php';
 	require_once __DIR__ . '/lang/lang.php';
 	$currentLanguage = (isset($_GET['lang']) && strtolower($_GET['lang']) === 'english')
 		|| (!isset($_GET['lang']) && isset($_COOKIE['language']) && strtolower($_COOKIE['language']) === 'english')
@@ -451,10 +786,26 @@ if ($jsonResponse) {
 	$requestedChartDate = $chart_date;
 	$tamilDate = preg_replace('/<br\s*\/?>/i', ' ', getTamilDate());
 	$tamilDate = trim(preg_replace('/\s+/', ' ', strip_tags($tamilDate)));
+	$tamilDateRaw = $tamilDate;
+	$tamilDateCivilDate = $chart_date;
 	$chart_date = $requestedChartDate;
+	$tamilMonth = '';
+	$tamilDay = 0;
+	$tamilDateParts = explode(',', $tamilDate, 2);
+	if (isset($tamilDateParts[1]) && preg_match('/^(.+?)\s+([0-9]+)$/u', trim($tamilDateParts[1]), $tamilDateMatch)) {
+		$tamilMonth = trim($tamilDateMatch[1]);
+		$tamilDay = (int)$tamilDateMatch[2];
+	}
 	if (is_english()) {
 		$tamilDate = translate_tamil_date($tamilDate);
 	}
+
+	$normalizedMoonDegree = fmod((float)$full_moon_deg, 360.0);
+	if ($normalizedMoonDegree < 0) {
+		$normalizedMoonDegree += 360.0;
+	}
+	$moonNakshatraIndex = min(27, (int)floor($normalizedMoonDegree / (360.0 / 27.0)) + 1);
+	$moonRasiIndex = (($moon_house - 1) % 12 + 12) % 12;
 
 	if ($monthlyDetailsRequest) {
 		$nakshatraParts = explode('/', $panchang['nak'], 2);
@@ -473,18 +824,34 @@ if ($jsonResponse) {
 			: '';
 		$thithiSoonyam = trim(preg_replace('/\s+/', ' ', html_entity_decode($thithiSoonyam, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
 		$thithiSoonyam = translate_tamil_text($thithiSoonyam);
-		$kariNaal = !empty($g_kariNaal) ? translate_tamil_text($g_kariNaal) : '';
+		$kariNaal = !empty($g_kariNaal) ? translate_tamil_text($g_kariNaal) : __('no');
+		$isThaniyaNaal = tpp_is_thaniya_naal($tamilMonth, $tamilDay);
+		$g_agas = null;
+		$emaKantam = getEmaKantam();
+		$kuligaiTime = getKulikai();
+		$soolai = translate_tamil_text(getVaaraSoolai()) . ', ' . __('remedy') . ' - '
+			. translate_tamil_text(getSoolaiParigaaram());
+		$sunriseParts = explode(' ', $today_sunrise);
+		$sunsetParts = explode(' ', $today_sunset);
 
 		sendPanchangJsonResponse(array(
 			'tamil_date' => $tamilDate,
+			'sunrise' => isset($sunriseParts[1]) ? substr($sunriseParts[1], 0, 5) : '',
+			'sunset' => isset($sunsetParts[1]) ? substr($sunsetParts[1], 0, 5) : '',
+			'ema_kantam' => $emaKantam,
+			'kuligai_time' => $kuligaiTime,
 			'amirthathi_yogam' => $amirthathiYogam,
 			'nethram' => $nethram,
 			'jeevan' => $jeevan,
 			'nakshatra_direction' => $nakshatraDirection,
 			'rasi' => $rasi,
+			'vaara_soolai' => $soolai,
 			'thithi_soonyam' => $thithiSoonyam,
 			'chandraashtamam' => $chandraashtamam,
-			'kari_naal' => $kariNaal
+			'kari_naal' => $kariNaal,
+			'thaniya_naal' => $isThaniyaNaal,
+			'nakshatra_index' => $moonNakshatraIndex,
+			'rasi_index' => $moonRasiIndex
 		), 200);
 	}
 
@@ -595,8 +962,89 @@ if ($jsonResponse) {
 		'period_status_type' => $periodStatusType,
 		'highlighted_period' => $highlightedPeriod,
 		'hora_name' => translate_planet_abbr($horaLord),
-		'hora_time' => date('g:i A', $currentTimestamp)
+		'hora_time' => date('g:i A', $currentTimestamp),
+		'nakshatra_index' => $moonNakshatraIndex,
+		'rasi_index' => $moonRasiIndex
 	);
+	$extensionGregorianMonthNames = array();
+	for ($monthNumber = 1; $monthNumber <= 12; $monthNumber++) {
+		$extensionGregorianMonthNames[$monthNumber] = __('greg_month_' . $monthNumber);
+	}
+	$extensionTamilMonthStarts = array();
+	$extensionConfig = tpe_load_config();
+	$extensionTamilMonthIndex = null;
+	foreach ($extensionConfig['tamil_months'] as $month) {
+		if ($month['name_ta'] === $tamilMonth) {
+			$extensionTamilMonthIndex = (int)$month['idx'];
+			break;
+		}
+	}
+	if ($extensionTamilMonthIndex !== null && $tamilDay > 0) {
+		$tamilDateAnchor = DateTimeImmutable::createFromFormat('!Y-m-d', $tamilDateCivilDate);
+		if ($tamilDateAnchor === false) {
+			sendPanchangJsonResponse(array('error' => 'Unable to resolve the selected Tamil date.'), 500);
+		}
+
+		$currentTamilMonthStart = $tamilDateAnchor->modify('-' . ($tamilDay - 1) . ' days');
+		$extensionTamilMonthStarts[$extensionTamilMonthIndex] = $currentTamilMonthStart->format('Y-m-d');
+	}
+	if ($monthFestivalsOnly) {
+		try {
+			$monthFestivals = tpe_get_month_festivals(
+				$requestedChartDate,
+				$extensionConfig,
+				is_english() ? 'en' : 'ta',
+				$extensionGregorianMonthNames,
+				$extensionTamilMonthStarts,
+				$TZ,
+				(float)$lat,
+				(float)$lon
+			);
+			$monthFestivals = tpe_apply_festival_icon_key_overrides($conn, $monthFestivals);
+			$todayFestivals = $extensionTamilMonthIndex !== null && $tamilDay > 0
+				? tpe_get_solar_festivals($extensionTamilMonthIndex, $tamilDay, $extensionConfig, is_english() ? 'en' : 'ta')
+				: array();
+			foreach ($monthFestivals as $festival) {
+				if ($festival['date'] === $requestedChartDate && !in_array($festival['name'], $todayFestivals, true)) {
+					$todayFestivals[] = $festival['name'];
+				}
+			}
+		} catch (Throwable $exception) {
+			dbDisconnect($conn);
+			error_log('new_panchang_api.php: monthly observance calculation failed: ' . $exception->getMessage());
+			sendPanchangJsonResponse(array('error' => 'Unable to calculate this month\'s observances.'), 500);
+		}
+		dbDisconnect($conn);
+		sendPanchangJsonResponse(array(
+			'month_festivals' => $monthFestivals,
+			'festivals' => $todayFestivals
+		), 200);
+	}
+	try {
+		$response['extension'] = tpe_build_daily_data(
+			$requestedChartDate,
+			$TZ,
+			$today_sunrise,
+			$today_sunset,
+			date('Y-m-d H:i:s', $tomorrowSunrise),
+			$tamilDateRaw,
+			is_english() ? 'en' : 'ta',
+			$extensionGregorianMonthNames,
+			$extensionTamilMonthStarts,
+			(float)$lat,
+			(float)$lon,
+			!$deferMonthFestivals
+		);
+		$response['extension']['month_festivals'] = tpe_apply_festival_icon_key_overrides(
+			$conn,
+			$response['extension']['month_festivals']
+		);
+	} catch (Throwable $exception) {
+		dbDisconnect($conn);
+		error_log('new_panchang_api.php: daily extension calculation failed: ' . $exception->getMessage());
+		sendPanchangJsonResponse(array('error' => 'Unable to calculate the extended Panchang details.'), 500);
+	}
+	$response['month_festivals_deferred'] = $deferMonthFestivals;
 	dbDisconnect($conn);
 	sendPanchangJsonResponse($response, 200);
 }

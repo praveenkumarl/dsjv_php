@@ -90,7 +90,7 @@ async function generateAppPdf(customFilename) {
             ? Math.min(1.25, 30000 / Math.max(element.scrollHeight, 1))
             : 1.5;
         var opt = {
-            margin: isBirthChartPage ? 0 : (isDetailedMonthlyPanchangReport ? [8, 8, 8, 8] : [3, 2, 3, 2]),
+            margin: isBirthChartPage ? 0 : (isDetailedMonthlyPanchangReport ? [6, 8, 6, 8] : [3, 2, 3, 2]),
             filename: filename,
             image: { type: 'jpeg', quality: 0.95 },
             html2canvas: {
@@ -203,7 +203,11 @@ async function generateAppPdf(customFilename) {
                     }
                 }
             },
-            jsPDF: { unit: 'mm', format: 'a4', orientation: isMonthlyPanchangReport ? 'landscape' : 'portrait' }
+            jsPDF: {
+                unit: 'mm',
+                format: 'a4',
+                orientation: isMonthlyPanchangReport || isDetailedMonthlyPanchangReport ? 'landscape' : 'portrait'
+            }
         };
         if (isFullBirthChartReport) {
             opt.pagebreak = { mode: ['css'] };

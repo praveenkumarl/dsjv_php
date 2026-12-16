@@ -169,7 +169,7 @@ $dayofweek = date('w', strtotime($chart_date));
 	<script>
 		var PDF_FILENAME = 'matching_chart.pdf';
 	</script>
-	<script src="pdf_bridge.js?v=4" type="text/javascript"></script>
+	<script src="pdf_bridge.js?v=<?php echo filemtime(__DIR__ . '/pdf_bridge.js'); ?>" type="text/javascript"></script>
     <script type="text/javascript">
 /******** this code is to take screenshot of the chart **************	
 		var dataURL = {};  
@@ -351,6 +351,10 @@ $dayofweek = date('w', strtotime($chart_date));
 		function generatePDF() {
 			generateAppPdf(typeof PDF_FILENAME !== 'undefined' ? PDF_FILENAME : 'chart.pdf');
 		}
+
+		window.addEventListener('load', function() {
+			if (window.FlutterPdfBridge) generatePDF();
+		}, { once: true });
 
 				
 	</script>

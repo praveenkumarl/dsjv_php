@@ -1208,7 +1208,7 @@ body.module-birth-chart {
 	--chart-background: var(--theme-surface-panel-solid, #2a1640);
 	--chart-border-color: var(--theme-chart-border, rgba(232,192,122,.45));
 	--chart-text-color: var(--theme-text, #fbeef4);
-	padding-top: calc(64px + env(safe-area-inset-top)) !important;
+	padding-top: 64px !important;
 	padding-bottom: 0 !important;
 	height: 100vh;
 	height: 100dvh;
@@ -1254,7 +1254,7 @@ body.module-birth-chart .app-page-panel {
 
 body.module-birth-chart .column-menu .app-topbar {
 	position: fixed;
-	top: calc(2px + env(safe-area-inset-top));
+	top: 2px;
 	left: 50%;
 	z-index: 220;
 	width: min(calc(100vw - 20px), 532px);

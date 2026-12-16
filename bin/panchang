@@ -1,0 +1,361 @@
+<?php
+require_once dirname(__DIR__) . '/includes/tamil_panchang_part2.php';
+
+$argv = $_SERVER['argv'];
+$command = $argv[1] ?? 'help';
+$args = array();
+foreach (array_slice($argv,2) as $arg) {
+	if (strpos($arg,'--') === 0) {
+		$parts = explode('=', substr($arg,2),2);
+		$args[$parts[0]] = $parts[1] ?? '1';
+	} elseif (strpos($arg,'=') !== false) {
+		$parts = explode('=', $arg,2);
+		$args[$parts[0]] = $parts[1];
+	}
+}
+
+function panchang_cli_open_db()
+{
+	require_once dirname(__DIR__).'/db.php';
+	$db = dbConnect('');
+	if (!($db instanceof mysqli)) {
+		throw new RuntimeException('Unable to connect to the Panchang database.');
+	}
+	return $db;
+}
+
+function panchang_cli_location(mysqli $db, $locationValue)
+{
+	if (ctype_digit((string)$locationValue)) {
+		$stmt = $db->prepare('SELECT id,name,latitude,longitude,timezone FROM locations WHERE id=?');
+		$locationId = (int)$locationValue;
+		$stmt->bind_param('i',$locationId);
+	} else {
+		$stmt = $db->prepare('SELECT id,name,latitude,longitude,timezone FROM locations WHERE name=?');
+		$stmt->bind_param('s',$locationValue);
+	}
+	$stmt->execute();
+	$stmt->bind_result($id,$name,$latitude,$longitude,$timezone);
+	if (!$stmt->fetch()) {
+		$stmt->close();
+		throw new InvalidArgumentException('Unknown Panchang location: '.$locationValue);
+	}
+	$stmt->close();
+	return array(
+		'id'=>(int)$id,
+		'name'=>$name,
+		'latitude'=>(float)$latitude,
+		'longitude'=>(float)$longitude,
+		'timezone'=>$timezone
+	);
+}
+
+if ($command === 'export:month') {
+	$year = (int)($args['year'] ?? date('Y'));
+	$month = (int)($args['month'] ?? date('n'));
+	$format = strtolower((string)($args['format'] ?? 'json'));
+	$db = panchang_cli_open_db();
+	$location = panchang_cli_location($db,(string)($args['location-id'] ?? $args['location'] ?? 'Chennai'));
+	$gridOptions = $args;
+	$gridOptions['db'] = $db;
+	$gridOptions['location_id'] = $location['id'];
+	$grid = tpp_month_grid($year,$month,$location,$gridOptions);
+	if ($format === 'csv') {
+		echo "\xEF\xBB\xBF".tpp_month_csv($grid);
+	} elseif ($format === 'json') {
+		echo json_encode($grid, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE).PHP_EOL;
+	} elseif ($format === 'ics') {
+		$from = sprintf('%04d-%02d-01',$year,$month);
+		$to = (new DateTimeImmutable($from))->modify('last day of this month')->format('Y-m-d');
+		$events = tpp_load_festival_occurrences($db,$from,$to,$location['id']);
+		echo tpp_ics_events($year,$events,(string)($args['lang'] ?? 'en'),$location['timezone']);
+	} elseif ($format === 'html') {
+		echo tpp_month_html($grid,(string)($args['lang'] ?? 'en'));
+	} elseif ($format === 'pdf') {
+		echo tpp_html_to_pdf(tpp_month_html($grid,(string)($args['lang'] ?? 'en')));
+	} else {
+		fwrite(STDERR,"Unsupported month export format: $format\n");
+		dbDisconnect($db);
+		exit(2);
+	}
+	dbDisconnect($db);
+	exit(0);
+}
+
+if ($command === 'export:year') {
+	$year = (int)($args['year'] ?? date('Y'));
+	$format = strtolower((string)($args['format'] ?? 'json'));
+	$db = panchang_cli_open_db();
+	$location = panchang_cli_location($db,(string)($args['location-id'] ?? $args['location'] ?? 'Chennai'));
+	$calendar = strtolower((string)($args['calendar'] ?? 'gregorian'));
+	$gridOptions = $args;
+	$gridOptions['db'] = $db;
+	$gridOptions['location_id'] = $location['id'];
+	$yearData = tpp_year_grids($year,$calendar,$location,$gridOptions);
+	$months = $yearData['months'];
+	if ($format === 'csv') {
+		echo "\xEF\xBB\xBF";
+		foreach ($months as $index=>$grid) echo tpp_month_csv($grid,$index===0);
+	} elseif ($format === 'ics') {
+		$events = tpp_load_festival_occurrences($db,$yearData['start_date'],$yearData['end_date'],$location['id']);
+		echo tpp_ics_events($year,$events,(string)($args['lang'] ?? 'en'),$location['timezone']);
+	} elseif ($format === 'html') {
+		echo tpp_year_html($months,(string)($args['lang'] ?? 'en'));
+	} elseif ($format === 'pdf') {
+		echo tpp_html_to_pdf(tpp_year_html($months,(string)($args['lang'] ?? 'en')));
+	} elseif ($format === 'json') {
+		echo json_encode(array(
+			'meta'=>array(
+				'year'=>$year,
+				'calendar'=>$yearData['calendar'],
+				'start_date'=>$yearData['start_date'],
+				'end_date'=>$yearData['end_date'],
+				'location'=>$location
+			),
+			'months'=>$months
+		),JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE).PHP_EOL;
+	} else {
+		fwrite(STDERR,"Unsupported year export format: $format\n");
+		dbDisconnect($db);
+		exit(2);
+	}
+	dbDisconnect($db);
+	exit(0);
+}
+
+if ($command === 'export:ics') {
+	$year = (int)($args['year'] ?? date('Y'));
+	$db = panchang_cli_open_db();
+	$location = panchang_cli_location($db,(string)($args['location-id'] ?? $args['location'] ?? 'Chennai'));
+	$events = tpp_load_festival_occurrences(
+		$db,
+		$year.'-01-01',
+		$year.'-12-31',
+		$location['id']
+	);
+	dbDisconnect($db);
+	echo tpp_ics_events($year,$events,(string)($args['lang'] ?? 'en'),$location['timezone']);
+	exit(0);
+}
+
+if ($command === 'calibrate:amrit') {
+	$csv = $args['csv'] ?? '';
+	if ($csv === '') {
+		fwrite(STDERR,"Usage: php bin/panchang calibrate:amrit --csv=samples.csv\n");
+		exit(2);
+	}
+	try {
+		$result = tpp_calibrate_amrit_csv($csv);
+		require_once dirname(__DIR__) . '/db.php';
+		$db = dbConnect('');
+		if (!($db instanceof mysqli)) {
+			throw new RuntimeException('Unable to connect to the Panchang database.');
+		}
+		$update = $db->prepare(
+			"UPDATE ref_nakshatra_amrit
+			 SET start_ghati=?,length_ghatis=?,reference_status=?,calibration_samples=?,source=?
+			 WHERE nakshatra_idx=?"
+		);
+		foreach ($result as $idx => $row) {
+			$startGhati = $row['status'] === 'verified' ? $row['start_ghati'] : null;
+			$lengthGhatis = (int)$row['length_ghatis'];
+			$referenceStatus = $row['status'] === 'verified' ? 'verified' : 'needs_calibration';
+			$samples = (int)$row['samples'];
+			$source = basename($csv);
+			$update->bind_param('iisisi',$startGhati,$lengthGhatis,$referenceStatus,$samples,$source,$idx);
+			$update->execute();
+		}
+		$update->close();
+		dbDisconnect($db);
+		echo json_encode($result,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE).PHP_EOL;
+		exit(0);
+	} catch (Throwable $e) {
+		fwrite(STDERR,$e->getMessage().PHP_EOL);
+		exit(1);
+	}
+}
+
+if ($command === 'import:muhurtham-rules') {
+	$csv = $args['csv'] ?? '';
+	if ($csv === '') {
+		fwrite(STDERR,"Usage: php bin/panchang import:muhurtham-rules --csv=rules.csv\n");
+		exit(2);
+	}
+	if (!is_readable($csv)) {
+		fwrite(STDERR,"CSV is not readable: $csv\n");
+		exit(1);
+	}
+	$handle = fopen($csv,'r');
+	$header = fgetcsv($handle);
+	$required = array('event_code','tradition','factor','value_idx','effect','weight','scope','source');
+	foreach ($required as $name) {
+		if (!in_array($name,$header,true)) {
+			fwrite(STDERR,"Missing CSV column: $name\n");
+			exit(2);
+		}
+	}
+	$validEvents = array('MARRIAGE','GRIHA_PRAVESAM','NAMAKARANAM','ANNAPRASANA','KARNA_VEDHA','UPANAYANAM','VEHICLE','BUSINESS_START','LAND_PURCHASE','SEEMANTHAM','VIDYARAMBHAM','TRAVEL_START');
+	$validFactors = array('nakshatra','tithi','weekday','yoga','karana','lunar_month','tamil_month');
+	$validEffects = array('prefer','avoid','forbid');
+	$validScopes = array('day','window');
+	$validStatuses = array('verified','corroborated','unverified','needs_calibration');
+	$rows = array();
+	while (($row=fgetcsv($handle))!==false) {
+		$data = array_combine($header,$row);
+		$data = array_map('trim',$data);
+		$data['event_code'] = strtoupper($data['event_code']);
+		$data['reference_status'] = isset($data['reference_status']) && $data['reference_status'] !== ''
+			? $data['reference_status']
+			: 'unverified';
+		if (!in_array($data['event_code'],$validEvents,true)) {
+			fwrite(STDERR,"Unknown event code: ".$data['event_code']."\n");
+			exit(2);
+		}
+		$factor = strtolower($data['factor']);
+		if (!in_array($factor,$validFactors,true) || !in_array($data['effect'],$validEffects,true)
+			|| !in_array($data['scope'],$validScopes,true) || !in_array($data['reference_status'],$validStatuses,true)) {
+			fwrite(STDERR,"Invalid rule factor, effect, scope, or reference_status.\n");
+			exit(2);
+		}
+		$idx = $data['value_idx'];
+		$indexLimit = array('nakshatra'=>27,'tithi'=>30,'weekday'=>6,'tamil_month'=>12,'lunar_month'=>12);
+		if (isset($indexLimit[$factor]) && (!ctype_digit($idx) || (int)$idx < 1 && $factor !== 'weekday'
+			|| (int)$idx > $indexLimit[$factor])) {
+			fwrite(STDERR,"Invalid value_idx for factor $factor: $idx\n");
+			exit(2);
+		}
+		if ($factor === 'weekday' && (!ctype_digit($idx) || (int)$idx > 6)) {
+			fwrite(STDERR,"Weekday value_idx must be between 0 and 6.\n");
+			exit(2);
+		}
+		$rows[] = $data;
+	}
+	fclose($handle);
+	require_once dirname(__DIR__) . '/db.php';
+	$db = dbConnect('');
+	if (!($db instanceof mysqli)) {
+		fwrite(STDERR,"Unable to connect to the Panchang database.\n");
+		exit(1);
+	}
+	$db->begin_transaction();
+	try {
+		foreach ($rows as $data) {
+			$eventCode = $data['event_code'];
+			$eventLookup = $db->prepare('SELECT id FROM muhurtham_event_types WHERE code=?');
+			$eventLookup->bind_param('s',$eventCode);
+			$eventLookup->execute();
+			$eventLookup->bind_result($eventId);
+			if (!$eventLookup->fetch()) {
+				$eventLookup->close();
+				throw new RuntimeException('Unknown event code in database: '.$eventCode);
+			}
+			$eventId = (int)$eventId;
+			$eventLookup->close();
+			$delete = $db->prepare('DELETE FROM muhurtham_rules WHERE event_type_id=? AND tradition=? AND source=?');
+			$delete->bind_param('iss',$eventId,$data['tradition'],$data['source']);
+			$delete->execute();
+			$delete->close();
+			$factor = strtolower($data['factor']);
+			$idx = ctype_digit($data['value_idx']) ? (int)$data['value_idx'] : null;
+			$valueCode = $idx === null ? $data['value_idx'] : '';
+			$weight = (int)$data['weight'];
+			$tradition = $data['tradition'];
+			$effect = $data['effect'];
+			$scope = $data['scope'];
+			$source = $data['source'];
+			$status = $data['reference_status'];
+			$stmt = $db->prepare('INSERT INTO muhurtham_rules (event_type_id,factor,value_idx,value_code,effect,weight,scope,tradition,reference_status,source) VALUES (?,?,?,?,?,?,?,?,?,?)');
+			$stmt->bind_param('issssissss',$eventId,$factor,$idx,$valueCode,$effect,$weight,$scope,$tradition,$status,$source);
+			$stmt->execute();
+			$stmt->close();
+		}
+		$db->commit();
+	} catch (Throwable $e) {
+		$db->rollback();
+		dbDisconnect($db);
+		fwrite(STDERR,$e->getMessage().PHP_EOL);
+		exit(1);
+	}
+	dbDisconnect($db);
+	echo "Imported ".count($rows)." Muhurtham rule rows.\n";
+	exit(0);
+}
+
+if ($command === 'generate:lunations') {
+	$from = (float)($args['from-jd'] ?? 2460676.5);
+	$to = (float)($args['to-jd'] ?? 2461041.5);
+	$records = tpp_generate_lunations($from,$to);
+	require_once dirname(__DIR__).'/db.php';
+	$db = dbConnect('');
+	if (!($db instanceof mysqli)) {
+		fwrite(STDERR,"Unable to connect to the Panchang database.\n");
+		exit(1);
+	}
+	$stmt = $db->prepare('INSERT INTO lunations (new_moon_jd,new_moon_utc,full_moon_jd,sun_rasi_start,sun_rasi_end,lunar_month_idx,is_adhika,skips_month,engine_version) VALUES (?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE new_moon_utc=VALUES(new_moon_utc),full_moon_jd=VALUES(full_moon_jd),sun_rasi_start=VALUES(sun_rasi_start),sun_rasi_end=VALUES(sun_rasi_end),lunar_month_idx=VALUES(lunar_month_idx),is_adhika=VALUES(is_adhika),skips_month=VALUES(skips_month),engine_version=VALUES(engine_version)');
+	$engineVersion = 'swetest-sidereal-lahiri';
+	foreach ($records as $record) {
+		$newUtc = gmdate('Y-m-d H:i:s',(int)round(($record['new_moon_jd']-2440587.5)*86400));
+		$stmt->bind_param('dsdiiiiis',$record['new_moon_jd'],$newUtc,$record['full_moon_jd'],$record['sun_rasi_start'],$record['sun_rasi_end'],$record['lunar_month_idx'],$record['is_adhika'],$record['skips_month'],$engineVersion);
+		$stmt->execute();
+		if (!empty($record['skips_month'])) {
+			fwrite(STDERR,"Warning: Kshaya month detected at JD ".$record['new_moon_jd']."; verify the month assignment by hand.\n");
+		}
+	}
+	$stmt->close();
+	dbDisconnect($db);
+	echo "Stored ".count($records)." lunations.\n";
+	exit(0);
+}
+
+if ($command === 'generate:sankrantis' || $command === 'generate:chandra') {
+	$fromText = (string)($args['from'] ?? date('Y-01-01'));
+	$toText = (string)($args['to'] ?? date('Y-m-d',strtotime($fromText.' +1 year')));
+	$timezone = (string)($args['timezone'] ?? 'Asia/Kolkata');
+	$zone = new DateTimeZone($timezone);
+	$fromDate = DateTimeImmutable::createFromFormat('!Y-m-d',$fromText,$zone);
+	$toDate = DateTimeImmutable::createFromFormat('!Y-m-d',$toText,$zone);
+	if (!$fromDate || !$toDate || $fromDate >= $toDate) {
+		fwrite(STDERR,"Provide a valid increasing --from=YYYY-MM-DD and --to=YYYY-MM-DD range.\n");
+		exit(2);
+	}
+	$fromTs = $fromDate->setTimezone(new DateTimeZone('UTC'))->getTimestamp();
+	$toTs = $toDate->setTimezone(new DateTimeZone('UTC'))->getTimestamp();
+	$records = $command === 'generate:sankrantis'
+		? tpp_generate_sankrantis($fromTs,$toTs,$timezone)
+		: tpp_generate_chandra_transitions($fromTs,$toTs);
+	require_once dirname(__DIR__).'/db.php';
+	$db = dbConnect('');
+	if (!($db instanceof mysqli)) {
+		fwrite(STDERR,"Unable to connect to the Panchang database.\n");
+		exit(1);
+	}
+	if ($command === 'generate:sankrantis') {
+		$stmt = $db->prepare('INSERT INTO sankrantis (year,rasi_idx,jd_ut,utc_dt,engine_version) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE year=VALUES(year),rasi_idx=VALUES(rasi_idx),utc_dt=VALUES(utc_dt),engine_version=VALUES(engine_version)');
+		foreach ($records as $record) {
+			$engineVersion = $record['engine_version'];
+			$stmt->bind_param('iidss',$record['year'],$record['rasi_idx'],$record['jd_ut'],$record['utc_dt'],$engineVersion);
+			$stmt->execute();
+		}
+	} else {
+		$stmt = $db->prepare('INSERT INTO chandra_transitions (jd_ut,utc_dt,rasi_idx,engine_version) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE utc_dt=VALUES(utc_dt),rasi_idx=VALUES(rasi_idx),engine_version=VALUES(engine_version)');
+		foreach ($records as $record) {
+			$engineVersion = $record['engine_version'];
+			$stmt->bind_param('dsis',$record['jd_ut'],$record['utc_dt'],$record['rasi_idx'],$engineVersion);
+			$stmt->execute();
+		}
+	}
+	$stmt->close();
+	dbDisconnect($db);
+	echo "Stored ".count($records)." records.\n";
+	exit(0);
+}
+
+echo "Usage:\n";
+echo "  php bin/panchang export:month --year=2027 --month=2 --format=json|csv|html|pdf|ics\n";
+echo "  php bin/panchang export:year --year=2027 --format=json|csv|html|pdf|ics\n";
+echo "  php bin/panchang export:ics --year=2027 --location-id=1\n";
+echo "  php bin/panchang calibrate:amrit --csv=samples.csv\n";
+echo "  php bin/panchang import:muhurtham-rules --csv=rules.csv\n";
+echo "  php bin/panchang generate:lunations --from-jd=2460676.5 --to-jd=2461041.5\n";
+echo "  php bin/panchang generate:sankrantis --from=2026-01-01 --to=2027-01-01\n";
+echo "  php bin/panchang generate:chandra --from=2026-01-01 --to=2026-02-01\n";

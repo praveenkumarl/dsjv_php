@@ -1030,11 +1030,14 @@ body.panchang-pdf-view {
 	background: var(--theme-row-alt);
 }
 
-.pk-graha-table th:nth-child(1) { width: 15%; }
-.pk-graha-table th:nth-child(2) { width: 24%; }
-.pk-graha-table th:nth-child(3) { width: 16%; }
-.pk-graha-table th:nth-child(4) { width: 23%; }
-.pk-graha-table th:nth-child(5) { width: 22%; }
+.pk-graha-table th:nth-child(1) { width: 9%; }
+.pk-graha-table th:nth-child(2) { width: 10%; }
+.pk-graha-table th:nth-child(3) { width: 13%; }
+.pk-graha-table th:nth-child(4) { width: 10%; }
+.pk-graha-table th:nth-child(5) { width: 11%; }
+.pk-graha-table th:nth-child(6) { width: 12%; }
+.pk-graha-table th:nth-child(7) { width: 20%; }
+.pk-graha-table th:nth-child(8) { width: 15%; }
 
 .pk-graha-table td:first-child {
 	color: var(--theme-text);
@@ -1118,16 +1121,30 @@ body.panchang-pdf-view {
 
 .panchang-pdf-progress {
 	position: fixed;
-	inset: 0;
-	z-index: 10000;
+	top: var(--panchang-overlay-top,76px);
+	right: 0;
+	bottom: calc(var(--nav-h,64px) + env(safe-area-inset-bottom,0px) + 14px);
+	left: 0;
+	z-index: 129;
 	display: none;
 	align-items: center;
 	justify-content: center;
 	padding: 20px;
-	background: var(--theme-bg-1);
+	background: rgba(17,9,28,.42);
 	color: var(--theme-text);
 	font: 14px/1.5 system-ui, sans-serif;
 	text-align: center;
+	backdrop-filter: blur(12px) saturate(.85);
+	-webkit-backdrop-filter: blur(12px) saturate(.85);
+	box-sizing: border-box;
+}
+
+.panchang-pdf-progress > span {
+	padding: 14px 20px;
+	border: 1px solid var(--theme-card-border);
+	border-radius: 14px;
+	background: var(--theme-card);
+	box-shadow: var(--theme-card-shadow);
 }
 
 .panchang-pdf-progress.is-visible {

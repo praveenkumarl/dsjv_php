@@ -39,6 +39,11 @@ class PNKAstroCalendar {
     private $lat = 13.0827;
     private $lon = 80.2707;
 
+    public function __construct($lat = 13.0827, $lon = 80.2707) {
+        $this->lat = (float)$lat;
+        $this->lon = (float)$lon;
+    }
+
     private function getSwetestPath() {
         $exe = (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') ? 'swetest64.exe' : 'swetest';
         $paths = [

@@ -187,7 +187,7 @@ $pdfFilename = 'birth_chart_' . $filenameName . '_' . $filenameDate . '_' . $fil
 	<script>
 		var PDF_FILENAME = <?php echo json_encode($pdfFilename); ?>;
 	</script>
-	<script src="pdf_bridge.js?v=6" type="text/javascript"></script>
+	<script src="pdf_bridge.js?v=<?php echo filemtime(__DIR__ . '/pdf_bridge.js'); ?>" type="text/javascript"></script>
     <script src="js/birthchart-pdf.js?v=4" defer></script>
 </head>
 

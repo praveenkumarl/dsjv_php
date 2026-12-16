@@ -1,12 +1,12 @@
 # Spec: compact monthly panchang PDF (one row per day)
 
-Implement a PDF renderer for a detailed monthly panchang using **jsPDF** (already in use). Output must read well on a **colour printer and on a black-and-white laser printer**. Replace the current 8-column table plus 7-column sub-strip per day with the layout below.
+Render a detailed monthly Panchang through the existing `html2pdf`/jsPDF export pipeline. Keep one row per day and place the supplementary daily values together in the final column. Output must read well on a **colour printer and on a black-and-white laser printer**.
 
 ## 1. Goals
 
-- One table row per day, two text lines per row. About 16-18 days per page, so a 31-day month takes 2 pages.
+- One table row per day. Main columns use two or three lines; the final details column uses comfortably spaced stacked lines. Seven days per page gives a balanced five-page report for a 31-day month.
 - Every piece of information that carries meaning in colour must also be distinguishable without colour (weight, style, shading, symbol).
-- Minimum printed font size 7 pt. No text smaller than that.
+- Minimum printed font size 6.5 pt. No text smaller than that.
 - Deterministic output: same input gives the same PDF.
 
 ## 2. Page setup
@@ -14,15 +14,15 @@ Implement a PDF renderer for a detailed monthly panchang using **jsPDF** (alread
 | Item | Value |
 |---|---|
 | Size | A4 landscape, 297 x 210 mm |
-| Margins | 8 mm all sides, so usable area is 281 x 194 mm |
-| Unit | mm (`new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' })`) |
-| Font | built-in Helvetica (regular, bold, italic). Latin characters only. **Do not use** glyphs outside WinAnsi (no arrows, check marks, crosses). Use `>` for "next". |
+| Margins | 6 mm top/bottom, 8 mm left/right, so usable area is 281 x 198 mm |
+| Unit | mm, A4 landscape |
+| Font | Arial/Helvetica for Latin text and Noto Sans Tamil for Tamil text. Use `>` for "next". |
 | Page header | 14 mm tall. Repeated on every page |
 | Table header | 6 mm tall. Repeated on every page |
 | Page footer | 6 mm tall. Repeated on every page |
-| Row height | 13 mm (main table) |
+| Row height | 23 mm (main table) |
 
-Pagination: **chunk rows manually and balance them**. `pages = ceil(days / 12)`, then split days as evenly as possible (31 days gives 11 + 10 + 10). Do not fill the first page and leave a few orphan rows on the next.
+Pagination: **chunk rows manually and balance them**. `pages = ceil(days / 7)`, then split days as evenly as possible (31 days gives 7 + 6 + 6 + 6 + 6). Do not fill the first page and leave a few orphan rows on the next.
 
 ## 3. Page header (14 mm)
 
@@ -38,16 +38,16 @@ Widths sum to 281 mm.
 
 | # | Column | Width (mm) | Contents |
 |---|---|---|---|---|
-| 1 | Date / Details | 60 | `DD Ddd` bold 8 pt + short Tamil date + Kari Naal; paired 6.5 pt lines for sunrise/sunset and Nethram/Jeevan, followed by full-width Nakshatra direction and Thithi Soonyam |
-| 2 | Star | 38 | star name (bold 8 pt) + end time (regular 7 pt grey); `> ` next star below |
-| 3 | Thithi | 39 | thithi name with paksha (bold) + end time; `> ` next thithi below |
-| 4 | Karanam | 26 | karanam name bold; end time below |
-| 5 | Yogam | 38 | yogam name (bold) + end time; `> ` next yogam below |
-| 6 | Rahu / Ema | 26 | Rahu Kaalam range; Ema Kantam range below |
-| 7 | Kuligai / Abhijit | 29 | Kuligai range; Abhijit range below |
-| 8 | Other | 25 | Amirthathi yogam (e.g. `Chitha`); Chandraashtamam rasi (e.g. `Capricorn`) below |
+| 1 | Date | 30 | `DD` and localized weekday abbreviation in bold 8 pt; full Tamil month/day and Tamil year on separate lines below |
+| 2 | Star | 37 | star name (bold 8 pt) + end time (regular 7 pt grey); `> ` next star below |
+| 3 | Thithi | 38 | thithi name with paksha (bold) + end time; `> ` next thithi below |
+| 4 | Karanam | 25 | karanam name bold; localized end-time label below |
+| 5 | Yogam | 37 | yogam name (bold) + end time; `> ` next yogam below |
+| 6 | Rahu / Ema | 25 | Rahu Kaalam range; Ema Kantam range below |
+| 7 | Kuligai / Abhijit | 26 | Kuligai range; Abhijit range below |
+| 8 | Additional details | 63 | Sunrise/sunset, Nethram/Jeevan, Nakshatra direction, Rasi, Kari Naal, Thaniya Naal, Chandraashtamam, Thithi Soonyam, and Amirthathi yogam |
 
-The date/details block uses compact paired lines and reduced padding; other columns retain 1.5 mm left/right and 1 mm top/bottom padding.
+The additional-details column uses spaced paired lines and reduced padding; Tamil detail lines use 1.2 line-height. Other columns retain 1.5 mm left/right and 1 mm top/bottom padding.
 
 ### 4.1 Time and text formatting rules
 
@@ -78,21 +78,21 @@ Rule: **colour is a bonus, never the only signal.** All text colours below are d
 
 `printMode: 'bw'` sets every text colour to `#000000` for primary and `#444444` for secondary, and keeps italic/bold/box cues. Do **not** use dark filled bands or reverse (white on black) text anywhere.
 
-Lines: row separators 0.2 pt `#999999`. Column separator only before the `Other` column and after `Date / Details` (0.2 pt `#999999`). Table outer border 0.4 pt black. Header bottom rule 0.5 pt black.
+Lines: row separators 0.2 pt `#999999`. Column separators after `Date` and before `Additional details` (0.2 pt `#999999`). Table outer border 0.4 pt black. Header bottom rule 0.5 pt black.
 
 ## 6. Table header row (6 mm)
 
-Fill `#E5E5E5`, text bold 8 pt black, left aligned with the same 1.5 mm padding. Labels: `Date / Details`, `Star`, `Thithi`, `Karanam`, `Yogam`, `Rahu / Ema`, `Kuligai / Abhijit`, `Other`.
+Fill `#E5E5E5`, text bold 8 pt black, left aligned with the same 1.5 mm padding. Labels: `Date`, `Star`, `Thithi`, `Karanam`, `Yogam`, `Rahu / Ema`, `Kuligai / Abhijit`, `Additional details`.
 
 ## 7. Page footer (6 mm)
 
-- Left: legend in 7 pt. `Italic = avoid (Rahu, Ema, Kuligai) | Bold boxed = Abhijit | > = next | +1 = after midnight | Other = Amirthathi yogam / Chandraashtamam`
-- Right: `Page n of N`.
+- Left: legend in 7 pt. `Italic = avoid (Rahu, Ema, Kuligai) | Bold boxed = Abhijit | > = next | +1 = after midnight | Additional details include Amirthathi yogam / Chandraashtamam`
+- Right: `Page n of N` in English and `பக்கம் n / N` in Tamil.
 - Rule 0.2 pt above.
 
-## 8. Date and daily details block
+## 8. Additional details column
 
-Include sunrise, sunset, Nethram, Jeevan, Nakshatra direction, Thithi Soonyam, and Kari Naal inside one compact block in the first column alongside the date. Pair sunrise/sunset and Nethram/Jeevan; give Nakshatra direction and Thithi Soonyam full-width lines. Keep date, short Tamil date, and Kari Naal on the first line. Use `-` only when a value is absent, and show sunrise/sunset in 24-hour `HH:MM`. There is no separate appendix table.
+Put sunrise, sunset, Nethram, Jeevan, Nakshatra direction, Rasi, Kari Naal, Thaniya Naal, Thithi Soonyam, Chandraashtamam, and Amirthathi yogam together in the final column. Pair sunrise/sunset and Nethram/Jeevan; place Nakshatra direction and Rasi together on a full-width line, then show Kari Naal and Thaniya Naal in separate, wider status columns. Use full-width lines for Chandraashtamam, Thithi Soonyam, and Amirthathi yogam. Use `-` only when a value is absent, and show sunrise/sunset in 24-hour `HH:MM`. Display Kari Naal and Thaniya Naal as `Yes`/`No` in English and `ஆம்`/`இல்லை` in Tamil.
 
 ## 9. Data model
 
@@ -134,8 +134,8 @@ Short Tamil month for column 1: first three letters of the month name (`Kar`, `M
 
 ## 11. Acceptance criteria
 
-1. A 31-day month produces 3 main-table pages (11 + 10 + 10 rows) with no appendix.
-2. No cell text overflows or wraps. Smallest rendered font is 6.5 pt or more, and only on a fit-text fallback.
+1. A 31-day month produces 5 main-table pages (7 + 6 + 6 + 6 + 6 rows) with no appendix.
+2. No cell text is unintentionally truncated or clipped. The date column uses separate lines for the date/weekday, Tamil month/day, and Tamil year. Smallest rendered font is 6.5 pt or more, and only on a fit-text fallback.
 3. Convert the output to greyscale (e.g. `pdftoppm -gray -r 150 -png out.pdf page`) and check that avoid times (italic) and Abhijit (bold + box) are still obvious, and that no text is hard to read.
 4. Page header, table header and footer repeat on every page.
 5. `printMode: 'bw'` output contains no colour operators other than black and greys.
@@ -145,11 +145,11 @@ Short Tamil month for column 1: first three letters of the month name (`Kar`, `M
 
 | Column | Contents |
 |---|---|
-| Date / Details | **01 Tue** · Kar 14 · Kari Naal: -; Sunrise: 06:15 · Sunset: 17:40; Nethram: Half Life(1) · Jeevan: Half Life (½); Nakshatra direction: Downward Aspect; Thithi Soonyam: Gemini, Virgo |
+| Date | **01 செவ்**; கார்த்திகை 14; பராபவ |
 | Star | **Magha** 9:00a; > Purva Phalguni |
 | Thithi | **Ashtami (Kri)** 11:13p; > Navami |
 | Karanam | **Baalaava**; till 11:38a |
 | Yogam | **Vaidhriti** 12:13p; > Vishkambham |
 | Rahu / Ema | *2:49–4:14p*; *9:06–10:31a* |
 | Kuligai / Abhijit | *11:57a–1:22p*; **[11:33a–12:21p]** (boxed) |
-| Other | Chitha; Capricorn |
+| Additional details | Sunrise: 06:15 · Sunset: 17:40; Nethram: Half Life(1) · Jeevan: Half Life (½); Nakshatra direction: Downward Aspect · Rasi: Leo; Kari Naal: No · Thaniya Naal: Yes; Chandraashtamam: Capricorn; Thithi Soonyam: Gemini, Virgo; Amirthathi: Chitha |

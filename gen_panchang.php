@@ -60,7 +60,7 @@ date_default_timezone_set($TZ);
 	<script>
 		var PDF_FILENAME = <?php echo json_encode('panchang_' . $month . '_' . $year . '.pdf'); ?>;
 	</script>
-	<script src="pdf_bridge.js?v=4" type="text/javascript"></script>
+	<script src="pdf_bridge.js?v=<?php echo filemtime(__DIR__ . '/pdf_bridge.js'); ?>" type="text/javascript"></script>
 	<script src="panchang.js"></script>
 </head>
 <body class="astro-pdf-report astro-pdf-report--monthly-panchang theme-panchang-light">

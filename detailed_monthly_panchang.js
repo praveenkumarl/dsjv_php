@@ -2,9 +2,9 @@
 	'use strict';
 
 	var LAYOUT = {
-		mainColumns: [60, 38, 39, 26, 38, 26, 29, 25],
-		mainRowHeight: 13,
-		mainRowsPerPage: 12,
+		mainColumns: [30, 37, 38, 25, 37, 25, 26, 63],
+		mainRowHeight: 23,
+		mainRowsPerPage: 7,
 		minFontSize: 6.5
 	};
 
@@ -134,6 +134,17 @@
 		return shortMonth + ' ' + match[2];
 	}
 
+	function tamilDateParts(value) {
+		var pieces = String(value || '').split(',');
+		if (pieces.length < 2) {
+			return { monthDay: String(value || '').trim(), year: '' };
+		}
+		return {
+			year: pieces.shift().trim(),
+			monthDay: pieces.join(',').trim()
+		};
+	}
+
 	function abbreviatedThithi(rawName) {
 		var parts = String(rawName || '').split('(');
 		var paksha = parts.length > 1 ? parts[1].replace(')', '') : '';
@@ -225,6 +236,7 @@
 					nakshatraDirection: details.nakshatra_direction || '',
 					thithiSoonyam: details.thithi_soonyam || '',
 					kariNaal: details.kari_naal || '-',
+					thaniyaNaal: details.thaniya_naal === true,
 					sunrise: sunTimes.sunrise || '',
 					sunset: sunTimes.sunset || '',
 					rahuKaalam: sunTimes.rahu || '',
@@ -259,7 +271,10 @@
 	function dayLabel(day) {
 		var match = day.date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
 		var utcDate = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12));
-		return match[3] + ' ' + new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' }).format(utcDate);
+		var weekday = window.IS_ENGLISH === false
+			? ['ஞாயி', 'திங்', 'செவ்', 'புத', 'வியா', 'வெள்', 'சனி'][utcDate.getUTCDay()]
+			: new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' }).format(utcDate);
+		return match[3] + ' ' + weekday;
 	}
 
 	function lineHtml(primary, secondary, className, baseFontSize) {
@@ -299,8 +314,35 @@
 			'<span class="monthly-pdf-detail-value">' + escapeHtml(value || '-') + '</span></div>';
 	}
 
-	function detailRowHtml(fields, isWide) {
-		return '<div class="monthly-pdf-date-detail-row' + (isWide ? ' is-wide' : '') + '">' + fields.join('') + '</div>';
+	function detailFieldPairHtml(firstLabel, firstValue, secondLabel, secondValue) {
+		return '<div class="monthly-pdf-line monthly-pdf-detail-field" data-base-font="6.5">' +
+			'<span class="monthly-pdf-detail-label">' + escapeHtml(firstLabel) + ':</span> ' +
+			'<span class="monthly-pdf-detail-value">' + escapeHtml(firstValue || '-') + '</span> · ' +
+			'<span class="monthly-pdf-detail-label">' + escapeHtml(secondLabel) + ':</span> ' +
+			'<span class="monthly-pdf-detail-value">' + escapeHtml(secondValue || '-') + '</span></div>';
+	}
+
+	function kariNaalFieldHtml(label, value) {
+		var text = String(value || '').trim();
+		var isKariNaal = text.toLocaleLowerCase() === String(label).toLocaleLowerCase() ||
+			text === 'கரி நாள்' || text === 'Kari Naal';
+		return yesNoFieldHtml(label, isKariNaal);
+	}
+
+	function thaniyaNaalFieldHtml(label, value) {
+		return yesNoFieldHtml(label, value === true);
+	}
+
+	function yesNoFieldHtml(label, isYes) {
+		var answer = window.IS_ENGLISH === false
+			? (isYes ? 'ஆம்' : 'இல்லை')
+			: (isYes ? 'Yes' : 'No');
+		return detailFieldHtml(label, answer);
+	}
+
+	function detailRowHtml(fields, rowType) {
+		var rowClass = rowType ? ' is-' + rowType : '';
+		return '<div class="monthly-pdf-date-detail-row' + rowClass + '">' + fields.join('') + '</div>';
 	}
 
 	function dailyDetailLabels() {
@@ -311,8 +353,12 @@
 			nethram: window.L_NETHRAM || (english ? 'Nethram' : 'நேத்திரம்'),
 			jeevan: window.L_JEEVAN || (english ? 'Jeevan' : 'ஜீவன்'),
 			direction: window.L_NAKSHATRA_DIRECTION || (english ? 'Nakshatra direction' : 'நட்சத்திர நோக்கு'),
+			rasi: window.L_RASI || (english ? 'Rasi' : 'ராசி'),
 			thithiSoonyam: window.L_THITHI_SOONYAM || (english ? 'Thithi Soonyam' : 'திதி சூன்யம்'),
-			kariNaal: window.L_KARI_NAAL || (english ? 'Kari Naal' : 'கரி நாள்')
+			kariNaal: window.L_KARI_NAAL || (english ? 'Kari Naal' : 'கரி நாள்'),
+			thaniyaNaal: window.L_THANIYA_DAY || (english ? 'Thaniya Naal' : 'தனியா நாள்'),
+			amirthathiYogam: window.L_AMIRTHATHI_YOGAM || (english ? 'Amirthathi Yogam' : 'அமிர்தாதி யோகம்'),
+			chandraashtamam: window.L_CHANDRAASHTAMAM || (english ? 'Chandraashtamam' : 'சந்திராஷ்டமம்')
 		};
 	}
 
@@ -322,29 +368,21 @@
 
 	function mainRowHtml(day, markSpecialDays) {
 		var date = dayLabel(day);
+		var dateParts = tamilDateParts(day.tamilDate);
+		var dateLines = [
+			lineHtml(date, '', 'monthly-pdf-date-primary', 8),
+			lineHtml(dateParts.monthDay, '', 'monthly-pdf-date-secondary', 7)
+		];
 		var detailLabels = dailyDetailLabels();
 		var rowClasses = 'monthly-pdf-row' + (isSunday(day) ? ' is-sunday' : '');
 		var isSpecial = markSpecialDays && /amavasya|amavasyai|pournami|poornima|ekadashi/i.test(day.thithi.current.name);
 		if (isSpecial) rowClasses += ' is-special';
+		if (dateParts.year) {
+			dateLines.push(lineHtml(dateParts.year, '', 'monthly-pdf-date-tertiary', 7));
+		}
 
 		return '<div class="' + rowClasses + '" style="' + gridStyle(LAYOUT.mainColumns) + 'height:' + LAYOUT.mainRowHeight + 'mm">' +
-			cellHtml([
-				lineHtml(date, shortTamilDate(day.tamilDate) + ' | ' + detailLabels.kariNaal + ': ' + (day.kariNaal || '-'), 'monthly-pdf-date-primary', 8),
-				detailRowHtml([
-					detailFieldHtml(detailLabels.sunrise, format24Hour(day.sunrise)),
-					detailFieldHtml(detailLabels.sunset, format24Hour(day.sunset))
-				]),
-				detailRowHtml([
-					detailFieldHtml(detailLabels.nethram, day.nethram),
-					detailFieldHtml(detailLabels.jeevan, day.jeevan)
-				]),
-				detailRowHtml([
-					detailFieldHtml(detailLabels.direction, day.nakshatraDirection)
-				], true),
-				detailRowHtml([
-					detailFieldHtml(detailLabels.thithiSoonyam, day.thithiSoonyam)
-				], true)
-			], 'monthly-pdf-date-cell') +
+			cellHtml(dateLines, 'monthly-pdf-date-cell') +
 			cellHtml([
 				lineHtml(day.star.current.name, timeFromIso(day.star.current, day.date), '', 8),
 				lineHtml(nextLine(day.star.next, day.date), '', 'monthly-pdf-next', 7)
@@ -355,7 +393,7 @@
 			]) +
 			cellHtml([
 				lineHtml(day.karanam.current.name, '', '', 8),
-				lineHtml('till ' + timeFromIso(day.karanam.current, day.date), '', 'monthly-pdf-secondary-line', 7)
+				lineHtml((window.IS_ENGLISH === false ? 'வரை ' : 'till ') + timeFromIso(day.karanam.current, day.date), '', 'monthly-pdf-secondary-line', 7)
 			]) +
 			cellHtml([
 				lineHtml(day.yogam.current.name, timeFromIso(day.yogam.current, day.date), '', 8),
@@ -370,9 +408,36 @@
 				lineHtml(formatRange(day.abhijit), '', 'monthly-pdf-favourable', 7)
 			]) +
 			cellHtml([
-				lineHtml(day.amirthathiYogam, '', '', 7),
-				lineHtml(day.chandraashtamam, '', 'monthly-pdf-secondary-line', 7)
-			], 'monthly-pdf-other-cell') +
+				detailRowHtml([
+					detailFieldHtml(detailLabels.sunrise, format24Hour(day.sunrise)),
+					detailFieldHtml(detailLabels.sunset, format24Hour(day.sunset))
+				]),
+				detailRowHtml([
+					detailFieldHtml(detailLabels.nethram, day.nethram),
+					detailFieldHtml(detailLabels.jeevan, day.jeevan)
+				]),
+				detailRowHtml([
+					detailFieldPairHtml(
+						detailLabels.direction,
+						day.nakshatraDirection,
+						detailLabels.rasi,
+						day.rasi
+					)
+				], 'wide'),
+				detailRowHtml([
+					kariNaalFieldHtml(detailLabels.kariNaal, day.kariNaal),
+					thaniyaNaalFieldHtml(detailLabels.thaniyaNaal, day.thaniyaNaal)
+				], 'status-pair'),
+				detailRowHtml([
+					detailFieldHtml(detailLabels.chandraashtamam, day.chandraashtamam)
+				], 'wide'),
+				detailRowHtml([
+					detailFieldHtml(detailLabels.thithiSoonyam, day.thithiSoonyam)
+				], 'wide'),
+				detailRowHtml([
+					detailFieldHtml(detailLabels.amirthathiYogam, day.amirthathiYogam)
+				], 'wide')
+			], 'monthly-pdf-details-cell') +
 			'</div>';
 	}
 
@@ -380,21 +445,21 @@
 		var english = window.IS_ENGLISH !== false;
 		return {
 			main: [
-				english ? 'Date / Details' : 'தேதி / விவரங்கள்',
+				window.L_DATE || (english ? 'Date' : 'தேதி'),
 				window.L_NAKSHATRA || 'Star',
 				window.L_TITHI || 'Thithi',
 				window.L_KARANAM || 'Karanam',
 				window.L_YOGA || 'Yogam',
 				english ? 'Rahu / Ema' : 'ராகு / எமகண்டம்',
 				english ? 'Kuligai / Abhijit' : 'குளிகை / அபிஜித்',
-				english ? 'Other' : 'மற்றவை'
+				english ? 'Additional details' : 'கூடுதல் விவரங்கள்'
 			]
 		};
 	}
 
 	function tableHeaderHtml(values) {
-		return '<div class="monthly-pdf-table-header" style="' + gridStyle(LAYOUT.mainColumns) + '">' + values.map(function(value, index) {
-			return '<div class="monthly-pdf-header-cell' + (index === 7 ? ' monthly-pdf-other-cell' : '') + '">' +
+		return '<div class="monthly-pdf-table-header" style="' + gridStyle(LAYOUT.mainColumns) + '">' + values.map(function(value) {
+			return '<div class="monthly-pdf-header-cell">' +
 				'<span class="monthly-pdf-header-text" data-base-font="8">' + escapeHtml(value) + '</span></div>';
 		}).join('') + '</div>';
 	}
@@ -410,14 +475,17 @@
 
 	function legendText() {
 		return window.IS_ENGLISH === false
-			? 'சாய்வு = தவிர்க்கும் நேரம் (ராகு, எமகண்டம், குளிகை) | தடித்த பெட்டி = அபிஜித் | > = அடுத்தது | +1 = நள்ளிரவுக்குப் பின் | மற்றவை = அமிர்தாதி யோகம் / சந்திராஷ்டமம்'
-			: 'Italic = avoid (Rahu, Ema, Kuligai) | Bold boxed = Abhijit | > = next | +1 = after midnight | Other = Amirthathi yogam / Chandraashtamam';
+			? 'சாய்வு = தவிர்க்கும் நேரம் (ராகு, எமகண்டம், குளிகை) | தடித்த பெட்டி = அபிஜித் | > = அடுத்தது | +1 = நள்ளிரவுக்குப் பின் | கூடுதல் விவரங்களில் அமிர்தாதி யோகம் / சந்திராஷ்டமம்'
+			: 'Italic = avoid (Rahu, Ema, Kuligai) | Bold boxed = Abhijit | > = next | +1 = after midnight | Additional details include Amirthathi yogam / Chandraashtamam';
 	}
 
 	function pageFooterHtml(page, totalPages) {
+		var pageNumber = window.IS_ENGLISH === false
+			? 'பக்கம் ' + page + ' / ' + totalPages
+			: 'Page ' + page + ' of ' + totalPages;
 		return '<footer class="monthly-pdf-page-footer">' +
 			'<span class="monthly-pdf-legend" data-base-font="7">' + escapeHtml(legendText()) + '</span>' +
-			'<span class="monthly-pdf-page-number">Page ' + page + ' of ' + totalPages + '</span>' +
+			'<span class="monthly-pdf-page-number">' + escapeHtml(pageNumber) + '</span>' +
 			'</footer>';
 	}
 
@@ -427,6 +495,84 @@
 			'<div class="monthly-pdf-table monthly-pdf-main-table">' +
 			tableHeaderHtml(headers.main) +
 			days.map(function(day) { return mainRowHtml(day, markSpecialDays); }).join('') +
+			'</div>' + pageFooterHtml(pageNumber, totalPages) + '</section>';
+	}
+
+	function monthlyObservances(detailsByDate) {
+		var found = [];
+		var seen = {};
+		Object.keys(detailsByDate || {}).sort().forEach(function(dateKey) {
+			var extension = detailsByDate[dateKey] && detailsByDate[dateKey].extension;
+			if (!extension || !Array.isArray(extension.month_festivals)) return;
+			extension.month_festivals.forEach(function(festival) {
+				var key = String(festival.date || '') + '|' + String(festival.name || '');
+				if (!festival.name || seen[key]) return;
+				seen[key] = true;
+				found.push(festival);
+			});
+		});
+		found.sort(function(left, right) {
+			if (String(left.date) === String(right.date)) {
+				return String(left.name).localeCompare(String(right.name));
+			}
+			return String(left.date).localeCompare(String(right.date));
+		});
+		return found;
+	}
+
+	async function fetchMonthlyObservances(month, year) {
+		if (typeof MONTHLY_PLACE !== 'string' || !MONTHLY_PLACE.trim()) return [];
+		var date = year + '-' + pad(month) + '-01';
+		var params = new URLSearchParams({
+			format: 'json',
+			month_festivals_only: '1',
+			place: MONTHLY_PLACE,
+			date: date,
+			time: '06:00:00',
+			lang: typeof IS_ENGLISH !== 'undefined' && IS_ENGLISH ? 'english' : 'tamil'
+		});
+		try {
+			var response = await fetch('new_panchang_api.php?' + params.toString(), {
+				credentials: 'same-origin',
+				headers: { 'X-Requested-With': 'XMLHttpRequest' }
+			});
+			var data = await response.json();
+			if (!response.ok || data.error) return [];
+			return Array.isArray(data.month_festivals) ? data.month_festivals : [];
+		} catch (error) {
+			console.error('Unable to load monthly observances for PDF.', error);
+			return [];
+		}
+	}
+
+	function observancePageHtml(observances, pageNumber, totalPages, info) {
+		var english = window.IS_ENGLISH !== false;
+		var title = english ? 'Festivals and observances' : 'விழாக்களும் விரத நாட்களும்';
+		var noObservances = english
+			? 'No festivals or observances are listed for this month.'
+			: 'இந்த மாதத்திற்கு விழாக்கள் அல்லது விரதங்கள் பட்டியலிடப்படவில்லை.';
+		var listHtml = observances.length
+			? observances.map(function(festival) {
+				var date = festival.date_display || festival.date || '';
+				var copy = '<div class="monthly-pdf-observance-copy">' +
+					'<strong>' + escapeHtml(festival.name || '-') + '</strong>';
+				if (festival.importance) {
+					copy += '<span class="monthly-pdf-observance-importance">' + escapeHtml(festival.importance) + '</span>';
+				}
+				if (festival.note) {
+					copy += '<small>' + escapeHtml(festival.note) + '</small>';
+				}
+				copy += '</div>';
+				return '<article class="monthly-pdf-observance-item">' +
+					'<time>' + escapeHtml(date) + '</time>' + copy + '</article>';
+			}).join('')
+			: '<div class="monthly-pdf-observance-empty">' + escapeHtml(noObservances) + '</div>';
+
+		return '<section class="monthly-pdf-page monthly-pdf-observance-page">' +
+			pageHeaderHtml(info.title, info.month, info.place, info.timezone) +
+			'<div class="monthly-pdf-observance-content">' +
+			'<h2>' + escapeHtml(title) + '</h2>' +
+			'<div class="monthly-pdf-observance-list">' + listHtml + '</div>' +
 			'</div>' + pageFooterHtml(pageNumber, totalPages) + '</section>';
 	}
 
@@ -475,10 +621,15 @@
 		var chunks = chunkBalanced(days);
 		var info = getPageInfo();
 		var labels = headings();
-		var totalPages = chunks.length;
+		var observances = await fetchMonthlyObservances(month, year);
+		if (!observances.length) {
+			observances = monthlyObservances(detailsByDate);
+		}
+		var totalPages = chunks.length + 1;
 		var pages = chunks.map(function(rows, index) {
 			return pageHtml(rows, index + 1, totalPages, info, labels, settings.markSpecialDays === true, index === 0);
 		});
+		pages.push(observancePageHtml(observances, totalPages, totalPages, info));
 		container.innerHTML = '<div class="monthly-pdf-report' + (window.IS_ENGLISH === false ? ' is-tamil' : '') + '">' + pages.join('') + '</div>';
 
 		if (document.fonts && document.fonts.ready) await document.fonts.ready;
@@ -496,6 +647,7 @@
 		formatRange: formatRange,
 		format24Hour: format24Hour,
 		shortTamilDate: shortTamilDate,
+		tamilDateParts: tamilDateParts,
 		chunkBalanced: chunkBalanced,
 		timeFromIso: timeFromIso
 	};

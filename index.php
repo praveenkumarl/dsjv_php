@@ -94,6 +94,44 @@ if (count($landingPlaceParts) > 1) {
 $landingPanchangPlace = ($landingPlace !== '' && $landingTimezone !== '')
 	? $landingPlace . '|' . $landingTimezone
 	: '';
+$landingSavedBirthCharts = array();
+$landingChartPhone = isset($landingUserInfo['phone']) ? trim((string)$landingUserInfo['phone']) : '';
+if (!isFreeUser($_SESSION['user_type']) && $landingChartPhone !== '') {
+	$dbConnectOutput = '';
+	ob_start();
+	$landingChartConnection = dbConnect('');
+	$dbConnectOutput = ob_get_clean();
+	if ($landingChartConnection instanceof mysqli) {
+		$landingChartStatement = null;
+		try {
+			$landingChartStatement = $landingChartConnection->prepare(
+				'SELECT rowid, name, place, birth_date, birth_time FROM birth_chart WHERE phone = ? ORDER BY rowid DESC'
+			);
+			$landingChartStatement->bind_param('s', $landingChartPhone);
+			$landingChartStatement->execute();
+			$landingChartStatement->bind_result($chartRowId, $chartName, $chartPlace, $chartBirthDate, $chartBirthTime);
+			while ($landingChartStatement->fetch()) {
+				$landingSavedBirthCharts[] = array(
+					'rowid' => (int)$chartRowId,
+					'name' => (string)$chartName,
+					'place' => (string)$chartPlace,
+					'birth_date' => (string)$chartBirthDate,
+					'birth_time' => (string)$chartBirthTime
+				);
+			}
+		} catch (mysqli_sql_exception $exception) {
+			$landingSavedBirthCharts = array();
+			error_log('Index saved birth chart lookup failed: ' . $exception->getMessage());
+		} finally {
+			if ($landingChartStatement instanceof mysqli_stmt) {
+				$landingChartStatement->close();
+			}
+			dbDisconnect($landingChartConnection);
+		}
+	} else {
+		error_log('Index saved birth chart lookup could not connect to the database: ' . trim($dbConnectOutput));
+	}
+}
 $landingPanchangLoading = '...';
 $landingPanchang = ($currentLanguage === 'english')
 	? array(
@@ -447,6 +485,10 @@ function handleSwipe(){
 			</div>
 			<?php } ?>
 		</div>
+		<div class="daybar-today-observance" aria-live="polite" hidden>
+			<span><?php echo ($currentLanguage === 'english') ? 'Today’s observance' : 'இன்றைய விழா / விரதம்'; ?></span>
+			<strong data-today-observance>...</strong>
+		</div>
 		<details class="daybar-inauspicious">
 			<summary class="daybar-section-heading">
 				<strong><?php echo htmlspecialchars(__('inauspicious_times'), ENT_QUOTES, 'UTF-8'); ?></strong>
@@ -469,6 +511,28 @@ function handleSwipe(){
 				</div>
 			</div>
 		</details>
+		<?php if (!isFreeUser($_SESSION['user_type']) && count($landingSavedBirthCharts) > 0) { ?>
+		<div class="daybar-personal daybar-personal-chart">
+			<span class="daybar-personal-icon"><i class="fa fa-star-o" aria-hidden="true"></i></span>
+			<div class="daybar-personal-copy">
+				<small><?php echo ($currentLanguage === 'english') ? 'For your star today' : 'உங்கள் நட்சத்திரத்திற்கு இன்று'; ?></small>
+				<label for="landingBirthChartSelect"><?php echo ($currentLanguage === 'english') ? 'Select a saved birth chart' : 'சேமித்த ஜாதகத்தைத் தேர்ந்தெடுக்கவும்'; ?></label>
+				<select id="landingBirthChartSelect">
+					<option value=""><?php echo ($currentLanguage === 'english') ? 'Choose a chart' : 'ஜாதகத்தைத் தேர்வு செய்யவும்'; ?></option>
+					<?php foreach ($landingSavedBirthCharts as $savedChart) { ?>
+					<option value="<?php echo (int)$savedChart['rowid']; ?>"
+						data-name="<?php echo htmlspecialchars($savedChart['name'], ENT_QUOTES, 'UTF-8'); ?>"
+						data-place="<?php echo htmlspecialchars($savedChart['place'], ENT_QUOTES, 'UTF-8'); ?>"
+						data-date="<?php echo htmlspecialchars($savedChart['birth_date'], ENT_QUOTES, 'UTF-8'); ?>"
+						data-time="<?php echo htmlspecialchars($savedChart['birth_time'], ENT_QUOTES, 'UTF-8'); ?>">
+						<?php echo htmlspecialchars($savedChart['name'], ENT_QUOTES, 'UTF-8'); ?>
+					</option>
+					<?php } ?>
+				</select>
+				<div class="daybar-personal-result" data-birth-chart-result aria-live="polite" hidden></div>
+			</div>
+		</div>
+		<?php } ?>
 	</section>
 
 	<?php if (isFreeUser($_SESSION['user_type'])) { ?>
@@ -483,6 +547,7 @@ function handleSwipe(){
 		</p>
 	</section>
 	<?php } else { ?>
+	<?php if (count($landingSavedBirthCharts) === 0) { ?>
 	<a class="daybar-personal" href="star_thaara_palan.php">
 		<span class="daybar-personal-icon"><i class="fa fa-star-o" aria-hidden="true"></i></span>
 		<span class="daybar-personal-copy">
@@ -491,22 +556,6 @@ function handleSwipe(){
 		</span>
 		<i class="fa fa-chevron-right daybar-personal-chevron" aria-hidden="true"></i>
 	</a>
-
-	<?php if (count(array_intersect(array('jamakol', 'matching', 'tara', 'rasi'), $landingVisibleModules)) > 0) { ?>
-	<nav class="quick-links" aria-label="<?php echo ($currentLanguage === 'english') ? 'Quick links' : 'விரைவு இணைப்புகள்'; ?>">
-		<?php if (in_array('jamakol', $landingVisibleModules, true)) { ?>
-		<a data-favorite-module="jamakol" href="Jamakol_input.php"><i class="fa fa-th" aria-hidden="true"></i><?php echo htmlspecialchars(__('jamakol'), ENT_QUOTES, 'UTF-8'); ?></a>
-		<?php } ?>
-		<?php if (in_array('matching', $landingVisibleModules, true)) { ?>
-		<a data-favorite-module="matching" href="Matching_input.php"><i class="fa fa-link" aria-hidden="true"></i><?php echo htmlspecialchars(__('marriage_matching'), ENT_QUOTES, 'UTF-8'); ?></a>
-		<?php } ?>
-		<?php if (in_array('tara', $landingVisibleModules, true)) { ?>
-		<a data-favorite-module="tara" href="star_thaara_palan.php"><i class="fa fa-star-o" aria-hidden="true"></i><?php echo htmlspecialchars(__('tara_palan'), ENT_QUOTES, 'UTF-8'); ?></a>
-		<?php } ?>
-		<?php if (in_array('rasi', $landingVisibleModules, true)) { ?>
-		<a data-favorite-module="rasi" href="raasi_kaaragam.php"><i class="fa fa-compass" aria-hidden="true"></i><?php echo ($currentLanguage === 'english') ? 'Rasi Kaaragam' : 'ராசி காரகம்'; ?></a>
-		<?php } ?>
-	</nav>
 	<?php } ?>
 
 	<div class="deck">
@@ -558,8 +607,39 @@ function handleSwipe(){
 <?php } ?>
 
 <script>
+function saveLandingBirthChartSelection(chartId) {
+	var secureAttribute = window.location.protocol === 'https:' ? '; Secure' : '';
+	var maxAge = chartId ? 31536000 : 0;
+	document.cookie = 'landingBirthChartId=' + encodeURIComponent(chartId)
+		+ '; Max-Age=' + maxAge + '; Path=/; SameSite=Lax' + secureAttribute;
+}
+
+function restoreLandingBirthChartSelection(chartSelect) {
+	var savedChartCookie = document.cookie.match(/(?:^|;\s*)landingBirthChartId=([^;]*)/);
+	var savedChartId = savedChartCookie ? savedChartCookie[1] : '';
+	if (!savedChartId) return;
+
+	for (var i = 0; i < chartSelect.options.length; i++) {
+		if (chartSelect.options[i].value === savedChartId) {
+			chartSelect.value = savedChartId;
+			return;
+		}
+	}
+
+	saveLandingBirthChartSelection('');
+}
+
 document.addEventListener('DOMContentLoaded', function() {
 	initStars();
+	var birthChartSelect = document.getElementById('landingBirthChartSelect');
+	if (birthChartSelect) {
+		restoreLandingBirthChartSelection(birthChartSelect);
+		birthChartSelect.addEventListener('change', function() {
+			saveLandingBirthChartSelection(birthChartSelect.value);
+			updateLandingBirthChartResult();
+		});
+		updateLandingBirthChartResult();
+	}
 	loadLandingPanchang();
 	initModuleFavorites();
 	var toast = document.getElementById('profileToast');
@@ -740,6 +820,139 @@ function readJsonResponse(response) {
 		return data;
 	});
 }
+var landingTransitPanchang = null;
+var landingChartRequestId = 0;
+
+function fetchLandingBirthDetails(place, date, time) {
+	var params = new URLSearchParams({
+		format: 'json',
+		monthly_details: '1',
+		place: place,
+		date: date,
+		time: time,
+		lang: <?php echo json_encode($currentLanguage); ?>
+	});
+	return fetch('new_panchang_api.php?' + params.toString(), {
+		headers: { 'X-Requested-With': 'XMLHttpRequest' }
+	}).then(readJsonResponse);
+}
+
+function updateLandingBirthChartResult() {
+	var chartSelect = document.getElementById('landingBirthChartSelect');
+	var result = document.querySelector('[data-birth-chart-result]');
+	if (!chartSelect || !result) return;
+
+	var requestId = ++landingChartRequestId;
+	var option = chartSelect.options[chartSelect.selectedIndex];
+	if (!option || !option.value) {
+		result.hidden = true;
+		result.textContent = '';
+		return;
+	}
+
+	result.hidden = false;
+	result.className = 'daybar-personal-result is-loading';
+	result.textContent = <?php echo json_encode($currentLanguage === 'english' ? 'Calculating today’s result…' : 'இன்றைய பலன் கணக்கிடப்படுகிறது…', JSON_UNESCAPED_UNICODE); ?>;
+	if (!landingTransitPanchang) return;
+
+	var birthPlace = option.getAttribute('data-place') || '';
+	var birthDate = option.getAttribute('data-date') || '';
+	var birthTime = option.getAttribute('data-time') || '';
+	if (!birthPlace || !birthDate || !birthTime) {
+		result.className = 'daybar-personal-result is-error';
+		result.textContent = <?php echo json_encode($currentLanguage === 'english' ? 'This saved chart is missing birth details.' : 'இந்தச் சேமித்த ஜாதகத்தில் பிறப்பு விவரங்கள் இல்லை.', JSON_UNESCAPED_UNICODE); ?>;
+		return;
+	}
+
+	fetchLandingBirthDetails(birthPlace, birthDate, birthTime)
+		.then(function(birthData) {
+			if (requestId !== landingChartRequestId) return;
+			var transit = landingTransitPanchang;
+			if (!transit || !Number.isInteger(Number(birthData.nakshatra_index))
+				|| !Number.isInteger(Number(birthData.rasi_index))
+				|| !Number.isInteger(Number(transit.nakshatra_index))
+				|| !Number.isInteger(Number(transit.rasi_index))) {
+				throw new Error('Birth-chart or current Moon position data is incomplete.');
+			}
+
+			var birthStar = Number(birthData.nakshatra_index);
+			var todayStar = Number(transit.nakshatra_index);
+			var count = ((todayStar - birthStar + 27) % 27) + 1;
+			var labels = <?php echo json_encode(
+				$currentLanguage === 'english'
+					? array('Janma', 'Sampat', 'Vipat', 'Kshema', 'Pratyak', 'Sadhaka', 'Vadha', 'Mitra', 'Parama Mitra')
+					: array('ஜென்மம்', 'சம்பத்து', 'விபத்து', 'சேமம்', 'பிரத்யக்கு', 'சாதகம்', 'வதை', 'மைத்திரம்', 'பரம மைத்திரம்'),
+				JSON_UNESCAPED_UNICODE
+			); ?>;
+			var taraName = labels[(count - 1) % 9];
+			var isFavourable = count === 18
+				? false
+				: count === 11 || count === 22
+					? false
+					: count % 9 === 0 || count % 9 % 2 === 0;
+			var specialNames = {
+				11: <?php echo json_encode($currentLanguage === 'english' ? 'Community enemy' : 'சமுதாய பகை', JSON_UNESCAPED_UNICODE); ?>,
+				18: <?php echo json_encode($currentLanguage === 'english' ? 'Money enemy' : 'பணப்பகை', JSON_UNESCAPED_UNICODE); ?>,
+				22: <?php echo json_encode($currentLanguage === 'english' ? 'Vainasika' : 'வைநாசிகம்', JSON_UNESCAPED_UNICODE); ?>
+			};
+			if (specialNames[count]) taraName = specialNames[count];
+
+			var chandraHouse = (Number(transit.rasi_index) - Number(birthData.rasi_index) + 12) % 12 + 1;
+			var isChandrashtama = chandraHouse === 8;
+			var goodChandraHouses = [1, 3, 6, 7, 10, 11];
+			var badChandraHouses = [4, 8, 12];
+			var taraText = <?php echo json_encode($currentLanguage === 'english' ? 'Tara Bala' : 'தாராபலம்', JSON_UNESCAPED_UNICODE); ?>;
+			var favourableText = <?php echo json_encode($currentLanguage === 'english' ? 'Favourable' : 'சாதகம்', JSON_UNESCAPED_UNICODE); ?>;
+			var cautionText = <?php echo json_encode($currentLanguage === 'english' ? 'Caution' : 'கவனம்', JSON_UNESCAPED_UNICODE); ?>;
+			var neutralText = <?php echo json_encode($currentLanguage === 'english' ? 'Neutral' : 'சமம்', JSON_UNESCAPED_UNICODE); ?>;
+			var chandraText = <?php echo json_encode($currentLanguage === 'english' ? 'Chandrashtama' : 'சந்திராஷ்டமம்', JSON_UNESCAPED_UNICODE); ?>;
+			var yesText = <?php echo json_encode($currentLanguage === 'english' ? 'Yes' : 'உண்டு', JSON_UNESCAPED_UNICODE); ?>;
+			var noText = <?php echo json_encode($currentLanguage === 'english' ? 'No' : 'இல்லை', JSON_UNESCAPED_UNICODE); ?>;
+			var chandraBalamText = <?php echo json_encode($currentLanguage === 'english' ? 'Chandra Balam' : 'சந்திர பலம்', JSON_UNESCAPED_UNICODE); ?>;
+			var chandraQuality = goodChandraHouses.indexOf(chandraHouse) !== -1
+				? favourableText
+				: badChandraHouses.indexOf(chandraHouse) !== -1
+					? cautionText
+					: neutralText;
+			var chandraTone = goodChandraHouses.indexOf(chandraHouse) !== -1
+				? 'is-favourable'
+				: badChandraHouses.indexOf(chandraHouse) !== -1
+					? 'is-caution'
+					: '';
+			var chandraPosition = <?php echo json_encode(
+				$currentLanguage === 'english' ? 'Moon-sign house ' : 'சந்திர ராசியிலிருந்து ',
+				JSON_UNESCAPED_UNICODE
+			); ?> + chandraHouse + <?php echo json_encode(
+				$currentLanguage === 'english' ? '' : 'ஆம் இடம்',
+				JSON_UNESCAPED_UNICODE
+			); ?>;
+			var resultRows = [
+				{ label: taraText, value: taraName + ' · ' + (isFavourable ? favourableText : cautionText), tone: isFavourable ? 'is-favourable' : 'is-caution' },
+				{ label: chandraText, value: isChandrashtama ? yesText : noText, tone: isChandrashtama ? 'is-caution' : 'is-favourable' },
+				{ label: chandraBalamText, value: chandraQuality + ' · ' + chandraPosition, tone: chandraTone }
+			];
+			result.textContent = '';
+			result.className = 'daybar-personal-result';
+			resultRows.forEach(function(row) {
+				var line = document.createElement('span');
+				var label = document.createElement('strong');
+				var value = document.createElement('span');
+				label.textContent = row.label + ': ';
+				value.textContent = row.value;
+				line.className = row.tone;
+				line.appendChild(label);
+				line.appendChild(value);
+				result.appendChild(line);
+			});
+		})
+		.catch(function(error) {
+			if (requestId !== landingChartRequestId) return;
+			result.className = 'daybar-personal-result is-error';
+			result.textContent = <?php echo json_encode($currentLanguage === 'english' ? 'Unable to calculate this chart’s result.' : 'இந்த ஜாதகத்திற்கான பலனைக் கணக்கிட முடியவில்லை.', JSON_UNESCAPED_UNICODE); ?>;
+			console.error('Unable to calculate selected birth-chart results.', error);
+		});
+}
+
 function loadLandingPanchang() {
 	var values = document.querySelectorAll('[data-panchang-value]');
 	var placeCookie = document.cookie.match(/(?:^|; )place=([^;]*)/);
@@ -794,11 +1007,33 @@ function loadLandingPanchang() {
 	})
 		.then(readJsonResponse)
 		.then(function(data) {
+			landingTransitPanchang = data;
+			updateLandingBirthChartResult();
 			values.forEach(function(element) {
 				if (Object.prototype.hasOwnProperty.call(data, element.getAttribute('data-panchang-value'))) {
 					element.textContent = data[element.getAttribute('data-panchang-value')];
 				}
 			});
+			var todayObservance = document.querySelector('[data-today-observance]');
+			if (todayObservance) {
+				var observanceDetails = [];
+				var extension = data.extension || null;
+				if (extension && Array.isArray(extension.month_festivals)) {
+					extension.month_festivals.forEach(function(festival) {
+						if (festival.date === date) {
+							if (festival.importance) {
+								observanceDetails.push(festival.name + ' — ' + festival.importance);
+							}
+						}
+					});
+				}
+				if (!observanceDetails.length && extension && Array.isArray(extension.festivals)) {
+					observanceDetails = extension.festivals.slice(0, 2);
+				}
+				todayObservance.textContent = observanceDetails.slice(0, 2).join(' | ');
+				var observanceRow = todayObservance.closest('.daybar-today-observance');
+				if (observanceRow) observanceRow.hidden = observanceDetails.length === 0;
+			}
 			var periodStatus = document.querySelector('.daybar-period-status');
 			if (periodStatus) {
 				periodStatus.className = 'daybar-period-status is-' + data.period_status_type;
@@ -811,10 +1046,13 @@ function loadLandingPanchang() {
 			});
 		})
 		.catch(function(error) {
+			landingTransitPanchang = null;
 			var unavailable = <?php echo json_encode(($currentLanguage === 'english') ? 'Unavailable' : 'கிடைக்கவில்லை', JSON_UNESCAPED_UNICODE); ?>;
 			values.forEach(function(element) {
 				element.textContent = unavailable;
 			});
+			var todayObservance = document.querySelector('[data-today-observance]');
+			if (todayObservance) todayObservance.textContent = unavailable;
 			console.error(error);
 		});
 }

@@ -7,6 +7,7 @@ if(!session_id()){
 
 require_once __DIR__ . '/webview_only.php';
 require_once __DIR__ . '/language_switch.php';
+require_once __DIR__ . '/includes/tamil_panchang_dates.php';
 
 //include_once "/home/u835731528/public_html/dsjv_home/db.php";
 include_once "db.php";
@@ -949,6 +950,7 @@ function getApplicationOverlayConfig($scriptName, $currentLanguage)
 		'Birth_Chart.php' => array(
 			array('href' => 'Birth_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New birth chart' : 'புதிய பிறப்பு ஜாதகம்', 'shortLabel' => $isEnglish ? 'New chart' : 'புதிய'),
 			array('href' => 'birthChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Saved Chart' : 'சேமித்த ஜாதகம்', 'shortLabel' => $isEnglish ? 'Saved' : 'சேமிப்பு'),
+			array('href' => '#/remedies/notes', 'icon' => 'fa-sticky-note-o', 'label' => $isEnglish ? 'My Notes' : 'என் குறிப்புகள்', 'shortLabel' => $isEnglish ? 'Notes' : 'குறிப்புகள்', 'onclick' => "showBirthReportSection('remedies/notes', false); return false;"),
 			array('href' => '#allParigaaramDiv', 'icon' => 'fa-leaf', 'label' => $isEnglish ? 'Parigaaram' : 'பரிகாரம்', 'shortLabel' => $isEnglish ? 'Remedies' : 'பரிகாரம்', 'onclick' => 'showAllParigaaramDiv(); return false;')
 		),
 		'matchingChartDisplay.php' => array(
@@ -1066,6 +1068,38 @@ function renderApplicationOverlayPanel($currentLanguage, $scriptName = '', $user
 		echo "<a class='app-panel-action'" . $actionId . " href='" . $href . "' aria-label='" . $label . "' title='" . $label . "'" . $actionOnclick . "><i class='fa " . $icon . "' aria-hidden='true'></i><span class='app-panel-label'>" . $visibleLabel . "</span></a>";
 	}
 	echo "</nav>";
+	echo <<<'HTML'
+<script>
+(function() {
+	var syncOverlayBounds = function() {
+		var topbar = document.querySelector('.app-topbar');
+		var navigation = document.querySelector('.app-page-panel, .bottom-nav, .panchang-bottom-nav');
+		if (!topbar || !navigation || !document.body) return;
+
+		document.body.style.setProperty(
+			'--app-overlay-top',
+			Math.ceil(topbar.getBoundingClientRect().bottom + 8) + 'px'
+		);
+		document.body.style.setProperty(
+			'--app-overlay-bottom',
+			Math.max(0, Math.ceil(window.innerHeight - navigation.getBoundingClientRect().top + 8)) + 'px'
+		);
+	};
+
+	syncOverlayBounds();
+	window.addEventListener('resize', syncOverlayBounds);
+	window.addEventListener('orientationchange', syncOverlayBounds);
+
+	if (window.ResizeObserver) {
+		var observer = new ResizeObserver(syncOverlayBounds);
+		var topbar = document.querySelector('.app-topbar');
+		var navigation = document.querySelector('.app-page-panel, .bottom-nav, .panchang-bottom-nav');
+		if (topbar) observer.observe(topbar);
+		if (navigation) observer.observe(navigation);
+	}
+})();
+</script>
+HTML;
 }
 
 //To display user details
@@ -7191,9 +7225,10 @@ function displayAllParigaaramDiv(){
 	global $g_all_parigaaram;
 	
 	$title = htmlspecialchars(__('sub.remedies.list'), ENT_QUOTES, 'UTF-8');
+	$close_label = htmlspecialchars(__('close'), ENT_QUOTES, 'UTF-8');
 	$pdf_label = htmlspecialchars(is_english() ? 'Download PDF' : 'PDF பதிவிறக்கம்', ENT_QUOTES, 'UTF-8');
 	echo "<SECTION class='allParigaaramDiv birth-remedies-list' id='allParigaaramDiv' aria-labelledby='parigaaramOverlayTitle'>";
-	echo "<HEADER class='parigaaram-overlay-header'><h2 id='parigaaramOverlayTitle'>$title</h2><div class='parigaaram-overlay-actions'><button class='parigaaram-pdf-download hide-in-pdf' type='button' aria-label='$pdf_label' title='$pdf_label' onclick='downloadAllParigaaramPdf(this)'><i class='fa fa-file-pdf-o' aria-hidden='true'></i><span class='parigaaram-pdf-download-label'>$pdf_label</span></button></div></HEADER>";
+	echo "<HEADER class='parigaaram-overlay-header'><h2 id='parigaaramOverlayTitle'>$title</h2><div class='parigaaram-overlay-actions'><button class='close-btn' type='button' aria-label='$close_label' title='$close_label' onclick='hideAllParigaaramDiv()'>&times;</button><button class='parigaaram-pdf-download hide-in-pdf' type='button' aria-label='$pdf_label' title='$pdf_label' onclick='downloadAllParigaaramPdf(this)'><i class='fa fa-file-pdf-o' aria-hidden='true'></i><span class='parigaaram-pdf-download-label'>$pdf_label</span></button></div></HEADER>";
 	echo "<DIV class='parigaaram-overlay-content'>$g_all_parigaaram</DIV>";
 	echo "</SECTION>";
 
@@ -7481,7 +7516,7 @@ function translate_tamil_date($tamil_date_str) {
         'ஹேவிளம்பி' => 'Hevilambi', 'விளம்பி' => 'Vilambi', 'விகாரி' => 'Vikari',
         'சார்வரி' => 'Sarvari', 'பிலவ' => 'Plava', 'சுபகிருது' => 'Subhakruth',
         'சோபகிருது' => 'Shobhakruth', 'குரோதி' => 'Krodhi', 'விசுவாவசு' => 'Viswavasu',
-        'பரபாவ' => 'Parabhava', 'பிலவங்க' => 'Plavanga', 'கீலக' => 'Keelaka',
+        'பராபவ' => 'Parabhava', 'பிலவங்க' => 'Plavanga', 'கீலக' => 'Keelaka',
         'சௌமிய' => 'Sowmya', 'சாதாரண' => 'Sadharana', 'விரோதகிருது' => 'Virodhikruth',
         'பரிதாபி' => 'Paridhavi', 'பிரமாதீச' => 'Pramadhicha', 'ஆனந்த' => 'Ananda',
         'ராட்சச' => 'Rakshasa', 'நள' => 'Nala', 'பிங்கள' => 'Pingala',
@@ -7570,7 +7605,7 @@ function getTamilDate_old() {
 // echo getTamilYear(2026, "மார்கழி", 1); 
 // Result: விசுவாவசு (Correct)
 function getTamilYear($eng_year, $tamil_month, $eng_month_num){
-    $year_names = ['பிரபவ','விபவ','சுக்ல','பிரமோதூத','பிரசோற்பத்தி','ஆங்கீரச','ஸ்ரீமுக','பவ','யுவ','தாது','ஈஸ்வர','வெகுதானிய','பிரமாதி','விக்கிரம','விஷு','சித்திரபானு','சுபானு','தாரண','பார்த்திப','விய','சர்வசித்து','சர்வதாரி','விரோதி','விக்ருதி','கர','நந்தன','விஜய','ஜய','மன்மத','துன்முகி','ஹேவிளம்பி','விளம்பி','விகாரி','சார்வரி','பிலவ','சுபகிருது','சோபகிருது','குரோதி','விசுவாவசு','பரபாவ','பிலவங்க','கீலக','சௌமிய','சாதாரண','விரோதகிருது','பரிதாபி','பிரமாதீச','ஆனந்த','ராட்சச','நள','பிங்கள','காளயுக்தி','சித்தார்த்தி','ரௌத்திரி','துன்மதி','துந்துபி','ருத்ரோத்காரி','ரக்தாட்சி','குரோதன','அட்சய'];
+    $year_names = ['பிரபவ','விபவ','சுக்ல','பிரமோதூத','பிரசோற்பத்தி','ஆங்கீரச','ஸ்ரீமுக','பவ','யுவ','தாது','ஈஸ்வர','வெகுதானிய','பிரமாதி','விக்கிரம','விஷு','சித்திரபானு','சுபானு','தாரண','பார்த்திப','விய','சர்வசித்து','சர்வதாரி','விரோதி','விக்ருதி','கர','நந்தன','விஜய','ஜய','மன்மத','துன்முகி','ஹேவிளம்பி','விளம்பி','விகாரி','சார்வரி','பிலவ','சுபகிருது','சோபகிருது','குரோதி','விசுவாவசு','பராபவ','பிலவங்க','கீலக','சௌமிய','சாதாரண','விரோதகிருது','பரிதாபி','பிரமாதீச','ஆனந்த','ராட்சச','நள','பிங்கள','காளயுக்தி','சித்தார்த்தி','ரௌத்திரி','துன்மதி','துந்துபி','ருத்ரோத்காரி','ரக்தாட்சி','குரோதன','அட்சய'];
     
     // Months that ALWAYS belong to the previous cycle (Jan-Apr)
     $always_prev_cycle = ["தை", "மாசி", "பங்குனி"];
@@ -7605,7 +7640,7 @@ function getTamilYear_old($eng_year, $tamil_month) {
         'ஈஸ்வர', 'வெகுதானிய', 'பிரமாதி', 'விக்கிரம', 'விஷு', 'சித்திரபானு', 'சுபானு', 'தாரண', 'பார்த்திப',
         'விய', 'சர்வசித்து', 'சர்வதாரி', 'விரோதி', 'விக்ருதி', 'கர', 'நந்தன', 'விஜய', 'ஜய', 'மன்மத', 'துன்முகி',
         'ஹேவிளம்பி', 'விளம்பி', 'விகாரி', 'சார்வரி', 'பிலவ', 'சுபகிருது', 'சோபகிருது', 'குரோதி', 'விசுவாவசு',
-        'பரபாவ', 'பிலவங்க', 'கீலக', 'சௌமிய', 'சாதாரண', 'விரோதகிருது', 'பரிதாபி', 'பிரமாதீச', 'ஆனந்த', 'ராட்சச',
+        'பராபவ', 'பிலவங்க', 'கீலக', 'சௌமிய', 'சாதாரண', 'விரோதகிருது', 'பரிதாபி', 'பிரமாதீச', 'ஆனந்த', 'ராட்சச',
         'நள', 'பிங்கள', 'காளயுக்தி', 'சித்தார்த்தி', 'ரௌத்திரி', 'துன்மதி', 'துந்துபி', 'ருத்ரோத்காரி', 'ரக்தாட்சி',
         'குரோதன', 'அட்சய'
     ];
@@ -7654,7 +7689,7 @@ function _getTamilYear($eng_year, $tamil_month){
     }
     // ---------------------------------------------------------
 
-    $year_names = ['பிரபவ','விபவ','சுக்ல','பிரமோதூத','பிரசோற்பத்தி','ஆங்கீரச','ஸ்ரீமுக','பவ','யுவ','தாது','ஈஸ்வர','வெகுதானிய','பிரமாதி','விக்கிரம','விஷு','சித்திரபானு','சுபானு','தாரண','பார்த்திப','விய','சர்வசித்து','சர்வதாரி','விரோதி','விக்ருதி','கர','நந்தன','விஜய','ஜய','மன்மத','துன்முகி','ஹேவிளம்பி','விளம்பி','விகாரி','சார்வரி','பிலவ','சுபகிருது','சோபகிருது','குரோதி','விசுவாவசு','பரபாவ','பிலவங்க','கீலக','சௌமிய','சாதாரண','விரோதகிருது','பரிதாபி','பிரமாதீச','ஆனந்த','ராட்சச','நள','பிங்கள','காளயுக்தி','சித்தார்த்தி','ரௌத்திரி','துன்மதி','துந்துபி','ருத்ரோத்காரி','ரக்தாட்சி','குரோதன','அட்சய'];
+    $year_names = ['பிரபவ','விபவ','சுக்ல','பிரமோதூத','பிரசோற்பத்தி','ஆங்கீரச','ஸ்ரீமுக','பவ','யுவ','தாது','ஈஸ்வர','வெகுதானிய','பிரமாதி','விக்கிரம','விஷு','சித்திரபானு','சுபானு','தாரண','பார்த்திப','விய','சர்வசித்து','சர்வதாரி','விரோதி','விக்ருதி','கர','நந்தன','விஜய','ஜய','மன்மத','துன்முகி','ஹேவிளம்பி','விளம்பி','விகாரி','சார்வரி','பிலவ','சுபகிருது','சோபகிருது','குரோதி','விசுவாவசு','பராபவ','பிலவங்க','கீலக','சௌமிய','சாதாரண','விரோதகிருது','பரிதாபி','பிரமாதீச','ஆனந்த','ராட்சச','நள','பிங்கள','காளயுக்தி','சித்தார்த்தி','ரௌத்திரி','துன்மதி','துந்துபி','ருத்ரோத்காரி','ரக்தாட்சி','குரோதன','அட்சய'];
     
     // Months that ALWAYS belong to previous cycle (Jan, Feb, Mar)
     // Note: Margazhi is removed from here and handled specially below
@@ -8098,22 +8133,8 @@ function getDayType(){
 
 function setKariNaal($in_tamil_month,$in_tamil_day){
 	global $g_kariNaal;
-	
-	$kariNaal_arr = ['சித்திரை' => array(6, 15),
-					 'வைகாசி' => array(7, 16, 17),
-					 'ஆனி' => array(1, 6),
-					 'ஆடி' => array(2, 10, 20),
-					 'ஆவணி' => array(2, 9, 28),
-					 'புரட்டாசி' => array(16, 29),
-					 'ஐப்பசி' => array(6, 20),
-					 'கார்த்திகை' => array(1, 10, 17),
-					 'மார்கழி' => array(6, 9, 11),
-					 'தை' => array(1, 2, 3, 11, 17),
-					 'மாசி' => array(15, 16, 17),
-					 'பங்குனி' => array(6, 15, 19)
-					];
-					
-	if(array_search($in_tamil_day,$kariNaal_arr[$in_tamil_month])!==false){
+
+	if (tpp_is_kari_naal($in_tamil_month, $in_tamil_day)) {
 		$g_kariNaal = "கரி நாள்";
 	}
 }
@@ -8824,6 +8845,7 @@ function displayVivahaChakra_Manikantan($sun_nakshatra, $moon_nakshatra) {
 	
 	echo "<div class='divPanchangHeading vivaha-card' id='vivahaChakram' style='width:var(--chart-width)'>";
 	echo "<div class='vivaha-card-title'>" . __('today_marriage_chakra') . "</div>";
+	echo "<p class='vivaha-card-note'>" . __('vivaha_chakra_note') . "</p>";
 	echo $result;
 	echo "<div class='vivaha-star-row' id='vivSunNak'><span class='vivaha-star-label'>" . __('sun_star') . "</span><span class='vivaha-star-name'>" . translate_tamil_text($sun_nakshatra) . "</span></div>";
 	echo "<div class='vivaha-star-row' id='vivMooNak'><span class='vivaha-star-label'>" . __('moon_star') . "</span><span class='vivaha-star-name'>" . translate_tamil_text($moon_nakshatra) . "</span></div>";

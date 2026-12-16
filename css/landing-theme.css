@@ -1,5 +1,19 @@
 /* Add .theme-landing to a page root and override --landing-* tokens to reuse or customize this UI. */
 body.theme-landing {
+	--fi-ganesha: #E8590C;
+	--fi-vel: #C92A2A;
+	--fi-trishul: #5F3DC4;
+	--fi-newmoon: #495057;
+	--fi-fullmoon: #F59F00;
+	--fi-lamp: #E67700;
+	--fi-lotus: #D6336C;
+	--fi-feather: #0B7285;
+	--fi-sun: #F08C00;
+	--fi-pongal: #2F9E44;
+	--fi-bow: #A61E4D;
+	--fi-gada: #E8590C;
+	--fi-kalasam: #C92A2A;
+	--fi-star: #868E96;
 	--landing-background: #0a0a18;
 	--landing-text: #f2eeff;
 	--landing-text-muted: #dcd5f2;
@@ -124,6 +138,20 @@ body.theme-landing.theme-rose-gold {
 
 body.theme-landing.theme-panchang-dark {
 	color-scheme: dark;
+	--fi-ganesha: #FFA46B;
+	--fi-vel: #FF8787;
+	--fi-trishul: #B197FC;
+	--fi-newmoon: #ADB5BD;
+	--fi-fullmoon: #FFD43B;
+	--fi-lamp: #FFA94D;
+	--fi-lotus: #F783AC;
+	--fi-feather: #66D9E8;
+	--fi-sun: #FFC078;
+	--fi-pongal: #8CE99A;
+	--fi-bow: #F06595;
+	--fi-gada: #FFA46B;
+	--fi-kalasam: #FF8787;
+	--fi-star: #ADB5BD;
 	--landing-background:
 		radial-gradient(120% 40% at 80% 0%,#4a1d5e 0%,transparent 60%),
 		radial-gradient(90% 40% at 0% 60%,#4a1536 0%,transparent 60%),
@@ -975,7 +1003,7 @@ body.theme-landing #panchangForm .panchang-form-disclosure {
 
 body.theme-landing #panchangForm .panchang-form-summary {
 	display: grid;
-	grid-template-columns: minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1fr) 18px;
+	grid-template-columns: minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1fr) 40px;
 	align-items: center;
 	gap: 8px;
 	list-style: none;
@@ -1034,8 +1062,32 @@ body.theme-landing #panchangForm .panchang-form-summary-timezone {
 	line-height: 1.2;
 }
 
-body.theme-landing #panchangForm .panchang-form-summary-chevron {
+body.theme-landing #panchangForm .panchang-form-summary-action {
+	display: flex;
+	align-items: center;
 	justify-self: end;
+	gap: 3px;
+}
+
+body.theme-landing #panchangForm .panchang-form-summary-edit {
+	display: grid;
+	width: 25px;
+	height: 25px;
+	flex: 0 0 25px;
+	place-items: center;
+	border: 1px solid var(--theme-border-accent,rgba(197,151,44,.45));
+	border-radius: 50%;
+	background: var(--theme-button-gradient,#8b1e4b);
+	box-shadow: 0 2px 6px var(--theme-shadow-panel,rgba(48,22,44,.16));
+	color: var(--theme-button-text,#fff);
+	font-size: .72rem;
+}
+
+body.theme-landing #panchangForm .panchang-form-summary-chevron {
+	display: grid;
+	width: 10px;
+	height: 25px;
+	place-items: center;
 	color: var(--theme-text-secondary,#604c70);
 	font-size: .85rem;
 	transition: transform .16s ease;
@@ -1538,7 +1590,7 @@ body.theme-landing .panchang-action-button:focus-visible {
 	}
 
 	body.theme-landing #panchangForm .panchang-form-summary {
-		grid-template-columns: minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1fr) 16px;
+		grid-template-columns: minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1fr) 40px;
 		gap: 5px;
 	}
 
@@ -1663,19 +1715,1270 @@ body.theme-landing #panchangForm .panchang-timeline-shortcuts .actionBtnSmall {
 	min-height: 26px!important;
 	margin: 0!important;
 	padding: 4px 10px!important;
-	border: 1px solid rgba(255,255,255,.1)!important;
+	border: 1px solid #71320f!important;
 	border-radius: 999px!important;
-	background: #332e3e!important;
+	background: #71320f!important;
 	box-shadow: none!important;
-	color: #fff4e8!important;
+	color: #fffaf4!important;
 	font-size: 11px!important;
 	line-height: 1!important;
 	white-space: nowrap;
 }
 
+body.theme-landing #panchangForm > .panchang-timeline-section {
+	margin-top: 6px;
+}
+
+body.theme-landing #panchangForm > .panchang-timeline-section .panchang-timeline {
+	padding: 4px;
+	border-radius: 11px;
+	box-shadow: none;
+}
+
+body.theme-landing #panchangForm > .panchang-timeline-section .panchang-timeline-header {
+	margin-bottom: 2px;
+	padding: 0 1px;
+}
+
+body.theme-landing #panchangForm > .panchang-timeline-section .panchang-timeline-track {
+	gap: 4px;
+	padding: 2px 4px;
+}
+
+body.theme-landing #panchangForm > .panchang-timeline-section .panchang-timeline-date {
+	flex-basis: 38px;
+	min-height: 46px;
+	gap: 1px;
+	border-radius: 9px;
+}
+
+body.theme-landing #panchangForm .panchang-timeline-date {
+	border-color: #cfb8a2!important;
+	background: #f5eadd!important;
+	box-shadow: inset 0 1px rgba(255,255,255,.92);
+	color: #3b281c!important;
+}
+
+body.theme-landing #panchangForm .panchang-timeline-date .panchang-timeline-weekday,
+body.theme-landing #panchangForm .panchang-timeline-date .panchang-timeline-day,
+body.theme-landing #panchangForm .panchang-timeline-date .panchang-timeline-month-marker {
+	color: inherit!important;
+}
+
+body.theme-landing #panchangForm .panchang-timeline-date:hover {
+	border-color: #9c7458!important;
+	background: #fff3e5!important;
+}
+
+body.theme-landing #panchangForm .panchang-timeline-date[aria-current="date"],
+body.theme-landing #panchangForm .panchang-timeline-date[aria-current="date"]:hover {
+	border-color: #71320f!important;
+	background: #71320f!important;
+	box-shadow: 0 3px 9px rgba(113,50,15,.22);
+	color: #fffaf4!important;
+}
+
+body.theme-landing #panchangForm .panchang-timeline-date[aria-current="date"] .panchang-timeline-weekday,
+body.theme-landing #panchangForm .panchang-timeline-date[aria-current="date"] .panchang-timeline-day,
+body.theme-landing #panchangForm .panchang-timeline-date[aria-current="date"] .panchang-timeline-month-marker {
+	color: inherit!important;
+}
+
+body.theme-landing #panchangForm > .panchang-timeline-section .panchang-timeline-day {
+	font-size: 15px;
+}
+
+body.theme-landing #panchangForm > .panchang-timeline-section .panchang-timeline-month-marker {
+	font-size: 7px;
+}
+
+#mybody1 .panchang-live-summary {
+	box-sizing: border-box;
+	width: min(100%,980px);
+	margin: 8px auto 16px;
+	padding: 10px 12px;
+	border: 1px solid var(--theme-border,rgba(197,151,44,.3));
+	border-radius: 14px;
+	background: var(--theme-surface-panel-solid,rgba(255,255,255,.94));
+	box-shadow: 0 8px 20px var(--theme-shadow-panel,rgba(48,22,44,.12));
+	color: var(--theme-text,#38244f);
+}
+
+#mybody1 .panchang-live-summary > h2 {
+	margin: 0 0 7px;
+	color: var(--theme-text-accent-strong,#402276);
+	font-size: .92rem;
+	font-weight: 800;
+}
+
+#mybody1 .panchang-live-summary-error {
+	margin-bottom: 6px;
+	color: var(--theme-status-danger,#9b2638);
+	font-size: .72rem;
+	font-weight: 700;
+}
+
+#mybody1 .panchang-live-summary-hero {
+	display: grid;
+	grid-template-columns: 52px minmax(0,1fr);
+	align-items: center;
+	gap: 9px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid var(--theme-border,rgba(197,151,44,.3));
+}
+
+#mybody1 .panchang-live-summary-date {
+	display: flex;
+	min-width: 0;
+	flex-direction: column;
+	align-items: center;
+}
+
+#mybody1 .panchang-live-summary-date strong {
+	color: var(--theme-text-accent-strong,#8b1e4b);
+	font-size: 2rem;
+	font-weight: 900;
+	line-height: .95;
+}
+
+#mybody1 .panchang-live-summary-date span {
+	margin-top: 4px;
+	color: var(--theme-text-secondary,#604c70);
+	font-size: .62rem;
+	line-height: 1.2;
+	text-align: center;
+}
+
+#mybody1 .panchang-live-summary-primary {
+	min-width: 0;
+}
+
+#mybody1 .panchang-live-summary-weekday-row {
+	display: flex;
+	min-width: 0;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+}
+
+#mybody1 .panchang-live-summary-weekday-row > strong {
+	min-width: 0;
+	color: var(--theme-text,#38244f);
+	font-size: .95rem;
+	font-weight: 800;
+	overflow-wrap: anywhere;
+}
+
+#mybody1 .panchang-live-summary-location {
+	display: inline-flex;
+	min-width: 0;
+	align-items: center;
+	gap: 4px;
+	padding: 3px 7px;
+	border: 1px solid var(--theme-border-accent,rgba(197,151,44,.4));
+	border-radius: 999px;
+	color: var(--theme-text-accent-strong,#8b1e4b);
+	font-size: .65rem;
+	font-weight: 700;
+}
+
+#mybody1 .panchang-live-summary-location > span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+#mybody1 .panchang-live-summary-tamil-date {
+	display: block;
+	margin-top: 2px;
+	color: var(--theme-text-secondary,#604c70);
+	font-size: .68rem;
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+}
+
+#mybody1 .panchang-live-summary-sun-times {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 10px;
+	margin-top: 5px;
+	color: var(--theme-text-accent-strong,#8b1e4b);
+	font-size: .68rem;
+}
+
+#mybody1 .panchang-live-summary-sun-times > span {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	white-space: nowrap;
+}
+
+#mybody1 .panchang-live-summary-limbs {
+	display: grid;
+	grid-template-columns: repeat(4,minmax(0,1fr));
+	border-bottom: 1px solid var(--theme-border,rgba(197,151,44,.3));
+}
+
+#mybody1 .panchang-live-summary-limbs > div {
+	display: flex;
+	min-width: 0;
+	flex-direction: column;
+	gap: 2px;
+	padding: 7px 5px 7px 0;
+}
+
+#mybody1 .panchang-live-summary-limbs > div {
+	align-items: center;
+	text-align: center;
+}
+
+#mybody1 .panchang-live-summary-limbs > div + div {
+	padding-left: 6px;
+	border-left: 1px solid var(--theme-border,rgba(197,151,44,.3));
+}
+
+#mybody1 .panchang-live-summary-limbs span {
+	color: var(--theme-text-secondary,#604c70);
+	font-size: .6rem;
+	line-height: 1.25;
+}
+
+#mybody1 .panchang-live-summary-limbs strong {
+	color: var(--theme-text,#38244f);
+	font-size: .72rem;
+	font-weight: 700;
+	line-height: 1.3;
+	overflow-wrap: anywhere;
+}
+
+#mybody1 .panchang-live-summary-periods {
+	margin-top: 2px;
+}
+
+#mybody1 .panchang-live-summary-periods > summary {
+	display: grid;
+	grid-template-columns: max-content minmax(0,1fr) 8px;
+	gap: 5px 7px;
+	align-items: center;
+	padding: 7px 0;
+	cursor: pointer;
+	list-style: none;
+}
+
+#mybody1 .panchang-live-summary-periods > summary::-webkit-details-marker {
+	display: none;
+}
+
+#mybody1 .panchang-live-summary-periods > summary > strong {
+	color: var(--theme-text-accent-strong,#8b1e4b);
+	font-size: .76rem;
+	font-weight: 700;
+}
+
+#mybody1 .panchang-live-summary-status {
+	min-width: 0;
+	color: var(--theme-text-secondary,#604c70);
+	font-size: .66rem;
+	line-height: 1.3;
+	overflow-wrap: anywhere;
+}
+
+#mybody1 .panchang-live-summary-status.is-active {
+	color: var(--theme-status-danger,#9b2638);
+}
+
+#mybody1 .panchang-live-summary-status.is-upcoming {
+	color: var(--theme-text-accent-strong,#8b1e4b);
+}
+
+#mybody1 .panchang-live-summary-hora {
+	display: inline-flex;
+	grid-column: 1 / 3;
+	align-items: baseline;
+	gap: 5px;
+	color: var(--theme-text-secondary,#604c70);
+	font-size: .64rem;
+}
+
+#mybody1 .panchang-live-summary-hora strong {
+	color: var(--theme-text-accent-strong,#8b1e4b);
+	font-size: .78rem;
+}
+
+#mybody1 .panchang-live-summary-hora time {
+	color: var(--theme-text,#38244f);
+	white-space: nowrap;
+}
+
+#mybody1 .panchang-live-summary-chevron {
+	grid-column: 3;
+	grid-row: 1;
+	width: 7px;
+	height: 7px;
+	border-right: 1.5px solid var(--theme-text-accent-strong,#8b1e4b);
+	border-bottom: 1.5px solid var(--theme-text-accent-strong,#8b1e4b);
+	transform: rotate(45deg) translateY(-2px);
+	transition: transform .18s ease;
+}
+
+#mybody1 .panchang-live-summary-periods[open] .panchang-live-summary-chevron {
+	transform: rotate(225deg) translateY(-2px);
+}
+
+#mybody1 .panchang-live-summary-period-list {
+	display: grid;
+	gap: 4px;
+	padding-bottom: 5px;
+}
+
+#mybody1 .panchang-live-summary-period {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 7px 9px;
+	border: 1px solid var(--theme-border,rgba(197,151,44,.3));
+	border-radius: 9px;
+	background: var(--theme-surface-panel-solid,rgba(255,255,255,.6));
+	font-size: .7rem;
+}
+
+#mybody1 .panchang-live-summary-period span {
+	color: var(--theme-text-secondary,#604c70);
+	text-align: right;
+	white-space: nowrap;
+}
+
+#mybody1 .panchang-live-summary-period.is-active {
+	border-color: var(--theme-status-danger,#9b2638);
+	background: var(--theme-status-danger-soft,rgba(155,38,56,.1));
+}
+
+#mybody1 .panchang-live-summary-period.is-upcoming {
+	border-color: var(--theme-border-accent,rgba(197,151,44,.4));
+}
+
+#mybody1 .panchang-live-summary-extension {
+	margin-top: 3px;
+	border-top: 1px solid var(--theme-border,rgba(197,151,44,.3));
+}
+
+#mybody1 .panchang-live-summary-extension > summary {
+	display: grid;
+	grid-template-columns: minmax(0,1fr) 8px;
+	align-items: center;
+	gap: 8px;
+	padding: 9px 0 7px;
+	cursor: pointer;
+	list-style: none;
+}
+
+#mybody1 .panchang-live-summary-extension > summary::-webkit-details-marker {
+	display: none;
+}
+
+#mybody1 .panchang-live-summary-extension > summary > strong {
+	color: var(--theme-text-accent-strong,#8b1e4b);
+	font-size: .76rem;
+	font-weight: 700;
+}
+
+#mybody1 .panchang-extension-chevron {
+	width: 7px;
+	height: 7px;
+	border-right: 1.5px solid var(--theme-text-accent-strong,#8b1e4b);
+	border-bottom: 1.5px solid var(--theme-text-accent-strong,#8b1e4b);
+	transform: rotate(45deg) translateY(-2px);
+	transition: transform .18s ease;
+}
+
+#mybody1 .panchang-live-summary-extension[open] > summary .panchang-extension-chevron {
+	transform: rotate(225deg) translateY(-2px);
+}
+
+@keyframes panchang-extension-open-cue {
+	0%, 100% { transform: rotate(45deg) translateY(-2px); }
+	50% { transform: rotate(45deg) translateY(3px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	#mybody1 .panchang-live-summary-extension:not([open]) > summary .panchang-extension-chevron {
+		animation: panchang-extension-open-cue 1.1s ease-in-out 2;
+	}
+}
+
+#mybody1 .panchang-extension-calendar,
+#mybody1 .panchang-extension-periods {
+	display: grid;
+	grid-template-columns: repeat(2,minmax(0,1fr));
+	gap: 5px 12px;
+}
+
+#mybody1 .panchang-extension-calendar > div,
+#mybody1 .panchang-extension-periods > div {
+	display: flex;
+	min-width: 0;
+	flex-direction: column;
+	gap: 2px;
+	padding: 6px 0;
+	border-bottom: 1px solid var(--theme-border,rgba(197,151,44,.2));
+}
+
+#mybody1 .panchang-extension-calendar span,
+#mybody1 .panchang-extension-periods span,
+#mybody1 .panchang-extension-festivals > strong {
+	color: var(--theme-text-secondary,#604c70);
+	font-size: .62rem;
+	line-height: 1.3;
+}
+
+#mybody1 .panchang-extension-calendar strong,
+#mybody1 .panchang-extension-periods strong,
+#mybody1 .panchang-extension-festivals > span {
+	color: var(--theme-text,#38244f);
+	font-size: .7rem;
+	font-weight: 700;
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+}
+
+#mybody1 .panchang-extension-festivals {
+	display: grid;
+	gap: 3px;
+	padding: 7px 0;
+	border-bottom: 1px solid var(--theme-border,rgba(197,151,44,.2));
+}
+
+#mybody1 .panchang-extension-festivals ul {
+	display: grid;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+#mybody1 .panchang-extension-festivals li {
+	color: var(--theme-text,#38244f);
+	font-size: .68rem;
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+}
+
+#mybody1 .panchang-extension-festivals .panchang-extension-festival-copy {
+	text-align: left;
+}
+
+#mybody1 .panchang-extension-festivals-today {
+	gap: 7px;
+	margin: 0 0 8px;
+	padding: 10px 11px;
+	border: 1px solid var(--theme-border-accent,rgba(197,151,44,.45));
+	border-left: 4px solid var(--theme-text-accent-strong,#8b1e4b);
+	border-radius: 10px;
+	background: var(--theme-surface-warm,rgba(255,248,238,.88));
+	box-shadow: 0 5px 14px var(--theme-shadow-panel,rgba(48,22,44,.10));
+	text-align: center;
+}
+
+#mybody1 .panchang-extension-festivals-today[hidden] {
+	display: none;
+}
+
+#mybody1 .panchang-extension-festivals-today > strong {
+	color: var(--theme-text-accent-strong,#8b1e4b);
+	font-size: .78rem;
+	font-weight: 850;
+	line-height: 1.35;
+}
+
+#mybody1 .panchang-extension-festivals-today ul {
+	gap: 7px;
+}
+
+#mybody1 .panchang-extension-festivals-today li {
+	font-size: .9rem;
+	line-height: 1.42;
+}
+
+#mybody1 .panchang-extension-festivals-today .panchang-extension-festival-copy {
+	gap: 3px;
+	text-align: center;
+}
+
+#mybody1 .panchang-extension-festivals-today .panchang-extension-festival-copy strong {
+	font-size: .92rem;
+	font-weight: 850;
+	text-align: center;
+}
+
+#mybody1 .panchang-extension-festivals-today .panchang-extension-festival-importance {
+	color: var(--theme-text-accent-strong,#8b1e4b);
+	font-size: .72rem;
+	font-weight: 750;
+	line-height: 1.4;
+}
+
+#mybody1 .panchang-extension-festivals-today .panchang-extension-festival-note {
+	color: var(--theme-text-secondary,#604c70);
+	font-size: .76rem;
+	line-height: 1.45;
+}
+
+#mybody1 .panchang-extension-month-festivals {
+	display: grid;
+	gap: 5px;
+	padding: 8px 0;
+	border-bottom: 1px solid var(--theme-border,rgba(197,151,44,.2));
+}
+
+#mybody1 .panchang-extension-month-festivals > strong {
+	color: var(--theme-text-secondary,#604c70);
+	font-size: .62rem;
+	line-height: 1.3;
+}
+
+#mybody1 .panchang-extension-month-festivals ul {
+	display: grid;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+#mybody1 .panchang-extension-month-festivals li {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 10px;
+	color: var(--theme-text,#38244f);
+	font-size: .68rem;
+	line-height: 1.35;
+}
+
+#mybody1 .panchang-extension-month-festivals li span {
+	color: var(--theme-text-secondary,#604c70);
+}
+
+#mybody1 .panchang-extension-month-festivals li strong {
+	text-align: right;
+	overflow-wrap: anywhere;
+}
+
+#mybody1 .panchang-extension-festival-name {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 6px;
+}
+
+#mybody1 .panchang-festival-icon {
+	display: block;
+	flex: 0 0 20px;
+	width: 20px;
+	height: 20px;
+	color: var(--fi-star);
+	vertical-align: middle;
+}
+
+html.festival-icons-unavailable #mybody1 .panchang-festival-icon {
+	display: none !important;
+}
+
+#mybody1 .panchang-festival-icon--ganesha { color: var(--fi-ganesha); }
+#mybody1 .panchang-festival-icon--vel { color: var(--fi-vel); }
+#mybody1 .panchang-festival-icon--trishul { color: var(--fi-trishul); }
+#mybody1 .panchang-festival-icon--newmoon { color: var(--fi-newmoon); }
+#mybody1 .panchang-festival-icon--fullmoon { color: var(--fi-fullmoon); }
+#mybody1 .panchang-festival-icon--lamp { color: var(--fi-lamp); }
+#mybody1 .panchang-festival-icon--lotus { color: var(--fi-lotus); }
+#mybody1 .panchang-festival-icon--feather { color: var(--fi-feather); }
+#mybody1 .panchang-festival-icon--sun { color: var(--fi-sun); }
+#mybody1 .panchang-festival-icon--pongal { color: var(--fi-pongal); }
+#mybody1 .panchang-festival-icon--bow { color: var(--fi-bow); }
+#mybody1 .panchang-festival-icon--gada { color: var(--fi-gada); }
+#mybody1 .panchang-festival-icon--kalasam { color: var(--fi-kalasam); }
+#mybody1 .panchang-festival-icon--star { color: var(--fi-star); }
+
+#mybody1 .panchang-month-calendar {
+	box-sizing: border-box;
+	width: min(100%,1100px);
+	margin: 16px auto 22px;
+	padding: 14px;
+	border: 1px solid var(--theme-border-strong,rgba(197,151,44,.58));
+	border-radius: 14px;
+	background: var(--theme-surface-panel-solid,rgba(255,254,255,.98));
+	color: var(--theme-text,#38244f);
+	box-shadow: 0 8px 20px var(--theme-shadow-panel,rgba(48,22,44,.12));
+	font-family: var(--landing-font,inherit);
+}
+
+#mybody1 .panchang-month-calendar-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-bottom: 10px;
+}
+
+#mybody1 .panchang-month-calendar-heading h2 {
+	margin: 0;
+	color: var(--theme-text-accent-strong,#402276);
+	font-size: 1.05rem;
+	font-weight: 800;
+}
+
+#mybody1 .panchang-month-calendar-heading p {
+	margin: 3px 0 0;
+	color: var(--theme-text-secondary,#604c70);
+	font-size: .75rem;
+}
+
+#mybody1 .panchang-month-calendar-mobile-hint {
+	display: none;
+}
+
+#mybody1 .panchang-month-calendar-controls,
+#mybody1 .panchang-month-calendar-exports {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+#mybody1 .panchang-month-calendar-controls strong {
+	min-width: 132px;
+	color: var(--theme-text-accent-strong,#402276);
+	font-size: .9rem;
+	text-align: center;
+}
+
+#mybody1 .panchang-month-calendar-controls button,
+#mybody1 .panchang-month-calendar-exports a {
+	min-height: 34px;
+	padding: 6px 10px;
+	border: 1px solid var(--theme-border-accent,rgba(91,43,224,.45));
+	border-radius: 8px;
+	background: var(--theme-surface-cell,rgba(255,253,255,.96));
+	color: var(--theme-text-accent-strong,#402276);
+	font: inherit;
+	font-size: .75rem;
+	font-weight: 700;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+#mybody1 .panchang-month-calendar-controls button:hover,
+#mybody1 .panchang-month-calendar-exports a:hover {
+	border-color: var(--theme-border-hover,rgba(173,132,22,.72));
+	background: var(--theme-surface-table-light,rgba(255,250,226,.94));
+}
+
+#mybody1 .panchang-month-calendar-controls button:focus-visible,
+#mybody1 .panchang-month-calendar-exports a:focus-visible {
+	outline: 3px solid var(--theme-border-focus,#ff8fa8);
+	outline-offset: 2px;
+}
+
+#mybody1 .panchang-month-calendar-status {
+	margin: 8px 0;
+	color: var(--theme-text-secondary,#604c70);
+	font-size: .78rem;
+}
+
+#mybody1 .panchang-month-calendar-status[hidden] {
+	display: none;
+}
+
+#mybody1 .panchang-month-calendar-scroll {
+	overflow-x: auto;
+	padding-bottom: 3px;
+}
+
+#mybody1 .panchang-month-calendar-weekdays,
+#mybody1 .panchang-month-calendar-week {
+	display: grid;
+	min-width: 760px;
+	grid-template-columns: repeat(7,minmax(0,1fr));
+	gap: 4px;
+}
+
+#mybody1 .panchang-month-calendar-weekdays {
+	margin-bottom: 4px;
+}
+
+#mybody1 .panchang-month-calendar-weekdays > span {
+	padding: 7px 5px;
+	background: var(--theme-surface-table-light,rgba(250,239,202,.9));
+	color: var(--theme-text-accent-strong,#402276);
+	font-size: .72rem;
+	font-weight: 800;
+	text-align: center;
+}
+
+#mybody1 .panchang-month-calendar-grid {
+	display: grid;
+	gap: 4px;
+	min-width: 760px;
+}
+
+#mybody1 .panchang-month-calendar-day {
+	display: flex;
+	min-width: 0;
+	min-height: 116px;
+	flex-direction: column;
+	gap: 3px;
+	padding: 7px;
+	border: 1px solid var(--theme-border-subtle,rgba(91,43,224,.12));
+	border-radius: 8px;
+	background: var(--theme-surface-cell,linear-gradient(135deg,rgba(255,253,255,.96),rgba(247,243,255,.93)));
+}
+
+#mybody1 .panchang-month-calendar-day.is-empty {
+	border-color: transparent;
+	background: transparent;
+}
+
+#mybody1 .panchang-month-calendar-day.is-selected {
+	border-color: var(--theme-border-strong,rgba(197,151,44,.7));
+	background: var(--theme-surface-chart,linear-gradient(135deg,rgba(255,249,217,.95),rgba(255,233,171,.9)));
+	box-shadow: inset 0 0 0 1px var(--theme-border-strong,rgba(197,151,44,.4));
+}
+
+#mybody1 .panchang-month-calendar-date {
+	color: var(--theme-text-accent-strong,#402276);
+	font-size: 1.05rem;
+	font-weight: 850;
+	line-height: 1;
+}
+
+#mybody1 .panchang-month-calendar-tamil-date {
+	color: var(--theme-text-secondary,#604c70);
+	font-size: .68rem;
+	font-weight: 700;
+}
+
+#mybody1 .panchang-month-calendar-detail {
+	color: var(--theme-text,#38244f);
+	font-size: .66rem;
+	line-height: 1.3;
+	overflow-wrap: anywhere;
+}
+
+#mybody1 .panchang-month-calendar-festivals {
+	display: grid;
+	gap: 3px;
+	margin: 2px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+#mybody1 .panchang-month-calendar-festival {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	color: var(--theme-text-accent-strong,#402276);
+	font-size: .67rem;
+	font-weight: 750;
+	line-height: 1.25;
+	overflow-wrap: anywhere;
+}
+
+#mybody1 .panchang-month-calendar-festival .panchang-festival-icon {
+	flex: 0 0 16px;
+	width: 16px;
+	height: 16px;
+}
+
+#mybody1 .panchang-month-calendar-festival sup {
+	color: var(--theme-text-gold,#8b6a16);
+	font-size: .65rem;
+}
+
+#mybody1 .panchang-month-calendar-notes {
+	display: block;
+	margin-top: 10px;
+	border-top: 1px solid var(--theme-border,rgba(91,43,224,.18));
+	color: var(--theme-text-secondary,#604c70);
+	font-size: .7rem;
+}
+
+#mybody1 .panchang-month-calendar-notes[hidden] {
+	display: none;
+}
+
+#mybody1 .panchang-month-calendar-notes > summary {
+	padding: 9px 0 3px;
+	color: var(--theme-text-accent-strong,#402276);
+	font-weight: 750;
+	cursor: pointer;
+}
+
+#mybody1 .panchang-month-calendar-notes > summary:focus-visible {
+	outline: 2px solid var(--theme-border-focus,#ff8fa8);
+	outline-offset: 3px;
+}
+
+#mybody1 .panchang-month-calendar-notes > p {
+	margin: 5px 0;
+	line-height: 1.45;
+}
+
+#mybody1 .panchang-month-calendar-notes ul,
+#mybody1 .panchang-month-calendar-notes ol {
+	margin: 3px 0;
+	padding-left: 20px;
+}
+
+@media (max-width: 700px) {
+	#mybody1 .panchang-month-calendar {
+		margin: 10px 0 16px;
+		padding: 9px;
+		border-radius: 11px;
+	}
+
+	#mybody1 .panchang-month-calendar-header {
+		align-items: flex-start;
+		gap: 9px;
+	}
+
+	#mybody1 .panchang-month-calendar-heading {
+		width: 100%;
+	}
+
+	#mybody1 .panchang-month-calendar-controls {
+		width: 100%;
+	}
+
+	#mybody1 .panchang-month-calendar-controls strong {
+		flex: 1;
+	}
+
+	#mybody1 .panchang-month-calendar-exports {
+		width: 100%;
+	}
+
+	#mybody1 .panchang-month-calendar-mobile-hint {
+		display: block;
+	}
+
+	#mybody1 .panchang-month-calendar-scroll {
+		overflow: visible;
+	}
+
+	#mybody1 .panchang-month-calendar-weekdays {
+		display: grid;
+		min-width: 0;
+		grid-template-columns: repeat(7,minmax(0,1fr));
+		gap: 3px;
+	}
+
+	#mybody1 .panchang-month-calendar-weekdays > span {
+		min-width: 0;
+		padding: 4px 0;
+		overflow: hidden;
+		font-size: .58rem;
+		text-overflow: clip;
+		white-space: nowrap;
+	}
+
+	#mybody1 .panchang-month-calendar-grid {
+		display: grid;
+		min-width: 0;
+		grid-template-columns: repeat(7,minmax(0,1fr));
+		gap: 3px;
+	}
+
+	#mybody1 .panchang-month-calendar-week {
+		display: contents;
+		min-width: 0;
+	}
+
+	#mybody1 .panchang-month-calendar-day.is-empty,
+	#mybody1 .panchang-month-calendar-day:not(.is-empty) {
+		min-width: 0;
+		min-height: 0;
+		aspect-ratio: 1;
+		box-sizing: border-box;
+	}
+
+	#mybody1 .panchang-month-calendar-day:not(.is-empty) {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 2px;
+		border-radius: 9px;
+		text-align: center;
+		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	#mybody1 .panchang-month-calendar-day.is-empty {
+		display: block;
+		padding: 0;
+		border-color: transparent;
+		background: transparent;
+	}
+
+	#mybody1 .panchang-month-calendar-day:not(.is-empty) > :not(.panchang-month-calendar-date) {
+		display: none;
+	}
+
+	#mybody1 .panchang-month-calendar-date {
+		font-size: .95rem;
+	}
+
+	#mybody1 .panchang-month-calendar-day.is-selected {
+		box-shadow: inset 0 0 0 2px var(--theme-text-accent-strong,#402276);
+	}
+
+	#mybody1 .panchang-month-calendar-day:not(.is-empty):focus-visible {
+		outline: 3px solid var(--theme-border-focus,#ff8fa8);
+		outline-offset: 1px;
+	}
+
+	#mybody1 .panchang-modal-overlay.panchang-month-day-overlay {
+		align-items: center !important;
+		padding: 10px !important;
+	}
+
+	#mybody1 .panchang-modal-dialog.panchang-month-day-dialog {
+		width: min(560px,100%);
+		max-height: min(78dvh,640px);
+		border-radius: 18px 18px 12px 12px;
+	}
+
+	#mybody1 .panchang-month-day-dialog .panchang-modal-header {
+		min-height: 56px;
+	}
+
+	#mybody1 .panchang-month-day-heading {
+		flex: 1;
+		min-width: 0;
+	}
+
+	#mybody1 .panchang-month-day-heading h2 {
+		margin: 0;
+	}
+
+	#mybody1 .panchang-month-day-heading p {
+		margin: 3px 0 0;
+		color: var(--theme-text-secondary,#604c70);
+		font-size: .75rem;
+		line-height: 1.3;
+	}
+
+	#mybody1 .panchang-month-day-dialog .panchang-modal-body {
+		padding: 12px;
+	}
+
+	#mybody1 .panchang-month-calendar-day-details {
+		display: grid;
+		gap: 8px;
+		padding: 12px;
+		border: 1px solid var(--theme-border-subtle,rgba(91,43,224,.12));
+		border-radius: 12px;
+		background: var(--theme-surface-cell,linear-gradient(135deg,rgba(255,253,255,.96),rgba(247,243,255,.93)));
+		text-align: left;
+	}
+
+	#mybody1 .panchang-month-calendar-day-facts {
+		display: grid;
+		grid-template-columns: repeat(auto-fit,minmax(125px,1fr));
+		gap: 7px;
+		margin: 0;
+	}
+
+	#mybody1 .panchang-month-calendar-fact {
+		display: grid;
+		min-width: 0;
+		gap: 3px;
+		padding: 8px;
+		border: 1px solid var(--theme-border-subtle,rgba(91,43,224,.12));
+		border-radius: 9px;
+		background: var(--theme-surface-panel-solid,rgba(255,255,255,.78));
+	}
+
+	#mybody1 .panchang-month-calendar-fact.is-wide {
+		grid-column: 1 / -1;
+	}
+
+	#mybody1 .panchang-month-calendar-fact dt {
+		color: var(--theme-text-secondary,#604c70);
+		font-size: .68rem;
+		line-height: 1.25;
+	}
+
+	#mybody1 .panchang-month-calendar-fact dd {
+		margin: 0;
+		color: var(--theme-text-heading,#342142);
+		font-size: .8rem;
+		font-weight: 650;
+		line-height: 1.35;
+		overflow-wrap: anywhere;
+	}
+
+	#mybody1 .panchang-month-calendar-day-festivals {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	#mybody1 .panchang-month-calendar-day-festivals:empty {
+		display: none;
+	}
+
+	#mybody1 .panchang-month-calendar-day-load-status {
+		margin: 0;
+		color: var(--theme-text-secondary,#604c70);
+		font-size: .75rem;
+	}
+
+	#mybody1 .panchang-month-calendar-day-details .panchang-month-calendar-tamil-date {
+		font-size: .82rem;
+	}
+
+	#mybody1 .panchang-month-calendar-day-details .panchang-month-calendar-detail {
+		font-size: .84rem;
+		line-height: 1.45;
+	}
+
+	#mybody1 .panchang-month-calendar-day-details .panchang-month-calendar-festival {
+		font-size: .86rem;
+		line-height: 1.4;
+	}
+
+	#mybody1 .panchang-month-calendar-day-details .panchang-month-calendar-festival .panchang-festival-icon {
+		flex-basis: 20px;
+		width: 20px;
+		height: 20px;
+	}
+}
+
+#mybody1 .panchang-extension-festivals-today .panchang-extension-festival-name {
+	justify-content: center;
+}
+
+#mybody1 .panchang-festival-icon-legend[hidden],
+#mybody1 .panchang-action-grid[hidden] {
+	display: none !important;
+}
+
+#mybody1 .panchang-festival-icon-legend {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 10px;
+	min-height: 0;
+	padding: 14px 18px 18px;
+	overflow-y: auto;
+}
+
+#mybody1 .panchang-festival-icon-legend h3 {
+	margin: 0;
+	color: var(--theme-text-heading);
+	font-size: .95rem;
+}
+
+#mybody1 .panchang-festival-icon-legend ul {
+	display: grid;
+	gap: 7px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+#mybody1 .panchang-festival-icon-legend li {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 32px;
+	color: var(--theme-text);
+}
+
+#mybody1 .panchang-festival-icon-legend .panchang-festival-icon {
+	flex-basis: 24px;
+	width: 24px;
+	height: 24px;
+}
+
+#mybody1 .panchang-festival-icon-legend li span {
+	display: grid;
+	gap: 1px;
+}
+
+#mybody1 .panchang-festival-icon-legend li strong {
+	font-size: .78rem;
+}
+
+#mybody1 .panchang-festival-icon-legend li small {
+	color: var(--theme-text-secondary);
+	font-size: .68rem;
+	line-height: 1.35;
+}
+
+#mybody1 .panchang-icon-legend-back {
+	align-self: flex-start;
+	padding: 4px 0;
+	border: 0;
+	background: none;
+	color: var(--theme-text-accent-strong);
+	font: inherit;
+	font-size: .75rem;
+	font-weight: 700;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+#mybody1 .panchang-extension-festival-copy {
+	display: grid;
+	flex: 1 1 auto;
+	gap: 2px;
+	min-width: 0;
+	text-align: right;
+}
+
+#mybody1 .panchang-extension-month-festivals li small {
+	color: var(--theme-text-secondary,#604c70);
+	font-size: .62rem;
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+}
+
+#mybody1 .panchang-extension-hora-link {
+	display: inline-block;
+	margin-top: 8px;
+	color: var(--theme-text-accent-strong,#8b1e4b);
+	font-size: .7rem;
+	font-weight: 700;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+#mybody1 .panchang-extension-note {
+	margin: 7px 0 2px;
+	color: var(--theme-text-secondary,#604c70);
+	font-size: .6rem;
+	line-height: 1.4;
+}
+
+#mybody1 .panchang-extension-warning {
+	margin: 7px 0 2px;
+	padding: 6px 8px;
+	border-left: 2px solid var(--theme-border-accent,rgba(197,151,44,.7));
+	color: var(--theme-text-secondary,#604c70);
+	font-size: .62rem;
+	line-height: 1.4;
+}
+
 @media (max-width: 360px) {
 	body.theme-landing .panchang-summary-header-actions {
 		gap: 3px;
+	}
+}
+
+@media (max-width: 700px) {
+	#mybody1 .panchang-live-summary {
+		margin: 8px 0 12px;
+		padding: 8px;
+		border-radius: 12px;
+	}
+
+	#mybody1 .panchang-live-summary > h2 {
+		margin-bottom: 5px;
+		font-size: .88rem;
+	}
+
+	#mybody1 .panchang-live-summary-hero {
+		grid-template-columns: 46px minmax(0,1fr);
+		gap: 7px;
+	}
+
+	#mybody1 .panchang-live-summary-date strong {
+		font-size: 1.8rem;
+	}
+
+	#mybody1 .panchang-live-summary-weekday-row > strong {
+		font-size: .9rem;
+	}
+
+	#mybody1 .panchang-live-summary-location {
+		font-size: .6rem;
+	}
+
+	#mybody1 .panchang-live-summary-sun-times {
+		gap: 4px 8px;
+		font-size: .64rem;
+	}
+
+	#mybody1 .panchang-live-summary-limbs > div {
+		padding-right: 3px;
+	}
+
+	#mybody1 .panchang-live-summary-limbs > div + div {
+		padding-left: 5px;
+	}
+
+	#mybody1 .panchang-live-summary-limbs span {
+		font-size: .56rem;
+	}
+
+	#mybody1 .panchang-live-summary-limbs strong {
+		font-size: .68rem;
+	}
+
+	#mybody1 .panchang-live-summary-periods > summary {
+		gap: 4px 5px;
+	}
+
+	#mybody1 .panchang-live-summary-status {
+		font-size: .62rem;
+	}
+
+	#mybody1 .panchang-live-summary-period {
+		font-size: .67rem;
+	}
+
+	#mybody1 .panchang-extension-calendar,
+	#mybody1 .panchang-extension-periods {
+		grid-template-columns: minmax(0,1fr);
+	}
+
+	#mybody1 .panchang-extension-month-festivals ul {
+		gap: 0;
+	}
+
+	#mybody1 .panchang-extension-month-festivals li {
+		display: grid;
+		grid-template-columns: minmax(0,1fr);
+		gap: 3px;
+		padding: 6px 0;
+		border-bottom: 1px solid var(--theme-border,rgba(197,151,44,.2));
+	}
+
+	#mybody1 .panchang-extension-month-festivals li:last-child {
+		padding-bottom: 0;
+		border-bottom: 0;
+	}
+
+	#mybody1 .panchang-extension-month-festivals li > span {
+		font-size: .62rem;
+		line-height: 1.3;
+		text-align: left;
+	}
+
+	#mybody1 .panchang-extension-month-festivals li strong,
+	#mybody1 .panchang-extension-festival-copy {
+		text-align: left;
+	}
+
+	#mybody1 .panchang-extension-month-festivals li strong {
+		font-size: .72rem;
+	}
+
+	#mybody1 .panchang-extension-month-festivals li small {
+		font-size: .68rem;
+		line-height: 1.4;
 	}
 }
 
@@ -2242,7 +3545,7 @@ body.theme-landing #announcementOverlay > div {
 }
 
 body.theme-landing.theme-index-preview {
-	--landing-content-width: 448px;
+	--landing-content-width: 1120px;
 	font-family: "Noto Sans Tamil", "Noto Sans", sans-serif;
 	background: #1a0b2e;
 	color: #f7effa;
@@ -2766,6 +4069,37 @@ body.theme-landing.theme-index-preview .daybar-limb strong {
 	overflow-wrap: anywhere;
 }
 
+body.theme-landing.theme-index-preview .daybar-today-observance {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	align-items: start;
+	gap: 7px;
+	padding: 8px 0 9px;
+	border-bottom: 1px solid rgba(255,214,230,.12);
+	text-align: left;
+}
+
+body.theme-landing.theme-index-preview .daybar-today-observance[hidden] {
+	display: none;
+}
+
+body.theme-landing.theme-index-preview .daybar-today-observance > span {
+	color: #e8c07a;
+	font-size: 10px;
+	font-weight: 700;
+	line-height: 1.45;
+	white-space: nowrap;
+}
+
+body.theme-landing.theme-index-preview .daybar-today-observance > strong {
+	min-width: 0;
+	color: #fbeef4;
+	font-size: 11.5px;
+	font-weight: 650;
+	line-height: 1.45;
+	overflow-wrap: anywhere;
+}
+
 body.theme-landing.theme-index-preview .daybar-inauspicious {
 	margin-top: 10px;
 	border-top: 0;
@@ -2964,6 +4298,68 @@ body.theme-landing.theme-index-preview .daybar-personal-copy strong {
 	line-height: 1.35;
 }
 
+body.theme-landing.theme-index-preview .daybar-personal-chart {
+	align-items: flex-start;
+}
+
+body.theme-landing.theme-index-preview .daybar-personal-chart .daybar-personal-icon {
+	margin-top: 3px;
+}
+
+body.theme-landing.theme-index-preview .daybar-personal-copy label {
+	display: block;
+	margin: 3px 0 5px;
+	color: var(--client-text);
+	font-size: 12px;
+	font-weight: 700;
+}
+
+body.theme-landing.theme-index-preview .daybar-personal-copy select {
+	box-sizing: border-box;
+	width: min(100%, 340px);
+	min-height: 38px;
+	padding: 7px 10px;
+	border: 1px solid var(--theme-border-accent);
+	border-radius: 9px;
+	background: var(--client-surface);
+	color: var(--client-text);
+	font: inherit;
+	font-size: 13px;
+}
+
+body.theme-landing.theme-index-preview .daybar-personal-copy select:focus-visible {
+	outline: 2px solid var(--client-accent);
+	outline-offset: 2px;
+}
+
+body.theme-landing.theme-index-preview .daybar-personal-result {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 5px 14px;
+	margin-top: 8px;
+	color: var(--client-text);
+	font-size: 12px;
+	line-height: 1.45;
+}
+
+body.theme-landing.theme-index-preview .daybar-personal-result[hidden] {
+	display: none;
+}
+
+body.theme-landing.theme-index-preview .daybar-personal-result > span {
+	display: block;
+}
+
+body.theme-landing.theme-index-preview .daybar-personal-result .is-favourable,
+body.theme-landing.theme-index-preview .daybar-personal-result .is-caution {
+	color: var(--theme-text, var(--client-text)) !important;
+}
+
+body.theme-landing.theme-index-preview .daybar-personal-result.is-loading,
+body.theme-landing.theme-index-preview .daybar-personal-result.is-error {
+	color: var(--client-text);
+}
+
 body.theme-landing.theme-index-preview .daybar-personal-chevron {
 	color: #c4afd2;
 	font-size: 14px;
@@ -3035,6 +4431,85 @@ body.theme-landing.theme-index-preview .deck {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 10px;
+}
+
+@media (min-width: 760px) {
+	body.theme-landing.theme-index-preview .daybar-month-year {
+		font-size: 12px;
+	}
+
+	body.theme-landing.theme-index-preview .daybar-weekday {
+		font-size: 22px;
+	}
+
+	body.theme-landing.theme-index-preview .daybar-tamil-date,
+	body.theme-landing.theme-index-preview .daybar-sun-pill {
+		font-size: 13px;
+	}
+
+	body.theme-landing.theme-index-preview .daybar-limb span {
+		font-size: 11px;
+	}
+
+	body.theme-landing.theme-index-preview .daybar-limb strong {
+		font-size: 13.5px;
+	}
+
+	body.theme-landing.theme-index-preview .daybar-period-status,
+	body.theme-landing.theme-index-preview .daybar-hora-inline > span,
+	body.theme-landing.theme-index-preview .daybar-hora-inline time,
+	body.theme-landing.theme-index-preview .daybar-period span {
+		font-size: 12px;
+	}
+}
+
+@media (min-width: 1100px) {
+	body.theme-landing.theme-index-preview .deck {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 16px;
+	}
+
+	body.theme-landing.theme-index-preview .daybar {
+		padding: 24px;
+	}
+
+	body.theme-landing.theme-index-preview .daybar-day {
+		font-size: 58px;
+	}
+
+	body.theme-landing.theme-index-preview .daybar-month-year {
+		font-size: 13px;
+	}
+
+	body.theme-landing.theme-index-preview .daybar-weekday {
+		font-size: 25px;
+	}
+
+	body.theme-landing.theme-index-preview .daybar-tamil-date,
+	body.theme-landing.theme-index-preview .daybar-sun-pill {
+		font-size: 14px;
+	}
+
+	body.theme-landing.theme-index-preview .daybar-limb span {
+		font-size: 12px;
+	}
+
+	body.theme-landing.theme-index-preview .daybar-limb strong {
+		font-size: 15px;
+	}
+
+	body.theme-landing.theme-index-preview .daybar-today-observance > span {
+		font-size: 13px;
+	}
+
+	body.theme-landing.theme-index-preview .daybar-today-observance > strong,
+	body.theme-landing.theme-index-preview .daybar-period-status,
+	body.theme-landing.theme-index-preview .daybar-hora-inline > span,
+	body.theme-landing.theme-index-preview .daybar-hora-inline time,
+	body.theme-landing.theme-index-preview .daybar-period span {
+		font-size: 13px;
+	}
+
 }
 
 body.theme-landing.theme-index-preview .module-favorites-hint {
@@ -3349,6 +4824,18 @@ body.theme-landing.theme-index-preview .bottom-nav a.is-active {
 		font-size: 9px;
 	}
 
+	body.theme-landing.theme-index-preview .daybar-today-observance {
+		gap: 5px;
+	}
+
+	body.theme-landing.theme-index-preview .daybar-today-observance > span {
+		font-size: 9px;
+	}
+
+	body.theme-landing.theme-index-preview .daybar-today-observance > strong {
+		font-size: 11px;
+	}
+
 	body.theme-landing.theme-index-preview .daybar-period {
 		padding: 9px 10px;
 		font-size: 12px;
@@ -3440,7 +4927,7 @@ body.theme-landing.theme-index-preview .live-card {
 body.theme-landing.theme-index-preview .daybar-location {
 	border-color: var(--theme-border-accent);
 	background: var(--client-surface-alt);
-	color: var(--client-primary);
+	color: var(--theme-text, var(--client-text));
 }
 
 body.theme-landing.theme-index-preview .daybar-hero,
@@ -3471,6 +4958,18 @@ body.theme-landing.theme-index-preview .daybar-hora-inline > span {
 	color: var(--client-muted);
 }
 
+body.theme-landing.theme-index-preview .daybar-today-observance {
+	border-color: var(--theme-border);
+}
+
+body.theme-landing.theme-index-preview .daybar-today-observance > span {
+	color: var(--client-primary);
+}
+
+body.theme-landing.theme-index-preview .daybar-today-observance > strong {
+	color: var(--client-text);
+}
+
 body.theme-landing.theme-index-preview .daybar-sun-pill,
 body.theme-landing.theme-index-preview .daybar-sun-pill i,
 body.theme-landing.theme-index-preview .daybar-sun-pill span,
@@ -3491,6 +4990,15 @@ body.theme-landing.theme-index-preview .bottom-nav {
 	border-color: var(--theme-border-accent);
 	background: var(--client-surface-alt);
 	color: var(--client-text);
+}
+
+body.theme-landing.theme-index-preview .daybar-personal-chart {
+	margin: 12px 0 0;
+	padding: 12px 0 0;
+	border: 0;
+	border-top: 1px solid var(--theme-border, var(--theme-border-accent));
+	border-radius: 0;
+	background: transparent;
 }
 
 body.theme-landing.theme-index-preview .daybar-period.is-active {
@@ -3762,5 +5270,15 @@ body.theme-landing.theme-index-preview .mobile-welcome-description {
 @media (max-width: 360px) {
 	body.theme-landing.theme-index-preview .mobile-welcome-card {
 		padding: 22px 18px;
+	}
+}
+
+@media (min-width: 1100px) {
+	body.theme-landing.theme-index-preview .deck .card-image {
+		height: 150px;
+	}
+
+	body.theme-landing.theme-index-preview .deck .card-label {
+		font-size: 19px;
 	}
 }

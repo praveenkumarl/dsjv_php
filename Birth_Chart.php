@@ -308,7 +308,7 @@ if((isset($_SERVER['HTTP_REFERER']) && strstr($_SERVER['HTTP_REFERER'],'Birth_in
 		'birth' => [__('name'), __('gender'), __('birth_date'), __('birth_time'), __('birth_place'), __('lagna'), __('vayadhotta_lagna'), __('rasi'), __('sunrise'), __('sunset'), __('birth_jamakol'), __('birth_wallpaper'), __('calculation_method')],
 		'panchang' => [__('weekday'), __('thithi'), __('nakshatra'), __('yogam'), __('karanam'), __('star_letters')],
 		'special' => [__('yogi_label'), __('pancha_pakshi'), __('kubera_point'), __('destiny_point'), __('athrishta_point'), __('suga_paadham')],
-		'dosha' => [__('ayogi'), __('thithi_soonyam'), __('mudakku'), __('asthangam'), __('chandra_ashtama_rasi'), __('durathrishta_point')],
+		'dosha' => [__('avayogi'), __('thithi_soonyam'), __('mudakku'), __('asthangam'), __('chandra_ashtama_rasi'), __('durathrishta_point')],
 		'dashaCurrent' => [__('birth_dasa'), __('current_dasa_bukthi'), __('current_dasa_influence'), __('current_bukthi_influence')],
 		'planetPositions' => [__('ucha'), __('neecham')]
 	], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
@@ -317,7 +317,7 @@ if((isset($_SERVER['HTTP_REFERER']) && strstr($_SERVER['HTTP_REFERER'],'Birth_in
 		'nakshatra' => [__('nakshatra')],
 		'karana' => [__('karanam')],
 		'yogi' => [__('yogi_label')],
-		'avayogi' => [__('ayogi')],
+		'avayogi' => [__('avayogi')],
 		'mudakku' => [__('mudakku')],
 		'kubera' => [__('kubera_point')],
 		'rasi' => [__('rasi')],
@@ -1719,7 +1719,7 @@ document.addEventListener('DOMContentLoaded', function() {
 		try {
 			await ensurePdfLibraries();
 			if (typeof generateAppPdf !== 'function') {
-				await loadScriptOnce('pdf_bridge.js?v=5');
+				await loadScriptOnce('pdf_bridge.js?v=<?php echo asset_version('pdf_bridge.js'); ?>');
 			}
 			if (typeof generateAppPdf !== 'function') {
 				throw new Error('The shared PDF generator could not be loaded.');
@@ -2102,7 +2102,6 @@ document.addEventListener('DOMContentLoaded', function() {
 	  event.currentTarget.classList.add("active");
 	}
 	
-	var birthReportSectionIds = [];
 	var birthChartTransitToggle = null;
 	var birthChartTransitControl = null;
 	var birthChartMainChart = null;
@@ -2114,9 +2113,9 @@ document.addEventListener('DOMContentLoaded', function() {
 	};
 	var activeBirthChartSection = 'charts/rasi';
 
-	function getBirthChartSections() {
-		return (birthChartSectionGroups || []).reduce(function(sections, group) {
-			return sections.concat((group.sections || []).map(function(section) {
+	function getBirthChartSections(includeExternal) {
+		var sections = (birthChartSectionGroups || []).reduce(function(allSections, group) {
+			return allSections.concat((group.sections || []).map(function(section) {
 				return {
 					id: section.id,
 					label: section.label,
@@ -2128,11 +2127,14 @@ document.addEventListener('DOMContentLoaded', function() {
 				};
 			}));
 		}, []);
+		return includeExternal
+			? sections
+			: sections.filter(function(section) { return section.contentKey !== 'remedies-notes'; });
 	}
 
 	function getBirthChartSection(sectionKey) {
 		var normalizedKey = String(sectionKey || '').trim().replace(/^#/, '').replace(/^\/+/, '');
-		var allSections = getBirthChartSections();
+		var allSections = getBirthChartSections(true);
 		var directSection = allSections.find(function(section) {
 			return section.routeKey === normalizedKey;
 		});
@@ -2225,7 +2227,9 @@ document.addEventListener('DOMContentLoaded', function() {
 		sectionTabs.dataset.group = group.id;
 		sectionTabs.dataset.groupLabel = group.label;
 		sectionTabs.setAttribute('aria-label', birthChartNavigationLabels.sections + ': ' + group.label);
-		group.sections.forEach(function(section) {
+		group.sections.filter(function(section) {
+			return section.contentKey !== 'remedies-notes';
+		}).forEach(function(section) {
 			var button = document.createElement('button');
 			button.type = 'button';
 			button.className = 'bc-section-chip';
@@ -2426,6 +2430,11 @@ document.addEventListener('DOMContentLoaded', function() {
 		window.addEventListener('popstate', syncSectionFromLocation);
 		window.addEventListener('hashchange', syncSectionFromLocation);
 		window.addEventListener('resize', updateBirthChartOverflowFades);
+		document.addEventListener('keydown', function(event) {
+			if (event.key !== 'Escape' || activeBirthChartSection !== 'remedies/list' || activeParigaaramDetail) return;
+			event.preventDefault();
+			hideAllParigaaramDiv();
+		});
 	}
 
 	function showAllContent() {
@@ -2897,8 +2906,7 @@ document.addEventListener('DOMContentLoaded', function() {
 			'remedies-list': {nodes: [document.getElementById('allParigaaramDiv')]},
 			'remedies-notes': {nodes: [notes ? notes.closest('center') : null]}
 		};
-		var allSections = getBirthChartSections();
-		birthReportSectionIds = allSections.map(function(section) { return section.routeKey; });
+		var allSections = getBirthChartSections(true);
 
 		var oldTabs = document.getElementById('tabsContainer');
 		if (oldTabs) oldTabs.remove();
@@ -2979,6 +2987,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 		setupBirthChartStack(panels);
 		setupBirthChartSwipe(panels);
+		setupBirthChartNotesOverlay(panels);
 		setupBirthChartNavigation();
 		var initialSection = getInitialBirthChartSection();
 		showBirthReportSection(initialSection.routeKey, false, false);
@@ -2986,6 +2995,101 @@ document.addEventListener('DOMContentLoaded', function() {
 		sizeBirthReportPanel();
 		setupBirthChartCompactHeader(report);
 		window.addEventListener('resize', sizeBirthReportPanel);
+	}
+
+	function setupBirthChartNotesOverlay(panels) {
+		var notesPanel = document.getElementById('birthReportPanel-remedies-notes');
+		if (!notesPanel) {
+			console.error('Birth chart notes panel could not be found.');
+			return;
+		}
+
+		var section = getBirthChartSection('remedies/notes');
+		var overlay = document.createElement('div');
+		overlay.className = 'custom-dialog birth-chart-notes-overlay';
+		overlay.hidden = true;
+		overlay.setAttribute('role', 'dialog');
+		overlay.setAttribute('aria-modal', 'true');
+		overlay.setAttribute('aria-labelledby', 'birthChartNotesOverlayTitle');
+
+		var closeButton = document.createElement('button');
+		closeButton.type = 'button';
+		closeButton.className = 'birth-chart-notes-close';
+		closeButton.textContent = '\u00d7';
+		var isEnglish = /^en/i.test(document.documentElement.lang || '');
+		closeButton.setAttribute('aria-label', isEnglish ? 'Close notes' : 'குறிப்புகளை மூடு');
+
+		var title = notesPanel.querySelector('.birth-report-panel-title');
+		if (title) {
+			title.id = 'birthChartNotesOverlayTitle';
+			notesPanel.insertBefore(closeButton, title);
+		} else {
+			notesPanel.insertBefore(closeButton, notesPanel.firstChild);
+		}
+		overlay.appendChild(notesPanel);
+		document.body.appendChild(overlay);
+
+		var previousFocus = null;
+		function closeNotesOverlay(restoreFocus) {
+			if (overlay.hidden) return;
+			overlay.hidden = true;
+			notesPanel.hidden = true;
+			document.body.classList.remove('birth-chart-notes-open');
+			if (window.location.hash === '#/remedies/notes' && section) {
+				writeBirthChartSectionUrl(getBirthChartSection(activeBirthChartSection), true);
+			}
+			if (restoreFocus !== false && previousFocus && document.contains(previousFocus)) {
+				previousFocus.focus();
+			}
+		}
+
+		window.openBirthChartNotesOverlay = function() {
+			if (!notesPanel || !document.contains(notesPanel)) {
+				console.error('Birth chart notes panel is unavailable.');
+				return;
+			}
+			var activePanel = panels.querySelector('.birth-report-panel:not([hidden])');
+			if (!activePanel) {
+				var defaultSection = getDefaultBirthChartSection();
+				if (defaultSection) setBirthReportSection(defaultSection, false, false);
+			}
+			previousFocus = document.activeElement;
+			overlay.hidden = false;
+			notesPanel.hidden = false;
+			document.body.classList.add('birth-chart-notes-open');
+			var editor = notesPanel.querySelector('#notesTxt');
+			if (editor) editor.focus();
+		};
+		window.closeBirthChartNotesOverlay = closeNotesOverlay;
+
+		closeButton.addEventListener('click', function() {
+			closeNotesOverlay(true);
+		});
+		overlay.addEventListener('click', function(event) {
+			if (event.target === overlay) closeNotesOverlay(true);
+		});
+		overlay.addEventListener('keydown', function(event) {
+			if (event.key === 'Escape') {
+				event.preventDefault();
+				closeNotesOverlay(true);
+			} else if (event.key === 'Tab') {
+				var focusable = Array.from(overlay.querySelectorAll(
+					'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [contenteditable="true"], [tabindex]:not([tabindex="-1"])'
+				)).filter(function(element) {
+					return !element.hidden && element.getClientRects().length > 0;
+				});
+				if (!focusable.length) return;
+				var first = focusable[0];
+				var last = focusable[focusable.length - 1];
+				if (event.shiftKey && document.activeElement === first) {
+					event.preventDefault();
+					last.focus();
+				} else if (!event.shiftKey && document.activeElement === last) {
+					event.preventDefault();
+					first.focus();
+				}
+			}
+		});
 	}
 
 	function sizeBirthReportPanel() {
@@ -3044,25 +3148,46 @@ document.addEventListener('DOMContentLoaded', function() {
 				return;
 			}
 			var target = event.target;
-			if (target && target.closest && target.closest('[data-no-swipe]')) {
+			if (target && target.closest && target.closest('a, button, input, select, textarea, [role="button"]')) {
 				touchStart = null;
 				return;
 			}
 			touchStart = {
 				x: event.touches[0].clientX,
-				y: event.touches[0].clientY
+				y: event.touches[0].clientY,
+				scrollTarget: target && target.closest ? target.closest('[data-no-swipe]') : null
 			};
 		}, {passive: true});
 		report.addEventListener('touchend', function(event) {
 			if (!touchStart || !event.changedTouches.length) return;
 			var deltaX = event.changedTouches[0].clientX - touchStart.x;
 			var deltaY = event.changedTouches[0].clientY - touchStart.y;
+			var scrollTarget = touchStart.scrollTarget;
 			touchStart = null;
 			if (Math.abs(deltaX) <= 60 || Math.abs(deltaX) <= Math.abs(deltaY) * 1.5) return;
-			var currentIndex = birthReportSectionIds.indexOf(activeBirthChartSection);
-			var nextIndex = currentIndex + (deltaX < 0 ? 1 : -1);
-			if (currentIndex < 0 || nextIndex < 0 || nextIndex >= birthReportSectionIds.length) return;
-			showBirthReportSection(birthReportSectionIds[nextIndex], true);
+			if (scrollTarget && scrollTarget.scrollWidth > scrollTarget.clientWidth + 2) {
+				var canScroll = deltaX < 0
+					? scrollTarget.scrollLeft + scrollTarget.clientWidth < scrollTarget.scrollWidth - 2
+					: scrollTarget.scrollLeft > 2;
+				if (canScroll) return;
+			}
+			var groups = birthChartSectionGroups || [];
+			var currentSection = getBirthChartSection(activeBirthChartSection);
+			var currentIndex = currentSection
+				? groups.findIndex(function(group) { return group.id === currentSection.groupId; })
+				: -1;
+			var nextGroup = groups[currentIndex + (deltaX < 0 ? 1 : -1)];
+			if (currentIndex < 0 || !nextGroup || !nextGroup.sections.length) return;
+			var nextSection = getBirthChartSection(birthChartNavigationState.lastInGroup[nextGroup.id]);
+			showBirthReportSection(
+				nextSection && nextSection.groupId === nextGroup.id
+					? nextSection.routeKey
+					: nextGroup.id + '/' + nextGroup.sections[0].id,
+				true
+			);
+		}, {passive: true});
+		report.addEventListener('touchcancel', function() {
+			touchStart = null;
 		}, {passive: true});
 	}
 
@@ -3077,13 +3202,29 @@ document.addEventListener('DOMContentLoaded', function() {
 			var columnCount = rows.reduce(function(max, row) {
 				return Math.max(max, row.children.length);
 			}, 1);
+			var columnLabels = [];
+			if (rows.length) {
+				Array.from(rows[0].children).forEach(function(cell) {
+					var label = cell.textContent.replace(/\s+/g, ' ').trim();
+					var span = Math.max(1, Number(cell.getAttribute('colspan')) || 1);
+					for (var i = 0; i < span; i++) columnLabels.push(label);
+				});
+				if (new Set(columnLabels.filter(Boolean)).size >= Math.min(3, columnCount)) {
+					table.classList.add('birth-report-table-cards');
+				}
+			}
 			table.style.setProperty('--birth-report-columns', String(columnCount));
 			rows.forEach(function(row) {
 				row.classList.add('birth-report-data-row');
 				row.style.gridTemplateColumns = 'repeat(' + columnCount + ', minmax(88px, 1fr))';
+				var columnIndex = 0;
 				Array.from(row.children).forEach(function(cell) {
 					var span = Number(cell.getAttribute('colspan'));
 					if (span > 1) cell.style.gridColumn = 'span ' + span;
+					if (row !== rows[0] && columnLabels[columnIndex] && !cell.hasAttribute('data-column-label')) {
+						cell.setAttribute('data-column-label', columnLabels[columnIndex]);
+					}
+					columnIndex += Math.max(1, span || 1);
 				});
 			});
 		});
@@ -3095,6 +3236,12 @@ document.addEventListener('DOMContentLoaded', function() {
 			if (chart) {
 				chart.style.display = 'table';
 				chart.classList.add('birth-report-chart');
+				if (!chart.parentElement.classList.contains('birth-chart-square-frame')) {
+					var frame = document.createElement('div');
+					frame.className = 'birth-chart-square-frame';
+					chart.parentNode.insertBefore(frame, chart);
+					frame.appendChild(chart);
+				}
 			}
 		});
 	}
@@ -3105,6 +3252,11 @@ document.addEventListener('DOMContentLoaded', function() {
 			console.error('Birth chart section could not be selected:', sectionKey);
 			return;
 		}
+		if (section.contentKey === 'remedies-notes') {
+			window.openBirthChartNotesOverlay();
+			return;
+		}
+		if (window.closeBirthChartNotesOverlay) window.closeBirthChartNotesOverlay(false);
 		setBirthReportSection(section, shouldScroll, shouldPushHistory !== false);
 		var normalizedRoute = String(sectionKey || '').trim().replace(/^#/, '').replace(/^\/+/, '').toLowerCase();
 		if (normalizedRoute === 'transit/chart') setBirthChartTransitOverlayEnabled(true);
@@ -3153,11 +3305,17 @@ document.addEventListener('DOMContentLoaded', function() {
 	}
 
 	function hideAllParigaaramDiv() {
-		if (parigaaramPreviousSection) {
-			var previousSection = parigaaramPreviousSection;
-			parigaaramPreviousSection = null;
-			showBirthReportSection(previousSection, true);
+		var fallbackSection = getDefaultBirthChartSection();
+		var targetSection = getBirthChartSection(
+			parigaaramPreviousSection || (fallbackSection && fallbackSection.routeKey)
+		);
+		if (!targetSection) {
+			console.error('The Birth Chart section could not be restored after closing remedies.');
+			return;
 		}
+		parigaaramPreviousSection = null;
+		showBirthReportSection(targetSection.routeKey, true, false);
+		writeBirthChartSectionUrl(targetSection, true);
 	}
 
 	window.nav = {
@@ -3362,7 +3520,7 @@ async function downloadFullBirthChartPdf(button) {
 	}
 
 	try {
-		const sections = getBirthChartSections();
+		const sections = getBirthChartSections(true);
 		const sectionKeys = sections.map(function(section) {
 			return section.contentKey;
 		});
@@ -3383,7 +3541,7 @@ async function downloadFullBirthChartPdf(button) {
 		const birthChartData = await fetchFullBirthChartApiData();
 		await ensurePdfLibraries();
 		if (typeof generateAppPdf !== 'function') {
-			await loadScriptOnce('pdf_bridge.js?v=5');
+			await loadScriptOnce('pdf_bridge.js?v=<?php echo asset_version('pdf_bridge.js'); ?>');
 		}
 		if (typeof generateAppPdf !== 'function') {
 			throw new Error('The shared PDF generator could not be loaded.');
@@ -3506,6 +3664,8 @@ async function downloadFullBirthChartPdf(button) {
 			const content = panel.querySelector('.birth-report-panel-content');
 			if (!content) throw new Error('A birth chart section has no report content.');
 			if (sectionKey === 'remedies-notes') {
+				const notesCloseButton = panel.querySelector('.birth-chart-notes-close');
+				if (notesCloseButton) notesCloseButton.remove();
 				const notesEditor = content.querySelector('#notes .editable');
 				if (!notesEditor || (
 					!notesEditor.textContent.trim() &&
@@ -3674,7 +3834,7 @@ async function downloadAllParigaaramPdf(button) {
 
 		await ensurePdfLibraries();
 		if (typeof generateAppPdf !== 'function') {
-			await loadScriptOnce('pdf_bridge.js?v=5');
+			await loadScriptOnce('pdf_bridge.js?v=<?php echo asset_version('pdf_bridge.js'); ?>');
 		}
 		if (typeof generateAppPdf !== 'function') {
 			throw new Error('The shared PDF generator could not be loaded.');
@@ -4315,6 +4475,48 @@ function downloadOnePageBirthChartPdf() {
 	frame.src = url;
 }
 
+function dispatchBirthChartPdf(action, button) {
+	if (action === 'birth_chart_full') {
+		return downloadFullBirthChartPdf(button || document.querySelector('.birth-chart-full-pdf-button'));
+	}
+	if (action === 'birth_chart_wallpaper') {
+		return downloadWallpaperPdf(button || document.querySelector('.wallpaper-download-button'));
+	}
+	if (action === 'birth_chart_parigaaram') {
+		return downloadAllParigaaramPdf(button);
+	}
+	return downloadOnePageBirthChartPdf();
+}
+
+function requestBirthChartPdf(action, button) {
+	if (window.FlutterPdfBridge) {
+		window.__dsjvPendingBirthChartPdf = { action: action, button: button };
+		window.FlutterPdfBridge.postMessage(JSON.stringify({
+			type: 'open_pdf_options',
+			filename: action === 'birth_chart_wallpaper' ? 'birth_wallpaper.pdf' : 'birth_chart.pdf',
+			action: action
+		}));
+		return;
+	}
+	return dispatchBirthChartPdf(action, button);
+}
+
+// Older Flutter builds dispatch page-panel PDF requests through this hook.
+window.displayOnePagePanchang = function() {
+	var pending = window.__dsjvPendingBirthChartPdf;
+	window.__dsjvPendingBirthChartPdf = null;
+	return pending
+		? dispatchBirthChartPdf(pending.action, pending.button)
+		: downloadOnePageBirthChartPdf();
+};
+
+document.addEventListener('click', function(event) {
+	var target = event.target && event.target.closest
+		? event.target.closest('.app-panel-download')
+		: null;
+	if (target) window.__dsjvPendingBirthChartPdf = null;
+}, true);
+
 window.addEventListener('message', function(event) {
 	if (event.origin !== window.location.origin || !event.data ||
 		event.data.type !== 'one-page-birth-chart-pdf-complete') return;
@@ -4850,7 +5052,7 @@ function displayHoroDetails()
 			echo "</div>";
 		
 			echo "<div class='divTableRow'>";
-				echo "<div class='divPanchangHeadingRed'>" . __('ayogi') . "</div>";
+				echo "<div class='divPanchangHeadingRed'>" . __('avayogi') . "</div>";
 				echo "<div class='divPanchang' OnClick='showDetailsDiv(event, 4)' style='color:blue;cursor:pointer'>".translate_tamil_text($yogi_arr[3])." (".translate_tamil_text($yogi_arr[2]).")</div>";
 				echo "</div>";
 			displayDetailsDiv('ayogi',$g_yoga_idx);
@@ -5057,7 +5259,7 @@ echo <<<EOL
   
 	<div class="wallpaper" id='wallpaper' role='dialog' aria-modal='true' aria-label='$wallpaperTitleLabel' style="display:none;position:fixed;margin:0px;top:0px;left:0px;background-color:white;z-index:999;width:100%;height:98%">
 		<div class="x medium wallpaper-toolbar">
-			<button type='button' class='wallpaper-download-button' onclick='downloadWallpaperPdf(this)'>$wallpaperDownloadLabel</button>
+			<button type='button' class='wallpaper-download-button' data-app-pdf-trigger='exclude' onclick="requestBirthChartPdf('birth_chart_wallpaper', this)">$wallpaperDownloadLabel</button>
 			<button type='button' class='wallpaper-close-button' onclick='closeWallpaper()'>$wallpaperCloseLabel</button>
 		</div>
 		<div class="wallpaper_container" id="wallpaper_container">
