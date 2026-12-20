@@ -22,6 +22,7 @@ $devInfo = $_GET;
 	<link rel="stylesheet" href="css/main.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/birth_chart_style.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="style.css?<?php echo date('ymdhis'); ?>">
+	<link rel="stylesheet" href="css/module-landing.css?<?php echo date('ymdhis'); ?>">
 	<link href='https://fonts.googleapis.com/css?family=Julius Sans One' rel='stylesheet'>
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 
@@ -549,7 +550,7 @@ function printPyramid(numbers){
     </script>
 </head>
 
-<body onLoad="init();">
+<body class="module-landing module-numerology-calculator" onLoad="init();">
 
 	
 <div class="title" id='title'></div>
@@ -565,41 +566,25 @@ function printPyramid(numbers){
 			
 		</div>
 	</div>
-	<div class='column-body'>
-		<center>
-			<button class="glow-button" id='calculatorBtn' onclick="window.open('numerology.php','_self')" style="width:-webkit-fill-available;line-height: normal;">Birth Numerology</button>
-		</center>
-		<table style="width:100%; text-align: left">
-			<tr>
-				<td colspan=2><p style="color:#660000;font-weight:bold; font-size:20px; text-align:center; margin: 5px;">DSJV <?php echo htmlspecialchars(__('numerology'), ENT_QUOTES, 'UTF-8'); ?></p></td>
-			</tr>
-			<tr style="background-color: #FFFFFF">
-				<td colspan=2><center><H5 style="color:#660000; font-family: 'Source Sans Pro', Helvetica, sans-serif; font-weight:bold; font-size:14px;">*Name/Phone#/Vehicle#:</H5></center></td>
-			</tr>
-			<tr style="background-color: #FFFFFF">
-				<!-- <td><center><input type='text' name='name' id='name' style='width:100%;height:50px;color: black;font-weight: bold; background-color:gold' oninput="this.value = this.value.toUpperCase()" onkeyup='displayPyramidNumerology(this.value)' placeholder='Enter name' /></center></td> -->
-				<td><center><input type='text' name='name' id='name' style='width:100%;height:50px;color: black;font-weight: bold; background-color:gold' oninput="this.value = this.value.toUpperCase()" placeholder='Enter name/phone#/vehicle#' /></center></td>
-			</tr>
-
-			<tr style="background-color: #FFFFFF;text-align-last: center;">
-				<td colspan=2><button class='primary wide' onClick="calculate();" style="background:var(--menu-background)">Calculate</button></td>
-			</tr>
-
-			<tr style="background-color: #FFFFFF">
-				<td colspan=2><div class='name_number' id='name_number' style='text-align: -webkit-center;'></div></td>
-			</tr>
-		</table>
-		
-		<div style='display: flex; overflow-x: auto; white-space: nowrap; text_align:center'><div class='py' id='py'></div></div>
-		<BR>
-		<div class='name_number' id='dob_result' style='text-align: -webkit-center;'></div>
-		<BR>
-		<p>*Uses Chaldean method </p>
+	<div class="column-body numerology-calculator-page">
+		<section class="numerology-calc-form" aria-labelledby="numerology-calc-title">
+			<h1 class="numerology-calc-title" id="numerology-calc-title">DSJV <?php echo htmlspecialchars(__('numerology'), ENT_QUOTES, 'UTF-8'); ?></h1>
+			<label class="numerology-calc-label" for="name">*Name/Phone#/Vehicle#:</label>
+			<input type="text" name="name" id="name" oninput="this.value = this.value.toUpperCase()" placeholder="Enter name/phone#/vehicle#" />
+			<button class="primary wide numerology-calc-submit" type="button" onclick="calculate();">Calculate</button>
+			<div class="name_number" id="name_number"></div>
+		</section>
+		<div class="numerology-calculator-results">
+			<div class="numerology-pyramid-scroll" tabindex="0">
+				<div class="py" id="py"></div>
+			</div>
+			<div class="name_number" id="dob_result"></div>
+			<p class="numerology-calc-note">*Uses Chaldean method</p>
+		</div>
 		<?php displayNumerologyInfo(); ?>
 	</div>	 
 	
 	
-</center>
 </body>
 
 </html>

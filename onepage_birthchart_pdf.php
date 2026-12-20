@@ -1921,7 +1921,7 @@ $pdf_sloka = __('pdf_sloka');
 ?>
 
 
-<body class="bc-report-body">
+<body class="bc-report-body theme-bc-light">
 <?php
 include_once __DIR__ . '/birthchart_pdf_components.php';
 renderBirthChartPdf();

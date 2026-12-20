@@ -32,6 +32,78 @@ if(!isset($_SESSION['userinfo']) or !strcmp($_SESSION['userinfo']['user_type'],'
 }
 
 $adminSection = isset($_GET['section']) && $_GET['section'] === 'theme' ? 'theme' : 'dashboard';
+$migrationAdminOpen = false;
+$migrationAdminReady = false;
+$migrationAdminError = '';
+$migrationAdminNotice = isset($_SESSION['migration_admin_notice']) && is_string($_SESSION['migration_admin_notice'])
+	? $_SESSION['migration_admin_notice']
+	: '';
+unset($_SESSION['migration_admin_notice']);
+if (!isset($_SESSION['migration_admin_csrf'])) {
+	$_SESSION['migration_admin_csrf'] = bin2hex(random_bytes(32));
+}
+$migrationAdminCsrf = $_SESSION['migration_admin_csrf'];
+
+if (isset($_POST['migration_toggle'])) {
+	$postedCsrf = isset($_POST['migration_admin_csrf']) && is_string($_POST['migration_admin_csrf'])
+		? $_POST['migration_admin_csrf']
+		: '';
+	if (!hash_equals($migrationAdminCsrf, $postedCsrf)) {
+		http_response_code(403);
+		exit('The request could not be verified. Reload the page and try again.');
+	}
+
+	$postedMigrationOpen = isset($_POST['migration_open']) && is_string($_POST['migration_open'])
+		? $_POST['migration_open']
+		: '';
+	if (!in_array($postedMigrationOpen, array('0', '1'), true)) {
+		http_response_code(400);
+		exit('Select whether migration should be enabled or disabled.');
+	}
+
+	try {
+		require_once __DIR__ . DIRECTORY_SEPARATOR . 'AI generated'
+			. DIRECTORY_SEPARATOR . 'device_migration' . DIRECTORY_SEPARATOR . 'migration.php';
+		$migrationAdminPdo = mig_connect();
+		$adminPhone = isset($_SESSION['userinfo']['phone'])
+			? substr((string)$_SESSION['userinfo']['phone'], 0, 20)
+			: null;
+		$saveMigrationSetting = $migrationAdminPdo->prepare(
+			'INSERT INTO migration_settings (setting_id, migration_open, updated_at, updated_by_phone)
+			 VALUES (1, ?, UTC_TIMESTAMP(), ?)
+			 ON DUPLICATE KEY UPDATE migration_open = VALUES(migration_open),
+			   updated_at = VALUES(updated_at), updated_by_phone = VALUES(updated_by_phone)'
+		);
+		$saveMigrationSetting->execute(array((int)$postedMigrationOpen, $adminPhone));
+		$_SESSION['migration_admin_notice'] = ((int)$postedMigrationOpen === 1)
+			? 'Migration is enabled.'
+			: 'Migration is disabled.';
+		header('Location: admin.php', true, 303);
+		exit;
+	} catch (Throwable $exception) {
+		error_log('admin.php: could not update migration setting: ' . $exception->getMessage());
+		$migrationAdminError = 'Could not save the migration setting. Confirm migration.sql has been applied, then try again.';
+	}
+}
+
+try {
+	require_once __DIR__ . DIRECTORY_SEPARATOR . 'AI generated'
+		. DIRECTORY_SEPARATOR . 'device_migration' . DIRECTORY_SEPARATOR . 'migration.php';
+	$migrationAdminPdo = mig_connect();
+	$migrationSetting = $migrationAdminPdo->query(
+		'SELECT migration_open FROM migration_settings WHERE setting_id = 1'
+	)->fetchColumn();
+	if ($migrationSetting === false) {
+		throw new RuntimeException('The migration_settings row is missing.');
+	}
+	$migrationAdminOpen = (int)$migrationSetting === 1;
+	$migrationAdminReady = true;
+} catch (Throwable $exception) {
+	error_log('admin.php: migration setting unavailable: ' . $exception->getMessage());
+	if ($migrationAdminError === '') {
+		$migrationAdminError = 'Migration settings are unavailable. Confirm migration.sql has been applied.';
+	}
+}
 
 function getAppInfo()
 {
@@ -463,6 +535,34 @@ function getTamilDate(){
 					</div>
 					<div class="admin-form-actions">
 						<button type="submit" id="btSubmit"><i class="fa fa-floppy-o" aria-hidden="true"></i> Save settings</button>
+					</div>
+				</form>
+			</section>
+
+			<section class="admin-settings-panel" aria-labelledby="migration-settings-title">
+				<div class="admin-section-heading">
+					<div><h2 id="migration-settings-title">Device migration</h2><p>Control whether eligible users can receive and claim migration codes.</p></div>
+				</div>
+				<?php if ($migrationAdminError !== '') { ?>
+					<p class="admin-runtime-note" role="alert"><?php echo htmlspecialchars($migrationAdminError, ENT_QUOTES, 'UTF-8'); ?></p>
+				<?php } elseif ($migrationAdminNotice !== '') { ?>
+					<p class="admin-runtime-note" role="status"><?php echo htmlspecialchars($migrationAdminNotice, ENT_QUOTES, 'UTF-8'); ?></p>
+				<?php } ?>
+				<p class="admin-runtime-note">Current status: <strong><?php echo $migrationAdminOpen ? 'Enabled' : 'Disabled'; ?></strong></p>
+				<form class="admin-settings-form" action="admin.php" method="post">
+					<input type="hidden" name="migration_toggle" value="1">
+					<input type="hidden" name="migration_admin_csrf" value="<?php echo htmlspecialchars($migrationAdminCsrf, ENT_QUOTES, 'UTF-8'); ?>">
+					<div class="admin-form-field">
+						<label for="migration_open">Migration codes</label>
+						<select id="migration_open" name="migration_open" <?php echo $migrationAdminReady ? '' : 'disabled'; ?>>
+							<option value="0" <?php echo $migrationAdminOpen ? '' : 'selected'; ?>>Disabled</option>
+							<option value="1" <?php echo $migrationAdminOpen ? 'selected' : ''; ?>>Enabled</option>
+						</select>
+					</div>
+					<div class="admin-form-actions">
+						<button type="submit" <?php echo $migrationAdminReady ? '' : 'disabled'; ?>>
+							<i class="fa fa-floppy-o" aria-hidden="true"></i> Save migration setting
+						</button>
 					</div>
 				</form>
 			</section>

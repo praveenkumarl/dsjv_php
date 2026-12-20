@@ -1,5 +1,6 @@
 <?php
 require "lib.php";
+require_once __DIR__ . '/birthchart_pdf_components.php';
 
 $in_place_girl = isset($_POST["place_girl"]) ? $_POST["place_girl"] : $_POST["nPlace_girl"];
 $place_girl=strtok($in_place_girl,"|");
@@ -160,6 +161,7 @@ $dayofweek = date('w', strtotime($chart_date));
 	<link rel="stylesheet" href="css/onepage_matching_style.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/panchang-pdf.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/astro-report-pdf.css?<?php echo date('ymdhis'); ?>">
+	<link rel="stylesheet" href="css/birthchart-pdf.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">    
 	
@@ -168,6 +170,7 @@ $dayofweek = date('w', strtotime($chart_date));
 	<script src="html2pdf.bundle.min.js" type="text/javascript"></script>
 	<script>
 		var PDF_FILENAME = 'matching_chart.pdf';
+		var AUTO_DOWNLOAD = <?php echo isset($_POST['auto_download']) && $_POST['auto_download'] === '1' ? 'true' : 'false'; ?>;
 	</script>
 	<script src="pdf_bridge.js?v=<?php echo filemtime(__DIR__ . '/pdf_bridge.js'); ?>" type="text/javascript"></script>
     <script type="text/javascript">
@@ -348,12 +351,34 @@ $dayofweek = date('w', strtotime($chart_date));
 		}
 		
 		
+		function reportMatchingPdfCompletion(success) {
+			if (window.parent !== window) {
+				window.parent.postMessage({
+					type: 'matching-pdf-download-complete',
+					success: success
+				}, window.location.origin);
+			} else if (!success) {
+				window.alert('Unable to download the matching PDF. Please try again.');
+			}
+		}
+
 		function generatePDF() {
-			generateAppPdf(typeof PDF_FILENAME !== 'undefined' ? PDF_FILENAME : 'chart.pdf');
+			if (typeof generateAppPdf !== 'function') {
+				console.error('The matching PDF generator could not be loaded.');
+				reportMatchingPdfCompletion(false);
+				return;
+			}
+
+			generateAppPdf(PDF_FILENAME).then(function(generated) {
+				reportMatchingPdfCompletion(generated);
+			}, function(error) {
+				console.error('The matching PDF download failed:', error);
+				reportMatchingPdfCompletion(false);
+			});
 		}
 
 		window.addEventListener('load', function() {
-			if (window.FlutterPdfBridge) generatePDF();
+			if (AUTO_DOWNLOAD || _getFlutterPdfBridge()) generatePDF();
 		}, { once: true });
 
 				
@@ -2761,8 +2786,11 @@ function calculateGirlPanchang(){
 	$panchang["vaaram"] = $weekday_arr[$dayofweek];
 	
 	//Nakshatra calculation
-	$full_moon_deg = (($moon_house-1) * 30 + $moon_degree);
-	$nak_idx = ceil($full_moon_deg/3.333333);
+	$full_moon_deg = fmod((($moon_house-1) * 30 + $moon_degree), 360);
+	if($full_moon_deg < 0){
+		$full_moon_deg += 360;
+	}
+	$nak_idx = max(1, min(108, (int)ceil($full_moon_deg / 3.333333)));
 	
 	$panchang["nak"] = $nak_array[$nak_idx];
 	$g_girl_nak_pad_idx = $nak_idx;
@@ -3068,8 +3096,11 @@ function calculateBoyPanchang(){
 	$panchang["vaaram"] = $weekday_arr[$transit_dayofweek];
 	
 	//Nakshatra calculation
-	$full_moon_deg = (($transit_moon_house-1) * 30 + $transit_moon_degree);
-	$nak_idx = ceil($full_moon_deg/3.333333);
+	$full_moon_deg = fmod((($transit_moon_house-1) * 30 + $transit_moon_degree), 360);
+	if($full_moon_deg < 0){
+		$full_moon_deg += 360;
+	}
+	$nak_idx = max(1, min(108, (int)ceil($full_moon_deg / 3.333333)));
 	
 	$panchang["nak"] = $nak_array[$nak_idx];
 	$g_boy_nak_pad_idx = $nak_idx;
@@ -4156,56 +4187,49 @@ EOL;
 
 
 
+function renderMatchingPdfChart($name, $chartCells, $planets, $lagnaHouse, $chartSide)
+{
+	$lagnaSign = is_numeric($lagnaHouse) && (int)$lagnaHouse >= 1 && (int)$lagnaHouse <= 12
+		? (int)$lagnaHouse - 1
+		: null;
+	$chartTitle = 'Rasi';
+	$chartMarkup = birthChartPdfRenderChartSvg($chartTitle, $chartCells, $planets, $lagnaSign, true);
+	$cellFill = $chartSide === 'bride' ? '#ffe6f2' : '#ccffff';
+	$chartMarkup = str_replace(
+		array('<rect class="c-cell c-lag"', '<rect class="c-cell"'),
+		array(
+			'<rect class="c-cell c-lag" style="fill:' . $cellFill . '"',
+			'<rect class="c-cell" style="fill:' . $cellFill . '"'
+		),
+		$chartMarkup
+	);
+	$chartMarkup = str_replace(
+		array('<rect class="c-mid"', '<text class="c-title"'),
+		array(
+			'<rect class="c-mid" style="fill:#fffaf0;stroke:#8a5a10"',
+			'<text class="c-title" style="fill:#8a5a10;font-size:22px;font-weight:800"'
+		),
+		$chartMarkup
+	);
+	$chartMarkup = str_replace(
+		array(
+			'<circle class="c-ring1" cx="192" cy="192" r="63"/>',
+			'<circle class="c-ring2" cx="192" cy="192" r="52"/>'
+		),
+		'',
+		$chartMarkup
+	);
+
+	echo '<article class="bc-chart-card theme-bc-light matching-pdf-chart-card matching-pdf-chart-card--' . $chartSide . '">'
+		. '<h2 class="bc-card-title">' . birthChartPdfEscape(birthChartPdfPlainText($name)) . '</h2>'
+		. $chartMarkup
+		. '</article>';
+}
+
 function displayGirlChart(){
-	global $tr_sw_planet, $sw_planet, $g_panchang_girl, $g_panchang_boy, $moon_degree, $moon_house, $chart_date, $chart_time,$g_girl_nak_pad_idx,
-			$transit_moon_degree, $transit_moon_house, $transit_date, $transit_time, $g_boy_nak_pad_idx, $in_girlname;
+	global $sw_planet, $planet_starlord, $lagna_house, $in_girlname;
 
-	echo <<<EOL
-		<div class="divTable blueTable" style="height:25px;width:280px">
-			<div class="divTableRow">
-				<div class="divPanchangBig" colspan=3 style='font-weight:bold;font-size:14px;'>
-					$in_girlname
-				</div>
-			</div>
-		</div>
-EOL;
-
-	echo <<<EOL
-		<center>
-			<div class="divTable blueTable" id="chart" style="width:280px;height:280px">
-				
-				<div class="divTableBody">
-					<div class="divTableRow">
-							<div class="divTableCell">$sw_planet[11]</div>
-							<div class="divTableCell">$sw_planet[0]</div>
-							<div class="divTableCell">$sw_planet[1]</div>
-							<div class="divTableCell">$sw_planet[2]</div>
-					</div>
-					<div class="divTableRow">
-							<div class="divTableCell">$sw_planet[10]</div>
-							<div class="divTableCenterCell1"></div>
-							<div class="divTableCenterCell2"></div>
-							<div class="divTableCell">$sw_planet[3]</div>
-					</div>
-					<div class="divTableRow">
-							<div class="divTableCell">$sw_planet[9]</div>
-							<div class="divTableCenterCell3"></div>
-							<div class="divTableCenterCell4"></div>
-							<div class="divTableCell">$sw_planet[4]</div>
-					</div>
-					<div class="divTableRow">
-							<div class="divTableCell">$sw_planet[8]</div>
-							<div class="divTableCell">$sw_planet[7]</div>
-							<div class="divTableCell">$sw_planet[6]</div>
-							<div class="divTableCell">$sw_planet[5]</div>
-					</div>
-				</div>	
-			</div>
-EOL;
-
-
-
-	
+	renderMatchingPdfChart($in_girlname, $sw_planet, $planet_starlord, $lagna_house, 'bride');
 }
 
 function calculateAll(){
@@ -4233,54 +4257,9 @@ function calculateAll(){
 }
 
 function displayBoyChart(){
-	global $tr_sw_planet, $sw_planet, $g_panchang_girl, $g_panchang_boy, $moon_degree, $moon_house, $chart_date, $chart_time,$g_girl_nak_pad_idx,
-			$transit_moon_degree, $transit_moon_house, $transit_date, $transit_time, $g_boy_nak_pad_idx, $in_boyname;
-	
-	echo <<<EOL
-		<div class="divTable blueTable" style="height:25px;width:280px;" id='onepage_matching'>
-			<div class="divTableRow">
-				<div class="divPanchangBig" colspan=3 style='font-weight:bold;font-size:14px'>
-					$in_boyname
-				</div>
-			</div>
-		</div>
-EOL;
+	global $tr_sw_planet, $planet_starlord_boy, $transit_lagna_house, $in_boyname;
 
-	echo <<<EOL
-		<center>
-		
-			<div class="divTable blueTable" id="chart" style="width:280px;height:280px;">
-				
-				<div class="divTableBody">
-					<div class="divTableRow">
-							<div class="divTableOuterCell">$tr_sw_planet[11]</div>
-							<div class="divTableOuterCell">$tr_sw_planet[0]</div>
-							<div class="divTableOuterCell">$tr_sw_planet[1]</div>
-							<div class="divTableOuterCell">$tr_sw_planet[2]</div>
-					</div>
-					<div class="divTableRow">
-							<div class="divTableOuterCell">$tr_sw_planet[10]</div>
-							<div class="divTableCenterCell1"></div>
-							<div class="divTableCenterCell2"></div>
-							<div class="divTableOuterCell">$tr_sw_planet[3]</div>
-					</div>
-					<div class="divTableRow">
-							<div class="divTableOuterCell">$tr_sw_planet[9]</div>
-							<div class="divTableCenterCell3"></div>
-							<div class="divTableCenterCell4"></div>
-							<div class="divTableOuterCell">$tr_sw_planet[4]</div>
-					</div>
-					<div class="divTableRow">
-							<div class="divTableOuterCell">$tr_sw_planet[8]</div>
-							<div class="divTableOuterCell">$tr_sw_planet[7]</div>
-							<div class="divTableOuterCell">$tr_sw_planet[6]</div>
-							<div class="divTableOuterCell">$tr_sw_planet[5]</div>
-					</div>
-				</div>	
-			</div>
-EOL;
-
-	
+	renderMatchingPdfChart($in_boyname, $tr_sw_planet, $planet_starlord_boy, $transit_lagna_house, 'groom');
 }
 
 function displayMark(){
@@ -4341,18 +4320,22 @@ calculateAll();
 ?>
 
 <div id='onepage' style="width: max-content">
-		<div class="header-parent">
-		  <!-- <div class="header-left"><img src='images/dsjv_title.png' height="35px"></div> -->
-		  <div class="header-center"><div class='divTableTextOfficeName'>&#3059; &#2384; &#21328; &#10017;<BR><?php echo $office_name.'<BR>&#128241;'.$office_contact; ?></div></div>
-		  <!-- <div class="header-right"><img src='images/periyanayaki_astro_solutions.png' height="35px"></div> -->
+		<div class="header-parent matching-pdf-header">
+			<div class="header-left"><h1 class="matching-pdf-header-title">திருமணம் பொருத்தம்*</h1></div>
+			<div class="header-right">
+				<div class="matching-pdf-header-brand">
+					<span class="matching-pdf-brand-mark">&#3059; &#2384; &#21328; &#10017;</span>
+					<strong><?php echo $office_name; ?></strong>
+					<span class="matching-pdf-header-phone">&#128241; <?php echo $office_contact; ?></span>
+				</div>
+			</div>
 		</div>
 		<div class="header-image"></div>
 		
 	<center><div class='divTableTextSloka' style='font-family: Verdana, Raavi, sans-serif;font-size:8px;width:100%;line-height:10px'>&#2384; ஜனனி ஜன்ம சௌக்யானாம் வர்தநீ குலஸம்பதாம்
 	 பதவி பூர்வ  புண்யாணாம் லிக்ய தே ஜன்ம பத்திரிகா !</div></center>
 		<center>
-			<div class="header">திருமணம் பொருத்தம்*</div>
-			<center><img src="images/srinivasa_kalyanam.jpg" height="10%"></center>
+			<center class="matching-pdf-hero"><img class="matching-pdf-hero-image" src="images/srinivasa_kalyanam.jpg"></center>
 			
 			<!-- <div class="divTableBody"> -->
 			<div class='divTable blueTable' style='width:95%' >
@@ -4379,7 +4362,7 @@ calculateAll();
 		document.getElementById('disclaimer1').innerHTML = document.getElementById('disclaimer').innerHTML;
 	</script>
 
-	<div class="PageFooter" style="width:-webkit-fill-available">தர்ம சாஸ்தா ஜோதிட வித்யாலயா & Periyanayaki Astro Solutions
+	<div class="PageFooter" style="width:-webkit-fill-available"><span>தர்ம சாஸ்தா ஜோதிட வித்யாலயா & Periyanayaki Astro Solutions</span>
 		<span id="currentDateTime"></span>
 	</div>
 </div>

@@ -486,6 +486,231 @@
 	background-color: #eff8fb !important;
 }
 
+.astro-pdf-report--matching #onepage .divStarMatch {
+	display: block;
+	width: auto;
+	height: auto;
+	padding: 0;
+	font-size: 9pt;
+	line-height: 1.4;
+}
+
+.astro-pdf-report--matching #onepage .matching-pdf-chart-card--bride {
+	--theme-chart-fill: #ffe6f2;
+}
+
+.astro-pdf-report--matching #onepage .matching-pdf-chart-card--groom {
+	--theme-chart-fill: #ccffff;
+}
+
+.astro-pdf-report--matching #onepage {
+	display: flex;
+	height: 297mm;
+	min-height: 0;
+	max-height: 297mm;
+	flex-direction: column;
+	gap: .5mm;
+	overflow: hidden;
+	break-inside: avoid;
+	page-break-inside: avoid;
+	padding: 5mm 6mm 4mm !important;
+}
+
+.astro-pdf-report--matching #onepage > .header-parent {
+	min-height: 15mm;
+	margin-bottom: 0 !important;
+	padding: 0 0 1.8mm;
+	border: 0 !important;
+	border-bottom: .45mm solid var(--theme-card-border, rgba(160, 115, 40, .30)) !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+}
+
+.astro-pdf-report--matching #onepage .matching-pdf-header-title {
+	margin: 0;
+	color: var(--theme-title, #9a5b0f);
+	font-family: inherit;
+	font-size: 17pt;
+	font-weight: 800;
+	line-height: 1.2;
+}
+
+.astro-pdf-report--matching #onepage .header-right {
+	text-align: right;
+}
+
+.astro-pdf-report--matching #onepage .matching-pdf-header-brand {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	color: var(--theme-gold-strong, #8a5a10);
+	font-size: 9pt;
+	font-weight: 800;
+	line-height: 1.2;
+}
+
+.astro-pdf-report--matching #onepage .matching-pdf-brand-mark {
+	color: var(--theme-accent, #e0663a);
+	font-size: 8pt;
+}
+
+.astro-pdf-report--matching #onepage .matching-pdf-header-phone {
+	color: var(--theme-muted, #6b6f93);
+	font-size: 7pt;
+	font-weight: 400;
+}
+
+.astro-pdf-report--matching #onepage > center:nth-of-type(2) {
+	display: block;
+	width: 100%;
+	text-align: left;
+}
+
+.astro-pdf-report--matching #onepage .matching-pdf-hero {
+	display: flex;
+	width: 100%;
+	align-items: center;
+	justify-content: center;
+	margin: 0 0 1.5mm;
+}
+
+.astro-pdf-report--matching #onepage .matching-pdf-hero-image {
+	display: block;
+	width: 55mm;
+	max-width: 100%;
+	height: 18mm;
+	border-radius: 2mm;
+	object-fit: contain;
+}
+
+.astro-pdf-report--matching #onepage > center:nth-of-type(2) > .divTable.blueTable {
+	display: block;
+	width: 100% !important;
+	height: auto !important;
+	margin: 0;
+}
+
+.astro-pdf-report--matching #onepage > center:nth-of-type(2) > .divTable.blueTable > .divTableRow {
+	display: grid;
+	grid-template-columns: minmax(0, .9fr) minmax(0, 1.2fr) minmax(0, .9fr);
+	align-items: start;
+	gap: 1.5mm;
+	width: 100%;
+}
+
+.astro-pdf-report--matching #onepage .divHoroDetailCell {
+	display: block;
+	width: auto !important;
+	min-width: 0;
+	padding: 1mm !important;
+}
+
+.astro-pdf-report--matching #onepage .matching-pdf-chart-card {
+	width: 100%;
+	padding: 1mm;
+}
+
+.astro-pdf-report--matching #onepage .matching-pdf-chart-card .bc-chart-svg {
+	width: 51mm;
+	height: auto;
+	max-width: 100%;
+}
+
+.astro-pdf-report--matching #onepage .matching-pdf-chart-card .bc-card-title {
+	margin-bottom: .5mm;
+	font-size: 8pt;
+}
+
+.astro-pdf-report--matching #onepage .divHoroDetailCell > .divTable.blueTable {
+	width: 100% !important;
+	height: auto !important;
+	margin-top: 1mm;
+}
+
+.astro-pdf-report--matching #onepage .divHoroDetailCell .divPanchangHeading,
+.astro-pdf-report--matching #onepage .divHoroDetailCell .divGirlPanchangHeading,
+.astro-pdf-report--matching #onepage .divHoroDetailCell .divBoyPanchangHeading,
+.astro-pdf-report--matching #onepage .divHoroDetailCell .divGirlPanchang,
+.astro-pdf-report--matching #onepage .divHoroDetailCell .divBoyPanchang {
+	width: auto !important;
+	height: auto !important;
+	padding: .55mm .7mm;
+	font-size: 6.8pt !important;
+	line-height: 1.2 !important;
+}
+
+.astro-pdf-report--matching #onepage .divGirlPanchangHeading {
+	background: #ffe6f2 !important;
+}
+
+.astro-pdf-report--matching #onepage .divBoyPanchangHeading {
+	background: #ccffff !important;
+}
+
+.astro-pdf-report--matching #onepage .divHoroDetailCell:nth-child(2) > center {
+	width: 100% !important;
+	text-align: center;
+}
+
+.astro-pdf-report--matching #onepage .divMatchingPercent {
+	display: flex;
+	width: 16mm;
+	height: 13mm;
+	align-items: center;
+	justify-content: center;
+	margin: 0 auto 1mm;
+	padding: 1mm;
+	border: 1px solid #8a5a10;
+	border-radius: 2mm;
+	font-size: 9pt;
+}
+
+.astro-pdf-report--matching #onepage .divMatchingTitle {
+	background: linear-gradient(90deg, #fff0f6, #edf9fb) !important;
+	font-size: 8pt;
+	padding: 1mm;
+}
+
+.astro-pdf-report--matching #onepage .divMatchingHeading,
+.astro-pdf-report--matching #onepage .divGirlPanchangGreen,
+.astro-pdf-report--matching #onepage .divGirlPanchangRed,
+.astro-pdf-report--matching #onepage .divBoyPanchangGreen,
+.astro-pdf-report--matching #onepage .divBoyPanchangRed {
+	height: auto !important;
+	padding: .35mm .7mm;
+	font-size: 6.5pt !important;
+	line-height: 1.15 !important;
+}
+
+.astro-pdf-report--matching #onepage .divHoroDetailCell:nth-child(2) .divStarMatch {
+	font-size: 6.4pt;
+	line-height: 1.15;
+}
+
+.astro-pdf-report--matching #onepage > center:nth-of-type(2) > .divTableRow {
+	display: none;
+}
+
+.astro-pdf-report--matching #onepage .PageFooter {
+	margin-top: auto !important;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 3mm;
+	font-size: 6.5pt !important;
+	text-align: left;
+}
+
+.astro-pdf-report--matching #onepage .PageFooter span:first-child {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.astro-pdf-report--matching #onepage .PageFooter span:last-child {
+	flex-shrink: 0;
+}
+
 .astro-pdf-report #onepage #panchangContainer {
 	width: 100%;
 	margin: 0;

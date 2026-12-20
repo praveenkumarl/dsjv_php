@@ -1984,7 +1984,7 @@ body.theme-landing #panchangForm > .panchang-timeline-section .panchang-timeline
 }
 
 #mybody1 .panchang-live-summary-status.is-active {
-	color: var(--theme-status-danger,#9b2638);
+	color: var(--theme-text-error-strong,var(--theme-text,#38244f));
 }
 
 #mybody1 .panchang-live-summary-status.is-upcoming {
@@ -2047,6 +2047,10 @@ body.theme-landing #panchangForm > .panchang-timeline-section .panchang-timeline
 	color: var(--theme-text-secondary,#604c70);
 	text-align: right;
 	white-space: nowrap;
+}
+
+#mybody1 .panchang-live-summary-period > strong {
+	color: var(--theme-text,#38244f);
 }
 
 #mybody1 .panchang-live-summary-period.is-active {
@@ -2175,8 +2179,9 @@ body.theme-landing #panchangForm > .panchang-timeline-section .panchang-timeline
 	border: 1px solid var(--theme-border-accent,rgba(197,151,44,.45));
 	border-left: 4px solid var(--theme-text-accent-strong,#8b1e4b);
 	border-radius: 10px;
-	background: var(--theme-surface-warm,rgba(255,248,238,.88));
+	background: var(--theme-surface-table-light,var(--theme-surface-panel-solid,rgba(255,248,238,.88)));
 	box-shadow: 0 5px 14px var(--theme-shadow-panel,rgba(48,22,44,.10));
+	color: var(--theme-text,#38244f);
 	text-align: center;
 }
 
@@ -2206,6 +2211,7 @@ body.theme-landing #panchangForm > .panchang-timeline-section .panchang-timeline
 }
 
 #mybody1 .panchang-extension-festivals-today .panchang-extension-festival-copy strong {
+	color: var(--theme-text,#38244f);
 	font-size: .92rem;
 	font-weight: 850;
 	text-align: center;
@@ -4963,7 +4969,7 @@ body.theme-landing.theme-index-preview .daybar-today-observance {
 }
 
 body.theme-landing.theme-index-preview .daybar-today-observance > span {
-	color: var(--client-primary);
+	color: var(--theme-text-accent-strong,var(--theme-text,var(--client-text,#fff4e6)));
 }
 
 body.theme-landing.theme-index-preview .daybar-today-observance > strong {
@@ -5007,7 +5013,11 @@ body.theme-landing.theme-index-preview .daybar-period.is-active {
 }
 
 body.theme-landing.theme-index-preview .daybar-period-status.is-active {
-	color: var(--client-secondary);
+	color: var(--theme-text-error-strong,var(--theme-text,var(--client-text,#fff4e6)));
+}
+
+body.theme-landing.theme-index-preview .daybar-period.is-active strong {
+	color: var(--theme-text,var(--client-text,#fff4e6)) !important;
 }
 
 body.theme-landing.theme-index-preview .daybar-personal-icon {

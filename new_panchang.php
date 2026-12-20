@@ -258,6 +258,7 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		var PANCHANG_PDF_ERROR = <?php echo json_encode($language === 'english' ? 'Unable to download the Panchang PDF. Please try again.' : 'பஞ்சாங்கம் PDF பதிவிறக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.'); ?>;
 	</script>
 	<script src="pdf_bridge.js?v=<?php echo filemtime(__DIR__ . '/pdf_bridge.js'); ?>" type="text/javascript"></script>
+	<script src="pdf_download_frame.js?v=<?php echo filemtime(__DIR__ . '/pdf_download_frame.js'); ?>" type="text/javascript"></script>
 	<style>
 		#mybody1 {
 			display:flex;
@@ -2642,7 +2643,8 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			}));
 			return false;
 		}
-		return true;
+		event.preventDefault();
+		return submitMonthlyPanchangPdf();
 	}
 
 	function submitMonthlyPanchangPdf() {
@@ -2654,8 +2656,13 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		form.action = form.report_type.value === 'detailed'
 			? 'gen_detailed_panchang_pdf.php'
 			: 'gen_panchang_pdf.php';
-		form.submit();
-		return true;
+		closeMonthlyPanchangOverlay();
+		return submitPdfFormInHiddenFrame(
+			form,
+			'monthlyPanchangPdfFrame',
+			'monthly-panchang-pdf-complete',
+			'Unable to download the monthly Panchang PDF. Please try again.'
+		);
 	}
 
 	document.addEventListener('click', function(event) {
@@ -4527,11 +4534,6 @@ function calculateBirthPanchang(){
 	$g_nak_pad_idx = $nak_idx;
 	$g_nak = explode(' ',explode('/',$nak_array[$nak_idx])[1])[0];
 	
-	//Get nak end time
-	$nak_end_time = findNakEndTime($nak_idx);
-	$panchang["nak-end-time"] = $nak_end_time;
-	debug("NAK_END_TIME=$nak_end_time");
-	
 	//thithi calculation
 	$full_sun_deg = ($sun_house-1)*30+$sun_degree;
 	
@@ -4584,11 +4586,6 @@ function calculateBirthPanchang(){
 	}
 	
 	debug("--THI IDX--".$idx."----");
-	
-	//Get nak end time
-	$thithi_end_time = findThithiEndTime($thi_idx);
-	$panchang["thithi-end-time"] = $thithi_end_time;
-	debug("THITHI_END_TIME=$thithi_end_time");
 	
 	//karanam calculation
 	$kar = $idx-floor($idx);
@@ -5829,6 +5826,48 @@ echo <<<EOL
 						dateInput.addEventListener('input', updateHoraLink);
 						timeInput.addEventListener('input', updateHoraLink);
 						placeInput.addEventListener('change', updateHoraLink);
+						const loadMonthFestivals = function() {
+							const monthFestivalsUrl = new URL('new_panchang_api.php', window.location.href);
+							monthFestivalsUrl.searchParams.set('format', 'json');
+							monthFestivalsUrl.searchParams.set('month_festivals_only', '1');
+							monthFestivalsUrl.searchParams.set('place', placeInput.value || summary.dataset.defaultPlace);
+							monthFestivalsUrl.searchParams.set('date', dateInput.value);
+							monthFestivalsUrl.searchParams.set('time', timeInput.value || summary.dataset.defaultTime);
+							monthFestivalsUrl.searchParams.set('lang', $panchangSummaryLanguageJson);
+							fetch(monthFestivalsUrl.toString(), {
+								headers: { 'X-Requested-With': 'XMLHttpRequest' }
+							})
+								.then(function(response) {
+									return response.json().then(function(data) {
+										if (!response.ok) throw new Error(data.error || 'Monthly observance request failed.');
+										return data;
+									});
+								})
+								.then(function(data) {
+									if (!Array.isArray(data.month_festivals) || !Array.isArray(data.festivals)) {
+										throw new Error('Monthly observance response is incomplete.');
+									}
+									renderMonthFestivals(data.month_festivals);
+									renderDailyFestivals(data.month_festivals, data.festivals);
+								})
+								.catch(function(error) {
+									if (monthFestivalsList) {
+										monthFestivalsList.textContent = '';
+										monthFestivalsList.setAttribute('aria-busy', 'false');
+										const item = document.createElement('li');
+										item.textContent = $panchangExtensionMonthFestivalsErrorJson;
+										monthFestivalsList.appendChild(item);
+									}
+									if (dailyFestivalsList) {
+										dailyFestivalsList.textContent = '';
+										dailyFestivalsList.setAttribute('aria-busy', 'false');
+										const item = document.createElement('li');
+										item.textContent = $panchangExtensionMonthFestivalsErrorJson;
+										dailyFestivalsList.appendChild(item);
+									}
+									console.error('Unable to load this month\'s observances.', error);
+								});
+						};
 						const summaryUrl = new URL('new_panchang_api.php', window.location.href);
 						summaryUrl.searchParams.set('format', 'json');
 						summaryUrl.searchParams.set('place', placeInput.value || summary.dataset.defaultPlace);
@@ -5914,48 +5953,8 @@ echo <<<EOL
 								summaryError.textContent = $panchangSummaryErrorJson;
 								summaryError.hidden = false;
 								console.error('Unable to load the Panchang summary.', error);
-							});
-
-							const monthFestivalsUrl = new URL('new_panchang_api.php', window.location.href);
-							monthFestivalsUrl.searchParams.set('format', 'json');
-							monthFestivalsUrl.searchParams.set('month_festivals_only', '1');
-							monthFestivalsUrl.searchParams.set('place', placeInput.value || summary.dataset.defaultPlace);
-							monthFestivalsUrl.searchParams.set('date', dateInput.value);
-							monthFestivalsUrl.searchParams.set('time', timeInput.value || summary.dataset.defaultTime);
-							monthFestivalsUrl.searchParams.set('lang', $panchangSummaryLanguageJson);
-							fetch(monthFestivalsUrl.toString(), {
-								headers: { 'X-Requested-With': 'XMLHttpRequest' }
 							})
-								.then(function(response) {
-									return response.json().then(function(data) {
-										if (!response.ok) throw new Error(data.error || 'Monthly observance request failed.');
-										return data;
-									});
-								})
-								.then(function(data) {
-									if (!Array.isArray(data.month_festivals) || !Array.isArray(data.festivals)) {
-										throw new Error('Monthly observance response is incomplete.');
-									}
-									renderMonthFestivals(data.month_festivals);
-									renderDailyFestivals(data.month_festivals, data.festivals);
-								})
-								.catch(function(error) {
-									if (monthFestivalsList) {
-										monthFestivalsList.textContent = '';
-										monthFestivalsList.setAttribute('aria-busy', 'false');
-										const item = document.createElement('li');
-										item.textContent = $panchangExtensionMonthFestivalsErrorJson;
-										monthFestivalsList.appendChild(item);
-									}
-									if (dailyFestivalsList) {
-										dailyFestivalsList.textContent = '';
-										dailyFestivalsList.setAttribute('aria-busy', 'false');
-										const item = document.createElement('li');
-										item.textContent = $panchangExtensionMonthFestivalsErrorJson;
-										dailyFestivalsList.appendChild(item);
-									}
-									console.error('Unable to load this month\'s observances.', error);
-								});
+							.then(loadMonthFestivals);
 					}
 
 					const monthCalendar = document.getElementById('panchangMonthCalendar');

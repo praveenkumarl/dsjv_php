@@ -54,6 +54,10 @@ async function generateAppPdf(customFilename) {
             element.classList &&
             (element.classList.contains('bc-page') || isFullBirthChartReport)
         );
+        var isMatchingReport = !!(
+            document.body &&
+            document.body.classList.contains('astro-pdf-report--matching')
+        );
         var isMonthlyPanchangReport = !!(
             document.body &&
             document.body.classList.contains('astro-pdf-report--monthly-panchang')
@@ -90,7 +94,7 @@ async function generateAppPdf(customFilename) {
             ? Math.min(1.25, 30000 / Math.max(element.scrollHeight, 1))
             : 1.5;
         var opt = {
-            margin: isBirthChartPage ? 0 : (isDetailedMonthlyPanchangReport ? [6, 8, 6, 8] : [3, 2, 3, 2]),
+            margin: isBirthChartPage || isMatchingReport ? 0 : (isDetailedMonthlyPanchangReport ? [6, 8, 6, 8] : [3, 2, 3, 2]),
             filename: filename,
             image: { type: 'jpeg', quality: 0.95 },
             html2canvas: {
@@ -99,9 +103,12 @@ async function generateAppPdf(customFilename) {
                 logging: false,
                 windowWidth: isDetailedMonthlyPanchangReport ? 1063 : (isMonthlyPanchangReport ? 1107 : 820),
                 onclone: function(clonedDocument) {
-                    if (isBirthChartPage) {
-                        var sourceCharts = element.querySelectorAll('.bc-chart-svg');
-                        var clonedCharts = clonedDocument.querySelectorAll('.bc-chart-svg');
+                    var sourceCharts = element.querySelectorAll('.bc-chart-svg');
+                    if (isBirthChartPage || sourceCharts.length > 0) {
+                        var clonedContainer = element.id
+                            ? clonedDocument.getElementById(element.id)
+                            : null;
+                        var clonedCharts = (clonedContainer || clonedDocument).querySelectorAll('.bc-chart-svg');
                         var svgProperties = [
                             'fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width',
                             'stroke-dasharray', 'stroke-dashoffset', 'stroke-linecap',
@@ -111,14 +118,7 @@ async function generateAppPdf(customFilename) {
                         ];
 
                         for (var chartIndex = 0; chartIndex < clonedCharts.length; chartIndex++) {
-                            var chartLabel = clonedCharts[chartIndex].getAttribute('aria-label');
-                            var sourceChart = null;
-                            for (var sourceIndex = 0; sourceIndex < sourceCharts.length; sourceIndex++) {
-                                if (sourceCharts[sourceIndex].getAttribute('aria-label') === chartLabel) {
-                                    sourceChart = sourceCharts[sourceIndex];
-                                    break;
-                                }
-                            }
+                            var sourceChart = sourceCharts[chartIndex];
                             if (!sourceChart) continue;
 
                             var sourceNodes = sourceChart.querySelectorAll('*');

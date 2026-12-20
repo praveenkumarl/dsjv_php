@@ -159,6 +159,7 @@ $dayofweek = date('w', strtotime($chart_date));
 	<link rel="stylesheet" href="css/matching_chart_style.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="style.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/module-landing.css?<?php echo date('ymdhis'); ?>">
+	<script src="pdf_download_frame.js?v=<?php echo filemtime(__DIR__ . '/pdf_download_frame.js'); ?>"></script>
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">    
 	
@@ -354,23 +355,35 @@ $dayofweek = date('w', strtotime($chart_date));
 			window.open(url,'_self');
 		}
 		
+		function setMatchingSubTabState(groupId, activeButtonId) {
+			var group = document.getElementById(groupId);
+			if (!group) return;
+
+			group.querySelectorAll('button').forEach(function(button) {
+				var isActive = button.id === activeButtonId;
+				button.classList.toggle('is-active', isActive);
+				button.setAttribute('aria-selected', isActive ? 'true' : 'false');
+				button.tabIndex = isActive ? 0 : -1;
+			});
+		}
+
+		function setMatchingDasaControlsVisible(controlsId, visible) {
+			var controls = document.getElementById(controlsId);
+			if (controls) controls.hidden = !visible;
+		}
+
 		function showStarLordTable() {
 			var x = document.getElementById("DasaMatable");
 			var y = document.getElementById("BukthiMatable");
 			var z1 = document.getElementById("starlordHeadMutable");
 			var z2 = document.getElementById("starlordBodyMutable");
-			
-			if (z1.style.display === "none" && z2.style.display === "none") {
-				z1.style.display = "table";
-				z2.style.display = "table";
-				x.style.display = "none";
-				y.style.display = "none";
-			  } else {
-				z1.style.display = "none";
-				z2.style.display = "none";
-				x.style.display = "none";
-				y.style.display = "none";
-			  }
+
+			z1.style.display = "block";
+			z2.style.display = "block";
+			setMatchingDasaControlsVisible("matchingDasaControls", false);
+			x.style.display = "none";
+			y.style.display = "none";
+			setMatchingSubTabState("buttons_inner", "starlord");
 		}
 		
 		function showStarLordTable_boy() {
@@ -378,18 +391,13 @@ $dayofweek = date('w', strtotime($chart_date));
 			var y = document.getElementById("BukthiMatable_boy");
 			var z1 = document.getElementById("starlordHeadMutable_boy");
 			var z2 = document.getElementById("starlordBodyMutable_boy");
-			
-			if (z1.style.display === "none" && z2.style.display === "none") {
-				z1.style.display = "table";
-				z2.style.display = "table";
-				x.style.display = "none";
-				y.style.display = "none";
-			  } else {
-				z1.style.display = "none";
-				z2.style.display = "none";
-				x.style.display = "none";
-				y.style.display = "none";
-			  }
+
+			z1.style.display = "block";
+			z2.style.display = "block";
+			setMatchingDasaControlsVisible("matchingDasaControls_boy", false);
+			x.style.display = "none";
+			y.style.display = "none";
+			setMatchingSubTabState("buttons_outer", "starlord");
 		}
 		
 		function showDasaTable() {
@@ -397,18 +405,13 @@ $dayofweek = date('w', strtotime($chart_date));
 			var y = document.getElementById("BukthiMatable");
 			var z1 = document.getElementById("starlordHeadMutable");
 			var z2 = document.getElementById("starlordBodyMutable");
-			
-			if (x.style.display === "none" && y.style.display === "none") {
-				x.style.display = "block";
-				y.style.display = "block";
-				z1.style.display = "none";
-				z2.style.display = "none";
-			  } else {
-				x.style.display = "none";
-				y.style.display = "none";
-				z1.style.display = "none";
-				z2.style.display = "none";
-			  }
+
+			x.style.display = "none";
+			y.style.display = "block";
+			z1.style.display = "none";
+			z2.style.display = "none";
+			setMatchingDasaControlsVisible("matchingDasaControls", true);
+			setMatchingSubTabState("buttons_inner", "dasa");
 		}
 		
 		function showDasaTable_boy() {
@@ -416,18 +419,109 @@ $dayofweek = date('w', strtotime($chart_date));
 			var y = document.getElementById("BukthiMatable_boy");
 			var z1 = document.getElementById("starlordHeadMutable_boy");
 			var z2 = document.getElementById("starlordBodyMutable_boy");
-			
-			if (x.style.display === "none" && y.style.display === "none") {
-				x.style.display = "block";
-				y.style.display = "block";
-				z1.style.display = "none";
-				z2.style.display = "none";
-			  } else {
-				x.style.display = "none";
-				y.style.display = "none";
-				z1.style.display = "none";
-				z2.style.display = "none";
-			  }
+
+			x.style.display = "none";
+			y.style.display = "block";
+			z1.style.display = "none";
+			z2.style.display = "none";
+			setMatchingDasaControlsVisible("matchingDasaControls_boy", true);
+			setMatchingSubTabState("buttons_outer", "dasa");
+		}
+
+		function setupMatchingDasaBrowser(dasaTableId, bukthiTableId, controlsId, boyTable) {
+			var dasaTable = document.getElementById(dasaTableId);
+			var bukthiTable = document.getElementById(bukthiTableId);
+			if (!dasaTable || !bukthiTable) return;
+
+			var controls = document.createElement("div");
+			controls.id = controlsId;
+			controls.className = "matching-dasa-browser";
+			controls.hidden = true;
+
+			var label = document.createElement("label");
+			label.htmlFor = controlsId + "_select";
+			label.textContent = <?php echo json_encode(__('dasa_choose_period')); ?>;
+
+			var select = document.createElement("select");
+			select.id = controlsId + "_select";
+			select.setAttribute("aria-label", label.textContent);
+			controls.appendChild(label);
+			controls.appendChild(select);
+
+			var isDasaHeading = boyTable ? "divDasaHeading_boy" : "divDasaHeading";
+			var isDasaDate = boyTable ? "divDasa_boy" : "divDasa";
+			var isBukthiHeading = boyTable ? "divBukthiHeading_boy" : "divBukthiHeading";
+			var rows = Array.from(bukthiTable.children).filter(function(row) {
+				return row.classList.contains("divTableRow");
+			});
+			var groups = [];
+			rows.forEach(function(row) {
+				var cells = Array.from(row.children);
+				if (cells[0] && cells[0].classList.contains(isDasaHeading) &&
+					cells[1] && cells[1].classList.contains(isDasaDate)) {
+					groups.push({heading: row, rows: []});
+				} else if (cells[0] && cells[0].classList.contains(isBukthiHeading) && groups.length) {
+					groups[groups.length - 1].rows.push(row);
+				}
+			});
+
+			if (!groups.length) {
+				console.error("Matching chart Dasa rows could not be grouped:", bukthiTableId);
+				return;
+			}
+
+			groups.forEach(function(group, index) {
+				var cells = Array.from(group.heading.children);
+				var option = document.createElement("option");
+				option.value = String(index);
+				var optionLabel = [cells[0].textContent.trim(), cells[1].textContent.trim(), cells[2].textContent.trim()]
+					.filter(Boolean)
+					.join(" — ");
+				var isCurrentGroup = group.rows.some(function(row) {
+					return row.querySelector(".divCurrentBukthi");
+				});
+				option.textContent = isCurrentGroup ? optionLabel + " (Current)" : optionLabel;
+				select.appendChild(option);
+			});
+
+			function selectDasaPeriod(index) {
+				var activeGroup = groups[index];
+				if (!activeGroup) return;
+				groups.forEach(function(group) {
+					group.heading.hidden = group !== activeGroup;
+					group.rows.forEach(function(row) {
+						row.hidden = group !== activeGroup;
+					});
+				});
+				select.value = String(index);
+			}
+
+			var currentGroup = groups.findIndex(function(group) {
+				return group.rows.some(function(row) {
+					return row.querySelector(".divCurrentBukthi");
+				});
+			});
+			if (currentGroup < 0) {
+				currentGroup = groups.findIndex(function(group) {
+					return group.rows.some(function(row) {
+						return row.querySelector(".divBirthBukthi");
+					});
+				});
+			}
+			if (currentGroup < 0) currentGroup = 0;
+
+			rows.forEach(function(row) {
+				if (row.querySelector(".divCurrentBukthi")) row.classList.add("is-current-period");
+			});
+			select.addEventListener("change", function() {
+				selectDasaPeriod(Number(select.value));
+			});
+
+			var tableContainer = bukthiTable.closest("center") || bukthiTable.parentElement;
+			tableContainer.parentNode.insertBefore(controls, tableContainer);
+			bukthiTable.classList.add("birth-report-data-table", "dasa-period-table");
+			dasaTable.style.display = "none";
+			selectDasaPeriod(currentGroup);
 		}
 		
 		function displayButtons()
@@ -435,8 +529,19 @@ $dayofweek = date('w', strtotime($chart_date));
 			var btns1 = document.getElementById("buttons_inner");
 			var btns2 = document.getElementById("buttons_outer");
 						
-			btns1.style.display='table';
-			btns2.style.display='table';
+			btns1.style.display='flex';
+			btns2.style.display='flex';
+			[[btns1, 'matching-tab-bride'], [btns2, 'matching-tab-groom']].forEach(function(item) {
+				var group = item[0];
+				var parentTab = document.getElementById(item[1]);
+				group.setAttribute('role', 'tablist');
+				if (parentTab) group.setAttribute('aria-label', parentTab.textContent.trim());
+				group.querySelectorAll('button').forEach(function(button) {
+					button.setAttribute('role', 'tab');
+					button.setAttribute('aria-selected', 'false');
+					button.tabIndex = -1;
+				});
+			});
 			
 		}
 		
@@ -481,11 +586,71 @@ $dayofweek = date('w', strtotime($chart_date));
 		
 		function submitMatchingPdf(){
 			var frm = document.getElementById('matchingChart');
-			
-			$('#loader').show();
+			var autoDownload = document.getElementById('matchingPdfAutoDownload');
+			if (!frm || !autoDownload) {
+				console.error('Matching PDF form data is unavailable.');
+				window.alert('Unable to download the matching PDF. Please try again.');
+				return false;
+			}
+
+			autoDownload.value = '1';
 			frm.action = 'matching_pdf.php';
-			frm.submit();
+			var submitted = submitPdfFormInHiddenFrame(
+				frm,
+				'matchingPdfFrame',
+				'matching-pdf-download-complete',
+				'Unable to download the matching PDF. Please try again.'
+			);
+			return submitted;
 		}
+
+		function openMatchingReportTab(panelId) {
+			document.querySelectorAll('.matching-report-tab').forEach(function(tab) {
+				var isActive = tab.getAttribute('aria-controls') === panelId;
+				tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+				tab.tabIndex = isActive ? 0 : -1;
+			});
+			document.querySelectorAll('.matching-report-panel').forEach(function(panel) {
+				panel.hidden = panel.id !== panelId;
+			});
+		}
+
+		document.addEventListener('keydown', function(event) {
+			var currentTab = event.target.closest('.matching-report-tab');
+			if (!currentTab) return;
+
+			var tabs = Array.prototype.slice.call(document.querySelectorAll('.matching-report-tab'));
+			var currentIndex = tabs.indexOf(currentTab);
+			var nextIndex = currentIndex;
+			if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % tabs.length;
+			else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+			else if (event.key === 'Home') nextIndex = 0;
+			else if (event.key === 'End') nextIndex = tabs.length - 1;
+			else return;
+
+			event.preventDefault();
+			tabs[nextIndex].focus();
+			openMatchingReportTab(tabs[nextIndex].getAttribute('aria-controls'));
+		});
+
+		document.addEventListener('keydown', function(event) {
+			var currentTab = event.target.closest('#buttons_inner [role="tab"], #buttons_outer [role="tab"]');
+			if (!currentTab) return;
+
+			var group = currentTab.closest('[role="tablist"]');
+			var tabs = Array.prototype.slice.call(group.querySelectorAll('[role="tab"]'));
+			var currentIndex = tabs.indexOf(currentTab);
+			var nextIndex = currentIndex;
+			if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % tabs.length;
+			else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+			else if (event.key === 'Home') nextIndex = 0;
+			else if (event.key === 'End') nextIndex = tabs.length - 1;
+			else return;
+
+			event.preventDefault();
+			tabs[nextIndex].focus();
+			tabs[nextIndex].click();
+		});
 
 		function generatePdf(){
 			if (window.FlutterPdfBridge) {
@@ -504,109 +669,73 @@ $dayofweek = date('w', strtotime($chart_date));
 		$(document).ready(function() 
 		{
 			displayButtons();
+			document.getElementById("starlordBodyMutable").classList.add("birth-report-data-table", "matching-starlord-table");
+			document.getElementById("starlordBodyMutable_boy").classList.add("birth-report-data-table", "matching-starlord-table");
+			setupMatchingDasaBrowser("DasaMatable", "BukthiMatable", "matchingDasaControls", false);
+			setupMatchingDasaBrowser("DasaMatable_boy", "BukthiMatable_boy", "matchingDasaControls_boy", true);
+			showStarLordTable();
+			showStarLordTable_boy();
 			$('#loader').hide();
 			
 		});
 		
+		function hideAnthramDiv() {
+			document.getElementById("anthramDiv").style.display = "none";
+		}
+
 		function generateAnthram(in_start, in_end, dasa, bukthi) {
-		   var anthram_arr = {};
-		   var count = 0;
-	 
-		   //var start = new Date(in_start).toLocaleDateString();
-		   var start = new Date(in_start);
-			  
-		   var dasa_period = {'கே': 7, 'சுக்': 20, 'சூரி': 6, 'சந்': 10, 'செ': 7, 'ரா': 18, 'குரு': 16, 'சனி': 19, 'புத': 17};
-		   var index = Object.keys(dasa_period).indexOf(bukthi);
-		   var last_planet = '';
-		   var html_str='';
-		  
-		   //var link = document.createElement('link');
-		   //    link.rel = 'stylesheet';
-			//   link.href = 'css/main.css';
-			//   document.head.appendChild(link);
-		  
-		   html_str='<center><div class="divTable blueTable" style="width:80%;height:auto">';
-		   html_str=html_str+'<div class="divTableRow"><div class="divAnthraHeading" colspan="3">அந்தரம்</div></div></div>';
-		   html_str=html_str+'<center><div class="divTable blueTable" style="width:80%;height:auto">';
-		   
-		   curr_date = new Date();
-		   
-		   console.log("Anthram");
-		   for (var i = index; i <= index + 7; i++) {
-			   if (i > 8) {
-				 break;
-			   }
-			   //console.log(Object.keys(dasa_period)[i]);
-			   var no_of_days = Math.round((dasa_period[dasa] * dasa_period[bukthi] * Object.values(dasa_period)[i]) / 14400 * 365.2425 * 24 * 60 * 60);
-			   var end = new Date(new Date(start).getTime() + no_of_days * 1000);
-			  
-			   anthram_arr[Object.keys(dasa_period)[i]] = [start, end];
-			   //console.log(start + " - " + end);
-			  
-			   temp1=new Date(start);
-			   s_date = String(temp1.getDate()).padStart(2, '0')+'-'+String(temp1.getMonth()+1).padStart(2, '0')+'-'+temp1.getFullYear();
-			   temp2=new Date(end);
-			   e_date = String(temp2.getDate()).padStart(2, '0')+'-'+String(temp2.getMonth()+1).padStart(2, '0')+'-'+temp2.getFullYear();
-			   
-			   if(curr_date.getTime() > temp1.getTime() && curr_date.getTime() < temp2.getTime()){
-				   html_str = html_str + '<div class="divTableRow"><div class="divAnthraHeading">'+dasa+' / '+bukthi+' / '+Object.keys(dasa_period)[i]+'</div><div class="divCurrAnthra">'+s_date+'</div><div class="divCurrAnthra">'+e_date+'</div></div>';
-			   }
-			   else{
-				   html_str = html_str + '<div class="divTableRow"><div class="divAnthraHeading">'+dasa+' / '+bukthi+' / '+Object.keys(dasa_period)[i]+'</div><div class="divAnthra">'+s_date+'</div><div class="divAnthra">'+e_date+'</div></div>';
-			   }
-			  
-			   //start = new Date(new Date(end).getTime() + 24 * 60 * 60 * 1000);
-			   start = end;
-			  
-			   count++;
-			   last_planet = Object.keys(dasa_period)[i];
-		   }
-		  
-		   
-		   for (var i = 0; i < 9 - count; i++) {
-			   //console.log(Object.keys(dasa_period)[i]);
-			   var no_of_days = Math.round((dasa_period[dasa] * dasa_period[bukthi] * Object.values(dasa_period)[i]) / 14400 * 365.2425 * 24 * 60 * 60);
-			   var end = new Date(new Date(start).getTime() + no_of_days * 1000);
-			   
-			   if(i==9-count-1) 
-			   { 
-					end = new Date(in_end);
-				}
-			   
-			   anthram_arr[Object.keys(dasa_period)[i]] = [start, end];
-			  
-			   temp1=new Date(start);
-			   s_date = String(temp1.getDate()).padStart(2, '0')+'-'+String(temp1.getMonth()+1).padStart(2, '0')+'-'+temp1.getFullYear();
-			   temp2=new Date(end);
-			   e_date = String(temp2.getDate()).padStart(2, '0')+'-'+String(temp2.getMonth()+1).padStart(2, '0')+'-'+temp2.getFullYear();
-			  
-			   if(curr_date.getTime() > temp1.getTime() && curr_date.getTime() < temp2.getTime()){
-				   html_str = html_str + '<div class="divTableRow"><div class="divAnthraHeading">'+dasa+' / '+bukthi+' / '+Object.keys(dasa_period)[i]+'</div><div class="divCurrAnthra">'+s_date+'</div><div class="divCurrAnthra">'+e_date+'</div></div>';
-			   }
-			   else{
-				   html_str = html_str + '<div class="divTableRow"><div class="divAnthraHeading">'+dasa+' / '+bukthi+' / '+Object.keys(dasa_period)[i]+'</div><div class="divAnthra">'+s_date+'</div><div class="divAnthra">'+e_date+'</div></div>';
-			   }
-			  
-			   //start = new Date(new Date(end).getTime() + 24 * 60 * 60 * 1000);
-			   start = end;
-			  
-			   last_planet = Object.keys(dasa_period)[i];
-		   }
-		   //console.log(anthram_arr);
-		   
-		   html_str=html_str+"</div></center>";
-		  
-		   document.getElementById('anthramDiv').innerHTML = html_str;
-		   document.getElementById('anthramDiv').style.display = 'block';
-		  
-		   return anthram_arr;
-     }
+			var anthramArr = {};
+			var start = new Date(in_start);
+			var currentDate = new Date();
+			var closePeriodLabel = <?php echo json_encode(__('close')); ?>;
+			var dasaPeriod = {'கே': 7, 'சுக்': 20, 'சூரி': 6, 'சந்': 10, 'செ': 7, 'ரா': 18, 'குரு': 16, 'சனி': 19, 'புத': 17};
+			var planets = Object.keys(dasaPeriod);
+			var index = planets.indexOf(bukthi);
+			var count = 0;
+			var html = '<section class="dasa-period-dialog" role="dialog" aria-modal="true" aria-labelledby="anthramPeriodTitle">';
+
+			html += '<header class="dasa-period-dialog-header"><h2 id="anthramPeriodTitle">' + translateDynamic('அந்தரம்') + '</h2>';
+			html += '<button type="button" class="dasa-close-btn" aria-label="' + closePeriodLabel + '" onclick="hideAnthramDiv()">X</button></header>';
+			html += '<div class="matching-anthram-table">';
+
+			function appendPeriod(planetIndex, end) {
+				var planet = planets[planetIndex];
+				var periodStart = new Date(start);
+				var periodEnd = end || new Date(start.getTime() + Math.round((dasaPeriod[dasa] * dasaPeriod[bukthi] * dasaPeriod[planet]) / 14400 * 365.2425 * 24 * 60 * 60) * 1000);
+				var startDate = String(periodStart.getDate()).padStart(2, '0') + '-' + String(periodStart.getMonth() + 1).padStart(2, '0') + '-' + periodStart.getFullYear();
+				var endDate = String(periodEnd.getDate()).padStart(2, '0') + '-' + String(periodEnd.getMonth() + 1).padStart(2, '0') + '-' + periodEnd.getFullYear();
+				var isCurrent = currentDate.getTime() >= periodStart.getTime() && currentDate.getTime() <= periodEnd.getTime();
+				var dateClass = isCurrent ? 'divCurrAnthra' : 'divAnthra';
+
+				anthramArr[planet] = [periodStart, periodEnd];
+				html += '<div class="divTableRow' + (isCurrent ? ' is-current-period' : '') + '">';
+				html += '<div class="divAnthraHeading">' + [dasa, bukthi, planet].map(translateDynamic).join(' / ') + '</div>';
+				html += '<div class="' + dateClass + '">' + startDate + '</div>';
+				html += '<div class="' + dateClass + '">' + endDate + '</div></div>';
+				start = periodEnd;
+			}
+
+			for (var i = index; i < planets.length; i++) {
+				appendPeriod(i);
+				count++;
+			}
+			for (var i = 0; i < planets.length - count; i++) {
+				appendPeriod(i, i === planets.length - count - 1 ? new Date(in_end) : null);
+			}
+
+			html += '</div></section>';
+			document.getElementById("anthramDiv").innerHTML = html;
+			document.getElementById("anthramDiv").style.display = "block";
+			var closeButton = document.querySelector("#anthramDiv .dasa-close-btn");
+			if (closeButton) closeButton.focus();
+			return anthramArr;
+		}
 				
 	</script>
 </head>
 
 <body class="module-landing module-matching-chart" onLoad="init();">
-<div class="anthramDiv" id="anthramDiv" onclick="this.style.display='none'"></div>
+<div class="anthramDiv" id="anthramDiv" onclick="if(event.target===this)hideAnthramDiv()"></div>
 <div id="loader" class="center"></div>
 
 <?php
@@ -3105,8 +3234,11 @@ function calculateGirlPanchang(){
 	$panchang["vaaram"] = $weekday_arr[$dayofweek];
 	
 	//Nakshatra calculation
-	$full_moon_deg = (($moon_house-1) * 30 + $moon_degree);
-	$nak_idx = ceil($full_moon_deg/3.333333);
+	$full_moon_deg = fmod((($moon_house-1) * 30 + $moon_degree), 360);
+	if($full_moon_deg < 0){
+		$full_moon_deg += 360;
+	}
+	$nak_idx = max(1, min(108, (int)ceil($full_moon_deg / 3.333333)));
 	
 	$panchang["nak"] = $nak_array[$nak_idx];
 	$g_girl_nak_pad_idx = $nak_idx;
@@ -3412,8 +3544,11 @@ function calculateBoyPanchang(){
 	$panchang["vaaram"] = $weekday_arr[$transit_dayofweek];
 	
 	//Nakshatra calculation
-	$full_moon_deg = (($transit_moon_house-1) * 30 + $transit_moon_degree);
-	$nak_idx = ceil($full_moon_deg/3.333333);
+	$full_moon_deg = fmod((($transit_moon_house-1) * 30 + $transit_moon_degree), 360);
+	if($full_moon_deg < 0){
+		$full_moon_deg += 360;
+	}
+	$nak_idx = max(1, min(108, (int)ceil($full_moon_deg / 3.333333)));
 	
 	$panchang["nak"] = $nak_array[$nak_idx];
 	$g_boy_nak_pad_idx = $nak_idx;
@@ -3648,13 +3783,7 @@ function displayGirlBoyDetails()
 		$g_vayadhotta_rasi_girl,$g_vayadhotta_rasi_boy, $moon_house, $transit_moon_house ;
 	
 	echo "<BR>";
-	echo "<div class='divTable blueTable' style='height:40px'>";
-		echo "<div class='divTableRow' style='background-color:rgba(0,0,0,0)'>";
-				echo "<div class='divPanchangHeading' colspan='3'>";
-					echo "<H6 style='font-weight:bold;color:black'>விவரங்கள்*</H6>";
-				echo "</div>";
-			echo "</div>";
-	echo "</div>";
+	echo "<h2 class='matching-section-title'>" . htmlspecialchars(__('details', 'Details'), ENT_QUOTES, 'UTF-8') . "</h2>";
 	
 	//display panchang table 
 	echo "<center><div class='divTable blueTable' id='matchingDetails' style='height:auto;'>";
@@ -4287,6 +4416,10 @@ $lbl_home = __('home', 'Home');
 $lbl_new_matching_chart = __('new_matching_chart', 'New Matching Chart');
 $lbl_matching_chart_history = __('matching_chart_history', 'Matching Chart history');
 $lbl_matching_title = __('matching_horoscope', 'Marriage Matching');
+$lbl_matching_results = __('matching_results', 'Matching Results');
+$lbl_details = __('details', 'Details');
+$lbl_bride = __('bride', 'Bride');
+$lbl_groom = __('groom', 'Groom');
 $lbl_girl_bd = __('girl_birth_date', 'Girl Birth Date');
 $lbl_girl_bt = __('girl_birth_time', 'Girl Birth Time');
 $lbl_boy_bd = __('boy_birth_date', 'Boy Birth Date');
@@ -4344,14 +4477,15 @@ echo <<<EOL
 			<div class='column-body'>
 
 					<center>
-					<div class="divTable blueTable" id="matchingInputPanel" style="height:70px;">
-					<P style="color:#660000 !important;-webkit-text-fill-color:#660000;font-weight:bold; font-size:12px; text-align:center; background-color:white;line-height: 20px;">$lbl_matching_title</P>
+					<div class="divTable blueTable" id="matchingInputPanel">
+					<h1 class="matching-form-title">$lbl_matching_title</h1>
 					<BR>
 					
 								<div class="divTableRow" style="background-color:rgba(0,0,0,0)">
 									<div class="divTableDummyCell" colspan=3 style="border-radius: 20px 20px 0 0;">
 										
 										<form id='matchingChart' action='Matching_Chart.php' method='post'>
+											<input type='hidden' id='matchingPdfAutoDownload' name='auto_download' value=''>
 											<input type='hidden' id='nPlace_girl' name='nPlace_girl' value='$in_place_girl'>
 											<input type='hidden' id='nPlace_boy' name='nPlace_boy' value='$in_place_boy'>
 											<input type='hidden' id='nGirlName' name='nGirlName' value='$in_girlname'>
@@ -4363,11 +4497,23 @@ echo <<<EOL
 											<input type='hidden' id='nMark' name='nMark' value='$in_mark'>
 											<input type='hidden' id='nRowid' name='nMark' value='$in_rowid'>
 											<input type='hidden' id='language' name='language' value='$language'>
-											<div><H4 style="color:#660000; font-family: 'Source Sans Pro', Helvetica, sans-serif; font-weight:bold; font-size:14px; text-align:center">&#128105;$lbl_girl_bd: <input type='date' id='nDate' name='nDate' style="background-color:var(--girl-chart-background);color:#660000;font-size:12px;font-weight:bold;width:90px;" value=$chart_date ></div>
-											<div>&#128105;$lbl_girl_bt: <input type='time' id='nTime' name='nTime' style="background-color:var(--girl-chart-background);color:#660000;font-size:12px;font-weight:bold;width:100px" step='1' value=$chart_time></H4></div>
-											<div><H4 style="color:#660000; font-family: 'Source Sans Pro', Helvetica, sans-serif; font-weight:bold; font-size:14px; text-align:center"></div>
-											<div>&#128104;$lbl_boy_bd: <input type='date' id='in_date_boy' name='in_date_boy' style="background-color:var(--boy-chart-background);color:#660000;font-size:12px;font-weight:bold;width:90px;" value=$transit_date></div>
-											<div>&#128104;$lbl_boy_bt: <input type='time' id='in_time_boy' name='in_time_boy' style="background-color:var(--boy-chart-background);color:#660000;font-size:12px;font-weight:bold;width:100px" step='1' value=$transit_time></H4></div>
+											<div class="matching-chart-field matching-chart-field--bride">
+												<label for="nDate">&#128105; $lbl_girl_bd</label>
+												<input type="date" id="nDate" name="nDate" value="$chart_date">
+											</div>
+											<div class="matching-chart-field matching-chart-field--bride">
+												<label for="nTime">&#128105; $lbl_girl_bt</label>
+												<input type="time" id="nTime" name="nTime" step="1" value="$chart_time">
+											</div>
+											<div class="matching-chart-field-spacer" aria-hidden="true"></div>
+											<div class="matching-chart-field matching-chart-field--groom">
+												<label for="in_date_boy">&#128104; $lbl_boy_bd</label>
+												<input type="date" id="in_date_boy" name="in_date_boy" value="$transit_date">
+											</div>
+											<div class="matching-chart-field matching-chart-field--groom">
+												<label for="in_time_boy">&#128104; $lbl_boy_bt</label>
+												<input type="time" id="in_time_boy" name="in_time_boy" step="1" value="$transit_time">
+											</div>
 											<BR>
 											<input type='submit' class='actionBtnDefault' id='btnSubmit' value='$lbl_submit'>
 											<input type='button' class='actionBtnDefault' id='save' value='$lbl_save' onClick='saveChart();'>
@@ -4472,23 +4618,31 @@ EOL;
 					calculateThithiSoonyam($g_panchang_girl["thithi"],$g_panchang_boy["thithi"]);
 					calculateVimDasaBalance($moon_degree,$moon_house,$chart_date,$chart_time,$g_panchang_girl['nak'],$g_girl_nak_pad_idx,true);		
 					calculateVimDasaBalance($transit_moon_degree,$transit_moon_house,$transit_date,$transit_time,$g_panchang_boy['nak'],$g_boy_nak_pad_idx,false);
+					echo <<<EOL
+					<div class="matching-report">
+						<div class="matching-report-tabs" id="matchingReportTabs" role="tablist" aria-label="$lbl_matching_title">
+							<button type="button" class="matching-report-tab" id="matching-tab-results" role="tab" aria-selected="true" aria-controls="matching-panel-results" tabindex="0" onclick="openMatchingReportTab('matching-panel-results')">$lbl_matching_results</button>
+							<button type="button" class="matching-report-tab" id="matching-tab-details" role="tab" aria-selected="false" aria-controls="matching-panel-details" tabindex="-1" onclick="openMatchingReportTab('matching-panel-details')">$lbl_details</button>
+							<button type="button" class="matching-report-tab" id="matching-tab-bride" role="tab" aria-selected="false" aria-controls="matching-panel-bride" tabindex="-1" onclick="openMatchingReportTab('matching-panel-bride')">$lbl_bride</button>
+							<button type="button" class="matching-report-tab" id="matching-tab-groom" role="tab" aria-selected="false" aria-controls="matching-panel-groom" tabindex="-1" onclick="openMatchingReportTab('matching-panel-groom')">$lbl_groom</button>
+						</div>
+						<section class="matching-report-panel" id="matching-panel-bride" role="tabpanel" aria-labelledby="matching-tab-bride" tabindex="0" hidden>
+EOL;
 					displayButtons(true); //starlord dasa buttons for girl
+					echo "</section><section class='matching-report-panel' id='matching-panel-groom' role='tabpanel' aria-labelledby='matching-tab-groom' tabindex='0' hidden>";
 					displayButtons(false); //starlord dasa buttons for boy
+					echo "</section>";
 					calculateCurrentDasaBukthi(true); //for girl
 					calculateCurrentDasaBukthi(false); //for boy
 					//displayThithiSoonyam($g_panchang_boy["thithi"],false);
 					
+					echo "<section class='matching-report-panel' id='matching-panel-details' role='tabpanel' aria-labelledby='matching-tab-details' tabindex='0' hidden>";
 					displayGirlBoyDetails();
+					echo "</section><section class='matching-report-panel' id='matching-panel-results' role='tabpanel' aria-labelledby='matching-tab-results' tabindex='0'>";
 
 					echo "<BR>";
 					echo <<<EOL
-					<div class="divTable blueTable" style="height:40px;">
-						<div class="divTableRow">
-							<div class="divPanchangHeading" colspan=3>
-								<H6 style='font-weight:bold;color:black'>$lbl_matching_title_required</H6>
-							</div>
-						</div>
-					</div>
+					<h2 class="matching-section-title">$lbl_matching_title_required</h2>
 EOL;
 					
 					echo "<center><div class='divTable blueTable' id='matchingResults' style='height:auto;'>";
@@ -4513,6 +4667,7 @@ EOL;
 					if(strlen($g_seventh_house_disclaimer) > 0)
 						display_7thHouse_disclaimer();
 					displayDisclaimer();
+					echo "</section></div>";
 					
 					
 					

@@ -67,6 +67,33 @@ tpe_test_assert(
 	isset($decemberMonthStarts[9]) && $decemberMonthStarts[9] === '2026-12-17',
 	'Sampled solar transitions should resolve the next Tamil month start without repeated ephemeris calls.'
 );
+$decemberAnchoredMonthStarts = tpe_expand_tamil_month_starts(
+	$decemberMonthSamples,
+	array(9 => '2026-12-16'),
+	13.0827,
+	80.2707
+);
+tpe_test_assert(
+	$decemberAnchoredMonthStarts[9] === '2026-12-16',
+	'An explicitly supplied Tamil month start must not be shifted by sampled solar transitions.'
+);
+$decemberMonthFestivals = tpe_get_month_solar_festivals(
+	'2026-12-17',
+	$config,
+	'en',
+	array(12 => 'December'),
+	$decemberAnchoredMonthStarts
+);
+tpe_test_assert(
+	array_reduce($decemberMonthFestivals, function($found, $festival) {
+		return $found || ($festival['name'] === 'Margazhi Pirappu' && $festival['date'] === '2026-12-16');
+	}, false),
+	'Margazhi Pirappu should remain on the configured first day when the next day is requested.'
+);
+tpe_test_assert(
+	!in_array('Margazhi Pirappu', tpe_get_solar_festivals(9, 2, $config, 'en'), true),
+	'Margazhi Pirappu must not be returned as a daily festival on Margazhi 2.'
+);
 $daily = tpe_build_daily_data(
 	'2026-12-13',
 	$timezone,

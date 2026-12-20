@@ -182,6 +182,12 @@ function birthChartPdfDetailCell($label, $value, $span = 1, $highlight = '')
 function birthChartPdfRenderChartSvg($title, $chartCells, $planets, $lagnaSign, $isD1, $thithiSoonyam = array())
 {
 	$tokens = birthChartPdfPlanetTokens();
+	$planetFills = array(
+		'ra' => '#6b57e0', 'ke' => '#8a55d8', 've' => '#d6458f', 'ju' => '#c98400',
+		'ma' => '#d63a3a', 'la' => '#0a9db0', 'su' => '#e06a00', 'sa' => '#3b63d9',
+		'mo' => '#5b6280', 'mn' => '#7b8197', 'bu' => '#14a06a', 'in' => '#b57a00',
+		'ts' => '#d64545'
+	);
 	$positions = array(
 		11 => array(0, 0), 0 => array(0, 1), 1 => array(0, 2), 2 => array(0, 3),
 		3 => array(1, 3), 4 => array(2, 3), 5 => array(3, 3), 6 => array(3, 2),
@@ -198,9 +204,10 @@ function birthChartPdfRenderChartSvg($title, $chartCells, $planets, $lagnaSign, 
 		$cellText = birthChartPdfPlainText(isset($chartCells[$sign]) ? $chartCells[$sign] : '');
 		$isLagna = $isD1 ? $sign === $lagnaSign : birthChartPdfTokenAppears($cellText, 'லக்');
 		$cellClass = 'c-cell' . ($isLagna ? ' c-lag' : '');
-		$cellMarkup .= '<rect class="' . $cellClass . '" x="' . $x . '" y="' . $y . '" width="96" height="96"/>';
+		$cellFill = $isLagna ? 'rgba(10,157,176,0.12)' : 'rgba(255,255,255,0.55)';
+		$cellMarkup .= '<rect class="' . $cellClass . '" x="' . $x . '" y="' . $y . '" width="96" height="96" fill="' . $cellFill . '" stroke="rgba(160,115,40,0.45)" stroke-width="1.5"/>';
 		if ($isLagna) {
-			$cellMarkup .= '<path class="c-tri" d="M ' . $x . ' ' . $y . ' L ' . ($x + 24) . ' ' . $y . ' L ' . $x . ' ' . ($y + 24) . ' Z"/>';
+			$cellMarkup .= '<path class="c-tri" d="M ' . $x . ' ' . $y . ' L ' . ($x + 24) . ' ' . $y . ' L ' . $x . ' ' . ($y + 24) . ' Z" fill="#8a5a10"/>';
 		}
 
 		$lines = array();
@@ -243,19 +250,22 @@ function birthChartPdfRenderChartSvg($title, $chartCells, $planets, $lagnaSign, 
 			$firstY = $y + 48 - (($lineCount - 1) * $lineHeight / 2) + 5;
 			foreach ($lines as $lineIndex => $line) {
 				$baseline = $firstY + ($lineIndex * $lineHeight);
-				$cellMarkup .= '<text class="pl pl-' . $line['key'] . $fontClass . '" x="' . ($x + 48) . '" y="' . $baseline . '" text-anchor="middle">'
+				$fill = isset($planetFills[$line['key']]) ? $planetFills[$line['key']] : '#1d1b4b';
+				$fontSize = $lineCount > 5 ? '11' : '14';
+				$cellMarkup .= '<text class="pl pl-' . $line['key'] . $fontClass . '" x="' . ($x + 48) . '" y="' . $baseline . '" text-anchor="middle" fill="' . $fill . '" font-size="' . $fontSize . '" font-weight="700" font-family="Noto Sans Tamil, Mukta Malar, system-ui, sans-serif">'
 					. birthChartPdfEscape($line['label']) . '</text>';
 			}
 		}
 	}
 
+	// Presentation attributes keep SVG colors intact when PDF renderers omit stylesheet rules.
 	return '<svg xmlns="http://www.w3.org/2000/svg" class="bc-chart-svg" width="384" height="384" viewBox="0 0 384 384" role="img" aria-label="' . $svgTitle . '">'
-		. '<rect class="c-outer" x="1.5" y="1.5" width="381" height="381" rx="14"/>'
+		. '<rect class="c-outer" x="1.5" y="1.5" width="381" height="381" rx="14" fill="none" stroke="rgba(160,115,40,0.45)" stroke-width="2.2"/>'
 		. $cellMarkup
-		. '<rect class="c-mid" x="96" y="96" width="192" height="192"/>'
-		. '<circle class="c-ring1" cx="192" cy="192" r="63"/>'
-		. '<circle class="c-ring2" cx="192" cy="192" r="52"/>'
-		. '<text class="c-title" x="192" y="192" dominant-baseline="central" text-anchor="middle">' . $svgTitle . '</text>'
+		. '<rect class="c-mid" x="96" y="96" width="192" height="192" fill="rgba(184,121,31,0.06)" stroke="#8a5a10" stroke-width="1.5"/>'
+		. '<circle class="c-ring1" cx="192" cy="192" r="63" fill="none" stroke="#b8791f" stroke-width="1"/>'
+		. '<circle class="c-ring2" cx="192" cy="192" r="52" fill="none" stroke="#b8791f" stroke-width="1" stroke-dasharray="3 3"/>'
+		. '<text class="c-title" x="192" y="192" dominant-baseline="central" text-anchor="middle" fill="#8a5a10" font-size="22" font-weight="800">' . $svgTitle . '</text>'
 		. '</svg>';
 }
 

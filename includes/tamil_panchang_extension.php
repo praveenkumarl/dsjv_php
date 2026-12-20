@@ -495,7 +495,9 @@ function tpe_expand_tamil_month_starts($samples, $monthStarts, $latitude, $longi
 				? $transitionDate
 				: $transitionDay->modify('+1 day')->format('Y-m-d');
 			$monthIndex = (($period % 12) + 12) % 12 + 1;
-			$monthStarts[$monthIndex] = $monthStartDate;
+			if (!isset($monthStarts[$monthIndex])) {
+				$monthStarts[$monthIndex] = $monthStartDate;
+			}
 		}
 	}
 

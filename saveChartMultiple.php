@@ -42,8 +42,66 @@ $place_boy = isset($_GET["place_boy"]) ? $_GET["place_boy"] : "";
 $date_boy = isset($_GET["in_date_boy"]) ? $_GET["in_date_boy"] : "";
 $time_boy = isset($_GET["in_time_boy"]) ? $_GET["in_time_boy"] : "";
 
-$phone = isset($_COOKIE["phone"]) ? $_COOKIE["phone"] : $_SESSION['userinfo']['phone'];
-$charttype = $_GET["charttype"];
+$phone = isset($_COOKIE["phone"]) ? $_COOKIE["phone"] : (isset($_SESSION['userinfo']['phone']) ? $_SESSION['userinfo']['phone'] : "");
+$charttype = isset($_GET["charttype"]) ? $_GET["charttype"] : "";
+
+if (isset($_GET["analysis_only"]) && $_GET["analysis_only"] === "1") {
+	header("Content-Type: application/json; charset=utf-8");
+	$sendAnalysisResponse = function($status, $success) {
+		http_response_code($status);
+		echo json_encode(array("success" => $success));
+		exit;
+	};
+
+	$analysisRowId = isset($_GET["rowid"]) ? filter_var($_GET["rowid"], FILTER_VALIDATE_INT) : false;
+	$sessionPhone = isset($_SESSION["userinfo"]["phone"]) ? (string)$_SESSION["userinfo"]["phone"] : "";
+	$analysis = isset($_POST["analysis"]) && is_string($_POST["analysis"]) ? $_POST["analysis"] : null;
+	$postedToken = isset($_POST["csrf_token"]) && is_string($_POST["csrf_token"]) ? $_POST["csrf_token"] : "";
+	if ($charttype !== "j" || $analysisRowId === false || $analysisRowId < 1 || $sessionPhone === ""
+		|| !isLogged() || $analysis === null || !isset($_SESSION["jamakol_analysis_token"])
+		|| !hash_equals($_SESSION["jamakol_analysis_token"], $postedToken)) {
+		$sendAnalysisResponse(400, false);
+	}
+	if (mb_strlen($analysis, "UTF-8") > 500) {
+		$sendAnalysisResponse(400, false);
+	}
+
+	try {
+		$conn = dbConnect($conn);
+		if (!($conn instanceof mysqli)) {
+			$sendAnalysisResponse(500, false);
+		}
+
+		$stmt = $conn->prepare("UPDATE jama_chart SET analysis = ? WHERE rowid = ? AND phone = ?");
+		$stmt->bind_param("sis", $analysis, $analysisRowId, $sessionPhone);
+		$stmt->execute();
+		$updatedRows = $stmt->affected_rows;
+		$stmt->close();
+
+		if ($updatedRows === 0) {
+			$check = $conn->prepare("SELECT rowid FROM jama_chart WHERE rowid = ? AND phone = ?");
+			$check->bind_param("is", $analysisRowId, $sessionPhone);
+			$check->execute();
+			$check->store_result();
+			$recordExists = $check->num_rows === 1;
+			$check->close();
+			if (!$recordExists) {
+				dbDisconnect($conn);
+				$sendAnalysisResponse(404, false);
+			}
+		}
+
+		$_SESSION["orig_analysis"] = $analysis;
+		dbDisconnect($conn);
+		$sendAnalysisResponse(200, true);
+	} catch (mysqli_sql_exception $exception) {
+		error_log("Jamakol analysis save failed: " . $exception->getMessage());
+		if ($conn instanceof mysqli) {
+			dbDisconnect($conn);
+		}
+		$sendAnalysisResponse(500, false);
+	}
+}
 
 ?>
 

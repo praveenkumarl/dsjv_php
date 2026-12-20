@@ -279,7 +279,7 @@ function updateNow() {
 					<tr style="background-color: #FFFFFF">
 						<td><div class="divBirthInputLable"><?php echo "*" . __('name'); ?></div></td>
 						<td><input type="text" name="name" id="name" autocomplete="off" style="background:#ffffff;font-weight:bold" placeholder="<?php _e('name'); ?>" onfocus=this.value='' onBlur="nameOnBlur();" />
-							<div id='nameNumerologyWarning' class='error' style='display:none;background-color:white;color:red;font-size:12px'><?php _e('name_warning'); ?></div>
+							<div id='nameNumerologyWarning' class='error' style='display:none'><?php _e('name_warning'); ?></div>
 						</td>
 					</tr>
 					<tr style="background-color: #FFFFFF">

@@ -284,6 +284,34 @@ body.module-birth-chart .birth-chart-stack > center {
 	box-shadow: var(--shadow-card);
 }
 
+body.module-birth-chart .birth-report-panel .birth-chart-square-frame-parent {
+	display: flex;
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+	justify-content: center;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+	box-sizing: border-box;
+}
+
+body.module-birth-chart .birth-report-panel .varga-chart,
+body.module-birth-chart .birth-report-panel .ashtavarga-chart {
+	width: min(100%, 460px);
+	max-width: 460px;
+	min-width: 0;
+	margin: 0 auto 16px;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	box-sizing: border-box;
+}
+
 body.module-birth-chart .birth-chart-stack .birth-report-chart,
 body.module-birth-chart .birth-report-panel .varga-chart .divTable,
 body.module-birth-chart .birth-report-panel .ashtavarga-chart .divTable {
@@ -1593,25 +1621,44 @@ body.module-birth-chart #birthReportPanel-charts-rasi #chart.transit-overlay-hid
 	}
 }
 
+body.module-birth-chart .birth-chart-square-frame {
+	display: block;
+	grid-column: 1 / -1;
+	width: min(100%, 460px);
+	max-width: 460px;
+	min-width: 0;
+	min-height: 0;
+	aspect-ratio: 1 / 1;
+	margin-inline: auto;
+	container-type: inline-size;
+}
+
+body.module-birth-chart .birth-chart-square-frame > .birth-report-chart,
+body.module-birth-chart .birth-report-panel .birth-chart-square-frame > .birth-report-chart {
+	width: 100% !important;
+	max-width: 100%;
+	height: 100% !important;
+}
+
+body.module-birth-chart #bhava_chart .divTableRow > :first-child,
+body.module-birth-chart #bhava_chart .divTableRow > :last-child,
+body.module-birth-chart #d9_chart .divTableRow > :first-child,
+body.module-birth-chart #d9_chart .divTableRow > :last-child,
+body.module-birth-chart .varga-chart .divTableRow > :first-child,
+body.module-birth-chart .varga-chart .divTableRow > :last-child,
+body.module-birth-chart .ashtavarga-chart .divTableRow > :first-child,
+body.module-birth-chart .ashtavarga-chart .divTableRow > :last-child {
+	width: 5%;
+}
+
+body.module-birth-chart #bhava_chart .divTableRow > :not(:first-child):not(:last-child),
+body.module-birth-chart #d9_chart .divTableRow > :not(:first-child):not(:last-child),
+body.module-birth-chart .varga-chart .divTableRow > :not(:first-child):not(:last-child),
+body.module-birth-chart .ashtavarga-chart .divTableRow > :not(:first-child):not(:last-child) {
+	width: 22.5%;
+}
+
 @media (min-width: 421px) {
-	body.module-birth-chart .birth-chart-square-frame {
-		display: block;
-		grid-column: 1 / -1;
-		width: min(100%, 460px);
-		max-width: 460px;
-		min-width: 0;
-		min-height: 0;
-		aspect-ratio: 1 / 1;
-		margin-inline: auto;
-		container-type: inline-size;
-	}
-
-	body.module-birth-chart .birth-chart-square-frame > .birth-report-chart {
-		width: 100% !important;
-		max-width: 100%;
-		height: 100% !important;
-	}
-
 	body.module-birth-chart #chart .divTableRow:nth-child(n+2):nth-child(-n+5) > .divTableCell,
 	body.module-birth-chart #bhava_chart .divTableRow:nth-child(n+2):nth-child(-n+5) > .divTableCell,
 	body.module-birth-chart #chart .divTableRow:nth-child(n+2):nth-child(-n+5) > [class*="divTableCenterCell"],

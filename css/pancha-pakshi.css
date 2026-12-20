@@ -1,6 +1,6 @@
 body.pp-page {
 	--pp-ink: var(--theme-text, var(--client-text, #27203a));
-	--pp-muted: var(--theme-text-muted, var(--client-muted, #6b6474));
+	--pp-muted: var(--theme-text-secondary, var(--theme-text, var(--client-text, #27203a)));
 	--pp-paper: var(--ui-bg-card, var(--theme-surface-panel-solid, #fff));
 	--pp-white: var(--theme-surface-panel-solid, var(--theme-surface-panel, #fff));
 	--pp-line: var(--ui-border-card, var(--theme-border, rgba(0, 0, 0, .14)));
@@ -99,7 +99,7 @@ body.pp-page .pp-controls .pp-control-field select {
 }
 
 .pp-control-field input::placeholder {
-	color: var(--theme-text-muted, var(--pp-muted));
+	color: var(--theme-text-secondary, var(--pp-muted));
 	opacity: 1;
 }
 
@@ -547,17 +547,11 @@ body.pp-page .pp-yama strong {
 	font-size: 0.8rem;
 }
 
-.pp-source-note,
-.pp-version-note {
+.pp-source-note {
 	margin: 15px 0 0;
 	color: var(--pp-muted);
 	font-size: 0.84rem;
 	line-height: 1.5;
-}
-
-.pp-version-note {
-	font-size: 0.76rem;
-	overflow-wrap: anywhere;
 }
 
 @media (max-width: 760px) {
@@ -822,9 +816,16 @@ body.pp-page .pp-yama strong {
 }
 
 .pp-config-panel > summary::after {
-	color: var(--pp-teal);
+	display: grid;
+	flex: 0 0 30px;
+	width: 30px;
+	height: 30px;
+	place-items: center;
+	border-radius: 50%;
+	background: var(--theme-surface-table-light, #f6edd9);
+	color: var(--theme-text-gold, #684b16);
 	content: "+";
-	font-size: 1.25rem;
+	font-size: 20px;
 	line-height: 1;
 }
 
@@ -1165,7 +1166,7 @@ body.pp-page .pp-button-secondary {
 .pp-activity-arasu { --pp-activity-color: var(--theme-text-gold, #9a6b1f); }
 .pp-activity-oon { --pp-activity-color: var(--theme-text-success, var(--theme-text-accent, var(--pp-ink))); }
 .pp-activity-nadai { --pp-activity-color: var(--theme-text-accent, #426ba0); }
-.pp-activity-thuyil { --pp-activity-color: var(--theme-text-muted, #75659c); }
+.pp-activity-thuyil { --pp-activity-color: var(--theme-text-secondary, var(--pp-ink)); }
 .pp-activity-saavu { --pp-activity-color: var(--theme-text-error, #a64747); }
 .pp-sequence-bar,
 .pp-activity-card::before,
@@ -1712,8 +1713,7 @@ body.pp-page .pp-button-secondary {
 	margin: 9px 0 0;
 }
 
-.pp-source-note,
-.pp-version-note {
+.pp-source-note {
 	color: var(--pp-muted);
 	font-size: 0.78rem;
 }

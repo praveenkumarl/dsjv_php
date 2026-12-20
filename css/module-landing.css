@@ -86,7 +86,7 @@ body.module-landing .column-body textarea:focus {
 
 body.module-landing .column-body input[type="button"],
 body.module-landing .column-body input[type="submit"],
-body.module-landing .column-body button:not(.close-btn):not(.dasa-close-btn):not(.parigaaram-detail-close):not(.parigaaram-pdf-download):not(.birth-chart-full-pdf-button):not(.panchang-modal-close):not(.monthly-panchang-close):not(.remedy-dialog-close),
+body.module-landing .column-body button:not(.close-btn):not(.dasa-close-btn):not(.parigaaram-detail-close):not(.parigaaram-pdf-download):not(.birth-chart-full-pdf-button):not(.panchang-modal-close):not(.monthly-panchang-close):not(.remedy-dialog-close):not(.jamakol-data-tab),
 body.module-landing .column-body .primary,
 body.module-landing .column-body .glow-button {
 	min-height: 46px;
@@ -106,7 +106,7 @@ body.module-landing .column-body .glow-button {
 
 body.module-landing .column-body input[type="button"]:hover,
 body.module-landing .column-body input[type="submit"]:hover,
-body.module-landing .column-body button:hover,
+body.module-landing .column-body button:not(.jamakol-data-tab):hover,
 body.module-landing .column-body .primary:hover,
 body.module-landing .column-body .glow-button:hover {
 	filter: brightness(1.05);
@@ -191,7 +191,6 @@ body.module-thaara .column-body form > table td,
 body.module-planet .column-body form > table td,
 body.module-hora #horaForm td {
 	display: block;
-	width: auto !important;
 	padding: 4px 8px !important;
 	border: 0 !important;
 	background: transparent !important;
@@ -222,6 +221,7 @@ body.module-form-page #chart tr:first-child p {
 	font-size: clamp(20px, 2.8vw, 26px) !important;
 	font-weight: 750;
 	line-height: 1.3;
+	text-align: center;
 }
 
 body.module-form-page #chart .search-box,
@@ -633,48 +633,152 @@ body.module-numerology #birthIframe {
 	border: 0;
 }
 
-body.module-numerology .numerology-info {
+body.module-numerology .numerology-info,
+body.module-numerology-calculator .numerology-info {
 	max-width: 100%;
 	margin-top: var(--sp-4);
 }
 
-body.module-numerology .numerology-info-table-wrap {
+body.module-numerology .numerology-info-table-wrap,
+body.module-numerology-calculator .numerology-info-table-wrap {
 	max-width: 100%;
 	overflow-x: auto;
 	overscroll-behavior-inline: contain;
 	-webkit-overflow-scrolling: touch;
 }
 
-body.module-numerology .numerology-info-table {
+body.module-numerology .numerology-info-table,
+body.module-numerology-calculator .numerology-info-table {
 	width: 100%;
 	min-width: 720px;
 	border-collapse: collapse;
 	color: var(--module-text);
 }
 
-body.module-numerology .numerology-info-table caption {
+body.module-numerology .numerology-info-table caption,
+body.module-numerology-calculator .numerology-info-table caption {
 	padding: 0 0 var(--sp-2);
 	color: var(--theme-text-heading, var(--module-text));
 	font-size: var(--fs-md);
 	font-weight: 700;
+	line-height: 1.35;
 	text-align: left;
+	white-space: normal;
+	margin: 10px;
+}
+
+body.module-numerology .numerology-info-table caption > span,
+body.module-numerology-calculator .numerology-info-table caption > span {
+	display: block;
 }
 
 body.module-numerology .numerology-info-table th,
-body.module-numerology .numerology-info-table td {
+body.module-numerology .numerology-info-table td,
+body.module-numerology-calculator .numerology-info-table th,
+body.module-numerology-calculator .numerology-info-table td {
 	padding: var(--sp-2) var(--sp-3);
 	border: 1px solid var(--module-border);
 	text-align: center;
 	white-space: nowrap;
 }
 
-body.module-numerology .numerology-info-table thead th {
+body.module-numerology .numerology-info-table thead th,
+body.module-numerology-calculator .numerology-info-table thead th {
 	background: var(--module-panel);
 	color: var(--theme-text-heading, var(--module-text));
 }
 
-body.module-numerology .numerology-info-table tbody th {
+body.module-numerology .numerology-info-table tbody th,
+body.module-numerology-calculator .numerology-info-table tbody th {
 	font-weight: 700;
+}
+
+body.module-numerology-calculator .numerology-calc-actions,
+body.module-numerology-calculator .numerology-calc-form,
+body.module-numerology-calculator .numerology-calculator-results {
+	width: min(100%, 760px);
+	margin-right: auto;
+	margin-left: auto;
+}
+
+body.module-numerology-calculator .numerology-calc-actions {
+	margin-bottom: 12px;
+}
+
+body.module-numerology-calculator .numerology-calc-actions .glow-button {
+	width: 100%;
+	line-height: 1.35;
+}
+
+body.module-numerology-calculator .numerology-calc-form {
+	display: grid;
+	gap: 10px;
+	margin-bottom: 16px;
+	padding: clamp(16px, 3vw, 26px);
+	border: 1px solid var(--module-border);
+	border-radius: 22px;
+	background: var(--module-panel);
+	box-shadow: 0 18px 42px var(--theme-shadow-panel, rgba(0,0,0,.14));
+	box-sizing: border-box;
+}
+
+body.module-numerology-calculator .numerology-calc-title {
+	margin: 0 0 4px;
+	color: var(--theme-text-heading, var(--module-text));
+	font-size: clamp(20px, 2.8vw, 26px);
+	font-weight: 750;
+	line-height: 1.3;
+	text-align: center;
+}
+
+body.module-numerology-calculator .numerology-calc-label {
+	margin: 0;
+}
+
+body.module-numerology-calculator .numerology-calc-form #name,
+body.module-numerology-calculator .numerology-calc-submit {
+	width: 100%;
+}
+
+body.module-numerology-calculator .numerology-calc-form .name_number,
+body.module-numerology-calculator .numerology-calculator-results .name_number {
+	color: var(--module-text);
+	font-family: inherit;
+	text-align: center;
+}
+
+body.module-numerology-calculator .name_total,
+body.module-numerology-calculator .pyramid_number {
+	margin: 4px 0;
+	border: 1px solid rgba(44,36,22,.22);
+	border-radius: 8px;
+	color: #30223b;
+}
+
+body.module-numerology-calculator .numerology-calculator-results {
+	margin-bottom: 16px;
+}
+
+body.module-numerology-calculator .numerology-pyramid-scroll {
+	width: 100%;
+	overflow-x: auto;
+	overscroll-behavior-inline: contain;
+}
+
+body.module-numerology-calculator .numerology-pyramid-scroll .py {
+	width: max-content;
+	max-width: none;
+	padding: 0;
+	color: var(--module-text);
+	font-family: inherit;
+	inline-size: max-content;
+}
+
+body.module-numerology-calculator .numerology-calc-note {
+	margin: 12px 0;
+	color: var(--module-muted);
+	font-size: 12px;
+	line-height: 1.5;
 }
 
 body.module-form-page.module-numerology-embed {
@@ -731,15 +835,27 @@ body.module-numerology-embed #chart.divTable.blueTable:not(#transitChart) {
 	max-width: none !important;
 	height: auto !important;
 	margin: 0 !important;
-	padding: 0 !important;
-	border: 0 !important;
-	border-radius: 0 !important;
-	background: transparent !important;
-	box-shadow: none !important;
+	padding: clamp(14px, 2.5vw, 24px) !important;
+	border: 1px solid var(--module-border) !important;
+	border-radius: 20px !important;
+	background: var(--module-panel) !important;
+	box-shadow: 0 12px 28px var(--theme-shadow-panel, rgba(0,0,0,.12)) !important;
 }
 
 body.module-numerology-embed #chart table {
 	background: transparent !important;
+}
+
+body.module-numerology-embed #nameNumerologyWarning {
+	margin-top: 7px;
+	padding: 9px 11px;
+	border: 1px solid #9c5730;
+	border-radius: 10px;
+	background: var(--theme-surface-warning, #fff4e5);
+	color: #6b3124;
+	font-size: 13px;
+	font-weight: 650;
+	line-height: 1.45;
 }
 
 body.module-history .history-panel {
@@ -3911,7 +4027,7 @@ body.module-birth-chart .varga-chart .divTableRow:nth-child(n+2):nth-child(-n+5)
 body.module-birth-chart .varga-chart .divTableRow:nth-child(n+2):nth-child(-n+5) > [class*="divTableCenterCell"],
 body.module-birth-chart .ashtavarga-chart .divTableRow:nth-child(n+2):nth-child(-n+5) > .divTableCell,
 body.module-birth-chart .ashtavarga-chart .divTableRow:nth-child(n+2):nth-child(-n+5) > [class*="divTableCenterCell"] {
-	height: 22cqw;
+	height: 20cqw;
 }
 
 body.module-birth-chart #notesTxt {
@@ -4379,87 +4495,64 @@ body.module-history .birth-history-no-results {
 	}
 }
 
-body.module-matching-chart .column-body {
-	color-scheme: light;
+body.module-matching-chart:not(.module-form-page) .column-body {
 	--girl-chart-background: #ffe6f2;
 	--boy-chart-background: #ccffff;
-	--chart-border-color: rgba(125,86,24,.34);
-	--chart-text-color: #30223b;
-	--module-panel: #fffaf0;
-	--module-field: #fffdf7;
-	--module-text: #30223b;
-	--module-muted: #655b6c;
-	--module-border: rgba(91,43,224,.18);
-	--module-button: var(--menu-background, #146b55);
-	--module-button-text: var(--button-text-color, #fff);
-	--theme-surface-panel: #fffaf0;
-	--theme-surface-panel-solid: #fffdf7;
-	--theme-surface-field: #fffdf7;
-	--theme-surface-table: #fff8e8;
-	--theme-surface-table-light: #f6edd9;
-	--theme-surface-cell: #fffdf7;
-	--details-background: #f6edd9;
+	--chart-border-color: var(--theme-chart-border, var(--theme-border, var(--module-border)));
+	--chart-text-color: var(--theme-text, var(--module-text));
+	--details-background: var(--theme-details-background, var(--theme-surface-table-light, var(--module-panel)));
 	--dasaHead-color: var(--girl-chart-background);
 	--bukthiHead-color: var(--girl-chart-background);
-	--currentBukthi-color: #fff0c2;
-	--anthraHead-color: #f6edd9;
-	--theme-text: #30223b;
-	--theme-text-field: #30223b;
-	--theme-text-heading: #38244f;
-	--theme-button-background: var(--menu-background, #146b55);
-	--theme-button-text: var(--button-text-color, #fff);
-	--theme-button-gradient: var(--menu-background, #146b55);
-	--theme-button-gradient-hover: var(--menu-background, #146b55);
-	--theme-border: rgba(91,43,224,.18);
-	--theme-border-input: rgba(91,43,224,.26);
+	--currentBukthi-color: var(--theme-accent-soft, var(--theme-surface-table-light, var(--module-panel)));
+	--anthraHead-color: var(--theme-surface-table, var(--module-panel));
 	width: min(calc(100% - 32px), 1040px) !important;
 	margin: 14px auto 24px !important;
 	padding: clamp(14px, 2vw, 24px) !important;
-	border: 1px solid rgba(125,86,24,.24) !important;
+	border: 1px solid var(--theme-border, var(--module-border)) !important;
 	border-radius: 20px;
-	background: #fffaf0 !important;
-	box-shadow: 0 16px 38px rgba(48,34,59,.14);
-	color: #30223b !important;
+	background: var(--module-panel) !important;
+	box-shadow: 0 16px 38px var(--theme-shadow-panel, rgba(0,0,0,.14));
+	color: var(--module-text) !important;
 }
 
-body.module-matching-chart .column-body p {
-	color: #660000 !important;
+body.module-matching-chart:not(.module-form-page) .column-body p {
+	color: var(--theme-text-heading, var(--module-text)) !important;
 }
 
-body.module-matching-chart .column-body #chart p {
-	color: #660000 !important;
+body.module-matching-chart:not(.module-form-page) .column-body #chart p {
+	color: var(--theme-text-heading, var(--module-text)) !important;
 }
 
-body.module-matching-chart .column-body input:not([type="hidden"]):not([type="button"]):not([type="submit"]),
-body.module-matching-chart .column-body select,
-body.module-matching-chart .column-body textarea {
-	color: #30223b !important;
-	-webkit-text-fill-color: #30223b !important;
+body.module-matching-chart:not(.module-form-page) .column-body input:not([type="hidden"]):not([type="button"]):not([type="submit"]),
+body.module-matching-chart:not(.module-form-page) .column-body select,
+body.module-matching-chart:not(.module-form-page) .column-body textarea {
+	color: var(--theme-text-field, var(--module-text)) !important;
+	-webkit-text-fill-color: var(--theme-text-field, var(--module-text)) !important;
 }
 
-body.module-matching-chart .column-body input::placeholder,
-body.module-matching-chart .column-body textarea::placeholder {
-	color: #655b6c !important;
-	-webkit-text-fill-color: #655b6c !important;
+body.module-matching-chart:not(.module-form-page) .column-body input::placeholder,
+body.module-matching-chart:not(.module-form-page) .column-body textarea::placeholder {
+	color: var(--module-muted) !important;
+	-webkit-text-fill-color: var(--module-muted) !important;
 	opacity: 1;
 }
 
 body.module-matching-chart .column-body .divTable.blueTable:not(#chart) {
 	border-radius: 16px;
-	background: #fffdf7 !important;
-	color: #30223b !important;
+	background: var(--theme-surface-panel-solid, var(--module-panel)) !important;
+	color: var(--theme-text, var(--module-text)) !important;
 }
 
-body.module-matching-chart .column-body #chart {
-	border-color: rgba(125,86,24,.34) !important;
+body.module-matching-chart:not(.module-form-page) .column-body #chart {
+	border-color: var(--theme-chart-border, var(--theme-border)) !important;
 	border-radius: 16px;
-	background: #fffdf7 !important;
-	box-shadow: 0 8px 22px rgba(48,34,59,.08);
+	background: var(--theme-surface-chart, var(--module-panel)) !important;
+	box-shadow: 0 8px 22px var(--theme-shadow-chart, rgba(0,0,0,.08));
 }
 
 body.module-matching-chart .column-body #chart .divTableCell {
 	background-color: var(--girl-chart-background) !important;
-	color: #660000 !important;
+	color: var(--theme-text-field, var(--module-text)) !important;
 }
 
 body.module-matching-chart .column-body #chart .divTableOuterCell,
@@ -4468,49 +4561,49 @@ body.module-matching-chart .column-body #chart .divTableOuterCellRightTop,
 body.module-matching-chart .column-body #chart .divTableOuterCellLeftBottom,
 body.module-matching-chart .column-body #chart .divTableOuterCellRightBottom {
 	background-color: var(--boy-chart-background) !important;
-	color: #660000 !important;
+	color: var(--theme-text-field, var(--module-text)) !important;
 }
 
 body.module-matching-chart .column-body .divPanchangHeading,
 body.module-matching-chart .column-body .divPanchangHeadingSmall,
 body.module-matching-chart .column-body .divPanchangHeadingRed,
 body.module-matching-chart .column-body .divAnthraHeading {
-	border-color: rgba(125,86,24,.34) !important;
+	border-color: var(--theme-border, var(--module-border)) !important;
 	background: var(--details-background) !important;
-	color: #30223b !important;
+	color: var(--theme-text-heading, var(--module-text)) !important;
 }
 
 body.module-matching-chart .column-body .divPanchang,
 body.module-matching-chart .column-body .divAnthra,
 body.module-matching-chart .column-body .divCurrAnthra,
 body.module-matching-chart .column-body .divStarMatch {
-	border-color: rgba(125,86,24,.24) !important;
-	background: #fffdf7 !important;
-	color: #30223b !important;
+	border-color: var(--theme-border-subtle, var(--module-border)) !important;
+	background: var(--theme-surface-panel-solid, var(--module-panel)) !important;
+	color: var(--theme-text, var(--module-text)) !important;
 }
 
 body.module-matching-chart .column-body .divCurrAnthra {
-	background: #fff0c2 !important;
+	background: var(--currentBukthi-color) !important;
 }
 
 body.module-matching-chart .column-body .divDasaHeading,
 body.module-matching-chart .column-body .divDasa,
 body.module-matching-chart .column-body .divBukthiHeading {
 	background: var(--girl-chart-background) !important;
-	color: #30223b !important;
+	color: var(--theme-text-field, var(--module-text)) !important;
 }
 
 body.module-matching-chart .column-body .divDasaHeading_boy,
 body.module-matching-chart .column-body .divDasa_boy,
 body.module-matching-chart .column-body .divBukthiHeading_boy {
 	background: var(--boy-chart-background) !important;
-	color: #30223b !important;
+	color: var(--theme-text-field, var(--module-text)) !important;
 }
 
 body.module-matching-chart .column-body .divBukthi,
 body.module-matching-chart .column-body .divBukthi_boy {
-	background: #fffdf7 !important;
-	color: #30223b !important;
+	background: var(--theme-surface-panel-solid, var(--module-panel)) !important;
+	color: var(--theme-text, var(--module-text)) !important;
 }
 
 body.module-matching-chart .column-body #matchingChart input#nDate,
@@ -4534,9 +4627,9 @@ body.module-matching-chart .column-body #matchingChart {
 	width: 100%;
 	max-width: 720px;
 	padding: 14px;
-	border: 1px solid rgba(125,86,24,.2);
+	border: 1px solid var(--theme-border-subtle, var(--module-border));
 	border-radius: 16px;
-	background: #fffdf7;
+	background: var(--theme-surface-panel-solid, var(--module-panel));
 	box-sizing: border-box;
 }
 
@@ -4577,10 +4670,10 @@ body.module-matching-chart .column-body #matchingChart > div:nth-of-type(5) {
 	gap: 6px;
 	min-width: 0;
 	padding: 10px 12px;
-	border: 1px solid rgba(125,86,24,.18);
+	border: 1px solid var(--theme-border-subtle, var(--module-border));
 	border-radius: 12px;
-	background: #fff;
-	color: #30223b;
+	background: var(--theme-surface-field, var(--module-field));
+	color: var(--theme-text, var(--module-text));
 	font-size: 13px;
 	font-weight: 650;
 	line-height: 1.45;
@@ -4617,7 +4710,7 @@ body.module-matching-chart .column-body #matchingChart > div:nth-of-type(5) {
 	grid-row: 2;
 }
 
-body.module-matching-chart .column-body #matchingChart h4 {
+body.module-matching-chart .column-body #matchingChart label {
 	display: flex;
 	flex-direction: column;
 	gap: 6px;
@@ -4634,10 +4727,11 @@ body.module-matching-chart .column-body #matchingChart input[type="time"] {
 	min-width: 0;
 	min-height: 44px;
 	padding: 8px 10px !important;
-	border: 1px solid rgba(125,86,24,.24) !important;
+	border: 1px solid var(--theme-border-input, var(--module-border)) !important;
 	border-radius: 10px !important;
 	font-size: 14px !important;
 	font-weight: 600;
+	color-scheme: light;
 	box-sizing: border-box;
 }
 
@@ -4665,38 +4759,112 @@ body.module-matching-chart .column-body #matchingChart .actionBtnDefault {
 	font-size: 14px !important;
 }
 
-body.module-matching-chart .column-body #buttons_inner,
-body.module-matching-chart .column-body #buttons_outer {
+body.module-matching-chart .column-body .divTable.blueTable#buttons_inner,
+body.module-matching-chart .column-body .divTable.blueTable#buttons_outer {
 	width: min(100%, 520px) !important;
 	height: auto !important;
 	margin: 12px auto !important;
-	border: 1px solid rgba(125,86,24,.2);
-	border-radius: 14px;
-	background: #fffdf7 !important;
+	padding: var(--sp-1, 4px) var(--sp-2, 8px);
+	overflow-x: auto;
+	border: 1px solid var(--theme-border, var(--module-border)) !important;
+	border-radius: var(--radius-ctl, 12px);
+	background: var(--ui-bg-panel, var(--theme-surface-panel-solid, #fff)) !important;
+	box-shadow: none !important;
+	scrollbar-width: none;
+}
+
+body.module-matching-chart .column-body .divTable.blueTable#buttons_inner::-webkit-scrollbar,
+body.module-matching-chart .column-body .divTable.blueTable#buttons_outer::-webkit-scrollbar {
+	display: none;
 }
 
 body.module-matching-chart .column-body #buttons_inner .divTableRow,
 body.module-matching-chart .column-body #buttons_outer .divTableRow {
 	display: flex;
-	gap: 10px;
-	padding: 8px;
+	width: max-content;
+	min-width: 100%;
+	gap: 8px;
+	padding: 0;
 	background: transparent !important;
 }
 
 body.module-matching-chart .column-body #buttons_inner .divMenu,
 body.module-matching-chart .column-body #buttons_outer .divMenu {
 	display: flex;
-	flex: 1 1 0;
+	flex: 0 0 auto;
 	min-width: 0;
 	width: auto !important;
+	padding: 0;
+	border: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	color: inherit;
 }
 
 body.module-matching-chart .column-body #buttons_inner button,
 body.module-matching-chart .column-body #buttons_outer button {
-	width: 100%;
-	min-height: 44px;
-	border-radius: 11px !important;
-	font-size: 14px;
+	width: auto !important;
+	min-width: max-content;
+	min-height: var(--touch-min, 44px);
+	padding: var(--sp-1, 4px) var(--sp-3, 12px) !important;
+	border: 1px solid var(--theme-border, var(--module-border)) !important;
+	border-radius: var(--radius-chip, 999px) !important;
+	background: var(--theme-accent-soft, transparent) !important;
+	box-shadow: none !important;
+	color: var(--ui-text-on-dark, var(--theme-text-heading, var(--module-text))) !important;
+	font: inherit;
+	font-size: var(--fs-md, 14px);
+	line-height: var(--lh-tamil, 1.55);
+	letter-spacing: normal !important;
+	text-indent: 0 !important;
+	text-transform: none !important;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+body.module-matching-chart .column-body #buttons_inner button:hover,
+body.module-matching-chart .column-body #buttons_outer button:hover {
+	background: var(--theme-accent-medium, var(--theme-accent-soft, transparent)) !important;
+}
+
+body.module-matching-chart .column-body #buttons_inner button.is-active,
+body.module-matching-chart .column-body #buttons_outer button.is-active {
+	border-color: var(--ui-accent, var(--theme-text-accent, var(--module-border))) !important;
+	background: var(--ui-accent, var(--theme-text-accent, var(--module-border))) !important;
+	color: var(--ui-on-accent, var(--theme-text-on-accent, #fff)) !important;
+	font-weight: 700;
+}
+
+body.module-matching-chart .column-body #buttons_inner button {
+	border-color: var(--girl-chart-background) !important;
+	background: var(--girl-chart-background) !important;
+	color: var(--theme-text-heading, var(--module-text)) !important;
+}
+
+body.module-matching-chart .column-body #buttons_outer button {
+	border-color: var(--boy-chart-background) !important;
+	background: var(--boy-chart-background) !important;
+	color: var(--theme-text-heading, var(--module-text)) !important;
+}
+
+body.module-matching-chart .column-body #buttons_inner button.is-active {
+	border-color: var(--theme-text-accent, var(--module-border)) !important;
+	background: var(--girl-chart-background) !important;
+	box-shadow: inset 0 0 0 1px var(--theme-text-accent, var(--module-border)) !important;
+	color: var(--theme-text-heading, var(--module-text)) !important;
+}
+
+body.module-matching-chart .column-body #buttons_outer button.is-active {
+	border-color: var(--theme-text-accent, var(--module-border)) !important;
+	background: var(--boy-chart-background) !important;
+	box-shadow: inset 0 0 0 1px var(--theme-text-accent, var(--module-border)) !important;
+	color: var(--theme-text-heading, var(--module-text)) !important;
+}
+
+body.module-matching-chart .column-body #buttons_inner button:focus-visible,
+body.module-matching-chart .column-body #buttons_outer button:focus-visible {
+	outline: 2px solid var(--ui-accent, var(--theme-border-focus, var(--module-border)));
+	outline-offset: 2px;
 }
 
 body.module-matching-chart .column-body #chart {
@@ -4711,10 +4879,10 @@ body.module-matching-chart .column-body #matchingResults {
 	height: auto !important;
 	margin: 10px auto 16px;
 	padding: 8px;
-	border: 1px solid rgba(125,86,24,.2) !important;
+	border: 1px solid var(--theme-border-subtle, var(--module-border)) !important;
 	border-radius: 15px;
-	background: #fffdf7 !important;
-	box-shadow: 0 5px 16px rgba(48,34,59,.06);
+	background: var(--theme-surface-panel-solid, var(--module-panel)) !important;
+	box-shadow: 0 5px 16px var(--theme-shadow-soft, rgba(0,0,0,.06));
 	box-sizing: border-box;
 }
 
@@ -4734,7 +4902,7 @@ body.module-matching-chart .column-body #matchingDetails .divBoyPanchang {
 	height: auto;
 	padding: 9px 10px;
 	border: 0 !important;
-	border-bottom: 1px solid rgba(125,86,24,.12) !important;
+	border-bottom: 1px solid var(--theme-border-subtle, var(--module-border)) !important;
 	text-align: left;
 	line-height: 1.45;
 	overflow-wrap: anywhere;
@@ -4753,17 +4921,17 @@ body.module-matching-chart .column-body #matchingDetails .divTableRow:not(:first
 }
 
 body.module-matching-chart .column-body #matchingDetails .divPanchangHeading {
-	background: #f6edd9 !important;
+	background: var(--details-background) !important;
 }
 
 body.module-matching-chart .column-body #matchingDetails .divGirlPanchangHeading,
 body.module-matching-chart .column-body #matchingDetails .divGirlPanchang {
-	background: #fff5fa !important;
+	background: var(--girl-chart-background) !important;
 }
 
 body.module-matching-chart .column-body #matchingDetails .divBoyPanchangHeading,
 body.module-matching-chart .column-body #matchingDetails .divBoyPanchang {
-	background: #effbfb !important;
+	background: var(--boy-chart-background) !important;
 }
 
 body.module-matching-chart .column-body #matchingResults .divTableRow {
@@ -4771,9 +4939,9 @@ body.module-matching-chart .column-body #matchingResults .divTableRow {
 	grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
 	margin: 5px 0;
 	overflow: hidden;
-	border: 1px solid rgba(125,86,24,.14);
+	border: 1px solid var(--theme-border-subtle, var(--module-border));
 	border-radius: 10px;
-	background: #fff;
+	background: var(--theme-surface-panel-solid, var(--module-panel));
 }
 
 body.module-matching-chart .column-body #matchingResults .divPanchangHeading,
@@ -4795,12 +4963,24 @@ body.module-matching-chart .column-body #matchingResults .divMatchingResultRed {
 }
 
 body.module-matching-chart .column-body #matchingResults .divPanchangHeading {
-	background: #f6edd9 !important;
+	background: var(--details-background) !important;
 	font-weight: 700;
 }
 
 body.module-matching-chart .column-body #matchingResults .divPanchang {
-	background: #fff !important;
+	background: var(--theme-surface-field, var(--module-field)) !important;
+	font-size: clamp(14px, .75vw + 11px, 16px);
+}
+
+body.module-matching-chart .column-body #matchingResults .divStarMatch {
+	display: block;
+	width: auto;
+	min-width: 0;
+	height: auto;
+	margin-top: 4px;
+	padding: 0;
+	font-size: inherit;
+	line-height: 1.45;
 }
 
 body.module-matching-chart .column-body #matchingResults .divMatchingResultGreen,
@@ -4812,6 +4992,8 @@ body.module-matching-chart .column-body #matchingResults .divMatchingResultRed {
 
 body.module-matching-chart .column-body #starlordHeadMutable,
 body.module-matching-chart .column-body #starlordBodyMutable,
+body.module-matching-chart .column-body #starlordBodyMutable_boy,
+body.module-matching-chart .column-body #starlordHeadMutable_boy,
 body.module-matching-chart .column-body #thithiYogamKaranamHeadMutable,
 body.module-matching-chart .column-body #thithiYogamKaranamBodyMutable,
 body.module-matching-chart .column-body #abhijitHeadMutable,
@@ -4819,30 +5001,32 @@ body.module-matching-chart .column-body #abhijitBodyMutable,
 body.module-matching-chart .column-body #kpHeadMutable,
 body.module-matching-chart .column-body #kpBodyMutable,
 body.module-matching-chart .column-body #DasaMatable,
-body.module-matching-chart .column-body #BukthiMatable {
+body.module-matching-chart .column-body #BukthiMatable,
+body.module-matching-chart .column-body #DasaMatable_boy,
+body.module-matching-chart .column-body #BukthiMatable_boy {
 	width: 100% !important;
 	max-width: 100%;
 	height: auto !important;
 	margin: 8px auto 12px !important;
-	border: 1px solid rgba(125,86,24,.18) !important;
+	border: 1px solid var(--theme-border-subtle, var(--module-border)) !important;
 	border-radius: 12px;
-	background: #fffdf7 !important;
-	box-shadow: 0 4px 12px rgba(48,34,59,.05);
+	background: var(--theme-surface-panel-solid, var(--module-panel)) !important;
+	box-shadow: 0 4px 12px var(--theme-shadow-soft, rgba(0,0,0,.05));
 }
 
 body.module-matching-chart .column-body #starlordBodyMutable .divTableRow:nth-child(odd),
 body.module-matching-chart .column-body #thithiYogamKaranamBodyMutable .divTableRow:nth-child(odd),
 body.module-matching-chart .column-body #abhijitBodyMutable .divTableRow:nth-child(odd),
 body.module-matching-chart .column-body #kpBodyMutable .divTableRow:nth-child(odd) {
-	background: #f8f6f1;
+	background: var(--theme-surface-table-light, var(--module-field));
 }
 
 body.module-matching-chart .column-body #starlordHeadMutable .divTableCell,
 body.module-matching-chart .column-body #thithiYogamKaranamHeadMutable .divTableCell,
 body.module-matching-chart .column-body #abhijitHeadMutable .divTableCell,
 body.module-matching-chart .column-body #kpHeadMutable .divTableCell {
-	background: #f6edd9 !important;
-	color: #38244f !important;
+	background: var(--details-background) !important;
+	color: var(--theme-text-heading, var(--module-text)) !important;
 }
 
 body.module-matching-chart .column-body #starlordBodyMutable .divTableCell,
@@ -4850,15 +5034,394 @@ body.module-matching-chart .column-body #thithiYogamKaranamBodyMutable .divTable
 body.module-matching-chart .column-body #abhijitBodyMutable .divTableCell,
 body.module-matching-chart .column-body #kpBodyMutable .divTableCell {
 	padding: 7px 6px;
-	border-color: rgba(125,86,24,.12) !important;
+	border-color: var(--theme-border-subtle, var(--module-border)) !important;
 	background: transparent !important;
-	color: #30223b !important;
+	color: var(--theme-text, var(--module-text)) !important;
 	font-size: 12px;
 	line-height: 1.4;
 }
 
+body.module-matching-chart .column-body #starlordHeadMutable,
+body.module-matching-chart .column-body #starlordHeadMutable_boy {
+	width: 100% !important;
+	height: auto !important;
+	margin: 12px auto 6px !important;
+	padding: 0 !important;
+	border: 0 !important;
+	border-radius: 0;
+	background: transparent !important;
+	box-shadow: none !important;
+}
+
+body.module-matching-chart .column-body #starlordHeadMutable > br,
+body.module-matching-chart .column-body #starlordHeadMutable_boy > br {
+	display: none;
+}
+
+body.module-matching-chart .column-body #starlordHeadMutable .divTableRow,
+body.module-matching-chart .column-body #starlordHeadMutable_boy .divTableRow {
+	display: block !important;
+	width: 100%;
+	background: transparent !important;
+}
+
+body.module-matching-chart .column-body #starlordHeadMutable .divTableCell,
+body.module-matching-chart .column-body #starlordHeadMutable_boy .divTableOuterCell {
+	display: block;
+	width: auto !important;
+	height: auto !important;
+	padding: 0 0 8px !important;
+	border: 0 !important;
+	background: transparent !important;
+	color: var(--theme-text-heading, var(--module-text)) !important;
+	text-align: center;
+}
+
+body.module-matching-chart .column-body #starlordHeadMutable h6,
+body.module-matching-chart .column-body #starlordHeadMutable_boy h6 {
+	margin: 0;
+	color: var(--theme-text-heading, var(--module-text)) !important;
+	font-size: 16px;
+	line-height: 1.35;
+	text-align: center;
+}
+
+body.module-matching-chart .column-body #starlordBodyMutable,
+body.module-matching-chart .column-body #starlordBodyMutable_boy,
+body.module-matching-chart .column-body #BukthiMatable,
+body.module-matching-chart .column-body #BukthiMatable_boy {
+	width: 100% !important;
+	max-width: 100%;
+	height: auto !important;
+	margin: 0 auto 14px !important;
+	padding: 0 !important;
+	overflow-x: auto;
+	border: 1px solid var(--theme-border-subtle, var(--module-border)) !important;
+	border-radius: 12px;
+	background: var(--theme-surface-panel-solid, var(--module-panel)) !important;
+	box-shadow: none !important;
+	box-sizing: border-box;
+}
+
+body.module-matching-chart .column-body #starlordBodyMutable {
+	--matching-star-columns: 8;
+}
+
+body.module-matching-chart .column-body #starlordBodyMutable_boy {
+	--matching-star-columns: 8;
+}
+
+body.module-matching-chart .column-body .matching-starlord-table {
+	display: block;
+	width: 100% !important;
+	max-width: 100%;
+	height: auto !important;
+	margin: 0 auto 14px !important;
+	padding: 0 !important;
+	overflow-x: auto;
+	border: 1px solid var(--theme-border-subtle, var(--module-border)) !important;
+	border-radius: 12px;
+	background: var(--theme-surface-panel-solid, var(--module-panel)) !important;
+	box-shadow: none !important;
+	box-sizing: border-box;
+}
+
+body.module-matching-chart .column-body .matching-starlord-table .divTableRow {
+	display: grid !important;
+	grid-template-columns: repeat(var(--matching-star-columns), minmax(100px, 1fr));
+	width: max(100%, calc(var(--matching-star-columns) * 100px));
+}
+
+body.module-matching-chart .column-body .matching-starlord-table .divTableRow > * {
+	display: block;
+	width: auto !important;
+	min-width: 0;
+	max-width: none;
+	height: auto;
+	padding: 10px !important;
+	border: 0 !important;
+	border-right: 1px solid var(--theme-border-subtle, var(--module-border)) !important;
+	border-bottom: 1px solid var(--theme-border-subtle, var(--module-border)) !important;
+	background: var(--theme-surface-table-light, var(--theme-surface-panel-solid, var(--module-panel))) !important;
+	color: var(--theme-text, var(--module-text)) !important;
+	font-size: 13px;
+	line-height: 1.45;
+	text-align: center;
+	overflow-wrap: break-word;
+	box-sizing: border-box;
+}
+
+body.module-matching-chart .column-body .matching-starlord-table .divTableRow:first-child > * {
+	background: var(--details-background) !important;
+	color: var(--theme-text-heading, var(--module-text)) !important;
+	font-weight: 750;
+}
+
+body.module-matching-chart .column-body .matching-starlord-table .divTableRow > .divPanchangSmallGreen,
+body.module-matching-chart .column-body .matching-starlord-table .divTableRow > .divThaaraPalanGreen {
+	background: #d5f5e3 !important;
+}
+
+body.module-matching-chart .column-body .matching-starlord-table .divTableRow > .divThaaraPalanRed {
+	background: #fadbd8 !important;
+}
+
+body.module-matching-chart .column-body .matching-starlord-table .divTableRow > .divThaaraPalanGreenBright {
+	background: #0ffc00 !important;
+}
+
+body.module-matching-chart .column-body .matching-starlord-table .divTableRow > .divThaaraPalanRedBright {
+	background: #fc0000 !important;
+	color: #fff !important;
+}
+
+body.module-matching-chart .column-body #matching-panel-bride #starlordBodyMutable .divTableRow:not(:first-child) > :not([class*="ThaaraPalan"]):not([class*="Green"]):not([class*="Red"]) {
+	background: var(--girl-chart-background) !important;
+}
+
+body.module-matching-chart .column-body #matching-panel-groom #starlordBodyMutable_boy .divTableRow:not(:first-child) > :not([class*="ThaaraPalan"]):not([class*="Green"]):not([class*="Red"]) {
+	background: var(--boy-chart-background) !important;
+}
+
+body.module-matching-chart .column-body #BukthiMatable .divTableRow,
+body.module-matching-chart .column-body #BukthiMatable_boy .divTableRow {
+	display: grid !important;
+	grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+	width: 100%;
+}
+
+body.module-matching-chart .column-body #BukthiMatable .divTableRow[hidden],
+body.module-matching-chart .column-body #BukthiMatable_boy .divTableRow[hidden] {
+	display: none !important;
+}
+
+body.module-matching-chart .column-body #BukthiMatable .divDasaHeading,
+body.module-matching-chart .column-body #BukthiMatable .divBukthiHeading,
+body.module-matching-chart .column-body #BukthiMatable .divDasa,
+body.module-matching-chart .column-body #BukthiMatable .divBukthi,
+body.module-matching-chart .column-body #BukthiMatable .divCurrentBukthi,
+body.module-matching-chart .column-body #BukthiMatable .divBirthBukthi,
+body.module-matching-chart .column-body #BukthiMatable_boy .divDasaHeading_boy,
+body.module-matching-chart .column-body #BukthiMatable_boy .divBukthiHeading_boy,
+body.module-matching-chart .column-body #BukthiMatable_boy .divDasa_boy,
+body.module-matching-chart .column-body #BukthiMatable_boy .divBukthi,
+body.module-matching-chart .column-body #BukthiMatable_boy .divCurrentBukthi,
+body.module-matching-chart .column-body #BukthiMatable_boy .divBirthBukthi {
+	display: block;
+	width: auto !important;
+	min-width: 0;
+	height: auto;
+	padding: 9px 10px !important;
+	border: 0 !important;
+	border-bottom: 1px solid var(--theme-border-subtle, var(--module-border)) !important;
+	background: var(--theme-surface-panel-solid, var(--module-panel)) !important;
+	color: var(--theme-text, var(--module-text)) !important;
+	font-size: 13px;
+	line-height: 1.4;
+	text-align: left;
+	overflow-wrap: anywhere;
+	box-sizing: border-box;
+}
+
+body.module-matching-chart .column-body #BukthiMatable .divDasaHeading,
+body.module-matching-chart .column-body #BukthiMatable .divBukthiHeading,
+body.module-matching-chart .column-body #BukthiMatable_boy .divDasaHeading_boy,
+body.module-matching-chart .column-body #BukthiMatable_boy .divBukthiHeading_boy {
+	background: var(--details-background) !important;
+	color: var(--theme-text-heading, var(--module-text)) !important;
+	font-weight: 750;
+}
+
+body.module-matching-chart .column-body #matching-panel-bride #BukthiMatable .divDasaHeading,
+body.module-matching-chart .column-body #matching-panel-bride #BukthiMatable .divDasa,
+body.module-matching-chart .column-body #matching-panel-bride #BukthiMatable .divBukthiHeading,
+body.module-matching-chart .column-body #matching-panel-bride #BukthiMatable .divBukthi {
+	background: var(--girl-chart-background) !important;
+}
+
+body.module-matching-chart .column-body #matching-panel-groom #BukthiMatable_boy .divDasaHeading_boy,
+body.module-matching-chart .column-body #matching-panel-groom #BukthiMatable_boy .divDasa_boy,
+body.module-matching-chart .column-body #matching-panel-groom #BukthiMatable_boy .divBukthiHeading_boy,
+body.module-matching-chart .column-body #matching-panel-groom #BukthiMatable_boy .divBukthi {
+	background: var(--boy-chart-background) !important;
+}
+
+body.module-matching-chart .column-body #BukthiMatable .divCurrentBukthi,
+body.module-matching-chart .column-body #BukthiMatable_boy .divCurrentBukthi {
+	background: var(--theme-gold-soft, var(--theme-accent-soft)) !important;
+	font-weight: 750;
+}
+
+body.module-matching-chart .column-body #BukthiMatable .divTableRow[onclick],
+body.module-matching-chart .column-body #BukthiMatable_boy .divTableRow[onclick] {
+	cursor: pointer;
+}
+
+body.module-matching-chart .column-body #BukthiMatable .divTableRow[onclick]:hover,
+body.module-matching-chart .column-body #BukthiMatable_boy .divTableRow[onclick]:hover {
+	background: var(--theme-accent-soft);
+}
+
+body.module-matching-chart .column-body .matching-dasa-browser:not([hidden]) {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 6px;
+	width: 100%;
+	margin: 8px 0 12px;
+	padding: 12px;
+	border: 1px solid var(--theme-border-subtle, var(--module-border));
+	border-radius: 12px;
+	background: var(--theme-surface-panel-solid, var(--module-panel));
+	box-sizing: border-box;
+}
+
+body.module-matching-chart .column-body .matching-dasa-browser label {
+	color: var(--theme-text-heading, var(--module-text));
+	font-size: 13px;
+	font-weight: 700;
+}
+
+body.module-matching-chart .column-body .matching-dasa-browser select {
+	width: 100%;
+	min-height: 44px;
+	padding: 8px 10px;
+	border: 1px solid var(--theme-border-subtle, var(--module-border));
+	border-radius: 9px;
+	background: var(--theme-surface-field, var(--module-field));
+	color: var(--theme-text-field, var(--module-text));
+	font: inherit;
+}
+
+body.module-matching-chart .column-body #BukthiMatable .divTableRow.is-current-period > *,
+body.module-matching-chart .column-body #BukthiMatable_boy .divTableRow.is-current-period > * {
+	background: #f5df9b !important;
+	color: #30223b !important;
+	font-weight: 800;
+	border-top: 1px solid #c39536 !important;
+	border-bottom: 1px solid #c39536 !important;
+}
+
+body.module-matching-chart .column-body #BukthiMatable .divTableRow.is-current-period > :first-child,
+body.module-matching-chart .column-body #BukthiMatable_boy .divTableRow.is-current-period > :first-child {
+	border-left: 4px solid #b78a36 !important;
+}
+
+body.module-matching-chart .anthramDiv {
+	position: fixed;
+	inset: 0;
+	z-index: 10000;
+	width: 100vw;
+	height: 100vh;
+	height: 100dvh;
+	padding: clamp(16px, 3vw, 28px);
+	overflow: auto;
+	background: rgba(48,34,59,.55);
+	box-sizing: border-box;
+}
+
+body.module-matching-chart .anthramDiv .dasa-period-dialog {
+	position: relative;
+	width: min(100%, 820px);
+	margin: 0 auto 10px;
+	border: 1px solid rgba(91,43,224,.16);
+	border-radius: 14px;
+	background: #fff !important;
+	color: #30223b !important;
+	box-shadow: 0 12px 30px rgba(35,25,45,.2);
+	overflow: hidden;
+}
+
+body.module-matching-chart .dasa-period-dialog-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 54px;
+	padding: 10px 68px 10px 16px;
+	border-bottom: 1px solid rgba(125,86,24,.18);
+	background: #f6edd9 !important;
+	color: #38244f !important;
+}
+
+body.module-matching-chart .dasa-period-dialog-header h2 {
+	margin: 0;
+	color: #38244f !important;
+	font-size: 17px;
+	line-height: 1.35;
+}
+
+body.module-matching-chart .matching-anthram-table {
+	width: 100%;
+	background: #fff !important;
+}
+
+body.module-matching-chart .matching-anthram-table .divTableRow {
+	display: grid !important;
+	grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+}
+
+body.module-matching-chart .matching-anthram-table .divAnthraHeading,
+body.module-matching-chart .matching-anthram-table .divAnthra,
+body.module-matching-chart .matching-anthram-table .divCurrAnthra {
+	display: block;
+	width: auto !important;
+	min-width: 0;
+	height: auto;
+	padding: 9px 10px;
+	border: 0;
+	border-bottom: 1px solid rgba(91,43,224,.1);
+	font-size: 13px;
+	line-height: 1.4;
+	overflow-wrap: anywhere;
+	box-sizing: border-box;
+}
+
+body.module-matching-chart .matching-anthram-table .divAnthraHeading {
+	background: #f6edd9 !important;
+	color: #38244f !important;
+	font-weight: 750;
+}
+
+body.module-matching-chart .matching-anthram-table .divAnthra {
+	background: #fff !important;
+	color: #30223b !important;
+}
+
+body.module-matching-chart .matching-anthram-table .divCurrAnthra,
+body.module-matching-chart .matching-anthram-table .divTableRow.is-current-period > * {
+	background: #f8edcc !important;
+	color: #30223b !important;
+	font-weight: 750;
+}
+
+body.module-matching-chart .dasa-close-btn {
+	display: flex;
+	position: fixed;
+	top: max(14px, env(safe-area-inset-top));
+	right: max(14px, env(safe-area-inset-right));
+	z-index: 1;
+	width: 44px;
+	height: 44px;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	border: 1px solid rgba(255,255,255,.55);
+	border-radius: 50%;
+	background: #38244f !important;
+	color: #fff !important;
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 1;
+	text-align: center;
+	cursor: pointer;
+}
+
+body.module-matching-chart .dasa-close-btn:focus-visible {
+	outline: 3px solid #f6d989;
+	outline-offset: 3px;
+}
+
 @media (max-width: 680px) {
-	body.module-matching-chart .column-body {
+	body.module-matching-chart:not(.module-form-page) .column-body {
 		width: calc(100% - 20px) !important;
 		margin-top: 10px !important;
 		padding: 10px !important;
@@ -4890,6 +5453,38 @@ body.module-matching-chart .column-body #kpBodyMutable .divTableCell {
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 	}
 
+	body.module-matching-chart .column-body #starlordBodyMutable .divTableRow > :not([class*="Green"]):not([class*="Red"]):not([class*="ThaaraPalan"]),
+	body.module-matching-chart .column-body #starlordBodyMutable_boy .divTableRow > :not([class*="Green"]):not([class*="Red"]):not([class*="ThaaraPalan"]),
+	body.module-matching-chart .column-body #BukthiMatable .divDasaHeading,
+	body.module-matching-chart .column-body #BukthiMatable .divBukthiHeading,
+	body.module-matching-chart .column-body #BukthiMatable .divDasa,
+	body.module-matching-chart .column-body #BukthiMatable .divBukthi,
+	body.module-matching-chart .column-body #BukthiMatable .divCurrentBukthi,
+	body.module-matching-chart .column-body #BukthiMatable .divBirthBukthi,
+	body.module-matching-chart .column-body #BukthiMatable_boy .divDasaHeading_boy,
+	body.module-matching-chart .column-body #BukthiMatable_boy .divBukthiHeading_boy,
+	body.module-matching-chart .column-body #BukthiMatable_boy .divDasa_boy,
+	body.module-matching-chart .column-body #BukthiMatable_boy .divBukthi,
+	body.module-matching-chart .column-body #BukthiMatable_boy .divCurrentBukthi,
+	body.module-matching-chart .column-body #BukthiMatable_boy .divBirthBukthi {
+		padding: 8px 6px !important;
+		font-size: 12px;
+	}
+
+	body.module-matching-chart .column-body .matching-starlord-table .divTableRow {
+		grid-template-columns: repeat(var(--matching-star-columns), minmax(88px, 1fr));
+		width: max(100%, calc(var(--matching-star-columns) * 88px));
+	}
+
+	body.module-matching-chart .column-body .matching-starlord-table .divTableRow > * {
+		padding: 8px 7px !important;
+		font-size: 12px;
+	}
+
+	body.module-matching-chart .column-body .matching-starlord-table #hidePdf1 {
+		display: none !important;
+	}
+
 	body.module-matching-chart .column-body #matchingDetails .divTableRow:first-child {
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 	}
@@ -4904,5 +5499,128 @@ body.module-matching-chart .column-body #kpBodyMutable .divTableCell {
 
 	body.module-matching-chart .column-body #matchingResults .divTableRow {
 		grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+	}
+}
+
+body.module-form-page.module-matching-chart .column-body {
+	--girl-chart-background: #ffe6f2;
+	--boy-chart-background: #ccffff;
+}
+
+body.module-form-page.module-matching-chart .column-body form[name="chartInput"] input::placeholder {
+	color: var(--module-muted) !important;
+	-webkit-text-fill-color: var(--module-muted) !important;
+	opacity: 1;
+}
+
+body.module-matching-chart:not(.module-form-page) .column-body #matchingInputPanel {
+	width: min(100%, 860px) !important;
+	height: auto !important;
+	margin: 0 auto 16px;
+	padding: 16px;
+	border: 1px solid var(--theme-border-subtle, var(--module-border)) !important;
+	border-radius: 16px;
+	background: var(--theme-surface-panel-solid, var(--module-panel)) !important;
+	color: var(--theme-text, var(--module-text)) !important;
+	box-sizing: border-box;
+}
+
+body.module-matching-chart:not(.module-form-page) .column-body .matching-form-title {
+	margin: 0 0 14px;
+	color: var(--theme-text-heading, var(--module-text)) !important;
+	font-size: clamp(20px, 2.8vw, 26px);
+	font-weight: 750;
+	line-height: 1.3;
+	text-align: center;
+}
+
+body.module-matching-chart:not(.module-form-page) .column-body #matchingChart label {
+	font-size: 13px;
+	line-height: 1.4;
+}
+
+body.module-matching-chart:not(.module-form-page) .column-body .matching-report {
+	width: 100%;
+	margin: 18px auto 0;
+}
+
+body.module-matching-chart:not(.module-form-page) .column-body .matching-report-tabs {
+	display: flex;
+	width: 100%;
+	gap: var(--sp-5, 20px);
+	margin: 0 0 14px;
+	padding: var(--sp-1, 4px) var(--sp-2, 8px);
+	overflow-x: auto;
+	border: 1px solid var(--theme-border, var(--module-border));
+	border-radius: var(--radius-ctl, 12px);
+	background: var(--ui-bg-panel, var(--theme-surface-panel-solid, #fff));
+	box-sizing: border-box;
+	scrollbar-width: none;
+}
+
+body.module-matching-chart:not(.module-form-page) .column-body .matching-report-tabs::-webkit-scrollbar {
+	display: none;
+}
+
+body.module-matching-chart:not(.module-form-page) #matchingReportTabs .matching-report-tab {
+	display: inline-flex;
+	flex: 0 0 auto;
+	min-height: var(--touch-min, 44px);
+	align-items: center;
+	justify-content: center;
+	padding: var(--sp-2, 8px) var(--sp-3, 12px) !important;
+	border: 0 !important;
+	border-bottom: 3px solid transparent !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	color: var(--theme-text-heading, var(--module-text)) !important;
+	font: inherit;
+	font-size: var(--fs-md, 14px);
+	line-height: var(--lh-tamil, 1.55);
+	letter-spacing: normal !important;
+	text-indent: 0 !important;
+	text-transform: none !important;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+body.module-matching-chart:not(.module-form-page) #matchingReportTabs .matching-report-tab[aria-selected="true"] {
+	border-bottom-color: var(--ui-accent, var(--theme-text-accent, var(--module-border))) !important;
+	color: var(--ui-accent, var(--theme-text-accent, var(--module-text))) !important;
+	font-weight: 700;
+}
+
+body.module-matching-chart:not(.module-form-page) #matchingReportTabs .matching-report-tab:hover {
+	background: var(--theme-accent-soft, transparent) !important;
+	color: var(--ui-accent, var(--theme-text-accent, var(--module-text))) !important;
+}
+
+body.module-matching-chart:not(.module-form-page) #matchingReportTabs .matching-report-tab:focus-visible {
+	outline: 2px solid var(--theme-border-focus, var(--module-border));
+	outline-offset: 2px;
+}
+
+body.module-matching-chart:not(.module-form-page) .column-body .matching-report-panel[hidden] {
+	display: none !important;
+}
+
+body.module-matching-chart:not(.module-form-page) .column-body .matching-section-title {
+	margin: 8px 0 12px;
+	color: var(--theme-text-heading, var(--module-text)) !important;
+	font-size: clamp(18px, 2.2vw, 22px);
+	font-weight: 750;
+	line-height: 1.35;
+	text-align: left;
+}
+
+@media (max-width: 680px) {
+	body.module-matching-chart:not(.module-form-page) .column-body .matching-report-tabs {
+		margin-bottom: 10px;
+	}
+
+	body.module-matching-chart:not(.module-form-page) #matchingReportTabs .matching-report-tab {
+		padding-inline: 12px !important;
+		font-size: var(--fs-md, 14px);
 	}
 }

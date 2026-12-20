@@ -960,10 +960,10 @@ function getApplicationOverlayConfig($scriptName, $currentLanguage)
 			array('href' => 'Matching_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New matching chart' : 'புதிய திருமணப் பொருத்தம்')
 		),
 		'numerologyCalc.php' => array(
-			array('href' => 'numerology.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New numerology calculation' : 'புதிய எண் கணிதம்')
+			array('href' => 'numerology.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'Birth Numerology' : 'புதிய எண் கணிதம்')
 		),
 		'numerology.php' => array(
-			array('href' => 'numerology.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New numerology calculation' : 'புதிய எண் கணிதம்', 'id' => 'numerologyNewAction'),
+			array('href' => 'numerology.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'Birth Numerology' : 'புதிய எண் கணிதம்', 'id' => 'numerologyNewAction'),
 			array('href' => 'numerologyCalc.php', 'icon' => 'fa-calculator', 'label' => $isEnglish ? 'Numerology calculator' : 'எண் கணிதக் கணிப்பான்', 'id' => 'calculatorBtn')
 		),
 		'Matching_Chart.php' => array(
@@ -2623,7 +2623,7 @@ function calculateVimBukthi($curr_dasa_lord, $bukthi_lord, $bukthi_start_date, $
 			
 			debug("curr_bukthi_start_date=$curr_bukthi_start_date      curr_bukthi_end_date=$curr_bukthi_end_date");
 		   
-			if(strtotime($current_date) >= strtotime($curr_bukthi_start_date) and strtotime($current_date) <= strtotime($curr_bukthi_end_date)){
+			if(strtotime($current_date) >= strtotime($curr_bukthi_start_date) and strtotime($current_date) < strtotime($curr_bukthi_end_date)){
 				echo "<div class='divTableRow' onClick='generateAnthram(\"$start\", \"$end\",\"$bukthi_lord_order_tamil[$curr_dasa_lord]\",\"$bukthi_lord_order_tamil[$i]\");'>";
 					echo "<div class='divBukthiHeading' id='divCurrentBukthi'>" . map_display_text($bukthi_lord_order_tamil[$curr_dasa_lord]) . " / " . map_display_text($bukthi_lord_order_tamil[$i]) . "</div>";
 					echo "<div class='divCurrentBukthi'>$curr_bukthi_start_date</div>";
@@ -2635,7 +2635,7 @@ function calculateVimBukthi($curr_dasa_lord, $bukthi_lord, $bukthi_start_date, $
 				$current_dasa_bukthi['start_date'] = $curr_bukthi_start_date;
 				$current_dasa_bukthi['end_date'] = $curr_bukthi_end_date;
 			}
-			elseif(strtotime($chart_date) >= strtotime($curr_bukthi_start_date) and strtotime($chart_date) <= strtotime($curr_bukthi_end_date)){
+			elseif(strtotime($chart_date) >= strtotime($curr_bukthi_start_date) and strtotime($chart_date) < strtotime($curr_bukthi_end_date)){
 				echo "<div class='divTableRow' onClick='generateAnthram(\"$start\", \"$end\",\"$bukthi_lord_order_tamil[$curr_dasa_lord]\",\"$bukthi_lord_order_tamil[$i]\");'>";
 					echo "<div class='divBukthiHeading'>" . map_display_text($bukthi_lord_order_tamil[$curr_dasa_lord]) . " / " . map_display_text($bukthi_lord_order_tamil[$i]) . "</div>";
 					echo "<div class='divBirthBukthi'>$curr_bukthi_start_date</div>";
@@ -2676,7 +2676,7 @@ function calculateVimBukthi($curr_dasa_lord, $bukthi_lord, $bukthi_start_date, $
 	 
 		debug("curr_bukthi_period=".($curr_bukthi_period/(365.2425*24*60*60))."   curr_bukthi_start_date=$curr_bukthi_start_date      curr_bukthi_end_date=$curr_bukthi_end_date");
 		
-		if(strtotime($current_date) >= strtotime($curr_bukthi_start_date) and strtotime($current_date) <= strtotime($curr_bukthi_end_date)){
+		if(strtotime($current_date) >= strtotime($curr_bukthi_start_date) and strtotime($current_date) < strtotime($curr_bukthi_end_date)){
 			echo "<div class='divTableRow'   onClick='generateAnthram(\"$start\", \"$end\",\"$bukthi_lord_order_tamil[$curr_dasa_lord]\",\"$bukthi_lord_order_tamil[$i]\");'>";
 				echo "<div class='divBukthiHeading' id='divCurrentBukthi'>" . map_display_text($bukthi_lord_order_tamil[$curr_dasa_lord]) . " / " . map_display_text($bukthi_lord_order_tamil[$i]) . "</div>";
 				echo "<div class='divCurrentBukthi'>$curr_bukthi_start_date</div>";
@@ -2693,7 +2693,7 @@ function calculateVimBukthi($curr_dasa_lord, $bukthi_lord, $bukthi_start_date, $
 			$current_dasa_bukthi['start_date'] = $curr_bukthi_start_date;
 			$current_dasa_bukthi['end_date'] = $curr_bukthi_end_date;
 		}
-		elseif(strtotime($chart_date) >= strtotime($curr_bukthi_start_date) and strtotime($chart_date) <= strtotime($curr_bukthi_end_date)){
+		elseif(strtotime($chart_date) >= strtotime($curr_bukthi_start_date) and strtotime($chart_date) < strtotime($curr_bukthi_end_date)){
 			echo "<div class='divTableRow'   onClick='generateAnthram(\"$start\", \"$end\",\"$bukthi_lord_order_tamil[$curr_dasa_lord]\",\"$bukthi_lord_order_tamil[$i]\");'>";
 				echo "<div class='divBukthiHeading'>" . map_display_text($bukthi_lord_order_tamil[$curr_dasa_lord]) . " / " . map_display_text($bukthi_lord_order_tamil[$i]) . "</div>";
 				echo "<div class='divBirthBukthi'>$curr_bukthi_start_date</div>";
@@ -2766,7 +2766,7 @@ function calculateVimBukthi_boy($curr_dasa_lord, $bukthi_lord, $bukthi_start_dat
 			
 			debug("curr_bukthi_start_date=$curr_bukthi_start_date      curr_bukthi_end_date=$curr_bukthi_end_date");
 			
-			if(strtotime($current_date) >= strtotime($curr_bukthi_start_date) and strtotime($current_date) <= strtotime($curr_bukthi_end_date)){
+			if(strtotime($current_date) >= strtotime($curr_bukthi_start_date) and strtotime($current_date) < strtotime($curr_bukthi_end_date)){
 				//echo "<div class='divTableRow'>";
 				echo "<div class='divTableRow' onClick='generateAnthram(\"$start\", \"$end\",\"$bukthi_lord_order_tamil[$curr_dasa_lord]\",\"$bukthi_lord_order_tamil[$i]\");'>";
 					echo "<div class='divBukthiHeading_boy' id='divCurrentBukthi'>".$bukthi_lord_order_tamil[$curr_dasa_lord]." / ".$bukthi_lord_order_tamil[$i]."</div>";
@@ -2779,7 +2779,7 @@ function calculateVimBukthi_boy($curr_dasa_lord, $bukthi_lord, $bukthi_start_dat
 				$current_dasa_bukthi_boy['start_date'] = $curr_bukthi_start_date;
 				$current_dasa_bukthi_boy['end_date'] = $curr_bukthi_end_date;
 			}
-			elseif(strtotime($transit_date) >= strtotime($curr_bukthi_start_date) and strtotime($transit_date) <= strtotime($curr_bukthi_end_date)){
+			elseif(strtotime($transit_date) >= strtotime($curr_bukthi_start_date) and strtotime($transit_date) < strtotime($curr_bukthi_end_date)){
 				//echo "<div class='divTableRow'>";
 				echo "<div class='divTableRow' onClick='generateAnthram(\"$start\", \"$end\",\"$bukthi_lord_order_tamil[$curr_dasa_lord]\",\"$bukthi_lord_order_tamil[$i]\");'>";
 					echo "<div class='divBukthiHeading_boy'>".$bukthi_lord_order_tamil[$curr_dasa_lord]." / ".$bukthi_lord_order_tamil[$i]."</div>";
@@ -2820,7 +2820,7 @@ function calculateVimBukthi_boy($curr_dasa_lord, $bukthi_lord, $bukthi_start_dat
 	 
 		debug("curr_bukthi_period=".($curr_bukthi_period/(365.2425*24*60*60))."   curr_bukthi_start_date=$curr_bukthi_start_date      curr_bukthi_end_date=$curr_bukthi_end_date");
 		
-		if(strtotime($current_date) >= strtotime($curr_bukthi_start_date) and strtotime($current_date) <= strtotime($curr_bukthi_end_date)){
+		if(strtotime($current_date) >= strtotime($curr_bukthi_start_date) and strtotime($current_date) < strtotime($curr_bukthi_end_date)){
 				//echo "<div class='divTableRow'>";
 				echo "<div class='divTableRow' onClick='generateAnthram(\"$start\", \"$end\",\"$bukthi_lord_order_tamil[$curr_dasa_lord]\",\"$bukthi_lord_order_tamil[$i]\");'>";
 					echo "<div class='divBukthiHeading_boy'>".$bukthi_lord_order_tamil[$curr_dasa_lord]." / ".$bukthi_lord_order_tamil[$i]."</div>";
@@ -2838,7 +2838,7 @@ function calculateVimBukthi_boy($curr_dasa_lord, $bukthi_lord, $bukthi_start_dat
 				$current_dasa_bukthi_boy['start_date'] = $curr_bukthi_start_date;
 				$current_dasa_bukthi_boy['end_date'] = $curr_bukthi_end_date;
 		}
-		elseif(strtotime($transit_date) >= strtotime($curr_bukthi_start_date) and strtotime($transit_date) <= strtotime($curr_bukthi_end_date)){
+		elseif(strtotime($transit_date) >= strtotime($curr_bukthi_start_date) and strtotime($transit_date) < strtotime($curr_bukthi_end_date)){
 				//echo "<div class='divTableRow'>";
 				echo "<div class='divTableRow' onClick='generateAnthram(\"$start\", \"$end\",\"$bukthi_lord_order_tamil[$curr_dasa_lord]\",\"$bukthi_lord_order_tamil[$i]\");'>";
 					echo "<div class='divBukthiHeading_boy'>".$bukthi_lord_order_tamil[$curr_dasa_lord]." / ".$bukthi_lord_order_tamil[$i]."</div>";
@@ -3435,6 +3435,7 @@ function displayStarLord()
 function displayStarLord_jamakol()
 {
 	global $planetDeg,$sw_planet, $planet_starlord, $g_planetKaranaLord, $g_planetThithiLord, $g_planetYogamLord, $g_planetVainasigamNak, $g_planetAbhijitNak,$planetDeg_default, $nak_array;
+	$retrogradeMarker = is_english() ? '(R)' : '(வ)';
 	
 	//$planet_starlord = array();
 	
@@ -3593,7 +3594,7 @@ function displayStarLord_jamakol()
 			strcmp("புத",$planet)==0) and $planetDeg_default[$planet] < 0.0){
 				//strcmp("புத",$planet)==0) and $planetDeg[$planet] < 0.0){
 					
-				echo "<div class='divPanchangHeadingSmall'>$planet_translated " . translate_tamil_text("(வ)") . "</div>";
+				echo "<div class='divPanchangHeadingSmall'>$planet_translated $retrogradeMarker</div>";
 		}
 		else{
 			echo "<div class='divPanchangHeadingSmall'>$planet_translated</div>";
@@ -3996,9 +3997,13 @@ function calculateStarLord()
 
 function displayStarLord_boy()
 {
-	global $planetDeg_transit,$tr_sw_planet, $g_planetKaranaLord_boy, $planet_starlord_boy, $planetDeg_default, $nak_array ;
+	global $planetDeg_transit, $planetDeg_default_transit, $tr_sw_planet, $g_planetKaranaLord_boy, $planet_starlord_boy, $nak_array, $g_boy_nak, $g_boy_nak_pad_idx, $language;
 	
 	$planet_starlord = array();
+	$retrogradeMarker = (isset($language) && $language === 'english') ? '(R)' : '(வ)';
+	$boyStarPadham = (($g_boy_nak_pad_idx - 1) % 4) + 1;
+	$boyRearrangedArr = generateOrderedNakArray(getShortStar($g_boy_nak . ' ' . $boyStarPadham));
+	$pushStarIndices = [7, 9, 12, 14, 24, 26, 28, 30, 43, 45, 48, 50, 60, 62, 64, 66, 79, 81, 84, 86, 96, 98, 100, 102];
 	
 	$nak_lord = array("dummy","கே","கே","கே","கே","சுக்","சுக்","சுக்","சுக்","சூரி","சூரி","சூரி","சூரி","சந்","சந்","சந்","சந்","செ","செ","செ","செ","ரா","ரா","ரா","ரா","குரு","குரு","குரு","குரு","சனி","சனி","சனி","சனி","புத","புத","புத","புத",
 						"கே","கே","கே","கே","சுக்","சுக்","சுக்","சுக்","சூரி","சூரி","சூரி","சூரி","சந்","சந்","சந்","சந்","செ","செ","செ","செ","ரா","ரா","ரா","ரா","குரு","குரு","குரு","குரு","சனி","சனி","சனி","சனி","புத","புத","புத","புத",
@@ -4009,11 +4014,13 @@ function displayStarLord_boy()
 	{
 		foreach($tr_sw_planet as $house => $planets)
 		{
-			if(strpos($planets,$planet)===0 || strpos($planets,$planet)>0){
+			if(hasToken($planets, $planet)){
 				
 				//starlord calculation
 				$full_planet_deg = ($house * 30 + $deg);
+				$full_planet_deg_ragu = ($full_planet_deg > 180) ? $full_planet_deg - 180 : $full_planet_deg;
 				$starlord_idx = ceil($full_planet_deg/3.333333);
+				$starlord_idx_ragu = ceil($full_planet_deg_ragu/3.333333);
 				
 				//$planet_starlord[$planet][0] = $nak_array[$starlord_idx];
 				$planet_starlord[$planet][0] = explode('/',$nak_array[$starlord_idx])[1]; //display tamil star name
@@ -4034,15 +4041,18 @@ function displayStarLord_boy()
 				$planet_starlord[$planet][2] = $full_planet_deg;
 				$planet_starlord[$planet][3] = $deg;
 				$planet_starlord[$planet][4] = $starlord_idx;
+				$planet_starlord[$planet][5] = ceil($full_planet_deg/30.0);
+				$planet_starlord[$planet][6] = isset($planet_starlord[$planet][6]) ? $planet_starlord[$planet][6] : '';
 			}
 			
-			if((strpos($planets,"ரா")===0 || strpos($planets,"ரா")>0) && (strpos($planets,"கே")===0 || strpos($planets,"கே")>0))
+			if(hasToken($planets, "ரா") && hasToken($planets, "கே"))
 			{
 				//starlord calculation
 				$full_planet_deg = ($house * 30 + $deg);
 				$starlord_idx = ceil($full_planet_deg/3.333333);
 				
-				$planet_starlord["கே"][0] = $nak_array[$starlord_idx];
+				$planet_starlord["ரா"][0] = explode('/',$nak_array[$starlord_idx_ragu])[1];
+				$planet_starlord["கே"][0] = explode('/',$nak_array[$starlord_idx])[1];
 				
 				if($starlord_idx==7 || $starlord_idx==9 || $starlord_idx==12 || $starlord_idx==14 || $starlord_idx==24 || $starlord_idx==26 || $starlord_idx==28 || 
 				$starlord_idx==30 || $starlord_idx==43 || $starlord_idx==45 || $starlord_idx==48 || $starlord_idx==50 || $starlord_idx==60 || $starlord_idx==62 || 
@@ -4053,16 +4063,20 @@ function displayStarLord_boy()
 				}
 				else{
 					$planet_starlord["கே"][1] = $nak_lord[$starlord_idx];
-					$planet_starlord[$planet][6] = '';
+					$planet_starlord["கே"][6] = '';
 				}
 				
-				$planet_starlord["ரா"][2] = ($full_planet_deg > 180) ? $full_planet_deg-180 : $full_planet_deg;
+				$planet_starlord["ரா"][6] = in_array($starlord_idx_ragu, $pushStarIndices, true) ? "புஷ்" : "";
+				$planet_starlord["கே"][6] = in_array($starlord_idx, $pushStarIndices, true) ? "புஷ்" : "";
+				$planet_starlord["ரா"][2] = $full_planet_deg_ragu;
 				$planet_starlord["ரா"][3] = $deg;
 				$planet_starlord["ரா"][4] = $starlord_idx_ragu;
+				$planet_starlord["ரா"][5] = ceil($full_planet_deg/30.0);
 				
 				$planet_starlord["கே"][2] = $full_planet_deg;
 				$planet_starlord["கே"][3] = $deg;
 				$planet_starlord["கே"][4] = $starlord_idx;
+				$planet_starlord["கே"][5] = ceil($full_planet_deg/30.0);
 			}
 		}
 	}
@@ -4083,10 +4097,13 @@ function displayStarLord_boy()
 	echo "<center><div class='divTable blueTable' id='starlordBodyMutable_boy' style='height:auto;display:none'>"; 
 	echo "<div class='divTableRow'>";
 				echo "<div class='divTableOuterCell'>" . __('graha') . "</div>";
+				echo "<div class='divTableOuterCell'>" . __('rasi') . "</div>";
 				echo "<div class='divTableOuterCell'>" . __('naksh_pad') . "</div>";
-				echo "<div class='divTableOuterCell'>" . __('col_nakshatra_athi') . "</div>";
-				echo "<div class='divTableOuterCell'>" . __('bhagai') . "</div>";
-				echo "<div class='divTableOuterCell'>" . __('rasi_degree') . "</div>";
+				echo "<div class='divTableOuterCell'>" . __('planet_degree') . "</div>";
+				echo "<div class='divTableOuterCell'>" . __('planet_status') . "</div>";
+				echo "<div class='divTableOuterCell'>" . __('tharai') . "</div>";
+				echo "<div class='divTableOuterCell'>" . __('sookshma_tharai') . "</div>";
+				echo "<div class='divTableOuterCell'>" . __('planet_longitude') . "</div>";
 				//echo "<div class='divTableOuterCell'>Karanam</div>";
 		echo "</div>";
 	
@@ -4095,16 +4112,33 @@ function displayStarLord_boy()
 		echo "<div class='divTableRow'>";
 				$planet_translated = translate_planet_abbr($planet);
 				if((strcmp("சனி",$planet)==0 or strcmp("குரு",$planet)==0 or strcmp("செ",$planet)==0 or strcmp("சுக்",$planet)==0 or
-					strcmp("புத",$planet)==0) and $planetDeg_default[$planet] < 0.0){
-					echo "<div class='divPanchangHeadingSmall'>$planet_translated " . translate_tamil_text("(வ)") . "</div>";
+					strcmp("புத",$planet)==0) and isset($planetDeg_default_transit[$planet][0]) and $planetDeg_default_transit[$planet][0] < 0.0){
+					echo "<div class='divPanchangHeadingSmall'>$planet_translated " . translate_tamil_text($retrogradeMarker) . "</div>";
 				}
 				else{
 					echo "<div class='divPanchangHeadingSmall'>$planet_translated</div>";
 				}
-				echo "<div class='divPanchang'>" . translate_tamil_text($data[0]) . "</div>";
-				echo "<div class='divPanchang'>" . translate_tamil_text($data[1]) . "</div>";
-				echo "<div class='divPanchang'>" . DECtoDMS($data[2]) . "</div>";
-				echo "<div class='divPanchang'>" . DECtoDMS($data[3]) . "</div>";
+				echo "<div class='divPanchangSmall'>" . map_display_text(getRasi($data[5] - 1)) . "</div>";
+				$starPadham = getShortStar($data[0]);
+				if(strstr($data[6], "புஷ்") !== false){
+					echo "<div class='divPanchangSmallGreen'>" . translate_tamil_text($starPadham) . "<BR>" . translate_tamil_text("(புஷ்)") . "</div>";
+				}
+				else{
+					echo "<div class='divPanchangSmall'>" . translate_tamil_text($starPadham) . "</div>";
+				}
+				echo "<div class='divPanchangSmall'>" . DECtoDMS($data[3]) . "</div>";
+				$boyHousePlanets = isset($tr_sw_planet[$data[5] - 1]) ? $tr_sw_planet[$data[5] - 1] : '';
+				$planetStatus = __('planet_normal');
+				if(strpos($boyHousePlanets, $planet . '+') !== false){
+					$planetStatus = __('ucha');
+				}
+				elseif(strpos($boyHousePlanets, $planet . '-') !== false){
+					$planetStatus = __('neecham');
+				}
+				echo "<div class='divPanchangSmall'>" . $planetStatus . "</div>";
+				echo getThaaraPalan($data[0], $g_boy_nak);
+				echo getThaaraHtml($data[0], $boyRearrangedArr);
+				echo "<div class='divPanchangSmall'>" . DECtoDMS($data[2]) . "</div>";
 				//echo "<div class='divPanchang'>" . $g_planetKaranaLord_boy[$planet] . "</div>";
 		echo "</div>";
 	}
@@ -4505,11 +4539,6 @@ function calculatePanchang(){
 	
 	debug ("nak_idx=$nak_idx");
 	
-	//Get nak end time
-	$nak_end_time = findNakEndTime($nak_idx);
-	
-	debug("NAK_END_TIME=$nak_end_time");
-	
 	$panchang["nak"] = $nak_array[$nak_idx];
 	$nak_pad_idx = $nak_idx;
 	$g_padham = explode(' ',explode('/',$panchang['nak'])[1])[1];
@@ -4580,10 +4609,6 @@ function calculatePanchang(){
 		
 		debug(__LINE__ . ":". "MOON-SUN DEGREE=".($full_moon_deg - $full_sun_deg));//testing
 	}
-	
-	//Get thithi end time
-	$thithi_end_time = findThithiEndTime($thi_idx);
-	debug("THITHI_END_TIME=$thithi_end_time");
 	
 	//karanam calculation
 	$kar = $idx-floor($idx);
@@ -6490,6 +6515,9 @@ function calculateKaranamAllPlanets($inner=true)
 		if(strcmp($planet,"R.K")==0){
 			continue;
 		}
+		if (!isset($temp_planet_starlord[$planet][2]) || !is_numeric($temp_planet_starlord[$planet][2])) {
+			continue;
+		}
 
 		if($temp_planet_starlord[$planet][2] > $temp_full_sun_deg)
 		{
@@ -6899,7 +6927,7 @@ function getRasiParigaaram()
 	return $details;
 }
 
-function calculateBirthPanchang(){
+function calculateBirthPanchang($includeNakEndTime = true){
 	global $moon_degree, $moon_house, $sun_house, $sun_degree, $dayofweek, $g_nak, $g_karan, $panchang,$g_nak_pad_idx, $g_thithi_idx, $g_yoga_idx, $g_nak_idx, $full_sun_deg, 
 		$nak_pad_idx, $nak_array;
 	
@@ -6962,10 +6990,11 @@ function calculateBirthPanchang(){
 	$nak_pad_idx = $nak_idx;
 	$g_nak = explode(' ',explode('/',$nak_array[$nak_idx])[1])[0];
 	
-	//Get nak end time
-	$nak_end_time = findNakEndTime($nak_idx);
-	$panchang["nak-end-time"] = $nak_end_time;
-	debug("NAK_END_TIME=$nak_end_time");
+	if($includeNakEndTime){
+		$nak_end_time = findNakEndTime($nak_idx);
+		$panchang["nak-end-time"] = $nak_end_time;
+		debug("NAK_END_TIME=$nak_end_time");
+	}
 	
 	//thithi calculation
 	$full_sun_deg = ($sun_house-1)*30+$sun_degree;
@@ -8698,7 +8727,7 @@ function displayNumerologyInfo(){
 		<section class="numerology-info">
 			<div class="numerology-info-table-wrap" role="region" aria-label="Numerology number relationships" tabindex="0">
 				<table class="numerology-info-table">
-					<caption>Numerology Number Guide / எண் கணித எண் வழிகாட்டி</caption>
+					<caption><span>Numerology Number Guide /</span><span lang="ta">எண் கணித எண் வழிகாட்டி</span></caption>
 					<thead>
 						<tr>
 							<th scope="col">Number</th>
@@ -11157,7 +11186,6 @@ function displayAshtavargam($id,$planet,$data,$type=1)
 	
 	if($type==1){
 		$chartname = $planet;
-		$chartdetail = "பின்னாஷ்டக வர்கம் (" . $chartname . ")";
 	
 		$h0 = count($data[0]);
 		$h1 = count($data[1]);
@@ -11192,7 +11220,6 @@ function displayAshtavargam($id,$planet,$data,$type=1)
 	else if($type==2) { //$type==2
 	
 		$chartname = $planet;
-		$chartdetail = "பின்னாஷ்டக வர்கம் (" . $chartname . ")";
 	
 		$h0 = join(', ',$data[0]);
 		$h1 = join(', ',$data[1]);
@@ -11211,7 +11238,6 @@ function displayAshtavargam($id,$planet,$data,$type=1)
 	}
 	else if($type == 3){
 		$chartname = "";
-		$chartdetail = "சர்வாஷ்டக வர்கம்";
 		
 		$h0 = $data[0];
 		$h1 = $data[1];
@@ -11246,9 +11272,6 @@ function displayAshtavargam($id,$planet,$data,$type=1)
 	$th6  = map_display_text($h6);
 	$th5  = map_display_text($h5);
 	$chartname_trans = translate_text($chartname);
-	$chartdetail_trans = translate_text($chartdetail);
-
-	echo "<P><B>".$chartdetail_trans."</B></p>";
 	
 	echo <<<EOL
 		<div class="divTable blueTable" id="$planet" style='display:table'>
@@ -11394,7 +11417,7 @@ function calculateThaaraPalan($inStar){
 }
 
 // Declare this function once outside the main function
-function getThaaraHtml($instar_padham) {
+function getThaaraHtml($instar_padham, $referenceRearrangedArr = null) {
 	global $rearranged_arr;
 	
 	$nak_array = array("அசுவினி 1","அசுவினி 2","அசுவினி 3","அசுவினி 4",
@@ -11426,7 +11449,8 @@ function getThaaraHtml($instar_padham) {
                    "ரேவதி 1","ரேவதி 2","ரேவதி 3","ரேவதி 4");
 
 						
-	$thara_palan_arr = $rearranged_arr[13];
+	$nakRearrangedArr = $referenceRearrangedArr === null ? $rearranged_arr : $referenceRearrangedArr;
+	$thara_palan_arr = $nakRearrangedArr[13];
 	
 	$nak_idx = array_search($instar_padham,$nak_array);
 	
@@ -11485,7 +11509,7 @@ function getThaaraHtml($instar_padham) {
 }
 
 // Main function
-function getThaaraPalan($inStar_padham) {
+function getThaaraPalan($inStar_padham, $referenceNak = null) {
     global $g_nak, $g_padham, $panchang;
 	
 	[$inStar, $padham] = explode(' ',$inStar_padham);
@@ -11502,7 +11526,7 @@ function getThaaraPalan($inStar_padham) {
 
 
     // Find the positions in the star array
-    $start_pos = array_search($g_nak, $star_arr_result);
+    $start_pos = array_search($referenceNak === null ? $g_nak : $referenceNak, $star_arr_result);
     $end_pos = array_search($inStar, $star_arr_result);
 
     // Calculate the thara value

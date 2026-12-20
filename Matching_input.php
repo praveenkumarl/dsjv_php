@@ -266,52 +266,52 @@ function updateNow() {
 					
 						<center><div class="divTable blueTable" id="chart">
 							<form name="chartInput" action="Matching_Chart.php" method="post" onsubmit="openLoader()">
-								<table style="width: max-content;text-align: left">
+								<table>
 									<tr>
-									<td colspan=2><P style="color:#660000 !important;-webkit-text-fill-color:#660000;font-weight:bold; font-size:20px; text-align:center"><?php _e('matching_horoscope'); ?></P></td>
+									<td colspan=2><p><?php _e('matching_horoscope'); ?></p></td>
 								</tr>
-								<tr style="background-color: #FFFFFF">
+								<tr>
 									<td><div class="divBirthInputLable"><?php echo "*" . __('girl_name'); ?></div></td>
-									<td><input type="text" name="girlname" id="girlname" autocomplete="off" placeholder="<?php _e('enter_girl_name'); ?>" onfocus=this.value='' onBlur="girlnameOnBlur();" style="color:#000000;font-size:12px;font-weight:bold;" />
+									<td><input type="text" name="girlname" id="girlname" autocomplete="off" placeholder="<?php _e('enter_girl_name'); ?>" onfocus=this.value='' onBlur="girlnameOnBlur();" />
 									</td>
 								</tr>
-								<tr style="background-color: #FFFFFF">
+								<tr>
 									<td><div class="divBirthInputLable"><?php echo "*" . __('girl_birth_place'); ?></div></td>
-									<td><div class="search-box"><input type="text" name="place_girl" id="place_girl" autocomplete="off" placeholder="<?php _e('search_place_placeholder'); ?>" onfocus=this.value='' onBlur="placeOnBlur();" style="color:#000000;font-size:12px;font-weight:bold;width:175px;" /><div class="result"></div>
+									<td><div class="search-box"><input type="text" name="place_girl" id="place_girl" autocomplete="off" placeholder="<?php _e('search_place_placeholder'); ?>" onfocus=this.value='' onBlur="placeOnBlur();" /><div class="result"></div>
 									</td>
 								</tr>
-								<tr style="background-color: #FFFFFF">
+								<tr>
 									<td><div class="divBirthInputLable"><?php echo "*" . __('girl_birth_date'); ?></div></td>
-									<td><input type="date" id="in_date_girl" name="in_date_girl" style="color:#000000;font-size:12px;font-weight:bold;width:100px;" /></td>
+									<td><input type="date" id="in_date_girl" name="in_date_girl" /></td>
 								</tr>
-								<tr style="background-color: #FFFFFF">
+								<tr>
 									<td><div class="divBirthInputLable"><?php echo "*" . __('girl_birth_time'); ?></div></td>
-									<td><input type="time" id="in_time_girl" name="in_time_girl" step="1" style="color:#000000;font-size:12px;font-weight:bold;width:100px;" /></td>
+									<td><input type="time" id="in_time_girl" name="in_time_girl" step="1" /></td>
 								</tr>
-								<tr style="background-color: #FFFFFF">
+								<tr>
 									<td><div class="divBirthInputLable"><?php echo "*" . __('boy_name'); ?></div></td>
-									<td><input type="text" name="boyname" id="boyname" autocomplete="off" style="color:#000000;font-size:12px;font-weight:bold;width:175px;" placeholder="<?php _e('enter_boy_name'); ?>" onfocus=this.value='' onBlur="boynameOnBlur();" />
+									<td><input type="text" name="boyname" id="boyname" autocomplete="off" placeholder="<?php _e('enter_boy_name'); ?>" onfocus=this.value='' onBlur="boynameOnBlur();" />
 									</td>
 								</tr>
-								<tr style="background-color: #FFFFFF">
+								<tr>
 									<td><div class="divBirthInputLable"><?php echo "*" . __('boy_birth_place'); ?></div></td>
-									<td><div class="search-box"><input type="text" name="place_boy" id="place_boy" autocomplete="off" style="color:#000000;font-size:12px;font-weight:bold;width:175px;" placeholder="<?php _e('search_place_placeholder'); ?>" onfocus=this.value='' onBlur="placeOnBlur();" /><div class="result"></div>
+									<td><div class="search-box"><input type="text" name="place_boy" id="place_boy" autocomplete="off" placeholder="<?php _e('search_place_placeholder'); ?>" onfocus=this.value='' onBlur="placeOnBlur();" /><div class="result"></div>
 									</td>
 								</tr>
-								<tr style="background-color: #FFFFFF">
+								<tr>
 									<td><div class="divBirthInputLable"><?php echo "*" . __('boy_birth_date'); ?></div></td>
-									<td><input type="date" id="in_date_boy" name="in_date_boy" style="color:#000000;font-size:12px;font-weight:bold;width:100px;" /></td>
+									<td><input type="date" id="in_date_boy" name="in_date_boy" /></td>
 								</tr>
-								<tr style="background-color: #FFFFFF">
+								<tr>
 									<td><div class="divBirthInputLable"><?php echo "*" . __('boy_birth_time'); ?></div></td>
-									<td><input type="time" id="in_time_boy" name="in_time_boy" step="1" style="color:#000000;font-size:12px;font-weight:bold;width:100px;" /></td>
+									<td><input type="time" id="in_time_boy" name="in_time_boy" step="1" /></td>
 								</tr>
 								
-								<tr  style="background-color: #FFFFFF">
-									<td align="center"><button type="button" value="MatchBirth" class="primary wide" style="width:100%; text-align:center; font-weight:bold; background:#660000; font-size:11px; border:none; color:white; cursor:pointer;" onclick="window.open('matchBirthChart.php','_self')">பொருத்தம்</button></td>
-									<td align="center"><input type="submit" value="சமர்ப்பிக்க" class="primary wide" style="width:100%; text-align:center; font-weight:bold; background:#660000; font-size:11px; border:none; color:white; cursor:pointer;" onclick="return validateForm();"></td>
+								<tr>
+									<td align="center"><button type="button" value="MatchBirth" class="primary wide" onclick="window.open('matchBirthChart.php','_self')"><?php _e('match_saved_charts'); ?></button></td>
+									<td align="center"><input type="submit" value="<?php echo htmlspecialchars(__('submit'), ENT_QUOTES, 'UTF-8'); ?>" class="primary wide" onclick="return validateForm();"></td>
 								</tr>
-								<tr style="background-color: #FFFFFF">
+								<tr>
 									<td colspan="2" align="center"><div id="error" style="color:red;"></div></td>
 								</tr>
 									

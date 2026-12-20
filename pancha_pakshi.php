@@ -530,7 +530,6 @@ $boot = array(
 
 				<div class="pp-warnings" id="pp-warnings"></div>
 				<p class="pp-source-note" id="pp-source-note"></p>
-				<p class="pp-version-note" id="pp-version-note"></p>
 			</div>
 		</section>
 

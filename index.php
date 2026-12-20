@@ -68,6 +68,24 @@ else{
 $_SESSION['user_type'] = isset($userInfo['user_type']) ? $userInfo['user_type'] : "FREE";
 $_SESSION['phone'] = isset($userInfo['phone']) ? $userInfo['phone'] : 1;
 
+$migrationCode = null;
+$sessionImei = isset($_SESSION['userinfo']['imei']) ? trim((string)$_SESSION['userinfo']['imei']) : '';
+$requestImei = trim((string)$key);
+if (isLogged() && $sessionImei !== '' && $requestImei !== '' && hash_equals($sessionImei, $requestImei)) {
+	$migrationHelper = __DIR__ . DIRECTORY_SEPARATOR . 'AI generated'
+		. DIRECTORY_SEPARATOR . 'device_migration' . DIRECTORY_SEPARATOR . 'migration.php';
+	if (is_file($migrationHelper)) {
+		try {
+			require_once $migrationHelper;
+			$migrationCode = mig_code_for_legacy_imei(mig_connect(), $sessionImei);
+		} catch (Throwable $exception) {
+			error_log('index.php: migration banner unavailable: ' . $exception->getMessage());
+		}
+	} else {
+		error_log('index.php: migration banner skipped because the migration helper is missing.');
+	}
+}
+
 $currentLanguage = isset($_COOKIE['language']) ? strtolower($_COOKIE['language']) : 'tamil';
 require_once "lang/lang.php";
 init_language($currentLanguage);
@@ -419,9 +437,140 @@ function handleSwipe(){
 
 		
     </script>
+<style>
+.migration-overlay[hidden] { display: none; }
+.migration-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+    background: rgba(15, 23, 42, .68);
+}
+.migration-dialog {
+    position: relative;
+    width: min(100%, 410px);
+    padding: 28px 24px 22px;
+    border-top: 4px solid #6b4eff;
+    border-radius: 14px;
+    background: #fff;
+    color: #202033;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .28);
+    text-align: center;
+}
+.migration-dialog h2 { margin: 0 28px 10px; font-size: 21px; }
+.migration-dialog p { margin: 0 0 14px; line-height: 1.5; }
+.migration-close {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    border: 0;
+    background: transparent;
+    color: #555;
+    font-size: 26px;
+    cursor: pointer;
+}
+.migration-code-row { display: flex; gap: 8px; }
+.migration-code-row input {
+    min-width: 0;
+    flex: 1;
+    padding: 11px 8px;
+    border: 1px solid #c9c8d6;
+    border-radius: 7px;
+    color: #25213b;
+    font: 700 20px/1.2 monospace;
+    letter-spacing: .08em;
+    text-align: center;
+}
+.migration-code-row button {
+    padding: 0 13px;
+    border: 0;
+    border-radius: 7px;
+    background: #4634a5;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+.migration-code-row button:focus-visible,
+.migration-close:focus-visible,
+.migration-code-row input:focus-visible { outline: 3px solid #a68cff; outline-offset: 2px; }
+.migration-dialog .migration-copy-status { min-height: 1.3em; margin: 8px 0; color: #315d3b; font-size: 13px; }
+.migration-dialog .migration-code-note { margin: 8px 0 0; color: #5b5b69; font-size: 13px; }
+@media (max-width: 420px) {
+    .migration-dialog { padding: 26px 18px 18px; }
+    .migration-code-row { flex-direction: column; }
+    .migration-code-row button { min-height: 42px; }
+}
+</style>
 </head>
 
 <body class="theme-landing theme-index-preview" onLoad="init();">
+<?php if ($migrationCode !== null) { ?>
+<div class="migration-overlay" id="migrationOverlay" role="dialog" aria-modal="true"
+    aria-labelledby="migrationOverlayTitle" aria-describedby="migrationOverlayDescription">
+    <section class="migration-dialog">
+        <button class="migration-close" id="closeMigrationOverlay" type="button"
+            aria-label="<?php echo ($currentLanguage === 'english') ? 'Close migration prompt' : 'மூடு'; ?>">&times;</button>
+        <h2 id="migrationOverlayTitle"><?php echo ($currentLanguage === 'english') ? 'Move to the new DSJV app' : 'புதிய DSJV செயலிக்கு மாறுங்கள்'; ?></h2>
+        <p id="migrationOverlayDescription"><?php echo ($currentLanguage === 'english') ? 'Enter this code in the new app:' : 'புதிய செயலியில் இந்த குறியீட்டை உள்ளிடவும்:'; ?></p>
+        <div class="migration-code-row">
+            <input id="migrationCodeValue" type="text" readonly
+                aria-label="<?php echo ($currentLanguage === 'english') ? 'Migration code' : 'மாற்றுக் குறியீடு'; ?>"
+                value="<?php echo htmlspecialchars(mig_format($migrationCode), ENT_QUOTES, 'UTF-8'); ?>">
+            <button id="copyMigrationCode" type="button"><?php echo ($currentLanguage === 'english') ? 'Copy code' : 'குறியீட்டை நகலெடு'; ?></button>
+        </div>
+        <p class="migration-copy-status" id="migrationCopyStatus" role="status" aria-live="polite"></p>
+        <p class="migration-code-note"><?php echo ($currentLanguage === 'english') ? 'Keep this code private. It expires in ' . (int)MIG_CODE_TTL_DAYS . ' days.' : 'இந்த குறியீட்டை ரகசியமாக வைத்திருங்கள். இது ' . (int)MIG_CODE_TTL_DAYS . ' நாட்களில் காலாவதியாகும்.'; ?></p>
+    </section>
+</div>
+<script>
+(function () {
+    var overlay = document.getElementById('migrationOverlay');
+    var code = document.getElementById('migrationCodeValue');
+    var status = document.getElementById('migrationCopyStatus');
+    var copyButton = document.getElementById('copyMigrationCode');
+    var closeButton = document.getElementById('closeMigrationOverlay');
+    if (!overlay || !code || !status || !copyButton || !closeButton) return;
+
+    function closeOverlay() {
+        overlay.hidden = true;
+    }
+
+    function copyFallback() {
+        code.focus();
+        code.select();
+        code.setSelectionRange(0, code.value.length);
+        var copied = false;
+        try {
+            copied = document.execCommand('copy');
+        } catch (error) {
+            copied = false;
+        }
+        status.textContent = copied
+            ? <?php echo json_encode(($currentLanguage === 'english') ? 'Code copied.' : 'குறியீடு நகலெடுக்கப்பட்டது.', JSON_UNESCAPED_UNICODE); ?>
+            : <?php echo json_encode(($currentLanguage === 'english') ? 'Copy failed. Select the code and copy it manually.' : 'நகலெடுக்க முடியவில்லை. குறியீட்டைத் தேர்ந்தெடுத்து நகலெடுக்கவும்.', JSON_UNESCAPED_UNICODE); ?>;
+    }
+
+    copyButton.addEventListener('click', function () {
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(code.value).then(function () {
+                status.textContent = <?php echo json_encode(($currentLanguage === 'english') ? 'Code copied.' : 'குறியீடு நகலெடுக்கப்பட்டது.', JSON_UNESCAPED_UNICODE); ?>;
+            }).catch(copyFallback);
+            return;
+        }
+        copyFallback();
+    });
+    closeButton.addEventListener('click', closeOverlay);
+    overlay.addEventListener('click', function (event) {
+        if (event.target === overlay) closeOverlay();
+    });
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') closeOverlay();
+    });
+})();
+</script>
+<?php } ?>
 <?php if (!isFreeUser($_SESSION['user_type']) && !empty($announcement_msg)) { ?>
 <div id="announcementOverlay" onclick="this.style.display='none'">
 	<div onclick="event.stopPropagation();" style="cursor:default;">
@@ -1000,7 +1149,27 @@ function loadLandingPanchang() {
 	var date = dateParts.year + '-' + dateParts.month + '-' + dateParts.day;
 	var time = timeParts.hour + ':' + timeParts.minute + ':' + timeParts.second;
 	var query = '?format=json&place=' + encodeURIComponent(place) +
-		'&date=' + encodeURIComponent(date) + '&time=' + encodeURIComponent(time);
+		'&date=' + encodeURIComponent(date) + '&time=' + encodeURIComponent(time) +
+		'&defer_month_festivals=1';
+	var updateTodayObservance = function(monthFestivals, dailyFestivals) {
+		var todayObservance = document.querySelector('[data-today-observance]');
+		if (!todayObservance) return;
+
+		var observanceDetails = [];
+		if (Array.isArray(monthFestivals)) {
+			monthFestivals.forEach(function(festival) {
+				if (festival.date === date && festival.importance) {
+					observanceDetails.push(festival.name + ' — ' + festival.importance);
+				}
+			});
+		}
+		if (!observanceDetails.length && Array.isArray(dailyFestivals)) {
+			observanceDetails = dailyFestivals.slice(0, 2);
+		}
+		todayObservance.textContent = observanceDetails.slice(0, 2).join(' | ');
+		var observanceRow = todayObservance.closest('.daybar-today-observance');
+		if (observanceRow) observanceRow.hidden = observanceDetails.length === 0;
+	};
 
 	fetch('new_panchang_api.php' + query, {
 		headers: { 'X-Requested-With': 'XMLHttpRequest' }
@@ -1014,26 +1183,29 @@ function loadLandingPanchang() {
 					element.textContent = data[element.getAttribute('data-panchang-value')];
 				}
 			});
-			var todayObservance = document.querySelector('[data-today-observance]');
-			if (todayObservance) {
-				var observanceDetails = [];
-				var extension = data.extension || null;
-				if (extension && Array.isArray(extension.month_festivals)) {
-					extension.month_festivals.forEach(function(festival) {
-						if (festival.date === date) {
-							if (festival.importance) {
-								observanceDetails.push(festival.name + ' — ' + festival.importance);
-							}
-						}
-					});
-				}
-				if (!observanceDetails.length && extension && Array.isArray(extension.festivals)) {
-					observanceDetails = extension.festivals.slice(0, 2);
-				}
-				todayObservance.textContent = observanceDetails.slice(0, 2).join(' | ');
-				var observanceRow = todayObservance.closest('.daybar-today-observance');
-				if (observanceRow) observanceRow.hidden = observanceDetails.length === 0;
-			}
+			var extension = data.extension || null;
+			updateTodayObservance(
+				extension ? extension.month_festivals : null,
+				extension ? extension.festivals : null
+			);
+			var monthFestivalsParams = new URLSearchParams({
+				format: 'json',
+				month_festivals_only: '1',
+				place: place,
+				date: date,
+				time: time,
+				lang: <?php echo json_encode($currentLanguage); ?>
+			});
+			fetch('new_panchang_api.php?' + monthFestivalsParams.toString(), {
+				headers: { 'X-Requested-With': 'XMLHttpRequest' }
+			})
+				.then(readJsonResponse)
+				.then(function(monthData) {
+					updateTodayObservance(monthData.month_festivals, monthData.festivals);
+				})
+				.catch(function(error) {
+					console.error('Unable to load today\'s Panchang observance.', error);
+				});
 			var periodStatus = document.querySelector('.daybar-period-status');
 			if (periodStatus) {
 				periodStatus.className = 'daybar-period-status is-' + data.period_status_type;

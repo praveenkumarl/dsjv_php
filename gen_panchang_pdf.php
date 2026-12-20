@@ -147,15 +147,26 @@ $officeContactEscaped = htmlspecialchars($officeContact, ENT_QUOTES, 'UTF-8');
 	<script src="my_panchang.js?<?php echo date('ymdhis'); ?>"></script>
 	<script src="detailed_monthly_panchang.js?<?php echo filemtime(__DIR__ . '/detailed_monthly_panchang.js'); ?>"></script>
 	<script>
+		function reportMonthlyPanchangPdfCompletion(success) {
+			if (window.parent !== window) {
+				window.parent.postMessage({
+					type: 'monthly-panchang-pdf-complete',
+					success: success
+				}, window.location.origin);
+			}
+		}
+
 		window.addEventListener('load', async function() {
 			var reportReady = await window.monthlyPanchangReady;
 			if (!reportReady) {
-				if (AUTO_DOWNLOAD || window.FlutterPdfBridge) window.alert(L_MONTHLY_ERROR);
+				if ((AUTO_DOWNLOAD || window.FlutterPdfBridge) && window.parent === window) window.alert(L_MONTHLY_ERROR);
+				reportMonthlyPanchangPdfCompletion(false);
 				return;
 			}
 			if (!AUTO_DOWNLOAD && !window.FlutterPdfBridge) return;
 			var generated = await generatePDF();
-			if (!generated && AUTO_DOWNLOAD && !window.FlutterPdfBridge) {
+			reportMonthlyPanchangPdfCompletion(generated);
+			if (!generated && AUTO_DOWNLOAD && !window.FlutterPdfBridge && window.parent === window) {
 				window.alert('Unable to download the monthly Panchang PDF. Please try again.');
 				return;
 			}

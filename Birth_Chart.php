@@ -3231,19 +3231,22 @@ document.addEventListener('DOMContentLoaded', function() {
 	}
 
 	function setupBirthChartStack(panels) {
-		['chart', 'd9_chart', 'bhava_chart'].forEach(function(id) {
-			var chart = panels.querySelector('#' + id);
-			if (chart) {
+		panels.querySelectorAll('#chart, #d9_chart, #bhava_chart, .varga-chart .divTable, .ashtavarga-chart .divTable')
+			.forEach(function(chart) {
 				chart.style.display = 'table';
 				chart.classList.add('birth-report-chart');
-				if (!chart.parentElement.classList.contains('birth-chart-square-frame')) {
+				var parent = chart.parentElement;
+				if (!parent) return;
+				if (parent.tagName.toLowerCase() === 'center') {
+					parent.classList.add('birth-chart-square-frame-parent');
+				}
+				if (!parent.classList.contains('birth-chart-square-frame')) {
 					var frame = document.createElement('div');
 					frame.className = 'birth-chart-square-frame';
-					chart.parentNode.insertBefore(frame, chart);
+					parent.insertBefore(frame, chart);
 					frame.appendChild(chart);
 				}
-			}
-		});
+			});
 	}
 
 	function showBirthReportSection(sectionKey, shouldScroll, shouldPushHistory) {
@@ -6447,7 +6450,7 @@ EOL;
 					displayBhavaChart();
 					echo '</div>'; //chartTab end
 					echo '</div>'; //chartTab end
-					calculateBirthPanchang();
+					calculateBirthPanchang(false); // End time is unused here; calculating it launches five swetest processes.
 					echo "<br><div id='birth_info' style='text-align: -webkit-center;'></div>";
 					calculateVimDasaBalance($moon_degree,$moon_house,$chart_time,$chart_time,$panchang['nak'],$nak_pad_idx, true);
 					displayButtons(true); //this will calculate star lord as well 

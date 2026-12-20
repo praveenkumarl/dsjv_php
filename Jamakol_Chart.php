@@ -90,6 +90,14 @@ $TZ=strtok("|");
 
 $lang = is_english() ? "English" : "Tamil";
 $rowid = isset($_POST["rowid"]) ? $_POST["rowid"] : -1; //rowid will be posted in case it's called from jamaChartDisplay
+$canSaveAnalysis = (int)$rowid > 0;
+if (empty($_SESSION['jamakol_analysis_token'])) {
+	$_SESSION['jamakol_analysis_token'] = bin2hex(random_bytes(32));
+}
+$jamakolAnalysisToken = $_SESSION['jamakol_analysis_token'];
+$lbl_analysis_saved = __('analysis_saved', 'Analysis saved.');
+$lbl_analysis_save_failed = __('analysis_save_failed', 'Could not save analysis. Please try again.');
+$lbl_analysis_requires_saved_chart = __('analysis_requires_saved_chart', 'Save the chart first, then you can save analysis separately.');
 
 $_SESSION["place"]=$place;
 
@@ -135,7 +143,6 @@ $g_thithi_soonyam_arr = array(null,null,null,null,null,null,null,null,null,null,
 $g_bhava_arr = array(null,null,null,null,null,null,null,null,null,null,null,null);
 
 $saveMode=0;
-$saveBtnTxt='Save';
 
 $planetDeg = array();
 $planetDeg_default = array();
@@ -144,7 +151,6 @@ $g_kathir_data=array();
 
 if(isset($_SERVER['HTTP_REFERER']) && strstr($_SERVER['HTTP_REFERER'],'Jamakol_input.php')==false){
 	$saveMode=1;
-	$saveBtnTxt='Update';
 }
 
 // ------- Swiss ephemeris // ------- 
@@ -386,6 +392,46 @@ $dayofweek = date('w', strtotime($chart_date));
 			
 			return url;
 		}
+
+		function saveJamakolAnalysis(form)
+		{
+			if (<?php echo $canSaveAnalysis ? 'false' : 'true'; ?>) {
+				alert(<?php echo json_encode($lbl_analysis_requires_saved_chart); ?>);
+				return false;
+			}
+
+			var analysis = document.getElementById("analysis");
+			if (analysis.value.length > 500) {
+				alert("ஆய்வு பெரிதாக உள்ளது, சுருக்கவும்");
+				analysis.style.borderColor = "red";
+				analysis.focus();
+				return false;
+			}
+
+			var button = document.getElementById("saveAnalysis");
+			button.disabled = true;
+			var request = new XMLHttpRequest();
+			request.open("POST", "saveChartMultiple.php?charttype=j&analysis_only=1&rowid=<?php echo (int)$rowid; ?>", true);
+			request.setRequestHeader("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
+			request.onreadystatechange = function() {
+				if (request.readyState !== 4) return;
+				button.disabled = false;
+				var response = null;
+				if (request.status >= 200 && request.status < 300) {
+					try {
+						response = JSON.parse(request.responseText);
+					} catch (error) {
+						response = null;
+					}
+				}
+				alert(response && response.success
+					? <?php echo json_encode($lbl_analysis_saved); ?>
+					: <?php echo json_encode($lbl_analysis_save_failed); ?>);
+			};
+			request.send("analysis=" + encodeURIComponent(analysis.value)
+				+ "&csrf_token=" + encodeURIComponent(<?php echo json_encode($jamakolAnalysisToken); ?>));
+			return false;
+		}
 		
 		//Submit form on date change
 		function dateChange(form) { 
@@ -407,6 +453,7 @@ $dayofweek = date('w', strtotime($chart_date));
 		//for progress spinner animation
 		$(document).ready(function(){
 		showJamakolDataTab("panchang");
+		setupJamakolAnalysisOverlay();
 		var jamakolTabs = document.querySelectorAll(".jamakol-data-tabs [role='tab']");
 		jamakolTabs.forEach(function (tab, index) {
 			tab.addEventListener("keydown", function (event) {
@@ -460,6 +507,64 @@ $dayofweek = date('w', strtotime($chart_date));
 		showJamakolDataTab("outside");
 	}
 
+	function setupJamakolAnalysisOverlay() {
+		var overlay = document.getElementById('jamakolAnalysisOverlay');
+		var closeButton = document.getElementById('closeJamakolAnalysis');
+		var saveButton = document.getElementById('saveAnalysis');
+		if (!overlay || !closeButton || !saveButton) return;
+
+		document.body.appendChild(overlay);
+		var previousFocus = null;
+
+		function closeOverlay(restoreFocus) {
+			if (overlay.hidden) return;
+			overlay.hidden = true;
+			document.body.classList.remove('jamakol-analysis-open');
+			if (restoreFocus !== false && previousFocus && document.contains(previousFocus)) {
+				previousFocus.focus();
+			}
+		}
+
+		window.openJamakolAnalysis = function(trigger) {
+			previousFocus = trigger || document.activeElement;
+			overlay.hidden = false;
+			document.body.classList.add('jamakol-analysis-open');
+			if (saveButton.disabled) closeButton.focus();
+			else saveButton.focus();
+		};
+
+		closeButton.addEventListener('click', function() {
+			closeOverlay(true);
+		});
+		overlay.addEventListener('click', function(event) {
+			if (event.target === overlay) closeOverlay(true);
+		});
+		overlay.addEventListener('keydown', function(event) {
+			if (event.key === 'Escape') {
+				event.preventDefault();
+				closeOverlay(true);
+				return;
+			}
+			if (event.key !== 'Tab') return;
+
+			var focusable = Array.from(overlay.querySelectorAll(
+				'button:not([disabled]), input:not([disabled]), textarea:not([disabled])'
+			)).filter(function(element) {
+				return !element.hidden && element.getClientRects().length > 0;
+			});
+			if (!focusable.length) return;
+			var first = focusable[0];
+			var last = focusable[focusable.length - 1];
+			if (event.shiftKey && document.activeElement === first) {
+				event.preventDefault();
+				last.focus();
+			} else if (!event.shiftKey && document.activeElement === last) {
+				event.preventDefault();
+				first.focus();
+			}
+		});
+	}
+
 	function showJamakolDataTab(tabName) {
 		var tabPanels = {
 			inside: ["starlordHeadMutable", "starlordBodyMutable"],
@@ -473,7 +578,7 @@ $dayofweek = date('w', strtotime($chart_date));
 				var panel = document.getElementById(panelId);
 				if (panel) {
 					if (selectedPanels.indexOf(panelId) !== -1) {
-						panel.style.display = panelId === "panchangBody" ? "grid" : "block";
+						panel.style.display = /Body/.test(panelId) ? "grid" : "block";
 					} else {
 						panel.style.display = "none";
 					}
@@ -681,6 +786,22 @@ function updateStrengthLan(array $planets)
 }
 
 
+function getJamakolMarkerDegree($cell, $marker)
+{
+	$markerText = strstr($cell, $marker);
+	if ($markerText === false) {
+		return -1;
+	}
+
+	$degreeParts = explode('-', $markerText, 2);
+	if (!isset($degreeParts[1])) {
+		return -1;
+	}
+
+	$degreeValue = trim(explode(' ', $degreeParts[1], 2)[0]);
+	return is_numeric($degreeValue) ? (float)$degreeValue : -1;
+}
+
 function updateUAK_Mandhi(array $in, $sun_degree, $day)
 {	
 	global $sun_house,$udhayam_house,$aarudam_house,$kavippu_house,$lang, $planetDeg, $mandhi_degree, $sw_planet, $in_degree,$dayofweek ;
@@ -700,7 +821,7 @@ function updateUAK_Mandhi(array $in, $sun_degree, $day)
 				$udhayam_house = $key;
 				
 				if($in_degree==true){
-					$planetDeg["உத"]=explode(' ',explode('-',strstr($in[$key],"உத"))[1])[0];
+					$planetDeg["உத"] = getJamakolMarkerDegree($in[$key], 'உத');
 				}
 				else{
 					$planetDeg["உத"]="-1";
@@ -715,8 +836,7 @@ function updateUAK_Mandhi(array $in, $sun_degree, $day)
 				$aarudam_house = $key;
 				
 				if($in_degree==true){
-					$planetDeg["ஆரு"]=explode(' ',explode('-',strstr($in[$key],"ஆரு"))[1])[0];
-					//$planetDeg["ஆரு"]=explode(' ',explode('-',$in[$key])[1])[0];
+					$planetDeg["ஆரு"] = getJamakolMarkerDegree($in[$key], 'ஆரு');
 				}
 				else{
 					$planetDeg["ஆரு"]="-1";
@@ -731,8 +851,7 @@ function updateUAK_Mandhi(array $in, $sun_degree, $day)
 				$kavippu_house = $key;
 				
 				if($in_degree==true){
-					$planetDeg["கவி"]=explode(' ',explode('-',strstr($in[$key],"கவி"))[1])[0];
-					//$planetDeg["கவி"]=explode(' ',explode('-',$in[$key])[1])[0];
+					$planetDeg["கவி"] = getJamakolMarkerDegree($in[$key], 'கவி');
 				}
 				else{
 					$planetDeg["கவி"]="-1";
@@ -751,7 +870,7 @@ function updateUAK_Mandhi(array $in, $sun_degree, $day)
 				$sw_planet[$key] = $sw_planet[$key] . ' <span class="udh" style="background-color:#7cfc00;color:black;">UDH</span>';
 				$udhayam_house = $key;
 				
-				$planetDeg["UDH"]=explode('-',$in[$key])[1];
+				$planetDeg["UDH"] = $in_degree == true ? getJamakolMarkerDegree($in[$key], 'உத') : -1;
 			}
 			
 			//aarudam color update
@@ -760,7 +879,7 @@ function updateUAK_Mandhi(array $in, $sun_degree, $day)
 				$sw_planet[$key] = $sw_planet[$key] . ' <span class="aar" style="background-color:#7cfc00;color:black;">ARU</span>';
 				$aarudam_house = $key;
 				
-				$planetDeg["ARU"]=explode('-',$in[$key])[1];
+				$planetDeg["ARU"] = $in_degree == true ? getJamakolMarkerDegree($in[$key], 'ஆரு') : -1;
 			}
 			
 			//kavippu color update
@@ -769,7 +888,7 @@ function updateUAK_Mandhi(array $in, $sun_degree, $day)
 				$sw_planet[$key] = $sw_planet[$key] . ' <span class="kav" style="background-color:red;color:white;">KAV</span>';
 				$kavippu_house = $key;
 				
-				$planetDeg["KAV"]=explode('-',$in[$key])[1];
+				$planetDeg["KAV"] = $in_degree == true ? getJamakolMarkerDegree($in[$key], 'கவி') : -1;
 			}
 			
 			//mandhi house update
@@ -1528,7 +1647,6 @@ $Planet_degree=displayDegree($sw_degree);
 $sw_planet = sortDegree($sw_planet);
 
 
-
 $g_kathir_data = calculateKathirData($sw_planet, $outside); //calculates and returns the karthir data array
 
 updateSookumaRasi($aarudam_house);
@@ -1544,13 +1662,19 @@ $map_display_value = function($value) {
 	return map_display_text((string)$value);
 };
 $outside_disp = array_map($map_display_value, $outside);
-$sw_planet_disp = array_map(function($value) use ($map_display_value) {
+$retrogradeMarker = is_english() ? '(R)' : '(வ)';
+$sw_planet_disp = array_map(function($value) use ($map_display_value, $retrogradeMarker) {
+	$displayValue = preg_replace(
+		'/(<span class=[\'"]retro[\'"][^>]*>[^<]*)(<\/span>)/',
+		'$1' . $retrogradeMarker . '$2',
+		$map_display_value($value)
+	);
 	return preg_replace_callback(
 		'/(<span\b[^>]*>.*?<\/span>|[^<\s]+)(?:-\d+°(?:\d+\')?)?/us',
 		function($matches) {
 			return '<span class="jamakol-planet-entry">' . $matches[0] . '</span>';
 		},
-		$map_display_value($value)
+		$displayValue
 	);
 }, $sw_planet);
 $g_thithi_soonyam_arr_disp = array_map($map_display_value, $g_thithi_soonyam_arr);
@@ -1563,11 +1687,20 @@ $lbl_jamakol_heading = __('jamakol_heading', 'ஜாமக்கோள் Chart'
 $lbl_question = rtrim(__('jamakol_question', 'Question:'), ':');
 $lbl_question_placeholder = __('jamakol_question_placeholder', 'Enter question here...');
 $lbl_analysis_placeholder = __('jamakol_analysis_placeholder', 'Enter analysis here...');
-$lbl_question_time = __('jamakol_question_time', 'கே. நேரம்');
+$lbl_question_time = __('jamakol_question_time', 'கேள்வி நேரம்');
+$lbl_jamakol_details = __('jamakol_details_label', 'Jamakol chart details');
+$lbl_analysis = __('jamakol_analysis', 'Jamakol analysis');
+$lbl_analysis_open = __('jamakol_analysis_open', 'Write analysis');
+$lbl_analysis_close = __('jamakol_analysis_close', 'Close analysis');
+$lbl_save_chart = $saveMode == 1 ? __('update_chart', 'Update chart') : __('save_chart', 'Save chart');
+$lbl_save_analysis = __('save_analysis', 'Save analysis');
+$analysisSaveDisabled = $canSaveAnalysis ? '' : ' disabled';
+$analysisSaveNote = !$canSaveAnalysis
+	? '<p class="jamakol-analysis-save-note">' . htmlspecialchars($lbl_analysis_requires_saved_chart, ENT_QUOTES, 'UTF-8') . '</p>'
+	: '';
 $lbl_now = __('now', 'தற்போது');
-$lbl_star_lord_inside = __('star_lord_inside', 'சாரம் (உள்)');
-$lbl_star_lord_outside = __('star_lord_outside', 'சாரம் (வெளி)');
-$saveBtnTxt = $saveMode == 1 ? __('update', 'Update') : __('save', 'Save');
+$lbl_star_lord_inside = __('star_lord_inside', 'சாரம் (கோச்சாரம்)');
+$lbl_star_lord_outside = __('star_lord_outside', 'சாரம் (ஜாமம்)');
 
 /******************** Current chart generation *****************************************/
 //for returning the chart data alone for quick display (home page, widget display, etc., or sending the chart data to 3rd party)
@@ -1637,6 +1770,13 @@ echo <<<EOL
 							<input type="button" class="actionBtn" value="$lbl_question_time" onclick="return questionChart(this.form);">
 							<input type="button" class="actionBtn" value="$lbl_now" onclick="return updateNow(this.form);">
 						</form>
+						<div class="jamakol-chart-actions">
+							<button type="button" class="actionBtn jamakol-save-chart"
+								onclick="return saveChart(document.getElementById('analysisData'));">$lbl_save_chart</button>
+							<button type="button" class="actionBtn jamakol-analysis-trigger"
+								aria-haspopup="dialog" aria-controls="jamakolAnalysisOverlay"
+								onclick="openJamakolAnalysis(this);">$lbl_analysis_open</button>
+						</div>
 					</section>
 				<div class="container" id="container">
 					
@@ -1693,10 +1833,15 @@ echo <<<EOL
 							</div>
 						</div>	
 					</div>
-					<nav class="jamakol-data-tabs" role="tablist" aria-label="$lbl_panchang_tab">
-						<button type="button" role="tab" data-tab="panchang" aria-controls="panchangBody" aria-selected="true" tabindex="0" onclick="showJamakolDataTab('panchang');">$lbl_panchang_tab</button>
-						<button type="button" role="tab" data-tab="inside" aria-controls="starlordBodyMutable" aria-selected="false" tabindex="-1" onclick="showStarLordTable();">$lbl_star_lord_inside</button>
-						<button type="button" role="tab" data-tab="outside" aria-controls="starlordBodyMutable_jama" aria-selected="false" tabindex="-1" onclick="showStarLordTable_jama();">$lbl_star_lord_outside</button>
+					<section class="jamakol-details-panel" aria-label="$lbl_jamakol_details">
+					<nav class="jamakol-tab-nav" aria-label="$lbl_jamakol_details">
+						<div class="jamakol-tab-viewport">
+							<div class="jamakol-data-tabs" role="tablist">
+								<button type="button" class="jamakol-data-tab" role="tab" data-tab="panchang" aria-controls="panchangBody" aria-selected="true" tabindex="0" onclick="showJamakolDataTab('panchang');">$lbl_panchang_tab</button>
+								<button type="button" class="jamakol-data-tab" role="tab" data-tab="inside" aria-controls="starlordBodyMutable" aria-selected="false" tabindex="-1" onclick="showStarLordTable();">$lbl_star_lord_inside</button>
+								<button type="button" class="jamakol-data-tab" role="tab" data-tab="outside" aria-controls="starlordBodyMutable_jama" aria-selected="false" tabindex="-1" onclick="showStarLordTable_jama();">$lbl_star_lord_outside</button>
+							</div>
+						</div>
 					</nav>
 EOL;
 					displayStarLord_jamakol();
@@ -1705,10 +1850,20 @@ EOL;
 					
 					$filename = 'jamakol_'.$date.'_'.$time;
 echo <<<EOL
+					</section>
+					<div class="jamakol-analysis-overlay" id="jamakolAnalysisOverlay" hidden
+						role="dialog" aria-modal="true" aria-labelledby="jamakolAnalysisTitle">
+						<section class="jamakol-analysis-dialog">
+							<button type="button" class="jamakol-analysis-close" id="closeJamakolAnalysis"
+								aria-label="$lbl_analysis_close">&times;</button>
+							<h2 id="jamakolAnalysisTitle">$lbl_analysis</h2>
 					<section class="jamakol-analysis-panel">
 						<form id="analysisData" method="post">
+							<div class="jamakol-analysis-actions">
+								<button type="button" class="actionBtn" id="saveAnalysis" onclick="return saveJamakolAnalysis(this.form);"$analysisSaveDisabled>$lbl_save_analysis</button>
+							</div>
+							$analysisSaveNote
 							<textarea rows="5" cols="60" name="analysis" id="analysis" class="jamakol-analysis-input" autocomplete="off" placeholder="$lbl_analysis_placeholder">$in_analysis</textarea>
-							<input type="button" class="actionBtn" id="save" value="$saveBtnTxt" onclick="return saveChart(this.form);" />
 							<!-- <input type="button" class="actionBtn" id="saveToPdf" value="Download" onclick="GeneratePdf('$filename');" /> -->
 						</form>
 EOL;
@@ -1717,6 +1872,8 @@ EOL;
 							}*/
 echo <<<EOL
 					</section>
+						</section>
+					</div>
 EOL;
 						
 						//displayKathirChart($g_kathir_data); //added kathir detail inside the chart itself

@@ -1,82 +1,60 @@
 <?php
-ob_start();
-include "lib.php";
-ob_end_clean();
+declare(strict_types=1);
 
 header('Content-Type: application/json; charset=utf-8');
 
-$phone = isset($_POST['phone']) ? trim($_POST['phone']) : '';
-$oldSuffix = isset($_POST['old_device_suffix']) ? trim($_POST['old_device_suffix']) : '';
-$newDeviceId = isset($_POST['new_device_id']) ? trim($_POST['new_device_id']) : '';
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    echo json_encode(['ok' => false, 'error' => 'Method not allowed.']);
+    exit;
+}
 
-// CHANGED: Now requires only 4 characters
-if (empty($phone) || empty($oldSuffix) || empty($newDeviceId) || strlen($oldSuffix) < 4) {
+require_once __DIR__ . '/AI generated/device_migration/migration.php';
+
+$code        = isset($_POST['code']) ? trim((string)$_POST['code']) : '';
+$newDeviceId = isset($_POST['new_device_id']) ? trim((string)$_POST['new_device_id']) : '';
+$deviceModel = isset($_POST['device_model']) ? trim((string)$_POST['device_model']) : '';
+
+if ($code === '' || $newDeviceId === '') {
     http_response_code(400);
-    echo json_encode(['error' => 'Invalid input. Please enter the last 4 characters of your Old ID.']);
+    echo json_encode(['ok' => false, 'error' => 'Please enter your 8-character migration code.']);
     exit;
 }
 
-$conn = dbConnect("");
-$phone = sanitiseInput($conn, $phone);
-$oldSuffix = sanitiseInput($conn, $oldSuffix);
-
-// 1. RATE LIMITING: Block hackers after 5 failed attempts per hour
-$rl = $conn->prepare("SELECT COUNT(*) as c FROM migration_attempts WHERE phone = ? AND attempt_time > NOW() - INTERVAL 1 HOUR");
-$rl->bind_param('s', $phone);
-$rl->execute();
-$rlCount = $rl->get_result()->fetch_assoc()['c'];
-$rl->close();
-
-if ($rlCount >= 5) {
-    dbDisconnect($conn);
-    http_response_code(429);
-    echo json_encode(['error' => 'Too many failed attempts. Please contact DSJV Admin for help.']);
-    exit;
+$ip = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+if (strpos($ip, ',') !== false) {
+    $ip = trim(explode(',', $ip)[0]);
 }
 
-// 2. FUZZY MATCH: Check if the stored ID ends with the 4 characters typed
-$stmt = $conn->prepare("SELECT name FROM user WHERE phone = ? AND RIGHT(imei, CHAR_LENGTH(?)) = ?");
-$stmt->bind_param('sss', $phone, $oldSuffix, $oldSuffix);
-$stmt->execute();
-$res = $stmt->get_result();
+try {
+    $pdo = mig_connect();
+    $res = mig_claim($pdo, $code, $newDeviceId, $ip, $deviceModel);
 
-if (mysqli_num_rows($res) !== 1) {
-    // Log the failed attempt
-    $log = $conn->prepare("INSERT INTO migration_attempts (phone) VALUES (?)");
-    $log->bind_param('s', $phone);
-    $log->execute();
-    $log->close();
-    
-    $stmt->close();
-    dbDisconnect($conn);
-    http_response_code(401);
-    echo json_encode(['error' => 'Invalid Phone Number or Device ID.']);
-    exit;
+    if (!empty($res['ok'])) {
+        http_response_code(200);
+        echo json_encode([
+            'ok'      => true,
+            'message' => 'Device migrated successfully',
+            'already' => !empty($res['already']),
+        ]);
+        exit;
+    }
+
+    $errCode = (string)($res['error'] ?? 'invalid_code');
+    $errorMap = [
+        'bad_android_id'       => [400, 'Invalid device identifier. Please restart the app and try again.'],
+        'invalid_code'         => [401, 'Invalid, expired, or already used migration code.'],
+        'subscription_expired' => [403, 'Your subscription has expired. Please renew before migrating.'],
+        'device_in_use'        => [409, 'This device is already linked to another active account.'],
+        'migration_closed'     => [403, 'Device migration is currently closed. Please contact support.'],
+        'rate_limited'         => [429, 'Too many failed attempts. Please wait 15 minutes and try again.'],
+    ];
+
+    [$status, $message] = $errorMap[$errCode] ?? [400, 'Migration failed. Please try again.'];
+    http_response_code($status);
+    echo json_encode(['ok' => false, 'code' => $errCode, 'error' => $message]);
+} catch (Throwable $e) {
+    error_log('verify_migration.php error: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
+    http_response_code(500);
+    echo json_encode(['ok' => false, 'error' => 'Server error during migration. Please try again.']);
 }
-$row = $res->fetch_assoc();
-$stmt->close();
-
-// 3. Prevent stealing an already active device
-$chk = $conn->prepare("SELECT phone FROM user WHERE imei = ?");
-$chk->bind_param('s', $newDeviceId);
-$chk->execute();
-if (mysqli_num_rows($chk->get_result()) > 0) {
-    $chk->close();
-    dbDisconnect($conn);
-    http_response_code(409);
-    echo json_encode(['error' => 'This device is already linked to another account.']);
-    exit;
-}
-$chk->close();
-
-// 4. MIGRATION SUCCESS
-$conn->query("DELETE FROM migration_attempts WHERE phone = '$phone'"); // Clear rate limits
-
-$upd = $conn->prepare("UPDATE user SET imei = ? WHERE phone = ?");
-$upd->bind_param('ss', $newDeviceId, $phone);
-$upd->execute();
-$upd->close();
-dbDisconnect($conn);
-
-http_response_code(200);
-echo json_encode(['message' => 'Device migrated successfully', 'name' => $row['name']]);

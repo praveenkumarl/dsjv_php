@@ -6704,7 +6704,7 @@ body .bottom-nav button:not(.is-active) {
 	color: var(--client-text, var(--theme-text, #27203a)) !important;
 }
 
-body:not(.theme-index-preview)::after {
+body:not(.theme-index-preview):not(.module-numerology-embed)::after {
 	position: relative;
 	z-index: 2;
 	display: block;
@@ -6713,9 +6713,9 @@ body:not(.theme-index-preview)::after {
 	margin: 24px auto 0;
 	padding: 14px;
 	border-top: 1px solid var(--theme-border, var(--client-accent, rgba(0,0,0,.12)));
-	color: var(--client-muted, var(--theme-text-muted, #6b6474));
+	color: var(--theme-text-secondary, var(--theme-text-muted, var(--client-muted, #6b6474)));
 	content: "Developed & Maintained by PNK Astro Labs";
-	font-size: 12px;
+	font-size: 11px;
 	line-height: 1.5;
 	text-align: center;
 }
@@ -6855,7 +6855,7 @@ body {
 	}
 
 	body:has(.app-page-panel):not(.admin-ui):not(.module-birth-chart):not(.module-numerology-embed)::after {
-		display: none !important;
+		display: block !important;
 	}
 
 	body:has(.app-page-panel):not(.admin-ui):not(.module-birth-chart) .app-page-panel {

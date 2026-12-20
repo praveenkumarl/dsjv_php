@@ -50,6 +50,7 @@ for ($i = 1; $i <= 12; $i++) {
 
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
     <script src="script.js?<?php echo date('ymdhis'); ?>" defer></script>
+    <script src="pdf_download_frame.js?v=<?php echo filemtime(__DIR__ . '/pdf_download_frame.js'); ?>"></script>
 
     <script type="text/javascript">
     // Translation strings for JS
@@ -100,8 +101,12 @@ for ($i = 1; $i <= 12; $i++) {
         form.action = form.report_type.value === 'detailed'
             ? 'gen_detailed_panchang_pdf.php'
             : 'gen_panchang_pdf.php';
-        form.submit();
-        return true;
+        return submitPdfFormInHiddenFrame(
+            form,
+            'monthlyPanchangPdfFrame',
+            'monthly-panchang-pdf-complete',
+            'Unable to download the monthly Panchang PDF. Please try again.'
+        );
     }
 
     window.displayOnePagePanchang = function() {
@@ -133,7 +138,8 @@ for ($i = 1; $i <= 12; $i++) {
             }));
             return false;
         }
-        return true;
+        event.preventDefault();
+        return submitMonthlyPanchangPdf();
     }
     </script>
 </head>

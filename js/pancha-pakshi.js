@@ -315,8 +315,6 @@
 		renderWarnings(result.warnings);
 		renderTimelines(dayPayload, result);
 		setText(element('pp-source-note'), result.timeMode === 'FIXED_0600_1800' ? labels.fixedSource : labels.sunriseSource);
-		var version = result.configVersion || {};
-		setText(element('pp-version-note'), [version.version, version.durationProfile, version.checksum].filter(Boolean).join(' · '));
 		var birdSelect = element('pp-birth-bird');
 		if (birdSelect && result.birthBird) birdSelect.value = result.birthBird;
 		if (result.birthBird) pendingBird = result.birthBird;

@@ -62,6 +62,56 @@ body.module-jamakol-chart .jamakol-analysis-input {
 	resize: vertical;
 }
 
+body.module-jamakol-chart .jamakol-analysis-trigger {
+	display: block;
+	width: min(100%, 240px) !important;
+	max-width: 100%;
+	min-height: 46px;
+	margin: 0 !important;
+	padding: 10px 16px !important;
+	box-sizing: border-box;
+	letter-spacing: normal !important;
+	line-height: 1.35;
+	text-indent: 0 !important;
+	text-transform: none !important;
+	white-space: normal;
+	overflow-wrap: break-word;
+}
+
+body.module-jamakol-chart .jamakol-chart-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 10px;
+	width: 100%;
+	margin: 10px auto 0;
+}
+
+body.module-jamakol-chart .jamakol-chart-actions .actionBtn {
+	flex: 1 1 0;
+	min-width: 0;
+	width: auto !important;
+	max-width: 240px;
+	min-height: 40px;
+	margin: 0 !important;
+	padding: 8px 6px !important;
+	box-sizing: border-box;
+	font-size: 13px !important;
+	letter-spacing: normal !important;
+	line-height: 1.2;
+	text-indent: 0 !important;
+	text-transform: none !important;
+	white-space: normal;
+	overflow-wrap: break-word;
+}
+
+body.module-jamakol-chart .jamakol-chart-actions .jamakol-save-chart {
+	border-color: #4634a5 !important;
+	background: #4634a5 !important;
+	color: #fff !important;
+	font-weight: 700;
+}
+
 body.module-jamakol-chart #updateChart {
 	display: grid;
 	width: 100%;
@@ -95,47 +145,82 @@ body.module-jamakol-chart #updateChart input[type="button"] {
 	margin: 0 !important;
 }
 
-body.module-jamakol-chart .jamakol-data-tabs {
-	display: flex;
-	width: min(100%, 820px);
-	margin: 8px auto 16px;
-	justify-content: center;
-	gap: 6px;
-	padding: 5px;
-	border: 1px solid #d5e0e9;
-	border-radius: 15px;
-	background: var(--theme-surface-panel-solid, #fff);
-	box-shadow: 0 8px 20px rgba(31, 54, 75, .1);
+body.module-jamakol-chart .jamakol-details-panel {
+	width: min(100%, 760px);
+	margin: 0 auto 20px;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
 	box-sizing: border-box;
 }
 
-body.module-jamakol-chart .jamakol-data-tabs button {
-	flex: 1 1 0;
+body.module-jamakol-chart .jamakol-tab-nav {
+	width: 100%;
+	margin: 0 0 12px;
 	min-width: 0;
-	min-height: 46px !important;
+	padding: 4px 8px;
+	border: 1px solid rgba(160, 115, 40, .25);
+	border-radius: 12px !important;
+	background: #fffaf0;
+	box-shadow: none !important;
+	box-sizing: border-box;
+}
+
+body.module-jamakol-chart .jamakol-tab-viewport {
+	min-width: 0;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scrollbar-width: none;
+	-webkit-overflow-scrolling: touch;
+}
+
+body.module-jamakol-chart .jamakol-tab-viewport::-webkit-scrollbar {
+	display: none;
+}
+
+body.module-jamakol-chart .jamakol-data-tabs {
+	display: flex;
+	width: max-content;
+	min-width: 100%;
+	align-items: center;
+	gap: 20px;
+	box-sizing: border-box;
+}
+
+body.module-jamakol-chart .jamakol-data-tabs .jamakol-data-tab {
+	display: inline-flex;
+	flex: 0 0 auto;
+	min-height: 44px !important;
 	margin: 0 !important;
-	padding: 9px 10px !important;
-	border: 1px solid transparent !important;
-	border-radius: 11px !important;
+	padding: 8px 12px !important;
+	border: 0 !important;
+	border-bottom: 3px solid transparent !important;
+	border-radius: 0 !important;
 	background: transparent !important;
 	box-shadow: none !important;
-	color: var(--theme-text, #26364a) !important;
-	font-size: clamp(11px, 2.8vw, 14px);
+	color: #6b5947 !important;
+	font: inherit;
+	font-size: 14px !important;
+	line-height: 1.55;
+	letter-spacing: normal !important;
+	text-indent: 0 !important;
+	text-transform: none !important;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+body.module-jamakol-chart .jamakol-data-tabs .jamakol-data-tab[aria-selected="true"] {
+	border-bottom-color: #c58a27 !important;
+	background: transparent !important;
+	color: #8a5a10 !important;
 	font-weight: 700;
-	line-height: 1.2;
-	white-space: normal;
-	overflow-wrap: anywhere;
 }
 
-body.module-jamakol-chart .jamakol-data-tabs button[data-tab="panchang"] {
-	flex-grow: 1.5;
-}
-
-body.module-jamakol-chart .jamakol-data-tabs button[aria-selected="true"] {
-	border-color: #c4d9e8 !important;
-	background: #e8f4fc !important;
-	color: #20394c !important;
-	box-shadow: 0 3px 8px rgba(34, 65, 92, .1) !important;
+body.module-jamakol-chart .jamakol-data-tabs .jamakol-data-tab:focus-visible {
+	outline: 2px solid #6b4eff;
+	outline-offset: 2px;
 }
 
 body.module-jamakol-chart #chart {
@@ -198,6 +283,10 @@ body.module-jamakol-chart #chart .jamakol-planet-entry {
 	align-items: center;
 	justify-content: center;
 	white-space: nowrap;
+}
+
+body.module-jamakol-chart #chart .retro {
+	color: inherit;
 }
 
 body.module-jamakol-chart #chart .divTableCell {
@@ -272,13 +361,13 @@ body.module-jamakol-chart #starlordHeadMutable,
 body.module-jamakol-chart #starlordHeadMutable_jama,
 body.module-jamakol-chart #starlordBodyMutable,
 body.module-jamakol-chart #starlordBodyMutable_jama {
-	width: min(100%, 820px) !important;
+	width: min(100%, 760px) !important;
 	max-width: 100% !important;
 	height: auto !important;
 	margin: 0 auto;
-	border: 1px solid #d5e0e9 !important;
-	background: var(--theme-surface-panel-solid, #fff) !important;
-	box-shadow: 0 12px 28px rgba(31, 54, 75, .12);
+	border: 1px solid rgba(160, 115, 40, .25) !important;
+	background: #fffaf0 !important;
+	box-shadow: 0 -2px 18px rgba(0, 0, 0, .12);
 	box-sizing: border-box;
 }
 
@@ -290,10 +379,18 @@ body.module-jamakol-chart #starlordHeadMutable_jama {
 
 body.module-jamakol-chart #starlordBodyMutable,
 body.module-jamakol-chart #starlordBodyMutable_jama {
+	display: grid;
+	gap: 0 !important;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	padding: 0 !important;
 	margin-bottom: 20px;
 	overflow: hidden;
 	border-top: 0 !important;
 	border-radius: 0 0 16px 16px;
+}
+
+body.module-jamakol-chart #starlordBodyMutable_jama {
+	grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 body.module-jamakol-chart #starlordHeadMutable .divTableRow,
@@ -313,8 +410,9 @@ body.module-jamakol-chart #starlordHeadMutable_jama .divTableCell {
 	margin: 0;
 	padding: 10px 12px !important;
 	border: 0 !important;
-	background: #fcebf2 !important;
-	color: #493440 !important;
+	border-bottom: 1px solid rgba(160, 115, 40, .25) !important;
+	background: #fffaf0 !important;
+	color: #8a5a10 !important;
 	font-size: 16px;
 	font-weight: 750;
 }
@@ -325,28 +423,33 @@ body.module-jamakol-chart #starlordHeadMutable_jama h6 {
 }
 
 body.module-jamakol-chart #starlordBodyMutable .divTableRow {
-	display: grid !important;
-	grid-template-columns: repeat(5, minmax(0, 1fr));
+	display: contents !important;
 }
 
 body.module-jamakol-chart #starlordBodyMutable_jama .divTableRow {
-	display: grid !important;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
+	display: contents !important;
+}
+
+body.module-jamakol-chart #starlordBodyMutable #hidePdf1,
+body.module-jamakol-chart #starlordBodyMutable_jama #hidePdf1 {
+	display: none !important;
 }
 
 body.module-jamakol-chart #starlordBodyMutable .divTableRow > div,
 body.module-jamakol-chart #starlordBodyMutable_jama .divTableRow > div {
 	display: flex !important;
 	width: auto !important;
+	height: auto !important;
 	min-width: 0;
-	min-height: 42px;
+	min-height: 44px;
+	margin: 0 !important;
 	padding: 9px 6px !important;
 	align-items: center;
 	justify-content: center;
-	border: 1px solid #e1e8ee !important;
-	background: #fff !important;
-	color: #25384a !important;
-	font-size: clamp(10px, 2.6vw, 13px) !important;
+	border: 1px solid rgba(160, 115, 40, .15) !important;
+	background: #fffdf7 !important;
+	color: #1d1b4b !important;
+	font-size: clamp(11px, 2.6vw, 13px) !important;
 	font-weight: 550;
 	line-height: 1.35 !important;
 	text-align: center;
@@ -356,7 +459,7 @@ body.module-jamakol-chart #starlordBodyMutable_jama .divTableRow > div {
 
 body.module-jamakol-chart #starlordBodyMutable .divTableRow:nth-child(odd) > div,
 body.module-jamakol-chart #starlordBodyMutable_jama .divTableRow:nth-child(odd) > div {
-	background: #f6f9fc !important;
+	background: #f6f1ff !important;
 }
 
 body.module-jamakol-chart #starlordBodyMutable .divTableRow > .divPanchangSmallGreen,
@@ -367,70 +470,197 @@ body.module-jamakol-chart #starlordBodyMutable_jama .divTableRow > .divPanchangS
 }
 
 body.module-jamakol-chart #starlordBodyMutable .divTableRow:first-child > .divTableCell {
-	background: #e5f1f8 !important;
-	color: #263f54 !important;
+	background: #f6e8bd !important;
+	color: #1d1b4b !important;
 	font-weight: 750;
 }
 
 body.module-jamakol-chart #starlordBodyMutable_jama .divTableRow:first-child > .divPanchangHeadingSmall {
-	background: #e5f1f8 !important;
-	color: #263f54 !important;
+	background: #f6e8bd !important;
+	color: #1d1b4b !important;
 	font-weight: 750;
 }
 
 body.module-jamakol-chart #panchangBody {
 	display: none;
-	width: min(100%, 560px) !important;
+	width: min(100%, 760px) !important;
 	max-width: 100%;
 	height: auto !important;
 	margin: 0 auto 18px;
-	padding: 10px !important;
-	grid-template-columns: minmax(0, 1fr);
-	gap: 7px;
-	border: 1px solid #d5e0e9 !important;
-	border-radius: 16px;
-	background: var(--theme-surface-panel-solid, #fff) !important;
-	box-shadow: 0 12px 28px rgba(31, 54, 75, .12);
+	padding: 0 !important;
+	border: 1px solid rgba(160, 115, 40, .25) !important;
+	border-radius: 18px;
+	background: #fffaf0 !important;
+	box-shadow: 0 -2px 18px rgba(0, 0, 0, .12);
 	box-sizing: border-box;
 }
 
 body.module-jamakol-chart #panchangBody .divTableRow {
 	display: grid !important;
 	grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
-	overflow: hidden;
-	border: 1px solid #e1e8ee;
-	border-radius: 10px;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
 }
 
 body.module-jamakol-chart #panchangBody .divPanchangHeading,
 body.module-jamakol-chart #panchangBody .divPanchang {
 	display: flex !important;
 	width: auto !important;
-	height: auto !important;
 	min-width: 0;
-	margin: 0;
-	padding: 9px 11px !important;
+	min-height: 44px;
 	align-items: center;
-	border: 0 !important;
-	font-size: 13px !important;
-	line-height: 1.4 !important;
+	justify-content: center;
+	margin: 0;
+	padding: 8px 6px !important;
+	border: 1px solid rgba(160, 115, 40, .15) !important;
+	background: #fffdf7 !important;
+	color: #1d1b4b !important;
+	font-size: clamp(10px, 2.6vw, 13px) !important;
+	font-weight: 550;
+	line-height: 1.35 !important;
+	text-align: center;
 	overflow-wrap: anywhere;
 	box-sizing: border-box;
 }
 
+body.module-jamakol-chart #panchangBody .divTableRow:nth-child(odd) > div {
+	background: #f6f1ff !important;
+}
+
 body.module-jamakol-chart #panchangBody .divPanchangHeading {
-	background: #e8f4fc !important;
-	color: #263f54 !important;
+	color: #6b6f93 !important;
 	font-weight: 700;
-	justify-content: flex-start;
-	text-align: left !important;
 }
 
 body.module-jamakol-chart #panchangBody .divPanchang {
-	background: #fff !important;
-	color: #25384a !important;
+	font-weight: 700;
+}
+
+body.module-jamakol-chart.jamakol-analysis-open {
+	overflow: hidden;
+}
+
+body.module-jamakol-chart .jamakol-analysis-overlay[hidden] {
+	display: none !important;
+}
+
+body.module-jamakol-chart .jamakol-analysis-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 1200;
+	display: grid;
+	place-items: center;
+	padding: 16px;
+	background: rgba(18, 30, 43, .68);
+}
+
+body.module-jamakol-chart .jamakol-analysis-dialog {
+	position: relative;
+	box-sizing: border-box;
+	width: min(760px, calc(100% - 24px));
+	max-height: min(82vh, 760px);
+	padding: clamp(18px, 3vw, 26px);
+	overflow: auto;
+	border: 1px solid #d5e0e9;
+	border-radius: 20px;
+	background: var(--theme-surface-panel-solid, #fff);
+	color: var(--theme-text, #26364a);
+	box-shadow: 0 18px 48px rgba(20, 38, 56, .28);
+}
+
+body.module-jamakol-chart .jamakol-analysis-dialog h2 {
+	margin: 0 44px 16px 0;
+	padding-bottom: 10px;
+	border-bottom: 1px solid #e1e8ee;
+	color: var(--theme-text-heading, #26364a);
+	font: inherit;
+	font-size: 20px;
+	font-weight: 750;
+}
+
+body.module-jamakol-chart .jamakol-analysis-close {
+	position: absolute;
+	top: 12px;
+	right: 12px;
+	display: grid;
+	width: 40px;
+	height: 40px;
+	place-items: center;
+	border: 1px solid #d5e0e9;
+	border-radius: 50%;
+	background: #fff;
+	color: #26364a;
+	font-size: 26px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+body.module-jamakol-chart .jamakol-analysis-panel {
+	width: 100% !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: 0 !important;
+	border-radius: 0;
+	background: transparent !important;
+	box-shadow: none !important;
+}
+
+body.module-jamakol-chart #analysisData {
+	display: grid;
+	gap: 12px;
+}
+
+body.module-jamakol-chart .jamakol-analysis-actions {
+	display: flex;
 	justify-content: flex-end;
-	text-align: right !important;
+}
+
+body.module-jamakol-chart .jamakol-analysis-actions #saveAnalysis {
+	display: inline-flex !important;
+	width: auto !important;
+	min-width: 120px;
+	min-height: 42px;
+	margin: 0 !important;
+	padding: 10px 18px !important;
+	align-items: center;
+	justify-content: center;
+	border: 1px solid #4634a5 !important;
+	border-radius: 12px !important;
+	background: #4634a5 !important;
+	color: #fff !important;
+	font: inherit;
+	font-weight: 700;
+	letter-spacing: normal !important;
+	text-indent: 0 !important;
+	text-transform: none !important;
+	cursor: pointer;
+}
+
+body.module-jamakol-chart .jamakol-analysis-actions #saveAnalysis:disabled {
+	opacity: .55;
+	cursor: not-allowed;
+}
+
+body.module-jamakol-chart .jamakol-analysis-save-note {
+	margin: 0;
+	color: var(--theme-text-secondary, #536477);
+	font-size: 14px;
+	line-height: 1.45;
+}
+
+body.module-jamakol-chart .jamakol-analysis-dialog .jamakol-analysis-input {
+	min-height: min(42vh, 360px);
+	margin: 0;
+	resize: vertical;
+}
+
+body.module-jamakol-chart .jamakol-analysis-close:focus-visible,
+body.module-jamakol-chart .jamakol-analysis-trigger:focus-visible {
+	outline: 2px solid #6b4eff;
+	outline-offset: 3px;
 }
 
 @media (max-width: 480px) {
@@ -445,19 +675,36 @@ body.module-jamakol-chart #panchangBody .divPanchang {
 	}
 
 	body.module-jamakol-chart .jamakol-data-tabs {
-		gap: 3px;
-		padding: 4px;
+		gap: 16px;
 	}
 
-	body.module-jamakol-chart .jamakol-data-tabs button {
-		padding: 7px 4px !important;
-		font-size: clamp(10px, 2.8vw, 12px);
+	body.module-jamakol-chart .jamakol-data-tabs .jamakol-data-tab {
+		padding-right: 8px !important;
+		padding-left: 8px !important;
 	}
 
 	body.module-jamakol-chart #starlordBodyMutable .divTableRow > div,
 	body.module-jamakol-chart #starlordBodyMutable_jama .divTableRow > div {
 		min-height: 38px;
 		padding: 7px 3px !important;
-		font-size: 10px !important;
+		font-size: 11px !important;
+	}
+
+	body.module-jamakol-chart #panchangBody .divPanchangHeading,
+	body.module-jamakol-chart #panchangBody .divPanchang {
+		min-height: 38px;
+		padding: 7px 3px !important;
+		font-size: 11px !important;
+	}
+
+	body.module-jamakol-chart .jamakol-analysis-overlay {
+		padding: 8px;
+	}
+
+	body.module-jamakol-chart .jamakol-analysis-dialog {
+		width: 100%;
+		max-height: 90vh;
+		padding: 18px 14px;
+		border-radius: 16px;
 	}
 }
