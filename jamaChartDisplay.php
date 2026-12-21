@@ -104,6 +104,7 @@ $languageValue = $isEnglish ? "English" : "Tamil";
 	<link rel="stylesheet" href="css/birth_chart_style.css?<?php echo date("ymdhis"); ?>">
 	<link rel="stylesheet" href="style.css?<?php echo date("ymdhis"); ?>">
 	<link rel="stylesheet" href="css/module-landing.css?<?php echo date("ymdhis"); ?>">
+	<link rel="stylesheet" href="css/modules-modern.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 	<script src="script.js"></script>
 	<script>

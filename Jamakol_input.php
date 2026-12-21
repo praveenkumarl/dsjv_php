@@ -114,6 +114,7 @@ function fillTZDropdown()
 	<link rel="stylesheet" href="css/chart_style.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="style.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/module-landing.css?<?php echo date('ymdhis'); ?>">
+	<link rel="stylesheet" href="css/modules-modern.css?<?php echo date('ymdhis'); ?>">
     
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
 	

@@ -20,6 +20,7 @@ $devInfo = $_GET;
 	<link rel="stylesheet" href="css/birth_chart_style.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="style.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/module-landing.css?<?php echo date('ymdhis'); ?>">
+	<link rel="stylesheet" href="css/modules-modern.css?<?php echo date('ymdhis'); ?>">
 	<link href='https://fonts.googleapis.com/css?family=Julius Sans One' rel='stylesheet'>
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 
@@ -878,10 +879,10 @@ function printPyramid(numbers){
 		const iframe = document.getElementById('birthIframe');
 		if (!iframe || !iframe.contentDocument) return;
 		const iframeDocument = iframe.contentDocument;
-		const contentHeight = Math.max(
-			iframeDocument.documentElement.scrollHeight,
-			iframeDocument.body ? iframeDocument.body.scrollHeight : 0
-		);
+		// Measure the body (not the root element): the root is never shorter than the iframe, so it could never shrink.
+		const contentHeight = iframeDocument.body
+			? Math.max(iframeDocument.body.scrollHeight, iframeDocument.body.getBoundingClientRect().height)
+			: iframeDocument.documentElement.scrollHeight;
 		if (contentHeight > 0) {
 			iframe.style.height = Math.ceil(contentHeight) + 'px';
 		}
@@ -912,14 +913,14 @@ function printPyramid(numbers){
 		<center><BR><p id='birthTitle' style="color:#660000;font-weight:bold; font-size:20px; text-align:center; margin:0px">DSJV எண் கணிதம்</p></center>
 		
 		<center><div class='name_number' id='name_number' style='text-align: -webkit-center;'></div></center>
-		<center><div style='display: flex; overflow-x: auto; white-space: nowrap; text_align:center'><div class='py' id='py'></div></div></center>
+		<center><div class='numerology-pyramid-scroll'><div class='py' id='py'></div></div></center>
 		<center><div class='name_number' id='dob_result' style='text-align: -webkit-center;'></div></center>
 		
 		<div id="divContent"></div>
 	</div>	 
 
 	<div class="iframe-container" id="iframe-container">
-		<iframe id="birthIframe" src="Birth_input.php?numerology_embed=1" name="resultFrame" frameborder="0" onload="disableCheckbox()"></iframe>
+		<iframe id="birthIframe" src="Birth_input.php?numerology_embed=1" name="resultFrame" frameborder="0" scrolling="no" onload="disableCheckbox()"></iframe>
 	</div>
 	
 	<center><div id="foot" style='display:none'><p><span style='color:red;'>&#9679; பகை</span><span style='color:#32CD32;'>&#9679; வசியம்</span></p>

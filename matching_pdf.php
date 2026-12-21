@@ -1315,7 +1315,7 @@ function matchingRule22()
 	elseif(findHouse($sw_planet,"சனி")==0 && findHouse($tr_sw_planet,"சனி")==0){
 		echo "<div class='divTableRow'>";
 			echo "<div class='divPanchangHeading' style='text-align:left'>Neesam match</div>";
-			echo "<div class='divPanchangRed'>&#x274C; (Sat/சனி)</div>";
+			echo "<div class='divPanchangRed'>&#x274C; (Sa/சனி)</div>";
 		echo "</div>";
 	}
 	else{
@@ -4187,13 +4187,17 @@ EOL;
 
 
 
-function renderMatchingPdfChart($name, $chartCells, $planets, $lagnaHouse, $chartSide)
+function renderMatchingPdfChart($name, $chartCells, $planets, $lagnaHouse, $chartSide, $brideName, $groomName)
 {
 	$lagnaSign = is_numeric($lagnaHouse) && (int)$lagnaHouse >= 1 && (int)$lagnaHouse <= 12
 		? (int)$lagnaHouse - 1
 		: null;
 	$chartTitle = 'Rasi';
 	$chartMarkup = birthChartPdfRenderChartSvg($chartTitle, $chartCells, $planets, $lagnaSign, true);
+	$centerNames = '<tspan x="192" dy="-24">' . birthChartPdfEscape(birthChartPdfPlainText($brideName)) . '</tspan>'
+		. '<tspan x="192" dy="24">and</tspan>'
+		. '<tspan x="192" dy="24">' . birthChartPdfEscape(birthChartPdfPlainText($groomName)) . '</tspan>';
+	$chartMarkup = str_replace('>Rasi</text>', '>' . $centerNames . '</text>', $chartMarkup);
 	$cellFill = $chartSide === 'bride' ? '#ffe6f2' : '#ccffff';
 	$chartMarkup = str_replace(
 		array('<rect class="c-cell c-lag"', '<rect class="c-cell"'),
@@ -4206,8 +4210,8 @@ function renderMatchingPdfChart($name, $chartCells, $planets, $lagnaHouse, $char
 	$chartMarkup = str_replace(
 		array('<rect class="c-mid"', '<text class="c-title"'),
 		array(
-			'<rect class="c-mid" style="fill:#fffaf0;stroke:#8a5a10"',
-			'<text class="c-title" style="fill:#8a5a10;font-size:22px;font-weight:800"'
+			'<rect class="c-mid" style="fill:#fff;stroke:none"',
+			'<text class="c-title" style="fill:#172033;font-size:18px;font-weight:700"'
 		),
 		$chartMarkup
 	);
@@ -4227,9 +4231,9 @@ function renderMatchingPdfChart($name, $chartCells, $planets, $lagnaHouse, $char
 }
 
 function displayGirlChart(){
-	global $sw_planet, $planet_starlord, $lagna_house, $in_girlname;
+	global $sw_planet, $planet_starlord, $lagna_house, $in_girlname, $in_boyname;
 
-	renderMatchingPdfChart($in_girlname, $sw_planet, $planet_starlord, $lagna_house, 'bride');
+	renderMatchingPdfChart($in_girlname, $sw_planet, $planet_starlord, $lagna_house, 'bride', $in_girlname, $in_boyname);
 }
 
 function calculateAll(){
@@ -4257,9 +4261,9 @@ function calculateAll(){
 }
 
 function displayBoyChart(){
-	global $tr_sw_planet, $planet_starlord_boy, $transit_lagna_house, $in_boyname;
+	global $tr_sw_planet, $planet_starlord_boy, $transit_lagna_house, $in_girlname, $in_boyname;
 
-	renderMatchingPdfChart($in_boyname, $tr_sw_planet, $planet_starlord_boy, $transit_lagna_house, 'groom');
+	renderMatchingPdfChart($in_boyname, $tr_sw_planet, $planet_starlord_boy, $transit_lagna_house, 'groom', $in_girlname, $in_boyname);
 }
 
 function displayMark(){

@@ -135,6 +135,7 @@ function displayHistory()
 			echo "<div><dt>" . $escape($birthTimeLabel) . "</dt><dd>" . $escape($time !== '' ? $time : '-') . "</dd></div>";
 			echo "</dl><div class='birth-chart-actions'>";
 			echo "<button class='birth-history-button birth-history-button-primary' type='button' data-open-birth-chart><i class='fa fa-eye' aria-hidden='true'></i><span>" . $escape($openLabel) . "</span></button>";
+			echo "<button class='birth-history-button birth-history-button-secondary' type='button' data-open-birth-chart-new><i class='fa fa-compass' aria-hidden='true'></i><span>" . $escape($isEnglish ? 'New report' : 'புதிய அறிக்கை') . "</span></button>";
 			if ($allowedNumerology) {
 				echo "<button class='birth-history-button birth-history-button-secondary' type='button' data-open-numerology><i class='fa fa-calculator' aria-hidden='true'></i><span>" . $escape($numerologyLabel) . "</span></button>";
 			}
@@ -169,6 +170,7 @@ function displayHistory()
 	<link rel="stylesheet" href="css/birth_chart_style.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="style.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/module-landing.css?<?php echo date('ymdhis'); ?>">
+	<link rel="stylesheet" href="css/modules-modern.css?<?php echo date('ymdhis'); ?>">
 	<link href='https://fonts.googleapis.com/css?family=Julius Sans One' rel='stylesheet'>
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 
@@ -180,7 +182,7 @@ function displayHistory()
 		language: <?php echo json_encode(isset($_COOKIE['language']) && strtolower($_COOKIE['language']) === 'english' ? 'English' : 'Tamil'); ?>
 	};
 
-	function showChart(rownum, openNumerologyView) {
+	function showChart(rownum, openNumerologyView, targetAction) {
 		var card = document.querySelector('[data-birth-chart-row="' + rownum + '"]');
 		if (!card) return;
 
@@ -193,7 +195,9 @@ function displayHistory()
 		document.getElementById('birthRowId').value = rownum;
 		document.getElementById('birthNotes').value = card.getAttribute('data-notes') || '';
 		document.getElementById('birthNumerology').value = openNumerologyView ? '1' : '0';
-		document.getElementById('hiddenViewBirthChart').submit();
+		var form = document.getElementById('hiddenViewBirthChart');
+		form.action = targetAction || 'Birth_Chart.php';
+		form.submit();
 		document.getElementById('loader').hidden = false;
 	}
 
@@ -216,7 +220,12 @@ function displayHistory()
 
 		Array.prototype.forEach.call(document.querySelectorAll('[data-open-birth-chart]'), function(button) {
 			button.addEventListener('click', function() {
-				showChart(button.closest('.birth-chart-card').getAttribute('data-birth-chart-row'), false);
+				showChart(button.closest('.birth-chart-card').getAttribute('data-birth-chart-row'), false, 'Birth_Chart.php');
+			});
+		});
+		Array.prototype.forEach.call(document.querySelectorAll('[data-open-birth-chart-new]'), function(button) {
+			button.addEventListener('click', function() {
+				showChart(button.closest('.birth-chart-card').getAttribute('data-birth-chart-row'), false, 'birth_chart_new.php');
 			});
 		});
 		Array.prototype.forEach.call(document.querySelectorAll('[data-open-numerology]'), function(button) {

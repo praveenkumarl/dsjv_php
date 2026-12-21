@@ -749,7 +749,7 @@ function matchingRule22()
 	elseif(findHouse($sw_planet,"சனி")==0 && findHouse($tr_sw_planet,"சனி")==0){
 		echo "<div class='divTableRow'>";
 			echo "<div class='divPanchangHeading' style='text-align:left'>Neesam match</div>";
-			echo "<div class='divPanchangRed'>&#x274C; (Sat/சனி)</div>";
+			echo "<div class='divPanchangRed'>&#x274C; (Sa/சனி)</div>";
 		echo "</div>";
 	}
 	else{

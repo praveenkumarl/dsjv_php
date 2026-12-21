@@ -1715,11 +1715,11 @@ body.theme-landing #panchangForm .panchang-timeline-shortcuts .actionBtnSmall {
 	min-height: 26px!important;
 	margin: 0!important;
 	padding: 4px 10px!important;
-	border: 1px solid #71320f!important;
+	border: 1px solid var(--ui-accent, #71320f)!important;
 	border-radius: 999px!important;
-	background: #71320f!important;
+	background: var(--ui-accent, #71320f)!important;
 	box-shadow: none!important;
-	color: #fffaf4!important;
+	color: var(--ui-on-accent, #fffaf4)!important;
 	font-size: 11px!important;
 	line-height: 1!important;
 	white-space: nowrap;
@@ -1753,10 +1753,10 @@ body.theme-landing #panchangForm > .panchang-timeline-section .panchang-timeline
 }
 
 body.theme-landing #panchangForm .panchang-timeline-date {
-	border-color: #cfb8a2!important;
-	background: #f5eadd!important;
+	border-color: color-mix(in srgb, var(--ui-accent, #71320f) 45%, transparent)!important;
+	background: color-mix(in srgb, var(--ui-accent, #71320f) 14%, transparent)!important;
 	box-shadow: inset 0 1px rgba(255,255,255,.92);
-	color: #3b281c!important;
+	color: var(--ui-text-on-card, #3b281c)!important;
 }
 
 body.theme-landing #panchangForm .panchang-timeline-date .panchang-timeline-weekday,
@@ -1766,16 +1766,16 @@ body.theme-landing #panchangForm .panchang-timeline-date .panchang-timeline-mont
 }
 
 body.theme-landing #panchangForm .panchang-timeline-date:hover {
-	border-color: #9c7458!important;
-	background: #fff3e5!important;
+	border-color: var(--ui-accent, #9c7458)!important;
+	background: color-mix(in srgb, var(--ui-accent, #71320f) 28%, transparent)!important;
 }
 
 body.theme-landing #panchangForm .panchang-timeline-date[aria-current="date"],
 body.theme-landing #panchangForm .panchang-timeline-date[aria-current="date"]:hover {
-	border-color: #71320f!important;
-	background: #71320f!important;
-	box-shadow: 0 3px 9px rgba(113,50,15,.22);
-	color: #fffaf4!important;
+	border-color: var(--ui-accent, #71320f)!important;
+	background: var(--ui-accent, #71320f)!important;
+	box-shadow: 0 3px 9px color-mix(in srgb, var(--ui-accent, #71320f) 30%, transparent);
+	color: var(--ui-on-accent, #fffaf4)!important;
 }
 
 body.theme-landing #panchangForm .panchang-timeline-date[aria-current="date"] .panchang-timeline-weekday,
@@ -1890,11 +1890,31 @@ body.theme-landing #panchangForm > .panchang-timeline-section .panchang-timeline
 
 #mybody1 .panchang-live-summary-tamil-date {
 	display: block;
-	margin-top: 2px;
 	color: var(--theme-text-secondary,#604c70);
 	font-size: .68rem;
 	line-height: 1.35;
 	overflow-wrap: anywhere;
+}
+
+#mybody1 .panchang-live-summary-meta-row {
+	display: flex;
+	min-width: 0;
+	align-items: baseline;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 4px 8px;
+	margin-top: 2px;
+}
+
+#mybody1 .panchang-live-summary-time {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	color: var(--theme-text-accent-strong,#8b1e4b);
+	font-size: .68rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
 }
 
 #mybody1 .panchang-live-summary-sun-times {
@@ -2912,6 +2932,10 @@ html.festival-icons-unavailable #mybody1 .panchang-festival-icon {
 		font-size: .6rem;
 	}
 
+	#mybody1 .panchang-live-summary-time {
+		font-size: .64rem;
+	}
+
 	#mybody1 .panchang-live-summary-sun-times {
 		gap: 4px 8px;
 		font-size: .64rem;
@@ -3876,7 +3900,7 @@ body.theme-landing.theme-index-preview .profile-location-form > button {
 body.theme-landing.theme-index-preview .daybar {
 	width: 100%;
 	margin: 0 0 12px;
-	padding: 14px 16px;
+	padding: 12px 14px;
 	border: 1px solid rgba(255,214,230,.12);
 	border-radius: 20px;
 	background: radial-gradient(120% 60% at 80% 0%,rgba(74,29,94,.7),transparent 60%),rgba(42,22,64,.88);
@@ -3942,20 +3966,20 @@ body.theme-landing.theme-index-preview .daybar-hero {
 	display: grid;
 	grid-template-columns: auto minmax(0, 1fr);
 	align-items: center;
-	gap: 14px;
-	padding-bottom: 10px;
+	gap: 9px;
+	padding-bottom: 8px;
 	border-bottom: 1px solid rgba(255,214,230,.12);
 }
 
 body.theme-landing.theme-index-preview .daybar-calendar-date {
-	min-width: 64px;
+	min-width: 52px;
 	text-align: center;
 }
 
 body.theme-landing.theme-index-preview .daybar-day {
 	display: block;
 	color: #f2a7c3;
-	font-size: 46px;
+	font-size: 38px;
 	font-weight: 700;
 	letter-spacing: -1px;
 	line-height: .95;
@@ -3963,9 +3987,9 @@ body.theme-landing.theme-index-preview .daybar-day {
 
 body.theme-landing.theme-index-preview .daybar-month-year {
 	display: block;
-	margin-top: 4px;
+	margin-top: 3px;
 	color: #b9a3c8;
-	font-size: 11px;
+	font-size: 10px;
 }
 
 body.theme-landing.theme-index-preview .daybar-primary-details {
@@ -3976,13 +4000,13 @@ body.theme-landing.theme-index-preview .daybar-weekday-row {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 8px;
+	gap: 6px;
 }
 
 body.theme-landing.theme-index-preview .daybar-weekday {
 	display: block;
 	color: #fbeef4;
-	font-size: 19px;
+	font-size: 16px;
 	font-weight: 500;
 	line-height: 1.25;
 	overflow-wrap: anywhere;
@@ -3990,38 +4014,61 @@ body.theme-landing.theme-index-preview .daybar-weekday {
 
 body.theme-landing.theme-index-preview .daybar-tamil-date {
 	display: block;
-	margin-top: 2px;
 	color: #b9a3c8;
-	font-size: 12px;
-	line-height: 1.45;
+	font-size: 11px;
+	line-height: 1.35;
 	overflow-wrap: anywhere;
+}
+
+body.theme-landing.theme-index-preview .daybar-meta-row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 3px 8px;
+	margin-top: 2px;
+}
+
+body.theme-landing.theme-index-preview .daybar-current-time {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	color: #38244f;
+	font-size: 11px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+body.theme-landing.theme-index-preview .daybar-current-time i {
+	color: var(--theme-text-accent-strong, #8b1e4b);
 }
 
 body.theme-landing.theme-index-preview .daybar-sun-times {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 14px;
-	margin: 10px 0 0;
+	gap: 4px 8px;
+	margin: 5px 0 0;
 }
 
 body.theme-landing.theme-index-preview .daybar-sun-pill {
 	display: inline-flex;
 	align-items: center;
-	gap: 5px;
+	gap: 4px;
 	padding: 0;
 	border: 0;
 	border-radius: 0;
 	background: transparent;
 	color: #ffd27a;
-	font-size: 12px;
+	font-size: 11px;
 	font-weight: 400;
-	line-height: 1.4;
+	line-height: 1.3;
 	white-space: nowrap;
 }
 
 body.theme-landing.theme-index-preview .daybar-sun-pill i {
 	color: #e8c07a;
-	font-size: 14px;
+	font-size: 12px;
 }
 
 body.theme-landing.theme-index-preview .daybar-sun-pill span {
@@ -4445,12 +4492,13 @@ body.theme-landing.theme-index-preview .deck {
 	}
 
 	body.theme-landing.theme-index-preview .daybar-weekday {
-		font-size: 22px;
+		font-size: 18px;
 	}
 
 	body.theme-landing.theme-index-preview .daybar-tamil-date,
+	body.theme-landing.theme-index-preview .daybar-current-time,
 	body.theme-landing.theme-index-preview .daybar-sun-pill {
-		font-size: 13px;
+		font-size: 12px;
 	}
 
 	body.theme-landing.theme-index-preview .daybar-limb span {
@@ -4476,11 +4524,11 @@ body.theme-landing.theme-index-preview .deck {
 	}
 
 	body.theme-landing.theme-index-preview .daybar {
-		padding: 24px;
+		padding: 16px;
 	}
 
 	body.theme-landing.theme-index-preview .daybar-day {
-		font-size: 58px;
+		font-size: 48px;
 	}
 
 	body.theme-landing.theme-index-preview .daybar-month-year {
@@ -4488,12 +4536,13 @@ body.theme-landing.theme-index-preview .deck {
 	}
 
 	body.theme-landing.theme-index-preview .daybar-weekday {
-		font-size: 25px;
+		font-size: 20px;
 	}
 
 	body.theme-landing.theme-index-preview .daybar-tamil-date,
+	body.theme-landing.theme-index-preview .daybar-current-time,
 	body.theme-landing.theme-index-preview .daybar-sun-pill {
-		font-size: 14px;
+		font-size: 13px;
 	}
 
 	body.theme-landing.theme-index-preview .daybar-limb span {
@@ -4802,20 +4851,20 @@ body.theme-landing.theme-index-preview .bottom-nav a.is-active {
 
 @media (max-width: 380px) {
 	body.theme-landing.theme-index-preview .daybar {
-		padding: 15px;
+		padding: 12px;
 		border-radius: 18px;
 	}
 
 	body.theme-landing.theme-index-preview .daybar-day {
-		font-size: 46px;
+		font-size: 38px;
 	}
 
 	body.theme-landing.theme-index-preview .daybar-hero {
-		gap: 12px;
+		gap: 8px;
 	}
 
 	body.theme-landing.theme-index-preview .daybar-weekday {
-		font-size: 19px;
+		font-size: 16px;
 	}
 
 	body.theme-landing.theme-index-preview .daybar-limb {
@@ -4949,6 +4998,8 @@ body.theme-landing.theme-index-preview .daybar-section-heading .daybar-hora-inli
 }
 
 body.theme-landing.theme-index-preview .daybar-weekday,
+body.theme-landing.theme-index-preview .daybar-tamil-date,
+body.theme-landing.theme-index-preview .daybar-current-time,
 body.theme-landing.theme-index-preview .daybar-limb strong,
 body.theme-landing.theme-index-preview .daybar-period strong,
 body.theme-landing.theme-index-preview .daybar-period span,
@@ -4957,7 +5008,6 @@ body.theme-landing.theme-index-preview .daybar-hora-inline time {
 }
 
 body.theme-landing.theme-index-preview .daybar-month-year,
-body.theme-landing.theme-index-preview .daybar-tamil-date,
 body.theme-landing.theme-index-preview .daybar-limb span,
 body.theme-landing.theme-index-preview .daybar-period-status,
 body.theme-landing.theme-index-preview .daybar-hora-inline > span {
@@ -4981,7 +5031,7 @@ body.theme-landing.theme-index-preview .daybar-sun-pill i,
 body.theme-landing.theme-index-preview .daybar-sun-pill span,
 body.theme-landing.theme-index-preview .daybar-sun-pill strong,
 body.theme-landing.theme-index-preview .daybar-period-status.is-upcoming {
-	color: var(--client-accent);
+	color: var(--theme-text-accent-strong,var(--client-text,#38244f));
 }
 
 body.theme-landing.theme-index-preview .daybar-disclosure-icon {

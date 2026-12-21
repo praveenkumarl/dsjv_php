@@ -34,6 +34,19 @@ $onAccent = $colors['on_accent'];
 $chartBox = $colors['chart_box'];
 $chartText = $colors['chart_text'];
 $buttonText = clientThemeContrastTextColor(array($primary, $secondary));
+$chartCellText = clientThemeContrastTextColor(array(
+	'#ffffff',
+	'#ffe6f2',
+	'#ccffff',
+	'#d5f5e3',
+	'#fadbd8',
+	'#0ffc00',
+	'#fc0000',
+	'#f5df9b',
+	'#f8edcc',
+	'#fffaf0',
+	'#f0edf5'
+));
 $accentSoft = clientThemeHexToRgba($accent, '0.14');
 $accentMedium = clientThemeHexToRgba($accent, '0.24');
 $accentStrong = clientThemeHexToRgba($accent, '0.36');
@@ -129,7 +142,8 @@ echo "  --theme-surface-chart-center: {$surfaceAlt} !important;\n";
 echo "  --theme-surface-cell: {$surface} !important;\n";
 echo "  --theme-chart-background: {$chartBox} !important;\n";
 echo "  --theme-chart-border: {$accentBorderStrong} !important;\n";
-echo "  --theme-chart-text: {$text} !important;\n";
+echo "  --theme-chart-text: {$chartText} !important;\n";
+echo "  --theme-text-on-chart-cell: {$chartCellText} !important;\n";
 echo "  --theme-chart-box-background: {$chartBox} !important;\n";
 echo "  --theme-chart-box-border: {$chartBorder} !important;\n";
 echo "  --theme-chart-box-text: {$chartText} !important;\n";
@@ -178,4 +192,4 @@ echo "body .divBirthInput { border-color: {$accentBorder} !important; background
 echo "body #transitChart .divTableCell {\n";
 echo "  border-color: {$chartBorder} !important; background: {$chartBox} !important; color: {$chartText} !important;\n";
 echo "}\n";
-echo "body #transitChart .divTableCenterCell { background: {$surfaceAlt} !important; color: {$text} !important; }\n";
+echo "body #transitChart .divTableCenterCell { background: #fff !important; color: {$chartCellText} !important; }\n";

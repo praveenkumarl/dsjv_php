@@ -1,0 +1,1097 @@
+/*
+ * modules-modern.css — shared modern UI layer for module pages
+ * (Jamakol, Panchang, Birth, Matching, Numerology, Hora, Tara, Prasannam,
+ * Planet, Pancha Pakshi). Presentation only: no layout of data tables, no
+ * content or behaviour is changed. Colours come from the active theme.
+ * Mirrors the look of css/index-modern.css.
+ * !important is used only where legacy main.css rules (with long :has/:not
+ * selectors) force full-width, square bars.
+ */
+
+body.module-landing,
+body.pp-page,
+body.prasannam-page {
+	--mm-radius: 22px;
+	--mm-radius-sm: 14px;
+	--mm-accent: var(--theme-menu-heading-background, var(--client-accent, #e8c07a));
+	--mm-on-accent: var(--theme-menu-heading-color, #2a1a00);
+	--mm-text: var(--client-text, var(--theme-text, #faf3e6));
+	--mm-muted: var(--client-muted, var(--theme-text-muted, rgba(250,243,230,.7)));
+	--mm-surface: var(--theme-surface-panel-solid, var(--client-surface, #211d19));
+	--mm-surface-alt: var(--client-surface-alt, var(--theme-surface-field, rgba(255,255,255,.06)));
+	--mm-border: var(--theme-border, rgba(255,255,255,.14));
+	--mm-shadow: var(--theme-shadow-panel, rgba(0,0,0,.32));
+	--mm-soft: var(--theme-accent-soft, rgba(255,255,255,.12));
+	--mm-ease: cubic-bezier(.2,.8,.2,1);
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
+
+/* =====================================================================
+   Top profile bar — floating glass header
+   ===================================================================== */
+body .app-topbar {
+	position: sticky !important;
+	top: max(8px, env(safe-area-inset-top, 0px)) !important;
+	z-index: 30;
+	width: min(calc(100% - 24px), 1120px) !important;
+	max-width: none !important;
+	min-height: 60px;
+	margin: 8px auto 14px !important;
+	padding: 8px 10px 8px 12px !important;
+	border: 1px solid var(--mm-border, rgba(255,255,255,.14)) !important;
+	border-radius: 22px !important;
+	background:
+		linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.02)),
+		var(--theme-surface-glass, var(--theme-surface-panel-solid, rgba(33,29,25,.72))) !important;
+	box-shadow: 0 14px 36px var(--theme-shadow-panel, rgba(0,0,0,.32)), inset 0 1px 0 rgba(255,255,255,.22) !important;
+	-webkit-backdrop-filter: blur(22px) saturate(1.6);
+	backdrop-filter: blur(22px) saturate(1.6);
+}
+
+/* The column-menu wrapper must not clip or flatten the floating bar */
+body.module-landing .column-menu {
+	overflow: visible;
+	background: transparent;
+}
+
+body .app-topbar .welcome-row { gap: 12px; }
+
+/* Avatar with accent ring */
+body .app-topbar .profile-trigger {
+	flex: 0 0 44px;
+	width: 44px;
+	height: 44px;
+	border: 2px solid transparent !important;
+	background:
+		linear-gradient(var(--client-primary, #6440a2), var(--client-primary, #6440a2)) padding-box,
+		linear-gradient(135deg, var(--mm-accent, #e8c07a), var(--theme-text-accent, #b98cff)) border-box !important;
+	color: #fff;
+	box-shadow: 0 6px 16px var(--theme-shadow-panel, rgba(0,0,0,.3));
+	transition: transform .25s var(--mm-ease, ease), box-shadow .25s;
+}
+body .app-topbar .profile-trigger:hover {
+	transform: scale(1.06);
+	box-shadow: 0 8px 22px var(--theme-shadow-panel, rgba(0,0,0,.3)), 0 0 0 4px var(--theme-accent-soft, rgba(255,255,255,.14));
+}
+body .app-topbar .profile-trigger:focus-visible {
+	outline: 3px solid var(--client-accent, #e8c07a);
+	outline-offset: 2px;
+}
+body .app-topbar .profile-badge {
+	right: -8px;
+	bottom: -6px;
+	padding: 2px 7px;
+	border: 2px solid var(--theme-surface-panel-solid, #211d19);
+	border-radius: 999px;
+	font-size: 9px;
+	letter-spacing: .05em;
+}
+
+/* Name + plan */
+body .app-topbar .welcome {
+	margin: 0;
+	overflow: hidden;
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.2;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+body .app-topbar .subscription-details {
+	display: inline-block;
+	max-width: 100%;
+	margin: 3px 0 0;
+	padding: 1px 9px;
+	overflow: hidden;
+	border-radius: 999px;
+	background: var(--theme-accent-soft, rgba(255,255,255,.12));
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.5;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	vertical-align: top;
+}
+
+body .app-topbar .profile-panel {
+	top: calc(100% + 14px);
+	border-radius: 20px;
+	box-shadow: 0 24px 60px var(--theme-shadow-panel, rgba(0,0,0,.4));
+}
+
+/* Language segmented control + text-size */
+body .app-topbar .language-switch {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	padding: 3px;
+	border: 1px solid var(--theme-border, rgba(255,255,255,.14));
+	border-radius: 16px;
+	background: var(--client-surface-alt, rgba(255,255,255,.06));
+	box-shadow: inset 0 1px 2px rgba(0,0,0,.14);
+}
+body .app-topbar .language-option {
+	min-width: 38px;
+	min-height: 36px;
+	padding: 6px 9px;
+	border-radius: 12px;
+	font-size: 13px;
+	font-weight: 700;
+	transition: background .2s, color .2s, transform .2s var(--mm-ease, ease);
+}
+body .app-topbar .language-option.is-active {
+	background: var(--theme-menu-heading-background, var(--client-accent, #e8c07a));
+	color: var(--theme-menu-heading-color, #2a1a00);
+	box-shadow: 0 4px 10px rgba(0,0,0,.25);
+}
+body .app-topbar .app-text-size-trigger {
+	min-height: 36px;
+	border-radius: 12px;
+	transition: transform .2s var(--mm-ease, ease), box-shadow .2s;
+}
+body .app-topbar .app-text-size-trigger:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 6px 14px rgba(0,0,0,.25);
+}
+
+/* =====================================================================
+   Bottom page navigation — floating dock
+   ===================================================================== */
+body.module-landing .app-page-panel,
+body.pp-page .app-page-panel,
+body.prasannam-page .app-page-panel {
+	left: 50% !important;
+	right: auto !important;
+	bottom: max(14px, env(safe-area-inset-bottom, 0px)) !important;
+	width: max-content !important;
+	min-width: 0 !important;
+	max-width: calc(100vw - 24px) !important;
+	padding: 7px !important;
+	gap: 6px;
+	transform: translateX(-50%) !important;
+	border: 1px solid var(--theme-border, rgba(255,255,255,.14)) !important;
+	border-radius: 28px !important;
+	background:
+		linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.02)),
+		var(--theme-surface-navbar, var(--theme-surface-panel-solid, #211d19)) !important;
+	box-shadow: 0 20px 48px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.2) !important;
+	-webkit-backdrop-filter: blur(22px) saturate(1.5);
+	backdrop-filter: blur(22px) saturate(1.5);
+}
+
+body.module-landing .app-page-panel > a,
+body.module-landing .app-page-panel > button,
+body.pp-page .app-page-panel > a,
+body.pp-page .app-page-panel > button,
+body.prasannam-page .app-page-panel > a,
+body.prasannam-page .app-page-panel > button {
+	min-height: 56px;
+	border-radius: 20px;
+	border: 0;
+	transition: background .2s, color .2s, transform .2s var(--mm-ease, ease);
+}
+body.module-landing .app-page-panel > a:hover,
+body.module-landing .app-page-panel > button:hover,
+body.pp-page .app-page-panel > a:hover,
+body.prasannam-page .app-page-panel > a:hover {
+	background: var(--theme-accent-soft, rgba(255,255,255,.12));
+	transform: translateY(-2px);
+}
+body .app-page-panel > a:active,
+body .app-page-panel > button:active { transform: scale(.94); }
+
+body .app-page-panel > a.is-active,
+body .app-page-panel > a[aria-current="page"] {
+	background: var(--theme-menu-heading-background, var(--client-accent, #e8c07a));
+	color: var(--theme-menu-heading-color, #2a1a00);
+	box-shadow: 0 8px 18px rgba(0,0,0,.28);
+}
+body .app-page-panel .app-panel-label {
+	font-size: 10.5px;
+	font-weight: 600;
+}
+
+/* =====================================================================
+   Content surfaces — cards, forms, inputs, buttons
+   ===================================================================== */
+body.module-landing .column-body {
+	animation: mm-rise .55s var(--mm-ease) backwards;
+}
+
+body.module-landing .column-body form,
+body.module-landing .column-body .divTable.blueTable {
+	border-radius: var(--mm-radius);
+	box-shadow: 0 18px 44px var(--mm-shadow);
+}
+
+body.module-landing .column-body .heading,
+body.module-landing .column-body h1,
+body.module-landing .column-body h2 {
+	letter-spacing: -.02em;
+}
+
+body.module-landing .column-body input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]),
+body.module-landing .column-body select,
+body.module-landing .column-body textarea {
+	border-radius: var(--mm-radius-sm);
+	transition: border-color .2s, box-shadow .2s, background .2s;
+}
+
+body.module-landing .column-body input:focus,
+body.module-landing .column-body select:focus,
+body.module-landing .column-body textarea:focus {
+	outline: 0;
+	border-color: var(--mm-accent);
+	box-shadow: 0 0 0 4px var(--mm-soft);
+}
+
+body.module-landing .column-body input[type="button"],
+body.module-landing .column-body input[type="submit"],
+body.module-landing .column-body .primary,
+body.module-landing .column-body .glow-button {
+	border-radius: var(--mm-radius-sm);
+	letter-spacing: .01em;
+	transition: transform .2s var(--mm-ease), box-shadow .2s var(--mm-ease), filter .2s;
+}
+
+@media (hover: hover) {
+	body.module-landing .column-body input[type="button"]:hover,
+	body.module-landing .column-body input[type="submit"]:hover,
+	body.module-landing .column-body .primary:hover,
+	body.module-landing .column-body .glow-button:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 10px 22px var(--mm-shadow);
+		filter: brightness(1.06);
+	}
+}
+
+body.module-landing .column-body input[type="button"]:active,
+body.module-landing .column-body input[type="submit"]:active,
+body.module-landing .column-body .primary:active {
+	transform: scale(.98);
+}
+
+/* Keyboard focus clarity everywhere */
+body.module-landing a:focus-visible,
+body.module-landing button:focus-visible,
+body.pp-page a:focus-visible,
+body.prasannam-page a:focus-visible {
+	outline: 3px solid var(--mm-accent);
+	outline-offset: 3px;
+}
+
+/* Room for the floating dock */
+body.module-landing,
+body.pp-page,
+body.prasannam-page {
+	padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+
+/* =====================================================================
+   Motion
+   ===================================================================== */
+@keyframes mm-rise {
+	from { opacity: 0; transform: translateY(16px); }
+	to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body.module-landing *,
+	body.pp-page *,
+	body.prasannam-page * {
+		animation: none !important;
+		transition: none !important;
+	}
+}
+
+@media (max-width: 380px) {
+	body .app-page-panel > a,
+	body .app-page-panel > button { min-width: 0; }
+}
+
+/* Items keep a fixed footprint so the dock hugs its contents */
+body.module-landing .app-page-panel > a,
+body.module-landing .app-page-panel > button,
+body.pp-page .app-page-panel > a,
+body.pp-page .app-page-panel > button,
+body.prasannam-page .app-page-panel > a,
+body.prasannam-page .app-page-panel > button {
+	flex: 0 0 72px !important;
+	width: 72px !important;
+	min-width: 0;
+}
+@media (min-width: 900px) {
+	body .app-page-panel > a,
+	body .app-page-panel > button { flex-basis: 84px !important; width: 84px !important; }
+}
+@media (max-width: 380px) {
+	body .app-page-panel > a,
+	body .app-page-panel > button { flex-basis: 62px !important; width: 62px !important; }
+}
+
+/* Beat main.css's long :has()/:not() full-width dock rule on specificity */
+html body:has(.app-page-panel):not(.admin-ui):not(.module-birth-chart):not(.x1):not(.x2) .app-page-panel {
+	left: 50% !important;
+	right: auto !important;
+	width: max-content !important;
+	max-width: calc(100vw - 24px) !important;
+	border-radius: 28px !important;
+	bottom: max(14px, env(safe-area-inset-bottom, 0px)) !important;
+	transform: translateX(-50%) !important;
+}
+html body:has(.app-page-panel):not(.admin-ui):not(.module-birth-chart):not(.x1):not(.x2) .column-menu .app-topbar {
+	width: min(calc(100% - 24px), 1120px) !important;
+	max-width: none !important;
+	border-radius: 22px !important;
+	margin: 8px auto 14px !important;
+}
+
+/* =====================================================================
+   Uniform page background (same calm backdrop as index / panchang).
+   The legacy body gradient (pink + purple + tan radial glows) showed as
+   mismatched bands behind the top bar and dock. Paint ONE viewport-fixed
+   backdrop on <html> and make <body> transparent.
+   ===================================================================== */
+html:has(body.module-landing),
+html:has(body.pp-page),
+html:has(body.prasannam-page),
+html:has(body#mybody1) {
+	min-height: 100%;
+	/* Body paints the SAME theme gradient as the home page (--app-page-gradient); html stays transparent
+	   so the fixed body background fills the whole viewport. */
+	background: transparent !important;
+}
+html body.module-landing:not(#a),
+html body.pp-page:not(#a),
+html body.prasannam-page:not(#a),
+html body#mybody1:not(#a) {
+	background: var(--app-page-gradient) !important;
+	background-attachment: fixed !important;
+	background-color: var(--client-page, #1a0b2e) !important;
+}
+body.module-landing::before,
+body.pp-page::before,
+body.prasannam-page::before { background: none !important; }
+
+/* Footer text sits on the uniform backdrop */
+body.module-landing::after,
+body.pp-page::after,
+body.prasannam-page::after {
+	color: var(--theme-text-muted, var(--client-muted, rgba(255,255,255,.6)));
+	background: transparent;
+}
+
+/* =====================================================================
+   Planet Kaaragam — dock stays visible above the detail sheet
+   ===================================================================== */
+body.module-planet .app-page-panel { z-index: 1100 !important; }
+body.module-planet .planet-sheet {
+	bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+	max-height: calc(100dvh - 120px - env(safe-area-inset-bottom, 0px));
+	border-radius: 24px;
+	box-shadow: 0 24px 60px rgba(0,0,0,.45);
+}
+body.module-planet .sheet-grab { border-radius: 24px 24px 0 0; }
+body.module-planet .pk-container { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+
+/* Footer line must not hide behind the dock */
+body.module-landing:has(.app-page-panel)::after,
+body.pp-page:has(.app-page-panel)::after,
+body.prasannam-page:has(.app-page-panel)::after {
+	margin-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+}
+body.module-landing:has(.app-page-panel) .column-body {
+	padding-bottom: 20px !important;
+}
+
+/* Legacy sub-pages without a module body class: apply the same backdrop,
+   but only where this stylesheet is linked and a top bar exists. */
+html:has(.app-topbar) {
+	min-height: 100%;
+	background: transparent !important;
+}
+body:has(.app-topbar) { background: transparent !important; }
+
+/* Some chart pages (e.g. jamakol-chart.css) paint their own body gradient */
+html body.module-landing,
+html body.pp-page,
+html body.prasannam-page {
+	background: transparent !important;
+	background-image: none !important;
+}
+
+/* =====================================================================
+   Footer credit becomes a tiny fixed line beneath the dock, so the page's
+   scroll area runs full height with no hard edge or reserved band.
+   ===================================================================== */
+body.module-landing:has(.app-page-panel)::after,
+body.pp-page:has(.app-page-panel)::after,
+body.prasannam-page:has(.app-page-panel)::after {
+	position: fixed !important;
+	left: 0;
+	right: 0;
+	bottom: calc(5px + env(safe-area-inset-bottom, 0px));
+	z-index: 5;
+	height: auto !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: 0 !important;
+	background: transparent !important;
+	font-size: 10px !important;
+	line-height: 14px !important;
+	letter-spacing: .03em;
+	text-align: center;
+	pointer-events: none;
+	opacity: .65;
+}
+html body.module-landing:has(.app-page-panel) .app-page-panel,
+html body.pp-page:has(.app-page-panel) .app-page-panel,
+html body.prasannam-page:has(.app-page-panel) .app-page-panel,
+html body:has(.app-page-panel):not(.admin-ui):not(.module-birth-chart):not(.x1):not(.x2) .app-page-panel {
+	bottom: max(26px, calc(20px + env(safe-area-inset-bottom, 0px))) !important;
+}
+body.module-landing:has(.app-page-panel) .column-body {
+	padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)) !important;
+}
+body.module-planet .planet-sheet { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); max-height: calc(100dvh - 130px - env(safe-area-inset-bottom, 0px)); }
+body.module-planet .pk-container { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
+
+/* =====================================================================
+   Numerology embed (Birth_input.php?numerology_embed=1 inside an iframe):
+   no page chrome of its own — transparent, no extra padding/footer, so the
+   form reads as ONE card inside the numerology page (no nested panel).
+   ===================================================================== */
+html:has(body.module-numerology-embed) {
+	background: transparent !important;
+	min-height: 0;
+	overflow: hidden;
+}
+html body.module-numerology-embed,
+html body.module-numerology-embed:has(.app-page-panel) {
+	background: transparent !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	height: auto !important;
+	min-height: 0 !important;
+	overflow: visible !important;
+}
+body.module-numerology-embed::after,
+body.module-numerology-embed::before { display: none !important; content: none !important; }
+body.module-numerology-embed .column-body,
+body.module-numerology-embed:has(.app-page-panel) .column-body {
+	padding: 0 !important;
+	margin: 0 auto !important;
+	width: 100% !important;
+	max-width: none !important;
+	overflow: visible !important;
+	animation: none;
+}
+body.module-numerology-embed .column-body form,
+body.module-numerology-embed .column-body .divTable.blueTable {
+	box-shadow: none;
+}
+
+body.module-numerology .numerology-page-panel > .column-body > center > br { display: none; }
+body.module-numerology .iframe-container { margin-top: 4px; }
+
+/* =====================================================================
+   Contrast fixes — Matching chart. Pastel girl/boy/amber cells were
+   inheriting the theme's light text colour (≈1:1 contrast). Force dark ink
+   on those light fills. Extra :not(#…) raises specificity over the
+   legacy `button:not(...)` !important rules.
+   ===================================================================== */
+html body.module-matching-chart .column-body :is(
+	#matchingDetails .divGirlPanchangHeading,
+	#matchingDetails .divGirlPanchang,
+	#matchingDetails .divBoyPanchangHeading,
+	#matchingDetails .divBoyPanchang,
+	.divMatchingResultOrange
+):not(#a):not(#b),
+html body.module-matching-chart .column-body :is(
+	#matchingDetails .divGirlPanchangHeading,
+	#matchingDetails .divGirlPanchang,
+	#matchingDetails .divBoyPanchangHeading,
+	#matchingDetails .divBoyPanchang
+):not(#a):not(#b) * {
+	color: var(--theme-text-on-chart-cell, #172033) !important;
+	-webkit-text-fill-color: var(--theme-text-on-chart-cell, #172033) !important;
+}
+html body.module-matching-chart .column-body button.actionBtnGirl:not(#a):not(#b),
+html body.module-matching-chart .column-body button.actionBtnBoy:not(#a):not(#b) {
+	color: var(--theme-text-on-chart-cell, #172033) !important;
+	-webkit-text-fill-color: var(--theme-text-on-chart-cell, #172033) !important;
+	font-weight: 700;
+}
+
+/* =====================================================================
+   Contrast sweep (WCAG-style audit across module pages)
+   ===================================================================== */
+body.pp-page .pp-dying-warning,
+body.pp-page .pp-dying-warning * { color: #6b3124 !important; -webkit-text-fill-color: #6b3124 !important; }
+
+body.module-planet .search-pchip.active,
+body.module-planet .search-pchip.active * {
+	color: #fff !important;
+	-webkit-text-fill-color: #fff !important;
+}
+
+body.module-jamakol-chart p,
+body.module-jamakol-chart .column-body > center > p {
+	color: var(--client-accent, #e8c07a) !important;
+}
+
+/* Legacy form heading + labels left in hard-coded colours */
+html body:has(.app-topbar) .heading { color: var(--theme-text-heading, var(--client-text, #f7effa)) !important; }
+
+/* Help page (legacy markup, hard-coded black / grey / blue) */
+html body:has(.app-topbar) .help_heading,
+html body:has(.app-topbar) .help_video_heading {
+	color: var(--theme-text-heading, var(--client-text, #f7effa)) !important;
+}
+html body:has(.app-topbar) h6,
+html body:has(.app-topbar) .help_question { color: var(--client-text, #f7effa) !important; }
+html body:has(.app-topbar) .help_answer { color: var(--client-accent, #e8c07a) !important; }
+html body:has(.app-topbar) .help_answer a { color: inherit; text-decoration: underline; }
+
+/* Chart markers sit on light gold cells: darker, still distinct */
+body.module-landing .divTableCell .retro,
+body.module-landing .divTableOuterCell .retro,
+body.module-landing .divTableOuterCellLeftTop .retro,
+body.module-landing .divTableOuterCellRightTop .retro,
+body.module-landing .divTableOuterCellLeftBottom .retro,
+body.module-landing .divTableOuterCellRightBottom .retro,
+body.module-landing #chart .retro,
+body.prasannam-page .retro { color: #a80000 !important; }
+body.module-landing #chart .ubagraha,
+body.module-landing #chart .thithi_soonyam,
+body.prasannam-page .ubagraha,
+body.prasannam-page .thithi_soonyam { color: #5a1a1a !important; }
+body.module-landing #chart .ubagraha, body.prasannam-page .ubagraha { color: #3d3d3d !important; }
+
+/* Red "heading" cells (e.g. Avayogi) on the dark card */
+body.module-landing .divPanchangHeadingRed { color: #ff9c8f !important; }
+
+
+/* =====================================================================
+   Hora form — consistent, full-width input controls.
+   The legacy two-column grid (150px label column) plus inline widths
+   squeezed the place/date/time inputs and clipped their values.
+   ===================================================================== */
+html body.module-hora #horaForm tr {
+	grid-template-columns: minmax(0, 1fr);
+	gap: 4px;
+	padding: 8px 0;
+}
+html body.module-hora #horaForm td {
+	width: auto !important;
+	padding: 2px 0 !important;
+}
+html body.module-hora #horaForm h5 {
+	margin: 0 0 2px;
+	font-size: 14px !important;
+	font-weight: 650 !important;
+}
+html body.module-hora #horaForm .search-box { width: 100%; }
+html body.module-hora #horaForm input:not([type="hidden"]) {
+	display: block;
+	width: 100% !important;
+	min-width: 0;
+	height: 48px;
+	padding: 0 14px !important;
+	font-size: 16px !important;
+	font-weight: 650 !important;
+	box-sizing: border-box;
+	border-radius: 14px;
+}
+html body.module-hora #horaForm tr:nth-child(2) td:last-child {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	gap: 10px;
+}
+html body.module-hora #horaForm tr:nth-child(2) input { flex: none; }
+
+/* Birth chart: markers on gold cells, red heading, edit-form labels */
+html body.module-landing .divTableCell .ubagraha:not(#a):not(#b) { color: #3d3d3d !important; }
+html body.module-landing .divTableCell .thithi_soonyam:not(#a):not(#b) { color: #a80000 !important; }
+html body.module-landing .divPanchangHeadingRed:not(#a):not(#b) { color: #ff9c8f !important; -webkit-text-fill-color: #ff9c8f !important; }
+html body.module-landing .birth-edit-field label:not(#a):not(#b) { color: var(--client-text, var(--theme-text, #f7effa)) !important; }
+
+/* =====================================================================
+   Hora — current hora highlight + collapsible sub-horas
+   ===================================================================== */
+body.module-hora #fullHoraTable .hora-current {
+	position: relative;
+	border-color: var(--client-accent, #e8c07a) !important;
+	background:
+		linear-gradient(135deg, color-mix(in srgb, var(--client-accent, #e8c07a) 22%, transparent), transparent 70%),
+		var(--module-field, rgba(255,255,255,.06)) !important;
+	box-shadow: 0 0 0 2px var(--client-accent, #e8c07a), 0 14px 32px var(--theme-shadow-panel, rgba(0,0,0,.35)) !important;
+	scroll-margin-top: 90px;
+}
+body.module-hora .hora-now {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-left: 10px;
+	padding: 2px 10px;
+	border-radius: 999px;
+	background: var(--client-accent, #e8c07a);
+	color: var(--theme-menu-heading-color, #2a1a00);
+	font-size: 11px;
+	font-weight: 800;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+	vertical-align: middle;
+}
+body.module-hora .hora-now::before {
+	content: "";
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: currentColor;
+	animation: mm-pulse 1.6s ease-in-out infinite;
+}
+@keyframes mm-pulse { 50% { opacity: .25; transform: scale(.7); } }
+
+body.module-hora .hora-subs {
+	grid-column: 1 / -1;
+	margin-top: 4px;
+	border-top: 1px dashed var(--theme-border, rgba(255,255,255,.16));
+	padding-top: 6px;
+}
+body.module-hora .hora-subs > summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-height: 36px;
+	padding: 4px 8px;
+	border-radius: 10px;
+	color: var(--module-muted, inherit);
+	font-size: 13px;
+	font-weight: 700;
+	list-style: none;
+	cursor: pointer;
+}
+body.module-hora .hora-subs > summary::-webkit-details-marker { display: none; }
+body.module-hora .hora-subs > summary::after {
+	content: "";
+	width: 8px;
+	height: 8px;
+	margin-left: auto;
+	border-right: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	transform: rotate(45deg);
+	transition: transform .2s var(--mm-ease, ease);
+}
+body.module-hora .hora-subs[open] > summary::after { transform: rotate(-135deg); }
+body.module-hora .hora-subs > summary:hover { background: var(--mm-soft, rgba(255,255,255,.1)); }
+body.module-hora .hora-subs-count {
+	padding: 0 8px;
+	border-radius: 999px;
+	background: var(--mm-soft, rgba(255,255,255,.12));
+	font-size: 11px;
+}
+
+body.module-hora .hora-sub-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	gap: 8px;
+	margin: 8px 0 2px;
+	padding: 0;
+	list-style: none;
+}
+body.module-hora .hora-sub-list li {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 8px 12px;
+	border: 1px solid var(--theme-border, rgba(255,255,255,.14));
+	border-left-width: 4px;
+	border-radius: 12px;
+	background: var(--module-panel, rgba(0,0,0,.15));
+	color: var(--module-text, inherit);
+	font-variant-numeric: tabular-nums;
+}
+body.module-hora .hora-sub-list li.hora-sub-good { border-left-color: #15803d; }
+body.module-hora .hora-sub-list li.hora-sub-bad { border-left-color: #b42318; }
+body.module-hora .hora-sub-lord { font-size: 14px; font-weight: 750; }
+body.module-hora .hora-sub-time { font-size: 12px; opacity: .8; }
+body.module-hora .hora-sub-list li.hora-sub-current {
+	background: var(--client-accent, #e8c07a);
+	border-color: var(--client-accent, #e8c07a);
+	color: var(--theme-menu-heading-color, #2a1a00);
+	box-shadow: 0 6px 16px rgba(0,0,0,.3);
+}
+body.module-hora .hora-sub-list li.hora-sub-current .hora-sub-time { opacity: 1; }
+
+/* Numerology: readable title, no dead gap, uniform full-width controls in the embedded form */
+html body.module-numerology #birthTitle:not(#a) {
+	color: var(--client-text, var(--theme-text, #f7effa)) !important;
+	-webkit-text-fill-color: currentColor !important;
+	margin: 6px 0 10px !important;
+}
+html body.module-numerology .numerology-page-panel:not(#a) {
+	padding-top: 8px !important;
+}
+html body.module-numerology .numerology-page-panel #name_number:empty,
+html body.module-numerology .numerology-page-panel #dob_result:empty,
+html body.module-numerology .numerology-page-panel #divContent:empty,
+html body.module-numerology .numerology-page-panel #py:empty {
+	display: none !important;
+}
+html body.module-numerology .numerology-page-panel center:has(> #name_number:empty),
+html body.module-numerology .numerology-page-panel center:has(> div > #py:empty),
+html body.module-numerology .numerology-page-panel center:has(> #dob_result:empty) {
+	display: none !important;
+}
+body.module-numerology #birthIframe { display: block; width: 100%; overflow: hidden; }
+body.module-numerology-embed .column-body input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),
+body.module-numerology-embed .column-body select {
+	width: 100% !important;
+	max-width: 100% !important;
+	box-sizing: border-box !important;
+	min-height: 48px;
+	font-size: 16px !important;
+	border-radius: 14px !important;
+}
+html body.module-numerology #birthTitle:not(#a):not(#b) {
+	display: block;
+	width: max-content;
+	max-width: 100%;
+	margin: 8px auto 12px !important;
+	padding: 8px 20px;
+	border-radius: 999px;
+	background: var(--module-panel, #fff);
+	color: var(--ui-text-on-card, #2c2416) !important;
+	box-shadow: 0 8px 22px rgba(0,0,0,.25);
+}
+html body.module-numerology .numerology-page-panel > .column-body:not(#a) { height: auto !important; min-height: 0 !important; padding: 0 !important; }
+
+/* =====================================================================
+   Numerology calculator — align with the site theme
+   ===================================================================== */
+body.module-numerology-calculator .name_total,
+body.module-numerology-calculator .pyramid_number {
+	border: 1px solid var(--theme-border, rgba(44,36,22,.18)) !important;
+	border-radius: 12px !important;
+	background: var(--module-field, #f0e8d4) !important;
+	color: var(--ui-text-on-card, #2c2416) !important;
+	font-weight: 700;
+	letter-spacing: .02em;
+	margin: 6px 0 !important;
+	padding: 9px 12px !important;
+}
+body.module-numerology-calculator .pyramid_number {
+	background: var(--ui-accent, #63490e) !important;
+	border-color: var(--ui-accent, #63490e) !important;
+	color: var(--ui-on-accent, #fff) !important;
+}
+body.module-numerology-calculator .pyramid_chars,
+body.module-numerology-calculator .pyramid_number_inside {
+	min-width: 34px;
+	margin: 2px;
+	padding: 7px 6px !important;
+	border: 1px solid var(--theme-border, rgba(255,255,255,.2)) !important;
+	border-radius: 9px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	box-shadow: 0 2px 6px rgba(0,0,0,.18);
+}
+body.module-numerology-calculator .pyramid_chars {
+	background: var(--module-panel, #fff) !important;
+	color: var(--ui-text-on-card, #2c2416) !important;
+}
+body.module-numerology-calculator .pyramid_number_inside {
+	background: var(--ui-accent, #63490e) !important;
+	color: var(--ui-on-accent, #fff) !important;
+	border-color: var(--ui-accent, #63490e) !important;
+}
+body.module-numerology-calculator .numerology-pyramid-scroll {
+	padding: 14px 10px;
+	margin-top: 14px;
+	border-radius: 20px;
+	background: color-mix(in srgb, var(--module-panel, #fff) 92%, transparent);
+	text-align: center;
+}
+body.module-numerology-calculator .numerology-pyramid-scroll:empty,
+body.module-numerology-calculator .numerology-pyramid-scroll:has(.py:empty) { display: none; }
+body.module-numerology-calculator .numerology-pyramid-scroll .py { margin: 0 auto; text-align: center; }
+body.module-numerology-calculator .numerology-calc-note {
+	color: var(--ui-on-page-muted, rgba(255,255,255,.7)) !important;
+	text-align: center;
+}
+body.module-numerology-calculator .numerology-info-table-wrap { border-radius: 20px; }
+@media (max-width: 600px) {
+	body.module-numerology-calculator table.numerology-info-table { min-width: 0 !important; font-size: 11px; }
+	body.module-numerology-calculator .numerology-info-table th,
+	body.module-numerology-calculator .numerology-info-table td { padding: 8px 6px; white-space: normal; }
+}
+@media (max-width: 520px) {
+	body.module-numerology-calculator .pyramid_chars,
+	body.module-numerology-calculator .pyramid_number_inside { min-width: 24px; margin: 1px; padding: 5px 3px !important; font-size: 13px; }
+	body.module-numerology-calculator .numerology-pyramid-scroll { padding: 12px 4px; }
+}
+
+/* Numerology page: same result/pyramid format as the calculator */
+body.module-numerology .name_total,
+body.module-numerology .pyramid_number {
+	border: 1px solid var(--theme-border, rgba(44,36,22,.18)) !important;
+	border-radius: 12px !important;
+	background: var(--module-field, #f0e8d4) !important;
+	color: var(--ui-text-on-card, #2c2416) !important;
+	font-weight: 700;
+	letter-spacing: .02em;
+	margin: 6px 0 !important;
+	padding: 9px 12px !important;
+}
+body.module-numerology .pyramid_number {
+	background: var(--ui-accent, #63490e) !important;
+	border-color: var(--ui-accent, #63490e) !important;
+	color: var(--ui-on-accent, #fff) !important;
+}
+body.module-numerology .pyramid_chars,
+body.module-numerology .pyramid_number_inside {
+	min-width: 34px;
+	margin: 2px;
+	padding: 7px 6px !important;
+	border: 1px solid var(--theme-border, rgba(255,255,255,.2)) !important;
+	border-radius: 9px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	box-shadow: 0 2px 6px rgba(0,0,0,.18);
+}
+body.module-numerology .pyramid_chars {
+	background: var(--module-panel, #fff) !important;
+	color: var(--ui-text-on-card, #2c2416) !important;
+}
+body.module-numerology .pyramid_number_inside {
+	background: var(--ui-accent, #63490e) !important;
+	color: var(--ui-on-accent, #fff) !important;
+	border-color: var(--ui-accent, #63490e) !important;
+}
+body.module-numerology .numerology-pyramid-scroll {
+	padding: 14px 10px;
+	margin-top: 14px;
+	border-radius: 20px;
+	background: color-mix(in srgb, var(--module-panel, #fff) 92%, transparent);
+	text-align: center;
+}
+body.module-numerology .numerology-pyramid-scroll:empty,
+body.module-numerology .numerology-pyramid-scroll:has(.py:empty) { display: none; }
+body.module-numerology .numerology-pyramid-scroll .py { margin: 0 auto; text-align: center; }
+body.module-numerology .numerology-calc-note {
+	color: var(--ui-on-page-muted, rgba(255,255,255,.7)) !important;
+	text-align: center;
+}
+@media (max-width: 520px) {
+	body.module-numerology .pyramid_chars,
+	body.module-numerology .pyramid_number_inside { min-width: 24px; margin: 1px; padding: 5px 3px !important; font-size: 13px; }
+	body.module-numerology .numerology-pyramid-scroll { padding: 12px 4px; }
+}
+body.module-numerology .numerology-pyramid-scroll { width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; box-sizing: border-box; }
+body.module-numerology .numerology-pyramid-scroll .py { width: max-content; max-width: none; padding: 0; inline-size: max-content; color: var(--module-text); font-family: inherit; }
+body.module-numerology .name_total,
+body.module-numerology .pyramid_number { font-family: inherit !important; font-size: 15px; text-align: center; }
+
+/* =====================================================================
+   Star Thaara Palan — good/best = light green, bad = red, neutral = white
+   ===================================================================== */
+body.module-thaara .column-body form .divPanchangHeading:not(#a):not(#b) {
+	display: block;
+	width: auto;
+	margin: 0 0 6px;
+	padding: 0 !important;
+	border: 0 !important;
+	background: transparent !important;
+	color: var(--ui-text-on-card, #2c2416) !important;
+	font-size: 14px;
+	font-weight: 800;
+	text-align: left;
+	letter-spacing: .02em;
+}
+body.module-thaara .column-body form td:has(> .divPanchangHeading),
+body.module-thaara .column-body form tr:has(> td > .divPanchangHeading) { display: block; width: 100%; }
+body.module-thaara #star { width: 100% !important; min-height: 48px; font-size: 16px !important; border-radius: 14px; }
+
+body.module-thaara .divTableRow { min-width: 0 !important; }
+body.module-thaara .divTable.blueTable { overflow: visible; }
+
+/* base: white / neutral */
+body.module-thaara .divThaaraPalanWhite,
+body.module-thaara .divThaaraPalanGreen,
+body.module-thaara .divThaaraPalanGreenBright,
+body.module-thaara .divThaaraPalanRed,
+body.module-thaara .divThaaraPalanRedBright {
+	background: #ffffff !important;
+	color: #1f2937 !important;
+}
+/* good */
+body.module-thaara .divTableRow > .divThaaraPalanGreen,
+body.module-thaara .divTableRow:has(> .divThaaraPalanGreen) > .divThaaraPalanWhite {
+	background: #e6f6ea !important;
+}
+/* best */
+body.module-thaara .divTableRow > .divThaaraPalanGreenBright,
+body.module-thaara .divTableRow:has(> .divThaaraPalanGreenBright) > .divThaaraPalanWhite {
+	background: #c9ecd3 !important;
+	font-weight: 700;
+}
+body.module-thaara .divTableRow:has(> .divThaaraPalanGreen) > .divThaaraPalanWhite,
+body.module-thaara .divTableRow:has(> .divThaaraPalanGreenBright) > .divThaaraPalanWhite {
+	border-left: 4px solid #15803d !important;
+}
+/* bad */
+body.module-thaara .divTableRow > .divThaaraPalanRed,
+body.module-thaara .divTableRow > .divThaaraPalanRedBright,
+body.module-thaara .divTableRow:has(> .divThaaraPalanRed) > .divThaaraPalanWhite,
+body.module-thaara .divTableRow:has(> .divThaaraPalanRedBright) > .divThaaraPalanWhite {
+	background: #fdecea !important;
+}
+body.module-thaara .divTableRow:has(> .divThaaraPalanRedBright) > .divThaaraPalanWhite {
+	border-left: 4px solid #b42318 !important;
+}
+
+/* phone: one card per star instead of a sideways-scrolling table */
+@media (max-width: 700px) {
+	body.module-thaara .divTable.blueTable { display: block; border: 0 !important; box-shadow: none !important; background: transparent !important; }
+	body.module-thaara .divTable.blueTable > .divTableRow:first-child {
+		position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); margin: -1px; padding: 0; border: 0;
+	}
+	body.module-thaara .divTable.blueTable > .divTableRow:not(:first-child) {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		grid-template-areas: "star num" "name name" "desc desc";
+		margin: 0 0 10px;
+		border-radius: 14px;
+		overflow: hidden;
+		border: 1px solid rgba(44,36,22,.14);
+		box-shadow: 0 4px 12px rgba(0,0,0,.12);
+	}
+	body.module-thaara .divTableRow > :nth-child(1) { grid-area: star; font-weight: 800; font-size: 15px; border: 0; }
+	body.module-thaara .divTableRow > :nth-child(2) { grid-area: num; font-weight: 700; text-align: right; border: 0; }
+	body.module-thaara .divTableRow > :nth-child(3) { grid-area: name; font-weight: 700; border: 0; padding-top: 0; }
+	body.module-thaara .divTableRow > :nth-child(4) { grid-area: desc; border: 0; padding-top: 0; font-size: 13px; }
+	body.module-thaara .divTableRow > .divThaaraPalanWhite { border-left-width: 0 !important; }
+	body.module-thaara .divTableRow:has(> .divThaaraPalanGreen),
+	body.module-thaara .divTableRow:has(> .divThaaraPalanGreenBright) { border-left: 5px solid #15803d !important; }
+	body.module-thaara .divTableRow:has(> .divThaaraPalanRed),
+	body.module-thaara .divTableRow:has(> .divThaaraPalanRedBright) { border-left: 5px solid #b42318 !important; }
+}
+
+/* Thaara: colour the whole row, cells stay transparent (no stripes) */
+body.module-thaara .divTableRow > .divThaaraPalanWhite:not(#a),
+body.module-thaara .divTableRow > .divThaaraPalanGreen:not(#a),
+body.module-thaara .divTableRow > .divThaaraPalanGreenBright:not(#a),
+body.module-thaara .divTableRow > .divThaaraPalanRed:not(#a),
+body.module-thaara .divTableRow > .divThaaraPalanRedBright:not(#a) { background: transparent !important; }
+body.module-thaara .divTable.blueTable > .divTableRow:not(:first-child) { background: #ffffff; }
+body.module-thaara .divTable.blueTable > .divTableRow:has(> .divThaaraPalanGreen) { background: #e6f6ea; }
+body.module-thaara .divTable.blueTable > .divTableRow:has(> .divThaaraPalanGreenBright) { background: #c9ecd3; }
+body.module-thaara .divTable.blueTable > .divTableRow:has(> .divThaaraPalanRed),
+body.module-thaara .divTable.blueTable > .divTableRow:has(> .divThaaraPalanRedBright) { background: #fdecea; }
+body.module-thaara .column-body form > table { width: 100% !important; }
+body.module-thaara .column-body form tr:has(> td > .divPanchangHeading) td { height: auto !important; padding: 0 !important; }
+body.module-thaara .column-body form .divPanchangHeading:not(#a):not(#b):not(#c) { height: auto !important; min-height: 0 !important; aspect-ratio: auto !important; }
+body.module-thaara .column-body form .divPanchangHeading::before,
+body.module-thaara .column-body form .divPanchangHeading::after { display: none !important; content: none !important; }
+body.module-thaara .divTableRow > :nth-child(1),
+body.module-thaara .divTableRow > :nth-child(3),
+body.module-thaara .divTableRow > :nth-child(4) { text-align: left; }
+
+/* Hora: lord guidance note + contrast of the date note */
+body.module-hora .hora-date-range:not(#a) {
+	background: var(--module-panel, #fff) !important;
+	color: var(--ui-text-on-card, #2c2416) !important;
+	border-color: var(--theme-border, rgba(44,36,22,.18)) !important;
+	box-shadow: 0 6px 16px rgba(0,0,0,.18);
+}
+body.module-hora .hora-lord-note {
+	width: min(100%, 900px);
+	margin: 10px auto 0;
+	padding: 12px 14px;
+	border: 1px solid var(--theme-border, rgba(44,36,22,.16));
+	border-left: 4px solid var(--ui-accent, #63490e);
+	border-radius: 12px;
+	background: var(--module-panel, #fff);
+	color: var(--ui-text-on-card, #2c2416);
+	text-align: left;
+	font-size: 13px;
+	line-height: 1.55;
+}
+body.module-hora .hora-lord-note strong { display: block; margin-bottom: 2px; font-size: 14px; }
+body.module-hora .hora-lord-note p { margin: 0; color: inherit; }
+body.module-hora .hora-subs .hora-lord-note { margin: 8px 0 4px; background: var(--module-field, #f0e8d4); }
+
+/* Thaara: extra-strong marker for the very bad stars (11, 18, 22) */
+body.module-thaara .divTable.blueTable > .divTableRow:has(> .divThaaraPalanRedBright) {
+	background: #f9c9c4 !important;
+	border: 2px solid #b42318 !important;
+	box-shadow: 0 0 0 3px rgba(180,35,24,.25), 0 6px 16px rgba(180,35,24,.3) !important;
+}
+body.module-thaara .divTableRow > .divThaaraPalanRedBright { color: #7a0f06 !important; font-weight: 700; }
+body.module-thaara .thaara-caution {
+	display: block;
+	margin-top: 6px;
+	padding: 6px 10px;
+	border-radius: 8px;
+	background: #b42318;
+	color: #fff;
+	font-size: 12px;
+	font-weight: 800;
+	line-height: 1.4;
+}
+html body.module-numerology-embed:not(#a):not(#b) { background: transparent !important; background-image: none !important; }
+
+/* Thaara: quick preview of the 3 very bad stars under the selector */
+body.module-thaara .thaara-bad-preview {
+	margin: 10px 0 4px;
+	padding: 10px 12px;
+	border: 1px solid #b42318;
+	border-left-width: 5px;
+	border-radius: 12px;
+	background: #fdecea;
+	color: #7a0f06;
+	text-align: left;
+	font-size: 13px;
+}
+body.module-thaara .thaara-bad-preview strong { display: block; margin-bottom: 6px; font-size: 13px; }
+body.module-thaara .thaara-bad-preview ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+body.module-thaara .thaara-bad-preview li { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 999px; background: #fff; border: 1px solid #f0b4ad; }
+body.module-thaara .thaara-bad-no { padding: 1px 8px; border-radius: 999px; background: #b42318; color: #fff; font-weight: 800; font-size: 11px; }
+body.module-thaara .thaara-bad-name { font-weight: 700; color: #7a0f06; }
+
+/* Thaara cards: clean status stripe (inset shadow, no curved border sliver) */
+@media (max-width: 700px) {
+	body.module-thaara .divTable.blueTable > .divTableRow:not(:first-child) {
+		border: 1px solid rgba(44,36,22,.14) !important;
+		border-left: 1px solid rgba(44,36,22,.14) !important;
+		padding-left: 6px;
+	}
+	body.module-thaara .divTable.blueTable > .divTableRow:has(> .divThaaraPalanGreen),
+	body.module-thaara .divTable.blueTable > .divTableRow:has(> .divThaaraPalanGreenBright) {
+		box-shadow: inset 6px 0 0 #15803d, 0 4px 12px rgba(0,0,0,.12) !important;
+	}
+	body.module-thaara .divTable.blueTable > .divTableRow:has(> .divThaaraPalanRed) {
+		box-shadow: inset 6px 0 0 #b42318, 0 4px 12px rgba(0,0,0,.12) !important;
+	}
+	body.module-thaara .divTable.blueTable > .divTableRow:has(> .divThaaraPalanRedBright) {
+		border: 2px solid #b42318 !important;
+		box-shadow: inset 8px 0 0 #b42318, 0 0 0 3px rgba(180,35,24,.25), 0 6px 16px rgba(180,35,24,.3) !important;
+	}
+}
+body.module-thaara .thaara-bad-preview { border-left-width: 1px; box-shadow: inset 5px 0 0 #b42318; padding-left: 16px; }
+@media (max-width: 700px) {
+	body.module-thaara .divTable.blueTable > .divTableRow > .divThaaraPalanWhite:not(#a):not(#b) { border-left: 0 !important; }
+}
+body.module-thaara .thaara-bad-preview strong { line-height: 1.45; }
+
+/* Tighter vertical rhythm: stray <br> spacers + oversized heading margins around page titles */
+body.module-landing .column-body > br,
+body.module-landing .column-body > center > br:only-child { display: none !important; }
+body.module-landing .column-body > .heading:not(#a):not(#b) {
+	margin: 4px 0 12px !important;
+	padding: 0 !important;
+	line-height: 1.3;
+}

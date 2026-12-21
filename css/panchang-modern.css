@@ -1,0 +1,601 @@
+/*
+ * panchang-modern.css — modern UI layer for new_panchang.php.
+ * Presentation only: no markup, data, JS or PDF-export styling is changed
+ * (the hidden .divOnePagePanchangContainer print layout is not touched).
+ * Selectors are prefixed with body#mybody1 to out-rank the page's inline CSS.
+ */
+
+body#mybody1 {
+	--pm-accent: var(--ui-accent, var(--client-accent, #e8c07a));
+	--pm-on-accent: var(--ui-on-accent, #2a1a00);
+	--pm-border: var(--ui-border-glass, rgba(255,255,255,.14));
+	--pm-soft: var(--theme-accent-soft, rgba(255,255,255,.1));
+	--pm-shadow: var(--theme-shadow-panel, rgba(0,0,0,.35));
+	--pm-ease: cubic-bezier(.2,.8,.2,1);
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
+
+/* ---------- Top profile bar: floating glass ---------- */
+body#mybody1 > .app-topbar {
+	top: max(8px, env(safe-area-inset-top, 0px));
+	min-height: 60px;
+	margin: 8px auto 6px;
+	padding: 8px 10px 8px 12px;
+	border-radius: 22px;
+	background:
+		linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.02)),
+		var(--ui-bg-panel) !important;
+	box-shadow: 0 14px 36px var(--pm-shadow), inset 0 1px 0 rgba(255,255,255,.2);
+	-webkit-backdrop-filter: blur(22px) saturate(1.6);
+	backdrop-filter: blur(22px) saturate(1.6);
+}
+
+body#mybody1 .app-topbar .profile-trigger {
+	border: 2px solid transparent !important;
+	border-radius: 50%;
+	background:
+		linear-gradient(var(--ui-accent), var(--ui-accent)) padding-box,
+		linear-gradient(135deg, var(--pm-accent), var(--theme-text-accent, #b98cff)) border-box !important;
+	box-shadow: 0 6px 16px var(--pm-shadow);
+	transition: transform .25s var(--pm-ease), box-shadow .25s;
+}
+body#mybody1 .app-topbar .profile-trigger:hover {
+	transform: scale(1.06);
+	box-shadow: 0 8px 22px var(--pm-shadow), 0 0 0 4px var(--pm-soft);
+}
+body#mybody1 .app-topbar .profile-badge {
+	right: -8px;
+	bottom: -6px;
+	padding: 2px 7px;
+	border: 2px solid var(--ui-bg-app, #1a0b2e);
+	border-radius: 999px;
+	letter-spacing: .05em;
+}
+body#mybody1 .app-topbar .welcome {
+	font-weight: 700;
+	line-height: 1.2;
+}
+body#mybody1 .app-topbar .subscription-details {
+	display: inline-block;
+	padding: 1px 9px;
+	border-radius: 999px;
+	background: var(--pm-soft);
+	font-weight: 600;
+	line-height: 1.5;
+}
+
+/* Language segmented control */
+body#mybody1 .app-topbar .language-switch {
+	gap: 2px;
+	padding: 3px;
+	border: 1px solid var(--pm-border);
+	border-radius: 16px;
+	background: rgba(255,255,255,.06);
+	box-shadow: inset 0 1px 2px rgba(0,0,0,.18);
+}
+body#mybody1 .app-topbar .language-option,
+body#mybody1 .app-topbar .app-text-size-trigger {
+	border-radius: 12px;
+	transition: background .2s, color .2s, transform .2s var(--pm-ease), box-shadow .2s;
+}
+body#mybody1 .app-topbar .language-option.is-active {
+	background: var(--pm-accent);
+	color: var(--pm-on-accent);
+	box-shadow: 0 4px 10px rgba(0,0,0,.28);
+}
+body#mybody1 .app-topbar .app-text-size-trigger:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 6px 14px rgba(0,0,0,.28);
+}
+
+/* ---------- Bottom navigation: floating dock ---------- */
+body#mybody1 .panchang-bottom-nav {
+	bottom: max(14px, env(safe-area-inset-bottom, 0px));
+	width: min(calc(100vw - 24px), 460px);
+	padding: 7px;
+	gap: 6px;
+	border: 1px solid var(--pm-border);
+	border-radius: 28px;
+	background:
+		linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.02)),
+		var(--ui-bg-glass-strong);
+	box-shadow: 0 20px 48px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.18);
+	-webkit-backdrop-filter: blur(22px) saturate(1.5);
+	backdrop-filter: blur(22px) saturate(1.5);
+}
+body#mybody1 .panchang-bottom-nav a,
+body#mybody1 .panchang-bottom-nav button {
+	height: 56px;
+	min-height: 56px;
+	border-radius: 20px;
+	font-size: 19px;
+	transition: background .2s, color .2s, transform .2s var(--pm-ease);
+}
+body#mybody1 .panchang-bottom-nav a:hover,
+body#mybody1 .panchang-bottom-nav button:hover {
+	background: var(--pm-soft) !important;
+	color: var(--ui-text-on-dark) !important;
+	transform: translateY(-2px);
+}
+body#mybody1 .panchang-bottom-nav a:active,
+body#mybody1 .panchang-bottom-nav button:active { transform: scale(.95); }
+body#mybody1 .panchang-bottom-nav a.is-active {
+	background: var(--pm-accent);
+	color: var(--pm-on-accent);
+	box-shadow: 0 8px 18px rgba(0,0,0,.3);
+}
+body#mybody1 .panchang-bottom-nav .bottom-nav-label {
+	font-size: 10.5px;
+	font-weight: 600;
+}
+body#mybody1 .panchang-bottom-nav a:focus-visible,
+body#mybody1 .panchang-bottom-nav button:focus-visible {
+	outline: 3px solid var(--pm-accent);
+	outline-offset: 2px;
+}
+
+/* Keep content clear of the floating dock */
+body#mybody1 .column-body {
+	padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* ---------- Cards ---------- */
+body#mybody1 .panchang-timeline,
+body#mybody1 .panchang-live-summary,
+body#mybody1 .panchang-month-calendar,
+body#mybody1 .vivaha-card {
+	border-radius: 22px;
+	box-shadow: 0 18px 44px var(--pm-shadow), inset 0 1px 0 rgba(255,255,255,.08);
+}
+
+body#mybody1 .panchang-live-summary {
+	position: relative;
+	overflow: hidden;
+	animation: pm-rise .55s var(--pm-ease) backwards;
+}
+body#mybody1 .panchang-live-summary::before {
+	content: "";
+	position: absolute;
+	inset: 0 0 auto 0;
+	height: 3px;
+	background: linear-gradient(90deg, transparent, var(--pm-accent), transparent);
+	opacity: .85;
+	pointer-events: none;
+}
+
+body#mybody1 .panchang-extension-festivals {
+	border-radius: 16px;
+	border-left: 3px solid var(--pm-accent);
+}
+
+body#mybody1 .panchang-month-calendar,
+body#mybody1 .vivaha-card {
+	animation: pm-rise .55s var(--pm-ease) backwards;
+}
+
+/* Date strip + action buttons */
+body#mybody1 .panchang-timeline button,
+body#mybody1 .panchang-month-calendar button {
+	border-radius: 14px;
+	transition: transform .2s var(--pm-ease), box-shadow .2s, filter .2s;
+}
+@media (hover: hover) {
+	body#mybody1 .panchang-timeline button:hover,
+	body#mybody1 .panchang-month-calendar button:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 8px 18px rgba(0,0,0,.3);
+	}
+}
+
+/* Inputs */
+body#mybody1 .column-body input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+body#mybody1 .column-body select {
+	border-radius: 14px;
+	transition: border-color .2s, box-shadow .2s;
+}
+body#mybody1 .column-body input:focus,
+body#mybody1 .column-body select:focus {
+	outline: 0;
+	border-color: var(--pm-accent);
+	box-shadow: 0 0 0 4px var(--pm-soft);
+}
+
+/* Disclosure rows (inauspicious times, extras, notes) */
+body#mybody1 details > summary {
+	cursor: pointer;
+	border-radius: 14px;
+	transition: background .2s;
+}
+body#mybody1 details > summary:hover { background: var(--pm-soft); }
+body#mybody1 details > summary:focus-visible {
+	outline: 3px solid var(--pm-accent);
+	outline-offset: 2px;
+}
+
+@keyframes pm-rise {
+	from { opacity: 0; transform: translateY(16px); }
+	to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body#mybody1 *,
+	body#mybody1 *::before {
+		animation: none !important;
+		transition: none !important;
+	}
+}
+
+@media (min-width: 900px) {
+	body#mybody1 .column-body,
+	body#mybody1 > .app-topbar { max-width: 720px; }
+	body#mybody1 .panchang-bottom-nav { width: 460px; }
+}
+
+/* Uniform backdrop — see modules-modern.css (html:has(body#mybody1) rule).
+   Declared here too because new_panchang.php does not load modules-modern.css. */
+html:has(body#mybody1) { min-height: 100%; background: transparent !important; }
+html body#mybody1:not(#a) {
+	/* same theme gradient as the home page */
+	background: var(--app-page-gradient) !important;
+	background-attachment: fixed !important;
+	background-color: var(--client-page, #1a0b2e) !important;
+}
+
+/* Contrast: values/labels that were dark grey (#555) on the dark cards */
+body#mybody1 .panchang-live-summary-sun-times strong,
+body#mybody1 .panchang-live-summary-sun-times span,
+body#mybody1 .panchang-place-field label,
+body#mybody1 .panchang-form-field label,
+body#mybody1 .panchang-extension-festival-name {
+	color: var(--ui-text-on-card, #f7effa) !important;
+}
+body#mybody1 .panchang-live-summary-sun-times { color: var(--ui-text-muted-card, rgba(247,239,250,.8)) !important; }
+
+/* Day-detail / popup overlays: sit between the floating top bar and the floating dock */
+body#mybody1 .panchang-modal-overlay:not(#a):not(#b) {
+	top: 92px !important;
+	bottom: calc(112px + env(safe-area-inset-bottom, 0px)) !important;
+	padding: 8px 12px !important;
+}
+body#mybody1 .panchang-modal-overlay .panchang-modal-dialog { max-height: 100% !important; }
+
+/* Transit chart: soft theme-tinted cells instead of saturated yellow */
+body#mybody1 #divOrigContainer #transitChart:not(#a) {
+	background: color-mix(in srgb, var(--ui-accent, #8a6a1f) 12%, #ffffff) !important;
+	border-color: color-mix(in srgb, var(--ui-accent, #8a6a1f) 55%, transparent) !important;
+	box-shadow: 0 10px 26px rgba(0,0,0,.18);
+}
+body#mybody1 #transitChart .divTableCell:not(#a),
+body#mybody1 #transitChart .divTableCenterCell:not(#a) {
+	border-color: color-mix(in srgb, var(--ui-accent, #8a6a1f) 40%, #ffffff) !important;
+	background: color-mix(in srgb, var(--ui-accent, #8a6a1f) 14%, #ffffff) !important;
+	color: #1b2333 !important;
+}
+body#mybody1 #transitChart .divTableCenterCell:not(#a) {
+	background: color-mix(in srgb, var(--ui-accent, #8a6a1f) 5%, #ffffff) !important;
+}
+body#mybody1 #transitChart .divTableCell:not(#a):hover {
+	background: color-mix(in srgb, var(--ui-accent, #8a6a1f) 24%, #ffffff) !important;
+}
+
+/* =====================================================================
+   Live summary — same look as the home-page panchang card
+   (date tile, 2x2 limb tiles, soft festival banner)
+   ===================================================================== */
+body#mybody1 #panchangLiveSummary:not(#a) {
+	padding: 16px;
+	border-radius: 22px;
+}
+body#mybody1 #panchangLiveSummary > h2:not(#a) {
+	margin: 0 0 10px;
+	font-size: 12px;
+	font-weight: 800;
+	letter-spacing: .12em;
+	text-transform: uppercase;
+	text-align: left;
+	color: var(--ui-accent, #6b5210) !important;
+}
+body#mybody1 .panchang-live-summary-hero:not(#a) {
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+	padding-bottom: 12px;
+	border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+body#mybody1 .panchang-live-summary-date:not(#a) {
+	flex: 0 0 auto;
+	display: grid;
+	place-items: center;
+	min-width: 74px;
+	padding: 10px 8px;
+	border: 1px solid color-mix(in srgb, var(--ui-accent, #6b5210) 30%, transparent);
+	border-radius: 18px;
+	background: color-mix(in srgb, var(--ui-accent, #6b5210) 14%, transparent);
+	line-height: 1.1;
+}
+body#mybody1 .panchang-live-summary-date strong { font-size: 34px; font-weight: 800; }
+body#mybody1 .panchang-live-summary-date span { font-size: 11px; opacity: .8; }
+body#mybody1 .panchang-live-summary-weekday-row strong { font-size: 24px; }
+body#mybody1 .panchang-live-summary-location {
+	padding: 4px 10px;
+	border: 1px solid color-mix(in srgb, var(--ui-accent, #6b5210) 35%, transparent);
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--ui-accent, #6b5210) 12%, transparent);
+	font-size: 12px;
+	font-weight: 700;
+}
+
+body#mybody1 .panchang-live-summary-limbs:not(#a) {
+	display: grid !important;
+	grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+	gap: 8px;
+	margin: 12px 0;
+	border: 0 !important;
+}
+body#mybody1 .panchang-live-summary-limbs > div:not(#a) {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 2px;
+	padding: 10px 12px;
+	border: 1px solid color-mix(in srgb, var(--ui-accent, #6b5210) 28%, transparent) !important;
+	border-radius: 14px;
+	background: color-mix(in srgb, var(--ui-accent, #6b5210) 10%, transparent) !important;
+	text-align: left;
+}
+body#mybody1 .panchang-live-summary-limbs > div > span {
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: .04em;
+	color: var(--ui-accent, #6b5210) !important;
+}
+body#mybody1 .panchang-live-summary-limbs > div > strong { font-size: 16px; font-weight: 800; line-height: 1.25; }
+
+body#mybody1 .panchang-extension-festivals-today:not(#a) {
+	border-radius: 14px;
+	border: 1px solid color-mix(in srgb, var(--ui-accent, #6b5210) 30%, transparent);
+	background: color-mix(in srgb, var(--ui-accent, #6b5210) 10%, transparent) !important;
+	box-shadow: none !important;
+}
+@media (min-width: 700px) {
+	body#mybody1 .panchang-live-summary-limbs:not(#a) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+}
+
+/* Match the home-page card colours exactly (same variables as index-modern.css) */
+body#mybody1 #panchangLiveSummary {
+	--pl-border: var(--theme-border, rgba(255,255,255,.14));
+	--pl-alt: var(--client-surface-alt, var(--theme-surface-field, rgba(255,255,255,.06)));
+}
+body#mybody1 .panchang-live-summary-date:not(#a),
+body#mybody1 .panchang-live-summary-limbs > div:not(#a),
+body#mybody1 .panchang-extension-festivals-today:not(#a),
+body#mybody1 .panchang-live-summary-location:not(#a) {
+	border-color: var(--pl-border) !important;
+	background: var(--pl-alt) !important;
+}
+body#mybody1 .panchang-live-summary-date strong { color: var(--ui-accent, inherit); }
+body#mybody1 .panchang-live-summary-limbs > div > span:not(#a) {
+	color: inherit !important;
+	opacity: .75;
+	font-weight: 600;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+}
+body#mybody1 .panchang-live-summary-limbs > div:not(#a) { transition: transform .25s ease, border-color .25s; }
+body#mybody1 .panchang-live-summary-limbs > div:not(#a):hover { transform: translateY(-2px); border-color: var(--ui-accent, currentColor) !important; }
+body#mybody1 #panchangLiveSummary > h2:not(#a) { color: inherit !important; opacity: .8; }
+body#mybody1 #panchangLiveSummary:not(#a) { box-shadow: 0 24px 60px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.14); border-radius: 26px; }
+
+/* Summary card expands into the full detailed panel */
+body#mybody1 .panchang-expand-toggle {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	width: 100%;
+	margin-top: 12px;
+	padding: 12px 14px;
+	border: 1px solid var(--theme-border, rgba(255,255,255,.14));
+	border-radius: 14px;
+	background: var(--client-surface-alt, var(--theme-surface-field, rgba(255,255,255,.06)));
+	color: inherit;
+	font: inherit;
+	font-weight: 800;
+	cursor: pointer;
+	transition: border-color .25s, background .25s;
+}
+body#mybody1 .panchang-expand-toggle:hover { border-color: var(--ui-accent, currentColor); }
+body#mybody1 .panchang-expand-toggle i {
+	width: 10px; height: 10px;
+	border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+	transform: rotate(45deg);
+	transition: transform .35s ease;
+}
+body#mybody1 .panchang-expand-toggle[aria-expanded="true"] i { transform: rotate(-135deg); }
+
+body#mybody1 #panchangDetails.pd-collapsible {
+	overflow: hidden;
+	transition: max-height .5s cubic-bezier(.2,.8,.2,1), opacity .35s ease, margin .35s ease, padding .35s ease, border-width .35s;
+}
+body#mybody1 #panchangDetails.pd-collapsed {
+	max-height: 0 !important;
+	opacity: 0;
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+	padding-top: 0 !important;
+	padding-bottom: 0 !important;
+	border-width: 0 !important;
+	pointer-events: none;
+}
+/* expanded: the two panels read as one card */
+body#mybody1 #panchangLiveSummary.is-expanded:not(#a) { border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; margin-bottom: 8px; }
+body#mybody1 #panchangDetails:not(.pd-collapsed) { animation: pm-rise .45s cubic-bezier(.2,.8,.2,1) backwards; }
+body#mybody1 #panchangLiveSummary .panchang-expand-toggle:not(#a):not(#b) {
+	background: var(--client-surface-alt, var(--theme-surface-field, rgba(255,255,255,.06))) !important;
+	color: inherit !important;
+	border: 1px solid var(--theme-border, rgba(255,255,255,.14)) !important;
+	box-shadow: none !important;
+	text-align: left;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+/* =====================================================================
+   "Daily timings & Tamil calendar" panel — tiles + compact festival list
+   ===================================================================== */
+body#mybody1 .panchang-live-summary-extension:not(#a) {
+	--pe-border: var(--theme-border, rgba(255,255,255,.14));
+	--pe-alt: var(--client-surface-alt, var(--theme-surface-field, rgba(255,255,255,.06)));
+	margin-top: 4px;
+	border-top: 1px solid var(--pe-border);
+}
+body#mybody1 .panchang-live-summary-extension > summary:not(#a) {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 12px 2px;
+	text-align: left;
+	cursor: pointer;
+}
+body#mybody1 .panchang-live-summary-extension > summary strong { font-size: 14px; font-weight: 800; text-align: left; }
+
+body#mybody1 .panchang-extension-calendar:not(#a) {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 8px;
+	margin: 0 0 8px;
+	padding: 0;
+	border: 0;
+}
+body#mybody1 .panchang-extension-periods:not(#a) {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	margin: 0 0 12px;
+	padding: 0;
+	border: 0;
+}
+body#mybody1 .panchang-extension-calendar > div:not(#a),
+body#mybody1 .panchang-extension-periods > div:not(#a) {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 3px;
+	min-width: 0;
+	padding: 10px 12px;
+	border: 1px solid var(--pe-border) !important;
+	border-radius: 14px;
+	background: var(--pe-alt) !important;
+	text-align: left;
+}
+body#mybody1 .panchang-extension-calendar > div > span,
+body#mybody1 .panchang-extension-periods > div > span {
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: .04em;
+	opacity: .75;
+	line-height: 1.3;
+}
+body#mybody1 .panchang-extension-calendar > div > strong,
+body#mybody1 .panchang-extension-periods > div > strong {
+	font-size: 14px;
+	font-weight: 800;
+	line-height: 1.3;
+	text-align: left;
+	overflow-wrap: anywhere;
+}
+@media (max-width: 420px) {
+	body#mybody1 .panchang-extension-calendar:not(#a) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	body#mybody1 .panchang-extension-calendar > div:last-child { grid-column: 1 / -1; }
+	body#mybody1 .panchang-extension-periods:not(#a) { grid-template-columns: minmax(0, 1fr); }
+}
+
+body#mybody1 .panchang-extension-month-festivals:not(#a) { text-align: left; }
+body#mybody1 .panchang-extension-month-festivals > strong {
+	display: block;
+	margin: 4px 0 8px;
+	font-size: 13px;
+	font-weight: 800;
+	text-align: left;
+}
+body#mybody1 .panchang-extension-month-festivals ul {
+	display: grid;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+body#mybody1 .panchang-extension-month-festivals li:not(#a) {
+	display: grid;
+	grid-template-columns: minmax(84px, 34%) minmax(0, 1fr);
+	gap: 4px 12px;
+	align-items: start;
+	padding: 9px 12px;
+	border: 1px solid var(--pe-border);
+	border-left: 3px solid var(--ui-accent, currentColor);
+	border-radius: 12px;
+	background: var(--pe-alt);
+	text-align: left;
+}
+body#mybody1 .panchang-extension-month-festivals li > span { font-size: 12px; font-weight: 700; opacity: .85; line-height: 1.35; }
+body#mybody1 .panchang-extension-festival-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+body#mybody1 .panchang-extension-festival-name { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+body#mybody1 .panchang-extension-festival-importance { font-size: 12px; line-height: 1.4; opacity: .8; }
+body#mybody1 .panchang-extension-month-festivals .panchang-extension-festival-name:not(#a) { justify-content: flex-start; text-align: left; }
+body#mybody1 .panchang-extension-month-festivals .panchang-extension-festival-copy { align-items: flex-start; text-align: left; }
+
+/* Month festivals card — sits directly under the monthly calendar */
+body#mybody1 .panchang-month-festivals-card:not(#a) {
+	--pe-border: var(--theme-border, rgba(255,255,255,.14));
+	--pe-alt: var(--client-surface-alt, var(--theme-surface-field, rgba(255,255,255,.06)));
+	margin: 14px 0 18px;
+	padding: 16px;
+	border-radius: 22px;
+	background: var(--theme-surface-card, var(--client-card, #fff));
+	color: var(--ui-text-on-card, inherit);
+	box-shadow: 0 18px 44px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.1);
+}
+body#mybody1 .panchang-month-festivals-card .panchang-extension-month-festivals > strong { margin-top: 0; font-size: 14px; }
+
+/* Festival icons — larger, in a tinted round badge that takes each icon's own colour */
+body#mybody1 .panchang-month-festivals-card .panchang-festival-icon:not(#a) {
+	flex: 0 0 auto;
+	box-sizing: border-box;
+	width: 38px;
+	height: 38px;
+	padding: 8px;
+	border-radius: 50%;
+	background: color-mix(in srgb, currentColor 16%, #ffffff);
+	border: 1.5px solid color-mix(in srgb, currentColor 45%, transparent);
+	box-shadow: 0 3px 8px color-mix(in srgb, currentColor 22%, transparent);
+}
+body#mybody1 .panchang-month-festivals-card .panchang-extension-festival-name:not(#a) {
+	gap: 10px;
+	font-size: 15px;
+	font-weight: 800;
+	align-items: center;
+}
+body#mybody1 .panchang-month-festivals-card li:not(#a) { align-items: center; }
+body#mybody1 .panchang-month-festivals-card li:not(#a):hover .panchang-festival-icon { transform: scale(1.08) rotate(-4deg); }
+body#mybody1 .panchang-month-festivals-card .panchang-festival-icon { transition: transform .25s ease; }
+body#mybody1 .panchang-month-festivals-card .panchang-festival-icon:not(#a) {
+	width: 42px;
+	height: 42px;
+	padding: 7px;
+	filter: saturate(1.35) brightness(.72);
+}
+body#mybody1 .panchang-month-festivals-card .panchang-festival-icon:not(#a):not(#b) { width: 46px; height: 46px; padding: 6px; filter: saturate(1.3) brightness(.78); }
+
+/* Festival icons: no circular badge — plain icon in its own colour */
+body#mybody1 .panchang-month-festivals-card .panchang-festival-icon:not(#a):not(#b):not(#c) {
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+	filter: saturate(1.2) brightness(.85);
+}

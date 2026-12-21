@@ -820,13 +820,26 @@ function output_json_data($lang = 'ta') {
     global $tot_degree, $sw_planet, $retro_planets, $planet_starlord, $bukthi_table, $panchang;
     global $g_rasi, $g_lagnam, $thithi_display, $header_nak, $header_yoga, $tamil_day, $birth_date, $birth_time, $place, $g_paksham;
     global $g_navamsam_arr, $g_thithi_soonyam_arr, $lagna_house, $lat, $lon, $TZ, $gmt_offset;
-    global $g_dasaCurrent, $g_dasaBalance, $dasa, $g_dasa_arr;
+    global $g_dasaCurrent, $g_dasaBalance, $dasa, $g_dasa_arr, $g_bukthi_arr, $g_bhava_arr;
+    global $g_age, $g_vayadhotta_lagna, $today_sunrise, $today_sunset, $g_thithi, $g_karan;
+    global $yogi_arr, $g_pancha_pakshi, $g_ucha_details, $g_neecha_details, $g_mudakku_detail;
+    global $g_asthangam_arr, $g_thithi_soonyam_matching_arr, $otherPanchangDetails;
+    global $g_astavargam_total_arr, $g_planetKaranaLord, $g_planetThithiLord, $g_planetVainasigamNak, $g_planetAbhijitNak;
 
     $short_map = array('Sun' => 'Sun', 'Moon' => 'Moon', 'Mercury' => 'Mercury', 'Venus' => 'Venus', 'Mars' => 'Mars', 'Jupiter' => 'Jupiter', 'Saturn' => 'Saturn', 'mean Node' => 'Node', 'Ascendant' => 'Asc');
 
     $planets = [];
     if (isset($tot_degree) && is_array($tot_degree)) {
         foreach ($tot_degree as $k => $v) {
+            if (!is_string($k) || ctype_digit(trim((string)$k))) continue;
+            $planetKeyMapApi = [
+                'Sun' => 'sun', 'Moon' => 'moon', 'Mercury' => 'mercury',
+                'Venus' => 'venus', 'Mars' => 'mars', 'Jupiter' => 'jupiter',
+                'Saturn' => 'saturn', 'mean Node' => 'rahu', 'true Node' => 'rahu',
+                'Ascendant' => 'lagna',
+            ];
+            $normalizedKey = $planetKeyMapApi[$k] ?? strtolower((string)$k);
+            if (!in_array($normalizedKey, ['sun','moon','mercury','venus','mars','jupiter','saturn','rahu','lagna'], true)) continue;
             $deg = floatval($v);
             $norm = fmod($deg + 360.0, 360.0);
             $rasi_idx = (int) floor($norm / 30.0);
@@ -856,6 +869,39 @@ function output_json_data($lang = 'ta') {
             $engKey = function_exists('resolve_english_planet_key') ? resolve_english_planet_key($k) : null;
             $isRetro = ($engKey && !empty($retro_planets) && isset($retro_planets[$engKey]));
             $starlord[] = ['key' => (string)$k, 'eng' => $engKey, 'raw' => $v, 'retro' => $isRetro];
+        }
+    }
+
+    if (count($planets) === 0 && isset($planet_starlord) && is_array($planet_starlord)) {
+        $planetFallbackApi = [
+            'லக்' => 'lagna', 'சூரி' => 'sun', 'சந்' => 'moon',
+            'செ' => 'mars', 'புத' => 'mercury', 'குரு' => 'jupiter',
+            'சுக்' => 'venus', 'சனி' => 'saturn', 'ரா' => 'rahu',
+            'கே' => 'ketu', 'மா' => 'mandhi',
+        ];
+        foreach ($planetFallbackApi as $tamilKey => $compactKey) {
+            if (!isset($planet_starlord[$tamilKey]) || !is_array($planet_starlord[$tamilKey])) continue;
+            $raw = $planet_starlord[$tamilKey];
+            if (!isset($raw[2]) || !is_numeric($raw[2])) continue;
+            $longitude = fmod((float)$raw[2] + 360.0, 360.0);
+            $signIndex = (int)floor($longitude / 30.0);
+            $rasiName = function_exists('getRasi') ? getRasi($signIndex) : $rasiNamesApi[$signIndex] ?? $signIndex;
+            $retroNameMap = [
+                'mars' => 'Mars', 'mercury' => 'Mercury', 'jupiter' => 'Jupiter',
+                'venus' => 'Venus', 'saturn' => 'Saturn',
+            ];
+            $isRetro = isset($retroNameMap[$compactKey]) &&
+                isset($retro_planets[$retroNameMap[$compactKey]]);
+            $planets[] = [
+                'key' => $compactKey,
+                'eng' => $tamilKey,
+                'deg' => fmod($longitude, 30.0),
+                'norm' => $longitude,
+                'rasi_index' => $signIndex,
+                'rasi' => $rasiName,
+                'short' => $compactKey,
+                'retro' => $isRetro,
+            ];
         }
     }
 
@@ -924,6 +970,7 @@ function output_json_data($lang = 'ta') {
             'nakshatra' => $header_nak ?? null,
             'thithi' => $thithi_display ?? null,
             'yoga' => $header_yoga ?? null,
+            'karana' => isset($panchang_raw_clean['karan']) ? $panchang_raw_clean['karan'] : null,
             'raw' => $panchang_raw_clean ?? []
         ],
         'charts' => [
@@ -967,7 +1014,194 @@ function output_json_data($lang = 'ta') {
             'mahadashas' => isset($dasa) && is_array($dasa) ? $dasa : [],
             'periods' => isset($g_dasa_arr) && is_array($g_dasa_arr) ? $g_dasa_arr : [],
             'bhukti' => $bukthi
+        ],
+        'birth_summary' => [
+            'age' => $g_age ?? null,
+            'vayadhotta_lagna' => $g_vayadhotta_lagna ?? null,
+            'sunrise' => $today_sunrise ?? null,
+            'sunset' => $today_sunset ?? null,
+            'thithi' => $g_thithi ?? null,
+            'karana' => $g_karan ?? null,
+            'paksham' => $g_paksham ?? null,
+            'pancha_pakshi' => $g_pancha_pakshi ?? null,
+            'yogi' => isset($yogi_arr) && isset($yogi_arr[1]) ? ['planet' => $yogi_arr[1], 'nakshatra' => $yogi_arr[0]] : [],
+            'avayogi' => isset($yogi_arr) && isset($yogi_arr[3]) ? ['planet' => $yogi_arr[3], 'nakshatra' => $yogi_arr[2]] : [],
+            'ucham' => $g_ucha_details ?? null,
+            'neecham' => $g_neecha_details ?? null,
+            'mudakku' => $g_mudakku_detail ?? null,
+            'asthangam' => $g_asthangam_arr ?? [],
+            'thithi_soonyam' => $g_thithi_soonyam_matching_arr[0] ?? null,
+            'chandra_ashtama_rasi' => isset($moon_house) ? getRasi(targetHouse($moon_house - 1, 8)) : null,
+            'other_panchang' => $otherPanchangDetails ?? [],
+        ],
+        'bhava_chart' => $g_bhava_arr ?? [],
+        'thithi_soonyam_houses' => $g_thithi_soonyam_arr ?? [],
+        'starlord' => $starlord,
+        'planet_karana_lord' => $g_planetKaranaLord ?? [],
+        'planet_thithi_lord' => $g_planetThithiLord ?? [],
+        'vainasiga_nakshatra' => $g_planetVainasigamNak ?? [],
+        'abhijit_nakshatra' => $g_planetAbhijitNak ?? [],
+        'ashtakavarga' => [
+            'binnashtaka' => [
+                'sun' => isset($g_astavargam_total_arr) ? $g_astavargam_total_arr : [],
+            ],
+            'sarvashtaka_total' => $g_astavargam_total_arr ?? [],
+        ],
+        'divisional_charts' => [
+            'd1' => $d1Cells,
+            'd9' => $d9Cells,
         ]
+    ];
+
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+    $_SESSION['last_chart_summary'] = [
+        'name' => $json['meta']['name'] ?? null,
+        'sex' => $json['meta']['sex'] ?? null,
+        'birth_date' => $json['meta']['date'] ?? null,
+        'birth_time' => $json['meta']['time'] ?? null,
+        'place' => $json['meta']['place'] ?? null,
+        'latitude' => $json['meta']['latitude'] ?? null,
+        'longitude' => $json['meta']['longitude'] ?? null,
+        'timezone' => $json['meta']['timezone'] ?? null,
+        'lagna' => $json['meta']['lagnam'] ?? null,
+        'rasi' => $json['meta']['rasi'] ?? null,
+        'paksham' => $json['meta']['paksham'] ?? null,
+        'weekday' => $json['meta']['weekday'] ?? null,
+        'panchang' => $json['panchang'] ?? [],
+        'charts' => $json['charts'] ?? [],
+        'planets' => $json['planets'] ?? [],
+        'retro_planets' => $json['retro_planets'] ?? [],
+        'dasa' => $json['dasha'] ?? [],
+        'birth_details' => $json['birth_details'] ?? [],
+        'birth_summary' => $json['birth_summary'] ?? [],
+        'bhava_chart' => $json['bhava_chart'] ?? [],
+        'thithi_soonyam_houses' => $json['thithi_soonyam_houses'] ?? [],
+        'starlord_full' => $json['starlord'] ?? [],
+        'planet_karana_lord' => $json['planet_karana_lord'] ?? [],
+        'planet_thithi_lord' => $json['planet_thithi_lord'] ?? [],
+        'vainasiga_nakshatra' => $json['vainasiga_nakshatra'] ?? [],
+        'abhijit_nakshatra' => $json['abhijit_nakshatra'] ?? [],
+        'ashtakavarga' => $json['ashtakavarga'] ?? [],
+        'divisional_charts' => $json['divisional_charts'] ?? [],
+    ];
+
+    $rasiNamesApi = ['மேஷம்','ரிஷபம்','மிதுனம்','கடகம்','சிம்மம்','கன்னி','துலாம்','விருச்சிகம்','தனுசு','மகரம்','கும்பம்','மீனம்'];
+    $lagnaSignIndexApi = isset($lagna_house) ? max(0, min(11, (int)$lagna_house - 1)) : null;
+    $birthPlanetsApi = [];
+    foreach ($planets as $planet) {
+        $key = strtolower((string)($planet['eng'] ?? $planet['key'] ?? ''));
+        $keyMapApi = [
+            'sun'=>'sun','moon'=>'moon','mars'=>'mars','mercury'=>'mercury',
+            'jupiter'=>'jupiter','venus'=>'venus','saturn'=>'saturn',
+            'mean node'=>'rahu','true node'=>'rahu','ascendant'=>'lagna','node'=>'rahu',
+        ];
+        $key = $keyMapApi[$key] ?? $key;
+        $signIndex = (int)$planet['rasi_index'];
+        $birthPlanetsApi[] = [
+            'p' => $key,
+            'si' => $signIndex,
+            'r' => $rasiNamesApi[$signIndex] ?? ($planet['rasi'] ?? ''),
+            'h' => $lagnaSignIndexApi !== null ? ((($signIndex - $lagnaSignIndexApi + 12) % 12) + 1) : null,
+            'd' => round((float)($planet['norm'] - $signIndex * 30), 2),
+            'lon' => round((float)$planet['norm'], 4),
+            'nak' => null,
+            'retro' => (bool)$planet['retro'],
+        ];
+    }
+    $rahuPlanet = null;
+    foreach ($birthPlanetsApi as $birthPlanet) {
+        if ($birthPlanet['p'] === 'rahu') {
+            $rahuPlanet = $birthPlanet;
+            break;
+        }
+    }
+    if ($rahuPlanet !== null) {
+        $ketuLongitude = fmod(((float)$rahuPlanet['lon'] + 180.0), 360.0);
+        $ketuSignIndex = (int)floor($ketuLongitude / 30.0);
+        $birthPlanetsApi[] = [
+            'p' => 'ketu',
+            'si' => $ketuSignIndex,
+            'r' => $rasiNamesApi[$ketuSignIndex],
+            'h' => $lagnaSignIndexApi !== null ? ((($ketuSignIndex - $lagnaSignIndexApi + 12) % 12) + 1) : null,
+            'd' => round(fmod($ketuLongitude, 30.0), 2),
+            'lon' => round($ketuLongitude, 4),
+            'nak' => null,
+            'retro' => false,
+        ];
+    }
+    foreach ($starlord as $star) {
+        $starKey = strtolower((string)($star['eng'] ?? $star['key'] ?? ''));
+        foreach ($birthPlanetsApi as &$birthPlanet) {
+            if ($birthPlanet['p'] === $starKey) {
+                $birthPlanet['nak'] = is_array($star['raw']) ? implode(' ', array_filter($star['raw'])) : (string)$star['raw'];
+                break;
+            }
+        }
+        unset($birthPlanet);
+    }
+    $_SESSION['last_chart_summary']['lagna_sign_index'] = $lagnaSignIndexApi;
+    $_SESSION['last_chart_summary']['birth_planets'] = $birthPlanetsApi;
+
+    $divisionalChartsApi = [];
+    $divisionFunctions = [
+        2 => 'calculateD2Chart', 3 => 'calculateD3Chart', 4 => 'calculateD4Chart',
+        5 => 'calculateD5Chart', 6 => 'calculateD6Chart', 7 => 'calculateD7Chart',
+        8 => 'calculateD8Chart', 10 => 'calculateD10Chart', 11 => 'calculateD11Chart',
+        12 => 'calculateD12Chart', 16 => 'calculateD16Chart', 20 => 'calculateD20Chart',
+        24 => 'calculateD24Chart', 27 => 'calculateD27Chart', 30 => 'calculateD30Chart',
+        40 => 'calculateD40Chart', 45 => 'calculateD45Chart', 60 => 'calculateD60Chart',
+    ];
+    foreach ($divisionFunctions as $division => $functionName) {
+        if (!function_exists($functionName)) continue;
+        try {
+            $chartData = call_user_func($functionName);
+            $chartRows = [];
+            if (is_array($chartData)) {
+                foreach (array_values($chartData) as $signIndex => $signContent) {
+                    $chartRows[] = [
+                        'si' => (int)$signIndex,
+                        'r' => $rasiNamesApi[$signIndex] ?? '',
+                        'data' => is_string($signContent) ? trim(strip_tags($signContent)) : $signContent,
+                    ];
+                }
+            }
+            $divisionalChartsApi['D' . $division] = $chartRows;
+        } catch (Throwable $exception) {
+            error_log('Voice chart D' . $division . ' calculation failed: ' . $exception->getMessage());
+        }
+    }
+    $divisionalChartsApi['D9'] = array_map(function ($signIndex) use ($d9Cells, $rasiNamesApi) {
+        return [
+            'si' => (int)$signIndex,
+            'r' => $rasiNamesApi[$signIndex] ?? '',
+            'data' => isset($d9Cells[$signIndex]) && is_string($d9Cells[$signIndex])
+                ? trim(strip_tags($d9Cells[$signIndex]))
+                : ($d9Cells[$signIndex] ?? ''),
+        ];
+    }, range(0, 11));
+
+    $ashtavargaApi = [];
+    if (function_exists('calculateAshtavarga')) {
+        foreach (['சூரி','சந்','செ','புத','குரு','சுக்','சனி','லக்'] as $ashtaPlanet) {
+            $ashtavargaApi[$ashtaPlanet] = calculateAshtavarga($ashtaPlanet);
+        }
+    }
+    $_SESSION['last_chart_summary']['divisional_charts'] = $divisionalChartsApi;
+    $_SESSION['last_chart_summary']['ashtakavarga'] = [
+        'binnashtaka' => $ashtavargaApi,
+        'sarvashtaka' => $g_astavargam_total_arr ?? [],
+    ];
+    $_SESSION['last_chart_summary']['navamsa_rasi'] = $d9Cells;
+    $_SESSION['last_chart_summary']['starlord_full'] = $starlord;
+    $_SESSION['last_chart_summary']['planet_nakshatra'] = $planet_starlord ?? [];
+    $_SESSION['last_chart_summary']['dosha'] = [
+        'avayogi' => isset($yogi_arr) && isset($yogi_arr[3]) ? ['planet'=>$yogi_arr[3],'nakshatra'=>$yogi_arr[2]] : [],
+        'mudakku' => $g_mudakku_detail ?? null,
+        'asthangam' => $g_asthangam_arr ?? [],
+        'thithi_soonyam' => $g_thithi_soonyam_matching_arr[0] ?? null,
+        'chandra_ashtama_rasi' => isset($moon_house) ? getRasi(targetHouse($moon_house - 1, 8)) : null,
     ];
 
     if (php_sapi_name() !== 'cli') {

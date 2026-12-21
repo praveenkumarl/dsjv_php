@@ -130,7 +130,7 @@ else{
 
 if (empty($hideIndexMenuLanguageToggle)) {
 	$currentLang = isset($_COOKIE['language']) ? strtolower($_COOKIE['language']) : 'tamil';
-	$label = ($currentLang === 'english') ? 'EN' : 'தமிழ்';
+	$label = ($currentLang === 'english') ? 'E' : 'த';
 	echo "<div class='lang-selector' style='float:right;margin-right:10px;'>";
 	echo "  <div class='lang-btn' onclick=\"toggleLanguage()\" title='Language' style='display:flex;align-items:center;padding:6px 10px;border-radius:20px;border:1px solid transparent;background:transparent;cursor:pointer;color:#fff;'>";
 	echo "    <span id='currentLangLabel'>" . htmlspecialchars($label, ENT_QUOTES) . "</span>";

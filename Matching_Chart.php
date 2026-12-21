@@ -159,6 +159,7 @@ $dayofweek = date('w', strtotime($chart_date));
 	<link rel="stylesheet" href="css/matching_chart_style.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="style.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/module-landing.css?<?php echo date('ymdhis'); ?>">
+	<link rel="stylesheet" href="css/modules-modern.css?<?php echo date('ymdhis'); ?>">
 	<script src="pdf_download_frame.js?v=<?php echo filemtime(__DIR__ . '/pdf_download_frame.js'); ?>"></script>
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">    
@@ -1763,7 +1764,7 @@ function matchingRule22()
 	elseif(findHouse($sw_planet,"சனி")==0 && findHouse($tr_sw_planet,"சனி")==0){
 		echo "<div class='divTableRow'>";
 			echo "<div class='divPanchangHeading' style='text-align:left'>Neesam match</div>";
-			echo "<div class='divPanchangRed'>&#x274C; (Sat/சனி)</div>";
+			echo "<div class='divPanchangRed'>&#x274C; (Sa/சனி)</div>";
 		echo "</div>";
 	}
 	else{
@@ -4420,6 +4421,9 @@ $lbl_matching_results = __('matching_results', 'Matching Results');
 $lbl_details = __('details', 'Details');
 $lbl_bride = __('bride', 'Bride');
 $lbl_groom = __('groom', 'Groom');
+$lbl_matching_and = htmlspecialchars(__('matching_and', 'and'), ENT_QUOTES, 'UTF-8');
+$matching_center_bride_name = htmlspecialchars((string)$in_girlname, ENT_QUOTES, 'UTF-8');
+$matching_center_groom_name = htmlspecialchars((string)$in_boyname, ENT_QUOTES, 'UTF-8');
 $lbl_girl_bd = __('girl_birth_date', 'Girl Birth Date');
 $lbl_girl_bt = __('girl_birth_time', 'Girl Birth Time');
 $lbl_boy_bd = __('boy_birth_date', 'Boy Birth Date');
@@ -4524,59 +4528,69 @@ echo <<<EOL
 								</div>
 							</div>
 					
-					<div class="divTable blueTable" id="chart">
-						
-						<div class="divTableBody">
-							<div class="divTableRow">
-									<div class="divTableOuterCellLeftTop">$tr_sw_planet_disp[11]</div>
-									<div class="divTableOuterCell" style='border-left:none'></div>
-									<div class="divTableOuterCell">$tr_sw_planet_disp[0]</div>
-									<div class="divTableOuterCell">$tr_sw_planet_disp[1]</div>
-									<div class="divTableOuterCell" style='border-right:none'></div>
-									<div class="divTableOuterCellRightTop">$tr_sw_planet_disp[2]</div>
-							</div>
-							<div class="divTableRow">
-									<div class="divTableOuterCell" style='border-top:none'></div>
-									<div class="divTableCell">$sw_planet_disp[11]<span class='symbol'>&#9795;<span></div>
-									<div class="divTableCell">$sw_planet_disp[0]<span class='symbol'>&#9794;<span></div>
-									<div class="divTableCell">$sw_planet_disp[1]<span class='symbol'>&#9792;<span></div>
-									<div class="divTableCell">$sw_planet_disp[2]<span class='symbol'>&#9791;<span></div>
-									<div class="divTableOuterCell" style='border-top:none'></div>
-							</div>
-							<div class="divTableRow">
-									<div class="divTableOuterCell">$tr_sw_planet_disp[10]</div>
-									<div class="divTableCell">$sw_planet_disp[10]<span class='symbol'>&#9796;<span></div>
-									<div class="divTableCenterCell1"></div>
-									<div class="divTableCenterCell2"></div>
-									<div class="divTableCell">$sw_planet_disp[3]<span class='symbol'>&#9790;<span></div>
-									<div class="divTableOuterCell">$tr_sw_planet_disp[3]</div>
-							</div>
-							<div class="divTableRow">
-									<div class="divTableOuterCell">$tr_sw_planet_disp[9]</div>
-									<div class="divTableCell">$sw_planet_disp[9]<span class='symbol'>&#9796;<span></div>
-									<div class="divTableCenterCell3"></div>
-									<div class="divTableCenterCell4"></div>
-									<div class="divTableCell">$sw_planet_disp[4]<span class='symbol'>&#9737;<span></div>
-									<div class="divTableOuterCell">$tr_sw_planet_disp[4]</div>
-							</div>
-							<div class="divTableRow">
-									<div class="divTableOuterCell" style='border-bottom:none'></div>
-									<div class="divTableCell">$sw_planet_disp[8]<span class='symbol'>&#9795;<span></div>
-									<div class="divTableCell">$sw_planet_disp[7]<span class='symbol'>&#9794;<span></div>
-									<div class="divTableCell">$sw_planet_disp[6]<span class='symbol'>&#9792;<span></div>
-									<div class="divTableCell">$sw_planet_disp[5]<span class='symbol'>&#9791;<span></div>
-									<div class="divTableOuterCell" style='border-bottom:none'></div>
-							</div>
-							<div class="divTableRow">
-									<div class="divTableOuterCellLeftBottom">$tr_sw_planet_disp[8]</div>
-									<div class="divTableOuterCell" style='border-left:none'></div>
-									<div class="divTableOuterCell">$tr_sw_planet_disp[7]</div>
-									<div class="divTableOuterCell">$tr_sw_planet_disp[6]</div>
-									<div class="divTableOuterCell" style='border-right:none'></div>
-									<div class="divTableOuterCellRightBottom">$tr_sw_planet_disp[5]</div>
-							</div>
-						</div>	
-					</div>
+					<table class="divTable blueTable" id="chart">
+						<colgroup>
+							<col style="width:10%">
+							<col style="width:20%">
+							<col style="width:20%">
+							<col style="width:20%">
+							<col style="width:20%">
+							<col style="width:10%">
+						</colgroup>
+						<tbody class="divTableBody">
+							<tr class="divTableRow">
+								<td class="divTableOuterCellLeftTop">$tr_sw_planet_disp[11]</td>
+								<td class="divTableOuterCell" style='border-left:none'></td>
+								<td class="divTableOuterCell">$tr_sw_planet_disp[0]</td>
+								<td class="divTableOuterCell">$tr_sw_planet_disp[1]</td>
+								<td class="divTableOuterCell" style='border-right:none'></td>
+								<td class="divTableOuterCellRightTop">$tr_sw_planet_disp[2]</td>
+							</tr>
+							<tr class="divTableRow">
+								<td class="divTableOuterCell" style='border-top:none'></td>
+								<td class="divTableCell">$sw_planet_disp[11]<span class='symbol'>&#9795;<span></td>
+								<td class="divTableCell">$sw_planet_disp[0]<span class='symbol'>&#9794;<span></td>
+								<td class="divTableCell">$sw_planet_disp[1]<span class='symbol'>&#9792;<span></td>
+								<td class="divTableCell">$sw_planet_disp[2]<span class='symbol'>&#9791;<span></td>
+								<td class="divTableOuterCell" style='border-top:none'></td>
+							</tr>
+							<tr class="divTableRow">
+								<td class="divTableOuterCell">$tr_sw_planet_disp[10]</td>
+								<td class="divTableCell">$sw_planet_disp[10]<span class='symbol'>&#9796;<span></td>
+								<td class="divTableCenterCell1" colspan="2" rowspan="2">
+									<div class="matching-chart-center-label">
+										<span>$matching_center_bride_name</span>
+										<span>$lbl_matching_and</span>
+										<span>$matching_center_groom_name</span>
+									</div>
+								</td>
+								<td class="divTableCell">$sw_planet_disp[3]<span class='symbol'>&#9790;<span></td>
+								<td class="divTableOuterCell">$tr_sw_planet_disp[3]</td>
+							</tr>
+							<tr class="divTableRow">
+								<td class="divTableOuterCell">$tr_sw_planet_disp[9]</td>
+								<td class="divTableCell">$sw_planet_disp[9]<span class='symbol'>&#9796;<span></td>
+								<td class="divTableCell">$sw_planet_disp[4]<span class='symbol'>&#9737;<span></td>
+								<td class="divTableOuterCell">$tr_sw_planet_disp[4]</td>
+							</tr>
+							<tr class="divTableRow">
+								<td class="divTableOuterCell" style='border-bottom:none'></td>
+								<td class="divTableCell">$sw_planet_disp[8]<span class='symbol'>&#9795;<span></td>
+								<td class="divTableCell">$sw_planet_disp[7]<span class='symbol'>&#9794;<span></td>
+								<td class="divTableCell">$sw_planet_disp[6]<span class='symbol'>&#9792;<span></td>
+								<td class="divTableCell">$sw_planet_disp[5]<span class='symbol'>&#9791;<span></td>
+								<td class="divTableOuterCell" style='border-bottom:none'></td>
+							</tr>
+							<tr class="divTableRow">
+								<td class="divTableOuterCellLeftBottom">$tr_sw_planet_disp[8]</td>
+								<td class="divTableOuterCell" style='border-left:none'></td>
+								<td class="divTableOuterCell">$tr_sw_planet_disp[7]</td>
+								<td class="divTableOuterCell">$tr_sw_planet_disp[6]</td>
+								<td class="divTableOuterCell" style='border-right:none'></td>
+								<td class="divTableOuterCellRightBottom">$tr_sw_planet_disp[5]</td>
+							</tr>
+						</tbody>
+					</table>
 					<div class="divTableRow" style="background-color:rgba(0,0,0,0)">
 EOL;
 	

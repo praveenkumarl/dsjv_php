@@ -96,6 +96,7 @@ function getChartDetails()
 	<link rel="stylesheet" href="css/birth_chart_style.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="style.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/module-landing.css?<?php echo date('ymdhis'); ?>">
+	<link rel="stylesheet" href="css/modules-modern.css?<?php echo date('ymdhis'); ?>">
 
    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
@@ -154,7 +155,7 @@ function init(){
 	updateNow();
 }
 
-function validateForm() {
+function validateForm(targetAction) {
   let d = document.getElementById("in_date").value;
   let t = document.getElementById("in_time").value;
   
@@ -182,6 +183,7 @@ function validateForm() {
     return false;
   }
   
+  document.forms["chartInput"].action = targetAction || "Birth_Chart.php";
   document.forms["chartInput"].submit();
   
 }
@@ -278,7 +280,17 @@ function updateNow() {
 					</tr>
 					<tr style="background-color: #FFFFFF">
 						<td><div class="divBirthInputLable"><?php echo "*" . __('name'); ?></div></td>
-						<td><input type="text" name="name" id="name" autocomplete="off" style="background:#ffffff;font-weight:bold" placeholder="<?php _e('name'); ?>" onfocus=this.value='' onBlur="nameOnBlur();" />
+						<td><input 
+								type="text" 
+								name="name" 
+								id="name" 
+								autocomplete="off" 
+								style="background:#ffffff;font-weight:bold;text-transform:uppercase;" 
+								placeholder="<?php _e('name'); ?>" 
+								onfocus="this.value=''" 
+								oninput="const p = this.selectionStart; this.value = this.value.toUpperCase(); this.setSelectionRange(p, p);" 
+								onBlur="nameOnBlur();" 
+							/>
 							<div id='nameNumerologyWarning' class='error' style='display:none'><?php _e('name_warning'); ?></div>
 						</td>
 					</tr>
@@ -328,7 +340,10 @@ function updateNow() {
 							<button type="button" id="historyBtn" class="primary wide" style="text-align:center; font-weight:bold; background:var(--menu-background)" onclick="openBirthHistory()"><?php _e('history'); ?></button>
 						</td>
 						<td align="center">
-							<input type="button" value="<?php _e('submit'); ?>" class="primary wide" style="text-align:center; font-weight:bold; background:var(--menu-background)" onclick="return validateForm();">
+							<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+								<input type="button" value="<?php echo $language === 'english' ? 'Classic report' : 'அசல் அறிக்கை'; ?>" class="primary wide" style="text-align:center; font-weight:bold; background:var(--menu-background)" onclick="return validateForm('Birth_Chart.php');">
+								<input type="button" value="<?php echo $language === 'english' ? 'New report' : 'புதிய அறிக்கை'; ?>" class="primary wide" style="text-align:center; font-weight:bold; background:var(--menu-background)" onclick="return validateForm('birth_chart_new.php');">
+							</div>
 						</td>
 					</tr>
 					

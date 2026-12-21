@@ -928,13 +928,15 @@ div.blueTable {
 
 .divTableCell,
 .divTableHead,
-.divTableDegreeCell,
 .divGirlPanchangHeading,
-.divGirlPanchang,
-.divBoyPanchangHeading,
-.divBoyPanchang {
+.divBoyPanchangHeading {
 	border-color: var(--chart-border-color);
 	color: var(--chart-text-color);
+}
+
+.divTableDegreeCell {
+	border-color: var(--chart-border-color);
+	color: var(--theme-text-on-chart-cell, #172033);
 }
 
 .divTableOuterCell,
@@ -943,7 +945,12 @@ div.blueTable {
 .divTableOuterCellLeftBottom,
 .divTableOuterCellRightBottom {
 	border-color: var(--chart-border-color);
-	color: var(--chart-text-color);
+	color: var(--theme-text-on-chart-cell, #172033);
+}
+
+.divGirlPanchang,
+.divBoyPanchang {
+	color: var(--theme-text, var(--client-text, #1d1b4b));
 }
 
 .divTableDummyCell,
@@ -952,8 +959,8 @@ div.blueTable {
 .divTableCenterCell2,
 .divTableCenterCell3,
 .divTableCenterCell4 {
-	background-color: var(--theme-surface-panel-solid, #FFFFFF);
-	color: var(--chart-text-color);
+	background-color: #fff;
+	color: var(--theme-text-on-chart-cell, #172033);
 }
 
 .divGirlPanchang {
@@ -969,12 +976,12 @@ div.blueTable {
 .overlay2 {
 	border-color: var(--chart-border-color);
 	background-color: var(--theme-surface-panel-solid, #FFFFFF);
-	color: var(--chart-text-color);
+	color: var(--theme-text, var(--client-text, #1d1b4b));
 }
 
 .header,
 .footer {
-	color: var(--chart-text-color);
+	color: var(--theme-text, var(--client-text, #1d1b4b));
 }
 
 #section0,

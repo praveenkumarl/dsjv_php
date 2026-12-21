@@ -186,7 +186,10 @@ if ($result->num_rows > 0) {
 $defaultPanchangTime = getSunrise(strtotime($chart_date), floatval($lat), floatval($lon));
 $requestedTime = isset($_POST['nTime']) ? trim((string)$_POST['nTime']) : '';
 $requestedTimeMode = isset($_POST['time_mode']) ? $_POST['time_mode'] : '';
-if (isset($_POST['nDate']) && $_POST['nDate'] === '') {
+if (!isset($_POST['nDate']) && !isset($_POST['nTime']) && !isset($_POST['time_mode'])) {
+	$timeMode = 'custom';
+	$requestedTime = date('H:i:s');
+} elseif (isset($_POST['nDate']) && $_POST['nDate'] === '') {
 	$timeMode = 'sunrise';
 } elseif ($requestedTimeMode === 'custom' && $requestedTime !== '') {
 	$timeMode = 'custom';
@@ -241,10 +244,11 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 	<link rel="stylesheet" href="style.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/landing-theme.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/panchang-pdf.css?<?php echo date('ymdhis'); ?>">
-	<link rel="preload" href="images/festival-icons.v1.svg" as="image" type="image/svg+xml">
+	<link rel="stylesheet" href="css/panchang-modern.css?<?php echo date('ymdhis'); ?>">
+	<link rel="preload" href="images/festival-icons.v2.svg" as="image" type="image/svg+xml">
 	<script>
 		(function() {
-			var festivalIconSprite = document.querySelector('link[rel="preload"][href="images/festival-icons.v1.svg"]');
+			var festivalIconSprite = document.querySelector('link[rel="preload"][href="images/festival-icons.v2.svg"]');
 			if (festivalIconSprite) {
 				festivalIconSprite.addEventListener('error', function() {
 					document.documentElement.classList.add('festival-icons-unavailable');
@@ -297,7 +301,8 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		}
 		#mybody1 .app-topbar .profile-trigger,
 		#mybody1 .app-topbar .topbar-settings,
-		#mybody1 .app-topbar .language-option {
+		#mybody1 .app-topbar .language-option,
+		#mybody1 .app-topbar .app-text-size-trigger {
 			flex-basis:var(--touch-min);
 			width:var(--touch-min);
 			height:var(--touch-min);
@@ -1142,8 +1147,8 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		}
 		#transitChart .divTableCenterCell {
 			border:0!important;
-			background:var(--theme-surface-chart-center)!important;
-			color:var(--theme-text-secondary)!important;
+			background:#fff!important;
+			color:var(--theme-text-on-chart-cell,#172033)!important;
 		}
 		#transitChart .divTableDummyCell {
 			display:none!important;
@@ -1165,7 +1170,8 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			background:#ffe44d!important;
 		}
 		#divOrigContainer #transitChart .divTableCenterCell {
-			background:#fff2c2!important;
+			background:#fff!important;
+			color:var(--theme-text-on-chart-cell,#172033)!important;
 		}
 		#muhurthamDiv {
 			background:var(--theme-overlay)!important;
@@ -1828,6 +1834,10 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 				flex:0 0 var(--touch-min);
 				padding:0 var(--sp-1);
 				font-size:var(--fs-xs);
+			}
+			#mybody1 .app-topbar .app-text-size-trigger {
+				flex:0 0 var(--touch-min);
+				padding:0 var(--sp-1);
 			}
 			#mybody1 .panchang-bottom-nav {
 				bottom:env(safe-area-inset-bottom,0px);
@@ -5194,6 +5204,7 @@ $panchangSummaryNakshatraLabel = htmlspecialchars(__('nakshatra'), ENT_QUOTES, '
 $panchangSummaryYogaLabel = htmlspecialchars(__('yogam'), ENT_QUOTES, 'UTF-8');
 $panchangSummaryKaranaLabel = htmlspecialchars(__('karanam'), ENT_QUOTES, 'UTF-8');
 $panchangSummaryWeekdayLabel = htmlspecialchars(__('weekday'), ENT_QUOTES, 'UTF-8');
+$panchangSummaryTimeLabel = htmlspecialchars(__('time'), ENT_QUOTES, 'UTF-8');
 $panchangSummaryPlaceLabel = htmlspecialchars(__('place'), ENT_QUOTES, 'UTF-8');
 $panchangSummarySunriseLabel = htmlspecialchars(__('sunrise'), ENT_QUOTES, 'UTF-8');
 $panchangSummarySunsetLabel = htmlspecialchars(__('sunset'), ENT_QUOTES, 'UTF-8');
@@ -5482,7 +5493,10 @@ echo <<<EOL
 							<strong data-panchang-value='weekday'>...</strong>
 							<span class='panchang-live-summary-location'><i class='fa fa-map-marker' aria-hidden='true'></i><span data-panchang-value='place'>$formPlaceDisplay</span></span>
 						</div>
-						<span class='panchang-live-summary-tamil-date' data-panchang-value='tamil_date'>...</span>
+						<div class='panchang-live-summary-meta-row'>
+							<span class='panchang-live-summary-tamil-date' data-panchang-value='tamil_date'>...</span>
+							<span class='panchang-live-summary-time'><i class='fa fa-clock-o' aria-hidden='true'></i>$panchangSummaryTimeLabel <time data-panchang-value='current_time'>...</time></span>
+						</div>
 						<div class='panchang-live-summary-sun-times'>
 							<span><i class='fa fa-sun-o' aria-hidden='true'></i>$panchangSummarySunriseLabel <strong data-panchang-value='sunrise'>...</strong></span>
 							<span><i class='fa fa-moon-o' aria-hidden='true'></i>$panchangSummarySunsetLabel <strong data-panchang-value='sunset'>...</strong></span>
@@ -5708,7 +5722,7 @@ echo <<<EOL
 							const svgNamespace = 'http://www.w3.org/2000/svg';
 							const icon = document.createElementNS(svgNamespace, 'svg');
 							const use = document.createElementNS(svgNamespace, 'use');
-							const spriteSymbol = 'images/festival-icons.v1.svg#' + kind;
+							const spriteSymbol = 'images/festival-icons.v2.svg#' + kind;
 							icon.setAttribute('viewBox', '0 0 24 24');
 							icon.setAttribute('class', 'panchang-festival-icon panchang-festival-icon--' + kind);
 							icon.setAttribute('aria-hidden', 'true');
@@ -6203,8 +6217,8 @@ echo <<<EOL
 							icon.setAttribute('viewBox', '0 0 24 24');
 							icon.setAttribute('class', 'panchang-festival-icon panchang-festival-icon--' + iconKey);
 							icon.setAttribute('aria-hidden', 'true');
-							use.setAttribute('href', 'images/festival-icons.v1.svg#' + iconKey);
-							use.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', 'images/festival-icons.v1.svg#' + iconKey);
+							use.setAttribute('href', 'images/festival-icons.v2.svg#' + iconKey);
+							use.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', 'images/festival-icons.v2.svg#' + iconKey);
 							icon.appendChild(use);
 							item.className = 'panchang-month-calendar-festival';
 							item.appendChild(icon);
@@ -7110,7 +7124,7 @@ window.addEventListener('resize', fitTransitChartPlanetText);
 				<i class="fa fa-clock-o" aria-hidden="true"></i><span><?php echo htmlspecialchars(__('muhurtham'), ENT_QUOTES, 'UTF-8'); ?></span>
 			</button>
 			<button type="button" class="panchang-action-button" id="showFestivalIconLegendBtn" onclick="openPanchangFestivalIconLegend()">
-				<svg class="panchang-festival-icon panchang-festival-icon--star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="images/festival-icons.v1.svg#star" xlink:href="images/festival-icons.v1.svg#star"></use></svg>
+				<svg class="panchang-festival-icon panchang-festival-icon--star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="images/festival-icons.v2.svg#star" xlink:href="images/festival-icons.v2.svg#star"></use></svg>
 				<span>Festival icons / திருவிழா சின்னங்கள்</span>
 			</button>
 		</div>
@@ -7118,20 +7132,20 @@ window.addEventListener('resize', fitTransitChartPlanetText);
 			<button type="button" class="panchang-icon-legend-back" id="panchangFestivalIconLegendBack" onclick="closePanchangFestivalIconLegend()">Back / பின்செல்</button>
 			<h3 id="panchangFestivalIconLegendTitle">Festival icons / திருவிழா சின்னங்கள்</h3>
 			<ul>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--ganesha" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#ganesha" xlink:href="images/festival-icons.v1.svg#ganesha"></use></svg><span><strong>Ganesha</strong><small>விநாயகர் - Chaturthi / சதுர்த்தி</small></span></li>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--vel" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#vel" xlink:href="images/festival-icons.v1.svg#vel"></use></svg><span><strong>Vel</strong><small>வேல் - Murugan festivals / முருகன் விழாக்கள்</small></span></li>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--trishul" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#trishul" xlink:href="images/festival-icons.v1.svg#trishul"></use></svg><span><strong>Trishul</strong><small>திரிசூலம் - Shiva festivals / சிவ வழிபாடு</small></span></li>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--newmoon" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#newmoon" xlink:href="images/festival-icons.v1.svg#newmoon"></use></svg><span><strong>New moon</strong><small>அமாவாசை - Amavasai</small></span></li>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--fullmoon" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#fullmoon" xlink:href="images/festival-icons.v1.svg#fullmoon"></use></svg><span><strong>Full moon</strong><small>பௌர்ணமி - Pournami</small></span></li>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--lamp" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#lamp" xlink:href="images/festival-icons.v1.svg#lamp"></use></svg><span><strong>Lamp</strong><small>அகல் விளக்கு - Deepam / தீபம்</small></span></li>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--lotus" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#lotus" xlink:href="images/festival-icons.v1.svg#lotus"></use></svg><span><strong>Lotus</strong><small>தாமரை - Pooja days / பூஜை நாட்கள்</small></span></li>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--feather" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#feather" xlink:href="images/festival-icons.v1.svg#feather"></use></svg><span><strong>Peacock feather</strong><small>மயில் இறகு - Krishna festivals / கிருஷ்ணர் விழாக்கள்</small></span></li>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--sun" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#sun" xlink:href="images/festival-icons.v1.svg#sun"></use></svg><span><strong>Sun</strong><small>சூரியன் - New Year / புத்தாண்டு, Pirappu / பிறப்பு</small></span></li>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--pongal" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#pongal" xlink:href="images/festival-icons.v1.svg#pongal"></use></svg><span><strong>Pongal pot</strong><small>பொங்கல் பானை - Pongal festivals / பொங்கல் விழாக்கள்</small></span></li>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--bow" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#bow" xlink:href="images/festival-icons.v1.svg#bow"></use></svg><span><strong>Bow</strong><small>வில் - Rama Navami / ராம நவமி</small></span></li>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--gada" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#gada" xlink:href="images/festival-icons.v1.svg#gada"></use></svg><span><strong>Mace</strong><small>கதாயுதம் - Hanuman Jayanti / அனுமன் ஜெயந்தி</small></span></li>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--kalasam" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#kalasam" xlink:href="images/festival-icons.v1.svg#kalasam"></use></svg><span><strong>Kalasam</strong><small>கலசம் - Navaratri / நவராத்திரி</small></span></li>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--star" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v1.svg#star" xlink:href="images/festival-icons.v1.svg#star"></use></svg><span><strong>Other observances</strong><small>பிற வழிபாடுகள் - Default symbol / இயல்புச் சின்னம்</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--ganesha" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#ganesha" xlink:href="images/festival-icons.v2.svg#ganesha"></use></svg><span><strong>Ganesha</strong><small>விநாயகர் - Chaturthi / சதுர்த்தி</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--vel" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#vel" xlink:href="images/festival-icons.v2.svg#vel"></use></svg><span><strong>Vel</strong><small>வேல் - Murugan festivals / முருகன் விழாக்கள்</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--trishul" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#trishul" xlink:href="images/festival-icons.v2.svg#trishul"></use></svg><span><strong>Trishul</strong><small>திரிசூலம் - Shiva festivals / சிவ வழிபாடு</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--newmoon" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#newmoon" xlink:href="images/festival-icons.v2.svg#newmoon"></use></svg><span><strong>New moon</strong><small>அமாவாசை - Amavasai</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--fullmoon" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#fullmoon" xlink:href="images/festival-icons.v2.svg#fullmoon"></use></svg><span><strong>Full moon</strong><small>பௌர்ணமி - Pournami</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--lamp" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#lamp" xlink:href="images/festival-icons.v2.svg#lamp"></use></svg><span><strong>Lamp</strong><small>அகல் விளக்கு - Deepam / தீபம்</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--lotus" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#lotus" xlink:href="images/festival-icons.v2.svg#lotus"></use></svg><span><strong>Lotus</strong><small>தாமரை - Pooja days / பூஜை நாட்கள்</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--feather" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#feather" xlink:href="images/festival-icons.v2.svg#feather"></use></svg><span><strong>Peacock feather</strong><small>மயில் இறகு - Krishna festivals / கிருஷ்ணர் விழாக்கள்</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--sun" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#sun" xlink:href="images/festival-icons.v2.svg#sun"></use></svg><span><strong>Sun</strong><small>சூரியன் - New Year / புத்தாண்டு, Pirappu / பிறப்பு</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--pongal" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#pongal" xlink:href="images/festival-icons.v2.svg#pongal"></use></svg><span><strong>Pongal pot</strong><small>பொங்கல் பானை - Pongal festivals / பொங்கல் விழாக்கள்</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--bow" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#bow" xlink:href="images/festival-icons.v2.svg#bow"></use></svg><span><strong>Bow</strong><small>வில் - Rama Navami / ராம நவமி</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--gada" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#gada" xlink:href="images/festival-icons.v2.svg#gada"></use></svg><span><strong>Mace</strong><small>கதாயுதம் - Hanuman Jayanti / அனுமன் ஜெயந்தி</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--kalasam" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#kalasam" xlink:href="images/festival-icons.v2.svg#kalasam"></use></svg><span><strong>Kalasam</strong><small>கலசம் - Navaratri / நவராத்திரி</small></span></li>
+				<li><svg class="panchang-festival-icon panchang-festival-icon--star" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#star" xlink:href="images/festival-icons.v2.svg#star"></use></svg><span><strong>Other observances</strong><small>பிற வழிபாடுகள் - Default symbol / இயல்புச் சின்னம்</small></span></li>
 			</ul>
 		</section>
 	</section>
@@ -7172,5 +7186,59 @@ window.addEventListener('resize', fitTransitChartPlanetText);
 	</section>
 </div>
 
+
+<script>
+// Summary card <-> full details: the compact card expands into the full "detailed view" panel (presentation only).
+(function () {
+	function init() {
+		var summary = document.getElementById('panchangLiveSummary');
+		var details = document.getElementById('panchangDetails');
+		if (!summary || !details || summary.querySelector('.panchang-expand-toggle')) { return; }
+		var titleEl = details.querySelector('.panchang-details-title');
+		var label = titleEl ? titleEl.textContent.trim() : 'Details';
+		var btn = document.createElement('button');
+		btn.type = 'button';
+		btn.className = 'panchang-expand-toggle';
+		btn.setAttribute('aria-expanded', 'false');
+		btn.setAttribute('aria-controls', 'panchangDetails');
+		btn.innerHTML = '<span></span><i aria-hidden="true"></i>';
+		btn.firstChild.textContent = label;
+		summary.appendChild(btn);
+
+		details.classList.add('pd-collapsible', 'pd-collapsed');
+		function setOpen(open) {
+			btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+			summary.classList.toggle('is-expanded', open);
+			if (open) {
+				details.classList.remove('pd-collapsed');
+				details.style.maxHeight = details.scrollHeight + 'px';
+				var done = function () { details.style.maxHeight = 'none'; details.removeEventListener('transitionend', done); };
+				details.addEventListener('transitionend', done);
+				setTimeout(function () { summary.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120);
+			} else {
+				details.style.maxHeight = details.scrollHeight + 'px';
+				void details.offsetHeight;
+				details.classList.add('pd-collapsed');
+				details.style.maxHeight = '';
+			}
+		}
+		btn.addEventListener('click', function () { setOpen(btn.getAttribute('aria-expanded') !== 'true'); });
+	}
+	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+</script>
+
+<script>
+// Month-scoped festivals list lives under the monthly calendar (same element, moved after the summary script has bound to it).
+document.addEventListener('DOMContentLoaded', function () {
+	var list = document.querySelector('.panchang-extension-month-festivals');
+	var cal = document.getElementById('panchangMonthCalendar');
+	if (!list || !cal || !cal.parentNode) { return; }
+	var card = document.createElement('section');
+	card.className = 'panchang-month-festivals-card';
+	card.appendChild(list);
+	cal.parentNode.insertBefore(card, cal.nextSibling);
+});
+</script>
 </body>
 </html>

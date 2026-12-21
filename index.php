@@ -298,6 +298,7 @@ try {
 	<link rel="stylesheet" href="style.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/landing-theme.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/client_theme_css.php">
+		<link rel="stylesheet" href="css/index-modern.css?<?php echo date('ymdhis'); ?>">
 	
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
@@ -619,7 +620,10 @@ function handleSwipe(){
 						<span data-panchang-value="place"><?php echo htmlspecialchars($landingPlace !== '' ? $landingPlace : 'Chennai', ENT_QUOTES, 'UTF-8'); ?></span>
 					</div>
 				</div>
-				<span class="daybar-tamil-date" data-panchang-value="tamil_date">...</span>
+				<div class="daybar-meta-row">
+					<span class="daybar-tamil-date" data-panchang-value="tamil_date">...</span>
+					<span class="daybar-current-time"><i class="fa fa-clock-o" aria-hidden="true"></i><span><?php echo htmlspecialchars(__('now'), ENT_QUOTES, 'UTF-8'); ?></span><time data-panchang-value="current_time">...</time></span>
+				</div>
 				<div class="daybar-sun-times">
 					<span class="daybar-sun-pill"><i class="fa fa-sun-o" aria-hidden="true"></i><span><?php echo htmlspecialchars(__('sunrise'), ENT_QUOTES, 'UTF-8'); ?></span><strong data-panchang-value="sunrise">...</strong></span>
 					<span class="daybar-sun-pill"><i class="fa fa-moon-o" aria-hidden="true"></i><span><?php echo htmlspecialchars(__('sunset'), ENT_QUOTES, 'UTF-8'); ?></span><strong data-panchang-value="sunset">...</strong></span>

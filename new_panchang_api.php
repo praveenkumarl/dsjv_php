@@ -953,6 +953,7 @@ if ($jsonResponse) {
 		'gregorian_day' => date('j', $gregorianTimestamp),
 		'gregorian_month_year' => (is_english() ? date('M', $gregorianTimestamp) : $tamilGregorianMonths[(int)date('n', $gregorianTimestamp)]) . ' ' . date('Y', $gregorianTimestamp),
 		'tamil_date' => $tamilDate,
+		'current_time' => date('g:i A', $currentTimestamp),
 		'sunrise' => date('g:i A', $sunriseTimestamp),
 		'sunset' => date('g:i A', $sunsetTimestamp),
 		'ema_kantam' => $periods[0]['value'],

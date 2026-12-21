@@ -566,7 +566,7 @@ body.module-numerology #chart .divTableOuterCellRightTop,
 body.module-numerology #chart .divTableOuterCellLeftBottom,
 body.module-numerology #chart .divTableOuterCellRightBottom {
 	border-color: var(--theme-chart-box-border, var(--theme-chart-border, var(--chart-border-color, #660000))) !important;
-	color: var(--theme-chart-box-text, var(--theme-chart-text, var(--chart-text-color, #660000))) !important;
+	color: var(--theme-text-on-chart-cell, #172033) !important;
 }
 
 body.module-numerology #chart .divTableCell {
@@ -589,7 +589,7 @@ body.module-numerology #chart .divTableCenterCell3,
 body.module-numerology #chart .divTableCenterCell4 {
 	border-color: var(--theme-chart-border, var(--chart-border-color, #660000)) !important;
 	background: #fff !important;
-	color: var(--theme-chart-box-text, var(--theme-chart-text, var(--chart-text-color, #660000))) !important;
+	color: var(--theme-text-on-chart-cell, #172033) !important;
 }
 
 body.module-numerology #birthTitle {
@@ -1386,40 +1386,40 @@ body.module-birth-chart .column-body {
 	width: min(calc(100% - 32px), 1040px) !important;
 	margin: 14px auto 6px !important;
 	padding: clamp(16px, 2vw, 24px) !important;
-	border: 1px solid rgba(125,86,24,.24) !important;
+	border: 1px solid var(--theme-border-accent, rgba(125,86,24,.24)) !important;
 	border-radius: 20px;
-	background: #fffaf0 !important;
+	background: var(--theme-surface-panel-solid, var(--client-surface, #fffaf0)) !important;
 	box-shadow: 0 16px 38px rgba(0,0,0,.2);
-	--module-panel: #fffaf0;
-	--module-field: #fffdf7;
-	--module-text: #30223b;
-	--module-muted: #655b6c;
-	--module-border: rgba(91,43,224,.18);
-	--theme-surface-panel: #fffaf0;
-	--theme-surface-panel-solid: #fffaf0;
-	--theme-surface-field: #fffdf7;
-	--theme-surface-table: #fff8e8;
-	--theme-surface-table-light: #f6edd9;
-	--theme-surface-cell: #fffdf7;
-	--details-background: #f6edd9;
-	--theme-text: #30223b;
-	--theme-text-muted: #655b6c;
-	--theme-text-secondary: #655b6c;
-	--theme-text-heading: #38244f;
-	--theme-text-accent: #563092;
-	--theme-text-accent-strong: #402276;
-	--theme-text-accent-soft: #513b68;
-	--theme-text-gold: #76500d;
-	--theme-text-field: #30223b;
-	--theme-special-heading: #76500d;
-	--theme-border: rgba(91,43,224,.18);
-	--theme-border-subtle: rgba(91,43,224,.12);
-	--theme-border-soft: rgba(91,43,224,.2);
-	--theme-border-strong: rgba(197,151,44,.42);
-	--theme-border-input: rgba(91,43,224,.26);
-	--chart-background: #fff8e8;
-	--chart-border-color: rgba(125,86,24,.34);
-	--chart-text-color: #30223b;
+	--module-panel: var(--theme-surface-panel-solid, var(--client-surface, #fffaf0));
+	--module-field: var(--theme-surface-field, var(--client-surface-alt, #fffdf7));
+	--module-text: var(--theme-text, var(--client-text, #30223b));
+	--module-muted: var(--theme-text-muted, var(--client-muted, #655b6c));
+	--module-border: var(--theme-border, var(--theme-border-accent, rgba(91,43,224,.18)));
+	--theme-surface-panel: var(--client-surface, #fffaf0);
+	--theme-surface-panel-solid: var(--client-surface, #fffaf0);
+	--theme-surface-field: var(--client-surface-alt, #fffdf7);
+	--theme-surface-table: var(--client-surface, #fff8e8);
+	--theme-surface-table-light: var(--client-surface-alt, #f6edd9);
+	--theme-surface-cell: var(--client-surface, #fffdf7);
+	--details-background: var(--client-surface-alt, #f6edd9);
+	--theme-text: var(--client-text, #30223b);
+	--theme-text-muted: var(--client-muted, #655b6c);
+	--theme-text-secondary: var(--client-muted, #655b6c);
+	--theme-text-heading: var(--client-text, #38244f);
+	--theme-text-accent: var(--client-accent, #563092);
+	--theme-text-accent-strong: var(--client-accent, #402276);
+	--theme-text-accent-soft: var(--theme-accent-soft, var(--client-muted, #513b68));
+	--theme-text-gold: var(--client-accent, #76500d);
+	--theme-text-field: var(--client-text, #30223b);
+	--theme-special-heading: var(--client-accent, #76500d);
+	--theme-border: var(--theme-accent-soft, rgba(91,43,224,.18));
+	--theme-border-subtle: var(--theme-accent-soft, rgba(91,43,224,.12));
+	--theme-border-soft: var(--theme-border-accent, rgba(91,43,224,.2));
+	--theme-border-strong: var(--theme-border-accent, rgba(197,151,44,.42));
+	--theme-border-input: var(--theme-border-accent, rgba(91,43,224,.26));
+	--chart-background: var(--theme-chart-background, var(--client-surface, #fff8e8));
+	--chart-border-color: var(--theme-chart-border, var(--theme-border-accent, rgba(125,86,24,.34)));
+	--chart-text-color: var(--theme-chart-text, var(--client-text, #30223b));
 	overflow-y: auto;
 	overscroll-behavior: contain;
 	scrollbar-gutter: stable;
@@ -2017,7 +2017,7 @@ body.module-birth-chart .varga-chart [class*="divTableCenterCell"],
 body.module-birth-chart .ashtavarga-chart [class*="divTableCenterCell"] {
 	border-color: rgba(125,86,24,.2);
 	background: #fff;
-	color: #30223b;
+	color: var(--theme-text-on-chart-cell, #172033);
 }
 
 body.module-birth-chart #chart .symbol {
@@ -4552,7 +4552,7 @@ body.module-matching-chart:not(.module-form-page) .column-body #chart {
 
 body.module-matching-chart .column-body #chart .divTableCell {
 	background-color: var(--girl-chart-background) !important;
-	color: var(--theme-text-field, var(--module-text)) !important;
+	color: var(--theme-text-on-chart-cell, #172033) !important;
 }
 
 body.module-matching-chart .column-body #chart .divTableOuterCell,
@@ -4561,7 +4561,7 @@ body.module-matching-chart .column-body #chart .divTableOuterCellRightTop,
 body.module-matching-chart .column-body #chart .divTableOuterCellLeftBottom,
 body.module-matching-chart .column-body #chart .divTableOuterCellRightBottom {
 	background-color: var(--boy-chart-background) !important;
-	color: var(--theme-text-field, var(--module-text)) !important;
+	color: var(--theme-text-on-chart-cell, #172033) !important;
 }
 
 body.module-matching-chart .column-body .divPanchangHeading,
@@ -4590,14 +4590,19 @@ body.module-matching-chart .column-body .divDasaHeading,
 body.module-matching-chart .column-body .divDasa,
 body.module-matching-chart .column-body .divBukthiHeading {
 	background: var(--girl-chart-background) !important;
-	color: var(--theme-text-field, var(--module-text)) !important;
+	color: var(--theme-text-on-chart-cell, #172033) !important;
 }
 
 body.module-matching-chart .column-body .divDasaHeading_boy,
 body.module-matching-chart .column-body .divDasa_boy,
 body.module-matching-chart .column-body .divBukthiHeading_boy {
 	background: var(--boy-chart-background) !important;
-	color: var(--theme-text-field, var(--module-text)) !important;
+	color: var(--theme-text-on-chart-cell, #172033) !important;
+}
+
+body.module-matching-chart .column-body .actionBtnGirl,
+body.module-matching-chart .column-body .actionBtnBoy {
+	color: var(--theme-text-on-chart-cell, #172033) !important;
 }
 
 body.module-matching-chart .column-body .divBukthi,
@@ -4611,6 +4616,8 @@ body.module-matching-chart .column-body #matchingChart input#nTime,
 body.module-matching-chart .column-body form[name="chartInput"] input#in_date_girl,
 body.module-matching-chart .column-body form[name="chartInput"] input#in_time_girl {
 	background: var(--girl-chart-background) !important;
+	color: var(--theme-text-on-chart-cell, #172033) !important;
+	-webkit-text-fill-color: var(--theme-text-on-chart-cell, #172033) !important;
 }
 
 body.module-matching-chart .column-body #matchingChart input#in_date_boy,
@@ -4618,6 +4625,8 @@ body.module-matching-chart .column-body #matchingChart input#in_time_boy,
 body.module-matching-chart .column-body form[name="chartInput"] input#in_date_boy,
 body.module-matching-chart .column-body form[name="chartInput"] input#in_time_boy {
 	background: var(--boy-chart-background) !important;
+	color: var(--theme-text-on-chart-cell, #172033) !important;
+	-webkit-text-fill-color: var(--theme-text-on-chart-cell, #172033) !important;
 }
 
 body.module-matching-chart .column-body #matchingChart {
@@ -5160,27 +5169,32 @@ body.module-matching-chart .column-body .matching-starlord-table .divTableRow:fi
 body.module-matching-chart .column-body .matching-starlord-table .divTableRow > .divPanchangSmallGreen,
 body.module-matching-chart .column-body .matching-starlord-table .divTableRow > .divThaaraPalanGreen {
 	background: #d5f5e3 !important;
+	color: var(--theme-text-on-chart-cell, #172033) !important;
 }
 
 body.module-matching-chart .column-body .matching-starlord-table .divTableRow > .divThaaraPalanRed {
 	background: #fadbd8 !important;
+	color: var(--theme-text-on-chart-cell, #172033) !important;
 }
 
 body.module-matching-chart .column-body .matching-starlord-table .divTableRow > .divThaaraPalanGreenBright {
 	background: #0ffc00 !important;
+	color: var(--theme-text-on-chart-cell, #172033) !important;
 }
 
 body.module-matching-chart .column-body .matching-starlord-table .divTableRow > .divThaaraPalanRedBright {
 	background: #fc0000 !important;
-	color: #fff !important;
+	color: var(--theme-text-on-chart-cell, #172033) !important;
 }
 
 body.module-matching-chart .column-body #matching-panel-bride #starlordBodyMutable .divTableRow:not(:first-child) > :not([class*="ThaaraPalan"]):not([class*="Green"]):not([class*="Red"]) {
 	background: var(--girl-chart-background) !important;
+	color: var(--theme-text-on-chart-cell, #172033) !important;
 }
 
 body.module-matching-chart .column-body #matching-panel-groom #starlordBodyMutable_boy .divTableRow:not(:first-child) > :not([class*="ThaaraPalan"]):not([class*="Green"]):not([class*="Red"]) {
 	background: var(--boy-chart-background) !important;
+	color: var(--theme-text-on-chart-cell, #172033) !important;
 }
 
 body.module-matching-chart .column-body #BukthiMatable .divTableRow,
@@ -5237,6 +5251,7 @@ body.module-matching-chart .column-body #matching-panel-bride #BukthiMatable .di
 body.module-matching-chart .column-body #matching-panel-bride #BukthiMatable .divBukthiHeading,
 body.module-matching-chart .column-body #matching-panel-bride #BukthiMatable .divBukthi {
 	background: var(--girl-chart-background) !important;
+	color: var(--theme-text-on-chart-cell, #172033) !important;
 }
 
 body.module-matching-chart .column-body #matching-panel-groom #BukthiMatable_boy .divDasaHeading_boy,
@@ -5244,6 +5259,7 @@ body.module-matching-chart .column-body #matching-panel-groom #BukthiMatable_boy
 body.module-matching-chart .column-body #matching-panel-groom #BukthiMatable_boy .divBukthiHeading_boy,
 body.module-matching-chart .column-body #matching-panel-groom #BukthiMatable_boy .divBukthi {
 	background: var(--boy-chart-background) !important;
+	color: var(--theme-text-on-chart-cell, #172033) !important;
 }
 
 body.module-matching-chart .column-body #BukthiMatable .divCurrentBukthi,

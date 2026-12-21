@@ -1,6 +1,6 @@
 <?php
-if (!ob_get_level() && extension_loaded('zlib') && !ini_get('zlib.output_compression')) {
-	ob_start('ob_gzhandler');
+if (extension_loaded('zlib') && !ini_get('zlib.output_compression') && !headers_sent() && !in_array('ob_gzhandler', ob_list_handlers(), true)) {
+	ob_start('ob_gzhandler', 4096);
 }
 
 function asset_version($path) {
@@ -132,11 +132,6 @@ if(isset($birth_chart_input["nRowid"])){
 else{
 	$g_rowid = isset($birth_chart_input["rowid"]) ? $birth_chart_input["rowid"] : "Not saved";
 }
-$birth_chart_navigation_storage_key = 'birth-chart-section:' . hash(
-	'sha256',
-	implode('|', [(string)$g_rowid, (string)$in_name, (string)$chart_date, (string)$chart_time, (string)$place])
-);
-
 $DEBUG= (int) isset($_SESSION['debug']) ? $_SESSION['debug'] : 0;
 
 $conn="";
@@ -277,6 +272,7 @@ if((isset($_SERVER['HTTP_REFERER']) && strstr($_SERVER['HTTP_REFERER'],'Birth_in
 	<link rel="stylesheet" href="style.css?v=<?php echo asset_version('style.css'); ?>">
 	<link rel="stylesheet" href="css/landing-theme.css?v=<?php echo asset_version('css/landing-theme.css'); ?>">
 	<link rel="stylesheet" href="css/module-landing.css?v=<?php echo asset_version('css/module-landing.css'); ?>">
+	<link rel="stylesheet" href="css/modules-modern.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/birthchart-full.css?v=<?php echo asset_version('css/birthchart-full.css'); ?>">
 	
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
@@ -297,13 +293,21 @@ if((isset($_SERVER['HTTP_REFERER']) && strstr($_SERVER['HTTP_REFERER'],'Birth_in
 		subtitle: <?php echo json_encode(__('pdf_full_report_subtitle')); ?>
 	};
 	var birthChartSectionGroups = <?php echo json_encode($birth_chart_section_groups, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
-	var birthChartNavigationStorageKey = <?php echo json_encode($birth_chart_navigation_storage_key); ?>;
-	const DEFAULT_TAB = 'charts';
-	var birthChartSectionStatusTemplate = <?php echo json_encode(__('birth_report_section_status')); ?>;
-	var birthChartNavigationLabels = {
-		groups: <?php echo json_encode(__('birthchart_group_list_label')); ?>,
-		sections: <?php echo json_encode(__('birthchart_section_list_label')); ?>
+	const DEFAULT_TAB = 'summary';
+	var birthChartViewLabels = {
+		moreBirth: <?php echo json_encode(__('birthchart_more_birth')); ?>,
+		moreSummary: <?php echo json_encode(__('birthchart_more_summary')); ?>,
+		moreCharts: <?php echo json_encode(__('birthchart_more_charts')); ?>,
+		planetDetails: <?php echo json_encode(__('birthchart_planet_details')); ?>,
+		notes: <?php echo json_encode(__('sub.remedies.notes')); ?>,
+		birthTitle: <?php echo json_encode(__('birth_horoscope')); ?>,
+		date: <?php echo json_encode(__('birth_date')); ?>,
+		timeLabel: <?php echo json_encode(__('birth_time')); ?>,
+		place: <?php echo json_encode(__('birth_place')); ?>,
+		lagna: <?php echo json_encode(__('lagna')); ?>,
+		rasiLabel: <?php echo json_encode(__('rasi')); ?>
 	};
+	var birthChartViewTablistLabel = <?php echo json_encode(__('birthchart_tablist_label')); ?>;
 	var birthChartSummaryRowGroups = <?php echo json_encode([
 		'birth' => [__('name'), __('gender'), __('birth_date'), __('birth_time'), __('birth_place'), __('lagna'), __('vayadhotta_lagna'), __('rasi'), __('sunrise'), __('sunset'), __('birth_jamakol'), __('birth_wallpaper'), __('calculation_method')],
 		'panchang' => [__('weekday'), __('thithi'), __('nakshatra'), __('yogam'), __('karanam'), __('star_letters')],
@@ -331,6 +335,16 @@ if((isset($_SERVER['HTTP_REFERER']) && strstr($_SERVER['HTTP_REFERER'],'Birth_in
 	var birthChartSeeRemedyLabel = <?php echo json_encode(__('nav_see_remedy')); ?>;
 	var birthChartShowTransitLabel = <?php echo json_encode(__('nav_show_transit')); ?>;
 	var birthChartHideTransitLabel = <?php echo json_encode(__('nav_hide_transit')); ?>;
+	var birthChartTransitNakshatras = <?php echo json_encode($nak_array, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+	var birthChartTransitStarLords = <?php echo json_encode(array_map('__', ['கே', 'சுக்', 'சூரி', 'சந்', 'செ', 'ரா', 'குரு', 'சனி', 'புத']), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+	var birthChartTransitDetailHeaders = <?php echo json_encode([
+		__('col_graha'),
+		__('col_nakshatra'),
+		__('col_nakshatra_athi'),
+		__('col_pa'),
+		__('col_rasi_pa')
+	], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+	var birthChartTransitRetrogradeLabel = <?php echo json_encode(__('(வ)')); ?>;
 	var birthChartSectionUnavailableMessage = <?php echo json_encode(__('birthchart_section_unavailable')); ?>;
 	// Provide translation mapping (Tamil -> English) to client-side
 	var translationMapping = <?php echo get_translation_mapping_json(); ?>;
@@ -728,6 +742,76 @@ document.addEventListener('DOMContentLoaded', function() {
 						cell.appendChild(planet);
 					});
 				});
+				renderTransitStarDetails(positions);
+			}
+
+			function renderTransitStarDetails(positions) {
+				var table = document.getElementById('starlordBodyMutable_transit');
+				if (!table || !Array.isArray(positions)) {
+					throw new Error('Transit stellar positions table could not be updated.');
+				}
+
+				var positionByKey = {};
+				positions.forEach(function(position) {
+					positionByKey[position.key] = position;
+				});
+				var rowOrder = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'rahu', 'ketu', 'lagna', 'mandhi'];
+				var retrogradeKeys = ['mars', 'mercury', 'jupiter', 'venus', 'saturn'];
+				var rows = [];
+				var headerRow = document.createElement('div');
+				headerRow.className = 'divTableRow';
+				birthChartTransitDetailHeaders.forEach(function(label) {
+					var cell = document.createElement('div');
+					cell.className = 'divTableCell';
+					cell.textContent = label;
+					headerRow.appendChild(cell);
+				});
+				rows.push(headerRow);
+
+				function formatDegrees(value) {
+					var degrees = Math.floor(value);
+					var minutes = Math.floor((value - degrees) * 60);
+					return degrees + '°' + minutes + "'";
+				}
+
+				rowOrder.forEach(function(key) {
+					var position = positionByKey[key];
+					if (!position) return;
+					var longitude = Number(position.longitude);
+					var degree = Number(position.degree);
+					if (!Number.isFinite(longitude) || !Number.isFinite(degree)) {
+						throw new Error('Transit stellar position is invalid: ' + key);
+					}
+
+					var padaIndex = Math.max(1, Math.min(108, Math.ceil(longitude / (360 / 108))));
+					var nakshatraParts = String(birthChartTransitNakshatras[padaIndex] || '').split('/');
+					var nakshatra = currentLanguage === 'english'
+						? nakshatraParts[0]
+						: (nakshatraParts[1] || nakshatraParts[0]);
+					var starLord = birthChartTransitStarLords[Math.floor((padaIndex - 1) / 4) % 9];
+					var planetLabel = String(position.label || '');
+					if (position.retrograde && retrogradeKeys.indexOf(key) !== -1) {
+						planetLabel += ' ' + birthChartTransitRetrogradeLabel;
+					}
+
+					var row = document.createElement('div');
+					row.className = 'divTableRow';
+					[
+						{className: 'divPanchangHeadingSmall', text: planetLabel},
+						{className: 'divPanchangSmall', text: nakshatra},
+						{className: 'divPanchangSmall', text: starLord},
+						{className: 'divPanchangSmall', text: formatDegrees(longitude)},
+						{className: 'divPanchangSmall', text: formatDegrees(degree)}
+					].forEach(function(item) {
+						var cell = document.createElement('div');
+						cell.className = item.className;
+						cell.textContent = item.text;
+						row.appendChild(cell);
+					});
+					rows.push(row);
+				});
+
+				table.replaceChildren.apply(table, rows);
 			}
 
 			var requestTimer = null;
@@ -2106,12 +2190,9 @@ document.addEventListener('DOMContentLoaded', function() {
 	var birthChartTransitControl = null;
 	var birthChartMainChart = null;
 	var birthChartTransitOverlayOnLoad = false;
-	var birthChartNavigationState = {
-		group: DEFAULT_TAB,
-		section: 'charts/rasi',
-		lastInGroup: {}
-	};
-	var activeBirthChartSection = 'charts/rasi';
+	var activeBirthChartView = DEFAULT_TAB;
+	var birthChartDisclosureStateBeforePdf = null;
+	var activeBirthChartSection = 'summary/panchang';
 
 	function getBirthChartSections(includeExternal) {
 		var sections = (birthChartSectionGroups || []).reduce(function(allSections, group) {
@@ -2134,6 +2215,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
 	function getBirthChartSection(sectionKey) {
 		var normalizedKey = String(sectionKey || '').trim().replace(/^#/, '').replace(/^\/+/, '');
+		if (normalizedKey.toLowerCase() === 'transit/positions') {
+			birthChartTransitOverlayOnLoad = true;
+		}
 		var allSections = getBirthChartSections(true);
 		var directSection = allSections.find(function(section) {
 			return section.routeKey === normalizedKey;
@@ -2141,6 +2225,9 @@ document.addEventListener('DOMContentLoaded', function() {
 		if (directSection) return directSection;
 
 		var legacyRoutes = {
+			summary: 'summary/panchang',
+			chart: 'charts/rasi',
+			time: 'dasha/current',
 			'birth-details': 'summary/birth',
 			birthdetails: 'summary/birth',
 			basic: 'summary/birth',
@@ -2191,173 +2278,61 @@ document.addEventListener('DOMContentLoaded', function() {
 		}) || null;
 	}
 
+	function getBirthChartViewForSection(section) {
+		if (!section) return DEFAULT_TAB;
+		if (section.groupId === 'charts' || section.groupId === 'planets') return 'chart';
+		if (section.groupId === 'dasha' || section.groupId === 'transit') return 'time';
+		if (section.groupId === 'remedies') return 'remedies';
+		return 'summary';
+	}
+
 	function normalizeBirthChartSectionId(sectionKey) {
 		var section = getBirthChartSection(sectionKey);
 		return section ? section.routeKey : '';
 	}
 
-	function updateBirthChartOverflowFades() {
-		[
-			{viewport: '.bc-group-viewport', hint: '.bc-scroll-chevron--groups'},
-			{viewport: '.bc-section-viewport', hint: '.bc-scroll-chevron--sections'}
-		].forEach(function(item) {
-			var viewport = document.querySelector(item.viewport);
-			var hint = document.querySelector(item.hint);
-			if (!viewport) return;
-			if (viewport.dataset.fadeListener !== 'true') {
-				viewport.addEventListener('scroll', updateBirthChartOverflowFades, {passive: true});
-				viewport.dataset.fadeListener = 'true';
-			}
-			var hasOverflow = viewport.scrollWidth > viewport.clientWidth + 1;
-			var hasMoreAfter = hasOverflow && viewport.scrollLeft + viewport.clientWidth < viewport.scrollWidth - 2;
-			viewport.classList.toggle('has-overflow', hasOverflow);
-			viewport.classList.toggle('has-more-after', hasMoreAfter);
-			if (hint) hint.classList.toggle('is-visible', hasMoreAfter);
-		});
-	}
-
-	function renderBirthChartSectionTabs(groupId) {
-		var sectionTabs = document.getElementById('bcSectionTabs');
-		var group = (birthChartSectionGroups || []).find(function(item) {
-			return item.id === groupId;
-		});
-		if (!sectionTabs || !group) return;
-
-		sectionTabs.innerHTML = '';
-		sectionTabs.dataset.group = group.id;
-		sectionTabs.dataset.groupLabel = group.label;
-		sectionTabs.setAttribute('aria-label', birthChartNavigationLabels.sections + ': ' + group.label);
-		group.sections.filter(function(section) {
-			return section.contentKey !== 'remedies-notes';
-		}).forEach(function(section) {
-			var button = document.createElement('button');
-			button.type = 'button';
-			button.className = 'bc-section-chip';
-			button.id = 'bcSectionTab-' + group.id + '-' + section.id;
-			button.setAttribute('role', 'tab');
-			button.setAttribute('aria-label', section.label);
-			button.setAttribute('aria-controls', 'birthReportPanel-' + group.id + '-' + section.id);
-			button.setAttribute('data-section', group.id + '/' + section.id);
-			button.textContent = section.label;
-			sectionTabs.appendChild(button);
-		});
-		updateBirthChartOverflowFades();
-	}
-
-	function centerBirthChartControl(element) {
-		if (!element || typeof element.scrollIntoView !== 'function') return;
-		var behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-		try {
-			element.scrollIntoView({block: 'nearest', inline: 'center', behavior: behavior});
-		} catch (error) {
-			var container = element.closest('.bc-group-viewport, .bc-section-viewport');
-			if (container) {
-				container.scrollLeft = element.offsetLeft - (container.clientWidth - element.offsetWidth) / 2;
-			}
-		}
-	}
-
 	function updateBirthChartNavigation(section) {
 		if (!section) return;
-		birthChartNavigationState.group = section.groupId;
-		birthChartNavigationState.section = section.routeKey;
-		birthChartNavigationState.lastInGroup[section.groupId] = section.routeKey;
 		activeBirthChartSection = section.routeKey;
-
-		var groupTabs = document.getElementById('bcGroupTabs');
-		if (groupTabs) {
-			Array.from(groupTabs.querySelectorAll('[data-group]')).forEach(function(button) {
-				var isActive = button.dataset.group === section.groupId;
-				button.setAttribute('aria-selected', isActive ? 'true' : 'false');
-				button.tabIndex = isActive ? 0 : -1;
-				if (isActive) centerBirthChartControl(button);
-			});
-		}
-
-		var sectionTabs = document.getElementById('bcSectionTabs');
-		if (sectionTabs && sectionTabs.dataset.group !== section.groupId) {
-			renderBirthChartSectionTabs(section.groupId);
-			sectionTabs = document.getElementById('bcSectionTabs');
-		}
-		if (sectionTabs) {
-			Array.from(sectionTabs.querySelectorAll('[data-section]')).forEach(function(button) {
-				var isActive = button.dataset.section === section.routeKey;
-				button.classList.toggle('is-active', isActive);
-				button.setAttribute('aria-selected', isActive ? 'true' : 'false');
-				button.tabIndex = isActive ? 0 : -1;
-				if (isActive) centerBirthChartControl(button);
-			});
-		}
-
-		var activePanel = document.getElementById('birthReportPanel-' + section.panelKey);
-		if (activePanel) activePanel.setAttribute('aria-labelledby', 'bcSectionTab-' + section.panelKey);
-		var status = document.getElementById('bcSectionStatus');
-		if (status) {
-			var sections = getBirthChartSections();
-			var index = sections.findIndex(function(item) { return item.routeKey === section.routeKey; });
-			status.textContent = birthChartSectionStatusTemplate
-				.replace('%1$s', String(index + 1))
-				.replace('%2$s', String(sections.length)) + ': ' + section.label;
-		}
+		activeBirthChartView = getBirthChartViewForSection(section);
+		document.querySelectorAll('.bc-view-tab').forEach(function(button) {
+			var isActive = button.dataset.view === activeBirthChartView;
+			button.setAttribute('aria-selected', isActive ? 'true' : 'false');
+			button.tabIndex = isActive ? 0 : -1;
+			if (isActive) {
+				var viewport = button.closest('.bc-view-viewport');
+				if (viewport) {
+					var tabBounds = button.getBoundingClientRect();
+					var viewportBounds = viewport.getBoundingClientRect();
+					if (tabBounds.left < viewportBounds.left) {
+						viewport.scrollLeft -= viewportBounds.left - tabBounds.left;
+					} else if (tabBounds.right > viewportBounds.right) {
+						viewport.scrollLeft += tabBounds.right - viewportBounds.right;
+					}
+				}
+			}
+		});
+		document.querySelectorAll('.bc-view-panel').forEach(function(panel) {
+			panel.hidden = panel.dataset.view !== activeBirthChartView;
+		});
 	}
 
-	function writeBirthChartSectionUrl(section, replace) {
-		var url = window.location.pathname + window.location.search + '#/' + section.routeKey;
+	function writeBirthChartSectionUrl(section, replace, viewAlias) {
+		var hash = viewAlias ? '#' + viewAlias : '#/' + section.routeKey;
+		var url = window.location.pathname + window.location.search + hash;
 		var method = replace ? 'replaceState' : 'pushState';
 		window.history[method]({birthChartSection: true, section: section.routeKey}, '', url);
 	}
 
-	function persistBirthChartSection(section) {
-		try {
-			window.sessionStorage.setItem(birthChartNavigationStorageKey, JSON.stringify({
-				section: section.routeKey,
-				lastInGroup: birthChartNavigationState.lastInGroup
-			}));
-		} catch (error) {
-			console.warn('The birth chart section could not be saved for this session.', error);
-		}
-	}
-
 	function getDefaultBirthChartSection() {
-		var group = (birthChartSectionGroups || []).find(function(item) {
-			return item.id === DEFAULT_TAB;
-		});
-		var defaultSection = group && (group.sections || []).find(function(item) {
-			return item.id === 'rasi';
-		});
-		return getBirthChartSection(group && defaultSection
-			? group.id + '/' + defaultSection.id
-			: DEFAULT_TAB);
+		return getBirthChartSection('summary/panchang');
 	}
 
 	function getInitialBirthChartSection() {
 		var section = window.location.hash
 			? getBirthChartSection(window.location.hash)
 			: null;
-		if (!window.location.hash) {
-			try {
-				var savedState = window.sessionStorage.getItem(birthChartNavigationStorageKey);
-				if (savedState) {
-						var savedNavigation;
-						try {
-							savedNavigation = JSON.parse(savedState);
-						} catch (parseError) {
-							savedNavigation = {section: savedState};
-						}
-						if (savedNavigation && savedNavigation.lastInGroup) {
-							birthChartNavigationState.lastInGroup = savedNavigation.lastInGroup;
-						}
-						section = getBirthChartSection(savedNavigation && savedNavigation.section);
-				}
-			} catch (error) {
-				console.warn('The saved birth chart section could not be read.', error);
-			}
-		}
-
 		section = section || getDefaultBirthChartSection();
-		if (section && window.location.hash !== '#/' + section.routeKey) {
-			writeBirthChartSectionUrl(section, true);
-		}
 		return section;
 	}
 
@@ -2385,51 +2360,25 @@ document.addEventListener('DOMContentLoaded', function() {
 	}
 
 	function setupBirthChartNavigation() {
-		var groupTabs = document.getElementById('bcGroupTabs');
-		var sectionTabs = document.getElementById('bcSectionTabs');
-		if (!groupTabs || !sectionTabs) return;
-		groupTabs.setAttribute('aria-label', birthChartNavigationLabels.groups);
-		renderBirthChartSectionTabs(DEFAULT_TAB);
-		updateBirthChartOverflowFades();
-
-		groupTabs.addEventListener('click', function(event) {
-			var button = event.target.closest('[data-group]');
-			if (!button) return;
-			var group = (birthChartSectionGroups || []).find(function(item) {
-				return item.id === button.dataset.group;
-			});
-			if (!group) return;
-			var nextSection = getBirthChartSection(birthChartNavigationState.lastInGroup[group.id]);
-			showBirthReportSection(
-				nextSection && nextSection.groupId === group.id
-					? nextSection.routeKey
-					: group.id + '/' + group.sections[0].id,
-				true
-			);
+		var viewTabs = document.getElementById('bcViewTabs');
+		if (!viewTabs) return;
+		viewTabs.setAttribute('aria-label', birthChartViewTablistLabel);
+		viewTabs.addEventListener('click', function(event) {
+			var button = event.target.closest('[data-view]');
+			if (button) activateBirthChartView(button.dataset.view, true);
 		});
-		sectionTabs.addEventListener('click', function(event) {
-			var button = event.target.closest('[data-section]');
-			if (button) showBirthReportSection(button.dataset.section, true);
-		});
-		groupTabs.addEventListener('keydown', function(event) {
-			handleBirthChartTabKeydown(event, groupTabs);
-		});
-		sectionTabs.addEventListener('keydown', function(event) {
-			handleBirthChartTabKeydown(event, sectionTabs);
+		viewTabs.addEventListener('keydown', function(event) {
+			handleBirthChartTabKeydown(event, viewTabs);
 		});
 		updateBirthChartNavigation(getDefaultBirthChartSection());
 
 		function syncSectionFromLocation() {
 			var requestedRoute = window.location.hash;
 			var section = getBirthChartSection(requestedRoute) || getDefaultBirthChartSection();
-			if (window.location.hash !== '#/' + section.routeKey) {
-				writeBirthChartSectionUrl(section, true);
-			}
 			showBirthReportSection(requestedRoute || section.routeKey, false, false);
 		}
 		window.addEventListener('popstate', syncSectionFromLocation);
 		window.addEventListener('hashchange', syncSectionFromLocation);
-		window.addEventListener('resize', updateBirthChartOverflowFades);
 		document.addEventListener('keydown', function(event) {
 			if (event.key !== 'Escape' || activeBirthChartSection !== 'remedies/list' || activeParigaaramDetail) return;
 			event.preventDefault();
@@ -2437,7 +2386,43 @@ document.addEventListener('DOMContentLoaded', function() {
 		});
 	}
 
+	function activateBirthChartView(viewId, pushHistory) {
+		var routeByView = {
+			summary: 'summary/panchang',
+			chart: 'charts/rasi',
+			time: 'dasha/current',
+			remedies: 'remedies/list'
+		};
+		var section = getBirthChartSection(routeByView[viewId]);
+		if (!section) {
+			console.error('Birth chart view could not be selected:', viewId);
+			return;
+		}
+		setBirthReportSection(section, false, false);
+		var report = document.querySelector('.column-body');
+		if (report) {
+			var behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+			report.scrollTo({top: 0, behavior: behavior});
+		}
+		if (pushHistory && window.location.hash !== '#' + viewId) {
+			writeBirthChartSectionUrl(section, false, viewId);
+		}
+	}
+
 	function showAllContent() {
+		if (!birthChartDisclosureStateBeforePdf) {
+			birthChartDisclosureStateBeforePdf = Array.from(
+				document.querySelectorAll('.bc-advanced-details')
+			).map(function(disclosure) {
+				return {element: disclosure, open: disclosure.open};
+			});
+		}
+		document.querySelectorAll('.bc-view-panel').forEach(function(panel) {
+			panel.hidden = false;
+		});
+		document.querySelectorAll('.bc-advanced-details').forEach(function(disclosure) {
+			disclosure.open = true;
+		});
 		document.querySelectorAll('.birth-report-panel').forEach(function(panel) {
 			panel.hidden = false;
 		});
@@ -2460,6 +2445,15 @@ document.addEventListener('DOMContentLoaded', function() {
 			tabButtons[i].classList.remove("active");
 		  }
 		}
+
+	function restoreBirthChartContentAfterPdf(sectionKey) {
+		showBirthReportSection(sectionKey, false, false);
+		if (!birthChartDisclosureStateBeforePdf) return;
+		birthChartDisclosureStateBeforePdf.forEach(function(state) {
+			if (document.contains(state.element)) state.element.open = state.open;
+		});
+		birthChartDisclosureStateBeforePdf = null;
+	}
 	
 	document.addEventListener('DOMContentLoaded', function() {
 		setupDasaAccordion();
@@ -2582,7 +2576,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
 		var copy = {
 			hint: <?php echo json_encode(__('dasa_choose_hint')); ?>,
-			label: <?php echo json_encode(__('dasa_choose_period')); ?>
+			label: <?php echo json_encode(__('dasa_choose_period')); ?>,
+			current: <?php echo json_encode(__('dasa_current_suffix')); ?>
 		};
 
 		var controls = document.createElement('div');
@@ -2650,11 +2645,12 @@ document.addEventListener('DOMContentLoaded', function() {
 			select.value = String(index);
 		}
 
-		var currentGroup = groups.findIndex(function(group) {
+		var currentDasaGroup = groups.findIndex(function(group) {
 			return group.rows.some(function(row) {
 				return row.querySelector('.divCurrentBukthi');
 			});
 		});
+		var currentGroup = currentDasaGroup;
 		if (currentGroup < 0) {
 			currentGroup = groups.findIndex(function(group) {
 				return group.rows.some(function(row) {
@@ -2663,6 +2659,9 @@ document.addEventListener('DOMContentLoaded', function() {
 			});
 		}
 		if (currentGroup < 0) currentGroup = 0;
+		if (currentDasaGroup >= 0) {
+			select.options[currentDasaGroup].textContent += ' ' + copy.current;
+		}
 		select.addEventListener('change', function() {
 			selectDasaPeriod(Number(select.value));
 		});
@@ -2844,9 +2843,14 @@ document.addEventListener('DOMContentLoaded', function() {
 			detailsTab.hidden = true;
 			detailsTab.setAttribute('aria-hidden', 'true');
 		}
-		var chartTab = document.getElementById('chartTab');
 		var chart = document.getElementById('chart');
 		var bhavaChart = document.getElementById('bhava_chart');
+		var bhavaChartCenter = getReportCenter('bhava_chart');
+		var bhavaChangeNote = bhavaChartCenter && bhavaChartCenter.nextElementSibling;
+		var bhavaChartNodes = [bhavaChartCenter];
+		if (bhavaChangeNote && bhavaChangeNote.tagName.toLowerCase() === 'center') {
+			bhavaChartNodes.push(bhavaChangeNote);
+		}
 		var transitDateControl = document.getElementById('transitDateControl');
 		var chartTitle = transitDateControl && transitDateControl.previousElementSibling;
 		if (bhavaChart) {
@@ -2857,6 +2861,10 @@ document.addEventListener('DOMContentLoaded', function() {
 		}
 		var notes = document.getElementById('notes');
 		var birthSummary = getBirthSummaryTables();
+		var currentPeriodLink = birthSummary.birth[1];
+		var birthDetailsNodes = birthSummary.birth.filter(function(node) {
+			return node && node !== currentPeriodLink;
+		});
 		var planetTable = document.getElementById('starlordBodyMutable');
 		var planetStars = splitPlanetStarTable(planetTable);
 		if (planetStars) {
@@ -2884,14 +2892,27 @@ document.addEventListener('DOMContentLoaded', function() {
 				cell.setAttribute('aria-hidden', 'true');
 			});
 		}
+		var miniChart = chart ? chart.cloneNode(true) : null;
+		if (miniChart) {
+			miniChart.removeAttribute('id');
+			miniChart.querySelectorAll('[id]').forEach(function(element) {
+				element.removeAttribute('id');
+			});
+			miniChart.querySelectorAll('[data-transit-sign]').forEach(function(cell) {
+				cell.replaceChildren();
+				cell.setAttribute('aria-hidden', 'true');
+			});
+			miniChart.classList.add('birth-report-chart');
+			miniChart.setAttribute('aria-hidden', 'true');
+		}
 		var rendererByKey = {
-			'summary-birth': {nodes: birthSummary.birth},
+			'summary-birth': {nodes: birthDetailsNodes},
 			'summary-panchang': {nodes: birthSummary.panchang},
 			'summary-special': {nodes: birthSummary.special},
 			'summary-dosha': {nodes: birthSummary.dosha},
 			'chart-rasi': {nodes: [showTransitButton, transitDateControl, chart]},
 			'chart-navamsa': {nodes: [document.getElementById('d9_chart')]},
-			'chart-bhava': {nodes: [getReportCenter('bhava_chart')]},
+			'chart-bhava': {nodes: bhavaChartNodes},
 			'chart-varga': {nodes: [document.getElementById('vargaDropdown'), document.getElementById('vargaDescription')].concat(Array.from(document.querySelectorAll('.varga-chart')))},
 			'chart-ashtaka': {nodes: [document.getElementById('ashtaDropdown')].concat(Array.from(document.querySelectorAll('.ashtavarga-chart')))},
 			'chart-nadi': {nodes: [document.querySelector('.divBNN')]},
@@ -2916,6 +2937,7 @@ document.addEventListener('DOMContentLoaded', function() {
 		var panels = document.createElement('div');
 		panels.className = 'birth-report-panels';
 		panels.id = 'birthReportPanels';
+		var sectionPanels = {};
 		allSections.forEach(function(section) {
 			var definition = rendererByKey[section.contentKey];
 			if (!definition) {
@@ -2929,10 +2951,10 @@ document.addEventListener('DOMContentLoaded', function() {
 			var panel = document.createElement('section');
 			panel.className = 'birth-report-panel';
 			panel.id = 'birthReportPanel-' + section.panelKey;
-			panel.setAttribute('role', 'tabpanel');
-			panel.tabIndex = 0;
+			panel.dataset.sectionRoute = section.routeKey;
+			panel.setAttribute('role', 'region');
+			panel.tabIndex = -1;
 			panel.setAttribute('aria-label', section.label);
-			panel.hidden = true;
 
 			var heading = document.createElement('h2');
 			heading.className = 'birth-report-panel-title';
@@ -2969,8 +2991,131 @@ document.addEventListener('DOMContentLoaded', function() {
 				if (notesBreak) notesBreak.remove();
 			}
 			prepareBirthReportTables(panel, section.contentKey);
-			panels.appendChild(panel);
+			sectionPanels[section.routeKey] = panel;
 		});
+
+		function createView(viewId) {
+			var view = document.createElement('section');
+			view.className = 'bc-view-panel';
+			view.id = 'birthReportView-' + viewId;
+			view.dataset.view = viewId;
+			view.setAttribute('role', 'tabpanel');
+			view.setAttribute('aria-labelledby', 'bcViewTab-' + viewId);
+			view.tabIndex = 0;
+			view.hidden = viewId !== DEFAULT_TAB;
+			panels.appendChild(view);
+			return view;
+		}
+
+		function appendSection(view, routeKey) {
+			var panel = sectionPanels[routeKey];
+			if (!panel) {
+				console.error('Birth chart section content is unavailable:', routeKey);
+				return;
+			}
+			panel.hidden = false;
+			view.appendChild(panel);
+		}
+
+		function appendDetails(view, label, routeKeys) {
+			var disclosure = document.createElement('details');
+			disclosure.className = 'bc-advanced-details';
+			var summary = document.createElement('summary');
+			summary.textContent = label;
+			disclosure.appendChild(summary);
+			routeKeys.forEach(function(routeKey) {
+				appendSection(disclosure, routeKey);
+			});
+			view.appendChild(disclosure);
+			return disclosure;
+		}
+
+		var summaryView = createView('summary');
+		var hero = document.createElement('section');
+		hero.className = 'bc-summary-hero';
+		var heroCopy = document.createElement('div');
+		heroCopy.className = 'bc-summary-copy';
+		var heroTitle = document.createElement('h1');
+		var birthName = document.getElementById('bcProfileCompact');
+		var birthNameText = birthName && birthName.querySelector('strong')
+			? birthName.querySelector('strong').textContent.trim()
+			: '';
+		heroTitle.textContent = birthNameText || birthChartViewLabels.birthTitle;
+		var heroCaption = document.createElement('p');
+		heroCaption.className = 'bc-summary-caption';
+		heroCaption.textContent = birthChartViewLabels.birthTitle;
+		heroCopy.appendChild(heroTitle);
+		heroCopy.appendChild(heroCaption);
+
+		var facts = document.createElement('div');
+		facts.className = 'bc-summary-facts';
+		function getSummaryValue(table, label) {
+			if (!table) return '';
+			var row = Array.from(table.children).find(function(candidate) {
+				var heading = candidate.querySelector('.divPanchangHeading, .divPanchangHeadingRed');
+				return heading && heading.textContent.replace(/\s+/g, ' ').trim() === label;
+			});
+			var value = row && row.querySelector('.divPanchang');
+			return value ? value.textContent.replace(/\s+/g, ' ').trim() : '';
+		}
+		[
+			{label: birthChartViewLabels.date, value: getSummaryValue(birthSummary.birth[0], birthChartViewLabels.date)},
+			{label: birthChartViewLabels.timeLabel, value: getSummaryValue(birthSummary.birth[0], birthChartViewLabels.timeLabel)},
+			{label: birthChartViewLabels.place, value: getSummaryValue(birthSummary.birth[0], birthChartViewLabels.place)},
+			{label: birthChartViewLabels.lagna, value: getSummaryValue(birthSummary.birth[0], birthChartViewLabels.lagna)},
+			{label: birthChartViewLabels.rasiLabel, value: getSummaryValue(birthSummary.birth[0], birthChartViewLabels.rasiLabel)}
+		].forEach(function(fact) {
+			if (!fact.value) return;
+			var item = document.createElement('div');
+			item.className = 'bc-summary-fact';
+			var label = document.createElement('span');
+			label.textContent = fact.label;
+			var value = document.createElement('strong');
+			value.textContent = fact.value;
+			item.appendChild(label);
+			item.appendChild(value);
+			facts.appendChild(item);
+		});
+		heroCopy.appendChild(facts);
+		if (currentPeriodLink) {
+			var period = document.createElement('div');
+			period.className = 'bc-summary-period';
+			period.appendChild(currentPeriodLink);
+			heroCopy.appendChild(period);
+		}
+		hero.appendChild(heroCopy);
+		if (miniChart) {
+			var miniChartFrame = document.createElement('div');
+			miniChartFrame.className = 'bc-summary-chart-frame birth-chart-square-frame birth-chart-stack';
+			miniChartFrame.appendChild(miniChart);
+			hero.appendChild(miniChartFrame);
+		}
+		summaryView.appendChild(hero);
+		appendSection(summaryView, 'summary/panchang');
+		appendDetails(summaryView, birthChartViewLabels.moreBirth, ['summary/birth']);
+		appendDetails(summaryView, birthChartViewLabels.moreSummary, ['summary/special', 'summary/dosha']);
+
+		var chartView = createView('chart');
+		appendSection(chartView, 'charts/rasi');
+		appendSection(chartView, 'charts/navamsa');
+		appendDetails(chartView, birthChartViewLabels.moreCharts, [
+			'charts/bhava', 'charts/varga', 'charts/ashtaka', 'charts/nadi'
+		]);
+		appendDetails(chartView, birthChartViewLabels.planetDetails, [
+			'planets/positions', 'planets/stars', 'planets/panchang', 'planets/vainasikam', 'planets/kp'
+		]);
+
+		var timeView = createView('time');
+		appendSection(timeView, 'dasha/current');
+		appendSection(timeView, 'dasha/all');
+		appendSection(timeView, 'transit/positions');
+
+		var remediesView = createView('remedies');
+		appendSection(remediesView, 'remedies/list');
+		var notesParking = document.createElement('div');
+		notesParking.hidden = true;
+		if (sectionPanels['remedies/notes']) notesParking.appendChild(sectionPanels['remedies/notes']);
+		panels.appendChild(notesParking);
 
 		var birthDetails = document.getElementById('birthdetails');
 		if (birthDetails) birthDetails.remove();
@@ -2990,7 +3135,7 @@ document.addEventListener('DOMContentLoaded', function() {
 		setupBirthChartNotesOverlay(panels);
 		setupBirthChartNavigation();
 		var initialSection = getInitialBirthChartSection();
-		showBirthReportSection(initialSection.routeKey, false, false);
+		showBirthReportSection(initialSection.routeKey, Boolean(window.location.hash), false);
 		setBirthChartTransitOverlayEnabled(birthChartTransitOverlayOnLoad);
 		sizeBirthReportPanel();
 		setupBirthChartCompactHeader(report);
@@ -3035,8 +3180,12 @@ document.addEventListener('DOMContentLoaded', function() {
 			overlay.hidden = true;
 			notesPanel.hidden = true;
 			document.body.classList.remove('birth-chart-notes-open');
-			if (window.location.hash === '#/remedies/notes' && section) {
-				writeBirthChartSectionUrl(getBirthChartSection(activeBirthChartSection), true);
+			if (normalizeBirthChartSectionId(window.location.hash) === 'remedies/notes' && section) {
+				var remediesSection = getBirthChartSection('remedies/list');
+				if (remediesSection) {
+					setBirthReportSection(remediesSection, false, false);
+					writeBirthChartSectionUrl(remediesSection, true);
+				}
 			}
 			if (restoreFocus !== false && previousFocus && document.contains(previousFocus)) {
 				previousFocus.focus();
@@ -3171,20 +3320,13 @@ document.addEventListener('DOMContentLoaded', function() {
 					: scrollTarget.scrollLeft > 2;
 				if (canScroll) return;
 			}
-			var groups = birthChartSectionGroups || [];
-			var currentSection = getBirthChartSection(activeBirthChartSection);
-			var currentIndex = currentSection
-				? groups.findIndex(function(group) { return group.id === currentSection.groupId; })
-				: -1;
-			var nextGroup = groups[currentIndex + (deltaX < 0 ? 1 : -1)];
-			if (currentIndex < 0 || !nextGroup || !nextGroup.sections.length) return;
-			var nextSection = getBirthChartSection(birthChartNavigationState.lastInGroup[nextGroup.id]);
-			showBirthReportSection(
-				nextSection && nextSection.groupId === nextGroup.id
-					? nextSection.routeKey
-					: nextGroup.id + '/' + nextGroup.sections[0].id,
-				true
-			);
+			var tabs = Array.from(document.querySelectorAll('.bc-view-tab'));
+			var currentIndex = tabs.findIndex(function(tab) {
+				return tab.dataset.view === activeBirthChartView;
+			});
+			var nextTab = tabs[currentIndex + (deltaX < 0 ? 1 : -1)];
+			if (currentIndex < 0 || !nextTab) return;
+			activateBirthChartView(nextTab.dataset.view, true);
 		}, {passive: true});
 		report.addEventListener('touchcancel', function() {
 			touchStart = null;
@@ -3255,14 +3397,16 @@ document.addEventListener('DOMContentLoaded', function() {
 			console.error('Birth chart section could not be selected:', sectionKey);
 			return;
 		}
+		if (window.closeBirthChartNotesOverlay) window.closeBirthChartNotesOverlay(false);
+		setBirthReportSection(section, shouldScroll, shouldPushHistory !== false);
 		if (section.contentKey === 'remedies-notes') {
 			window.openBirthChartNotesOverlay();
 			return;
 		}
-		if (window.closeBirthChartNotesOverlay) window.closeBirthChartNotesOverlay(false);
-		setBirthReportSection(section, shouldScroll, shouldPushHistory !== false);
 		var normalizedRoute = String(sectionKey || '').trim().replace(/^#/, '').replace(/^\/+/, '').toLowerCase();
-		if (normalizedRoute === 'transit/chart') setBirthChartTransitOverlayEnabled(true);
+		if (normalizedRoute === 'transit/chart' || (normalizedRoute === 'transit/positions' && shouldPushHistory !== false)) {
+			setBirthChartTransitOverlayEnabled(true);
+		}
 	}
 
 	function setBirthReportSection(section, shouldScroll, shouldPushHistory) {
@@ -3271,31 +3415,25 @@ document.addEventListener('DOMContentLoaded', function() {
 			return;
 		}
 		if (activeParigaaramDetail) hideDetailsDiv(false);
-		var panels = Array.from(document.querySelectorAll('.birth-report-panel'));
 		var target = document.getElementById('birthReportPanel-' + section.panelKey);
 		if (!target) {
 			console.error('Birth chart section could not be selected:', section.routeKey);
 			return;
 		}
-
-		panels.forEach(function(panel) {
-			panel.hidden = panel !== target;
-			panel.removeAttribute('aria-labelledby');
-		});
+		var details = target.closest('details');
+		if (details) details.open = true;
 		updateBirthChartNavigation(section);
-		persistBirthChartSection(section);
 		if (shouldPushHistory && window.location.hash !== '#/' + section.routeKey) {
 			writeBirthChartSectionUrl(section, false);
 		}
 
-		if (shouldScroll) {
+		if (shouldScroll && section.contentKey !== 'remedies-notes') {
 			var scrollContainer = document.querySelector('.column-body');
 			if (!scrollContainer) return;
 			var top = target.getBoundingClientRect().top + scrollContainer.scrollTop - scrollContainer.getBoundingClientRect().top;
 			var behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 			scrollContainer.scrollTo({top: Math.max(0, top - 12), behavior: behavior});
 		}
-		target.setAttribute('aria-labelledby', 'bcSectionTab-' + section.panelKey);
 	}
 
 	var parigaaramPreviousSection = null;
@@ -4418,7 +4556,7 @@ async function generateOptimizedPDF() {
 
     document.getElementById('column-menu').style.display = 'block';
     document.getElementById('jumpDropdown').style.display = 'flex';
-    if (activeReportSection) showBirthReportSection(activeReportSection, false);
+    if (activeReportSection) restoreBirthChartContentAfterPdf(activeReportSection);
 }
 				
 	</script>
@@ -5857,165 +5995,17 @@ $sw_planet = updateUpaGraha($sun_degree);
 //Update planet strengths
 $sw_planet = updateStrength($sw_planet);
 
-//Get transit data (outside)
-
+// Transit positions are calculated by transit_positions_api.php when the user shows transit.
 $transit_date = date('Y-m-d');
 $transit_time = date('H:i:s');
-
-$date = date("d.m.Y",strtotime($transit_date));
-$time = date("H:i:s",strtotime($transit_time));
-
-$transit_datetime = $date . " " . $time;
-
-$transitTimestamp = strtotime($transit_datetime);
-$utcTimestamp = $transitTimestamp - $offset * (60 * 60);
-
-$currUTC_date = date('d.m.Y', $utcTimestamp);
-$currUTC_time = date('H:i:s', $utcTimestamp);
-
-$transit_dayofweek = date('w', strtotime($transit_date));
-
-$transit_next_day=date("Y-m-d",strtotime($transit_date. ' + 1 days'));
-$transit_previous_day=date("Y-m-d",strtotime($transit_date. ' - 1 days'));
-
-$transit_today_sunrise = $transit_date . " " . getSunrise(strtotime($transit_date),floatval($lat), floatval($lon));
-$transit_today_sunset = $transit_date . " " .  getSunset(strtotime($transit_date),floatval($lat), floatval($lon));
-$transit_tomo_sunrise = $transit_next_day . " " .  getSunrise(strtotime($transit_next_day),floatval($lat), floatval($lon));
-$transit_prev_sunset = $transit_previous_day . " " .  getSunset(strtotime($transit_previous_day),floatval($lat), floatval($lon));
-
-debug("TRANSIT DATE=".$transit_date);
-debug("TRANSIT TIME=".$transit_time);
-debug("TRANSIT TODAY SUNRISE=".date("H:i:s",strtotime($transit_today_sunrise)));
-debug("TRANSIT TODAY SUNSET=".date("H:i:s",strtotime($transit_today_sunset)));
-
-// find if it's day or night for mandhi calculation
-if(strtotime($transit_datetime) >= strtotime($transit_today_sunrise) && strtotime($transit_datetime) <= strtotime($transit_today_sunset)) {
-	$transit_day=1;
-}else {
-	$transit_day=0;
-}
-
-debug("TRANSIT DAY=" . $transit_day);
-
-if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
-	debug('RUNNING ON WINDOWS');
-	
-	//exec ("swetest -edir$libPath -b$currUTC_date -ut$currUTC_time -p0123456t -n1 -sid1 -eswe -fPls -g, -head -house$lon,$lat,$h_sys", $transit);
-	//64 version runs little faster
-	//exec ("swetest64 -edir$libPath -b$currUTC_date -ut$currUTC_time -p0123456t -n1 -sid1 -eswe -fPls -g, -head -house$lon,$lat,$h_sys", $transit); // t - true node
-	exec ("swetest64 -edir$libPath -b$currUTC_date -ut$currUTC_time -p0123456m -n1 -sid1 -eswe -fPls -g, -head -house$lon,$lat,$h_sys", $transit);   // m - mean node
-	debug("<BR>swetest64 -edir$libPath -b$currUTC_date -ut$currUTC_time -p0123456t -n1 -sid1 -eswe -fPls -g, -head -house$lon,$lat,$h_sys</BR>");
-} else {
-	debug('RUNNING ON LINUX');
-	
-	//on linux
-	//exec ("swetest -edir$libPath -b$currUTC_date -ut$currUTC_time -p0123456t -n1 -sid1 -eswe -fPls -g, -head -house$lon,$lat,$h_sys", $transit); // t - true node
-	exec ("swetest -edir$libPath -b$currUTC_date -ut$currUTC_time -p0123456m -n1 -sid1 -eswe -fPls -g, -head -house$lon,$lat,$h_sys", $transit); // m - mean node
-	debug("<BR>swetest -edir$libPath -b$currUTC_date -ut$currUTC_time -p0123456t -n1 -sid1 -eswe -fPls -g, -head -house$lon,$lat,$h_sys</BR>");
-}
-
-debug("swetest64 -edir$libPath -b$currUTC_date -ut$currUTC_time -p0123456t -n1 -sid1 -eswe -fPls -g, -head -house$lon,$lat,$h_sys");
-
-planetSort_transit($transit);
-
-$count=0;
-foreach ($transit as $key => $line)
-  {
-	global $tr_ragu_house,$transit_sun_degree, $transit_sun_house;
-	$count=$count+1;
-    $row = explode(',',$line);
-	
-	if($DEBUG==1){ var_dump($row);}
-    
-	if($count>8 && $count!=21) {continue;}
-	//$sw_planet[$key] = $row[0];
-    $tot_degree_tr[$key] = $row[1];
-	
-	$tr_sw_house[$key] = (int)((float)$tot_degree_tr[$key]/30.0);
-	
-	//$tr_sw_degree[$key] = DECtoDMS(round($tot_degree_tr[$key] - $sw_house[$key]*30,2));
-	
-	//$tr_sw_degree[$row[0]] = DECtoDMS(round($tot_degree_tr[$key] - $tr_sw_house[$key]*30,2));
-	$tr_sw_degree[$row[0]] = round($tot_degree_tr[$key] - $sw_house[$key]*30,2);
-	
-	$planetDeg_default_transit[$row[0]][0] = (float)($row[2]);
-	
-    if($count!=21){
-		$tr_sw_dir[$key] = ($row[2] > 0) - ($row[2] < 0);
-	}
-	
-	if($transit_sun_house==0 and strpos($row[0],'Sun')===0){
-		$transit_sun_house = (int)($tot_degree_tr[$key]/30)+1;
-		$transit_sun_degree = getDegree(round($tot_degree_tr[$key] - $tr_sw_house[$key]*30,2)); 
-	}
-	
-	if($transit_moon_house==0 and strpos($row[0],'Moon')===0){
-		$transit_moon_house = (int)($tot_degree_tr[$key]/30)+1;
-		$transit_moon_degree = getDegree(round($tot_degree_tr[$key] - $tr_sw_house[$key]*30,2));
-	}
-	
-	if($transit_lagna_house==0 and strpos($row[0],'Ascendant')===0){
-		$transit_lagna_house = (int)($tot_degree_tr[$key]/30)+1;
-	}
-	
-	$tr_sw_planet[$tr_sw_house[$key]] = $tr_sw_planet[$tr_sw_house[$key]]." ".$row[0];
-	
-	$tot_degree_tr[$row[0]] = $row[1];
-	
-	// Store ragu house position for future use to find kethu position.
-	//if(strpos($row[0],"true Node")===0){ // using === because this strpos returns 0 when true Node found and also false(0) when it's not found. So we need to use ===
-	if(strpos($row[0],"mean Node")===0){ // using === because this strpos returns 0 when mean Node found and also false(0) when it's not found. So we need to use ===
-		
-		$tr_ragu_house = $tr_sw_house[$key];
-		if($DEBUG==1){ echo "tr_ragu_house=" . $tr_sw_house[$key]."<br>";}
-	}
-		
-	//if($DEBUG==1 && $count!=21){ echo $row[0] ."|".$tr_sw_planet[$key]."|".$tr_sw_planet[$key]."|".$tr_sw_degree[$key]."|".$tr_sw_dir[$key]."|"."<br>";}
-  }
-  
-if($DEBUG==1){ 
-  echo "<br>Transit[".$sw_planet[0]."]</br>";
-  var_dump($tr_sw_planet);
-  var_dump($tr_sw_degree);
-  var_dump($tr_sw_dir);
-}
-  $tr_sw_planet = updatePlanet_transit($tr_sw_planet,$tr_sw_dir, $tr_ragu_house);
-
-// ------- Swiss ephemeris -------------
-
-if($DEBUG==1){
-	echo "HOUR:" . $hour."<BR>";
-	echo "MIN:" . $min."<BR>";
-	echo "OFFSET:" . $offset."<BR>";
-	echo "PLACE:" . $place."<BR>";
-	echo "tz offset :" . $tz_offset."<BR>";
-}
-
-// Update Mandhi
-$tr_sw_planet = updateMandhi_transit($tr_sw_planet,$tr_sw_planet,$transit_sun_degree,$transit_day,$transit_dayofweek,$transit_sun_house);
-
-if($DEBUG==1){
-	var_export($tr_sw_planet);
-	var_export($sw_planet);
-}
-
-//Update planet symbol in Jama planets (tr_sw_planet)
-//$tr_sw_planet = updateSymbols($tr_sw_planet);
-
-//Update planet strengths
-//$tr_sw_planet = updateStrength($tr_sw_planet);
+$Transit_Planet_degree = '';
 
 $chartdate=date("d/m/Y",strtotime($chart_date));
 
 $Planet_degree=displayDegree($sw_degree); 
 
-$Transit_Planet_degree=displayDegree_transit($tr_sw_degree);
-
 //$sw_degree = sortDegree($sw_degree);
 $sw_planet = sortDegree($sw_planet);
-
-
-$tr_sw_planet = sortDegree_transit($tr_sw_planet);
 
 updateIndhuLagna();
 
@@ -6148,29 +6138,11 @@ EOL;
 
 $menu_jump_to_section = __('menu_jump_to_section');
 $notes_label = translate_text('குறிப்புகள்');
-$birth_chart_group_list_label = htmlspecialchars(__('birthchart_group_list_label'), ENT_QUOTES, 'UTF-8');
-$birth_chart_section_list_label = htmlspecialchars(__('birthchart_section_list_label'), ENT_QUOTES, 'UTF-8');
-$birth_chart_group_tabs_html = '';
-$birth_chart_initial_chips_html = '';
-$birth_chart_initial_group_label = '';
-foreach ($birth_chart_section_groups as $group) {
-	$group_id = htmlspecialchars($group['id'], ENT_QUOTES, 'UTF-8');
-	$group_label = htmlspecialchars($group['label'], ENT_QUOTES, 'UTF-8');
-	$is_active_group = $group['id'] === 'charts';
-	if ($is_active_group) {
-		$birth_chart_initial_group_label = $group_label;
-	}
-	$birth_chart_group_tabs_html .= '<button type="button" class="bc-group-tab" role="tab" id="bcGroupTab-' . $group_id . '" aria-label="' . $group_label . '" aria-selected="' . ($is_active_group ? 'true' : 'false') . '" aria-controls="bcSectionTabs" data-group="' . $group_id . '" tabindex="' . ($is_active_group ? '0' : '-1') . '"><span>' . $group_label . '</span></button>';
-	if ($is_active_group) {
-		foreach ($group['sections'] as $section_index => $section) {
-			$section_id = htmlspecialchars($section['id'], ENT_QUOTES, 'UTF-8');
-			$section_panel_key = $group_id . '-' . $section_id;
-			$section_label = htmlspecialchars($section['label'], ENT_QUOTES, 'UTF-8');
-			$is_active_section = $section_index === 0;
-			$birth_chart_initial_chips_html .= '<button type="button" class="bc-section-chip' . ($is_active_section ? ' is-active' : '') . '" role="tab" id="bcSectionTab-' . $section_panel_key . '" aria-label="' . $section_label . '" aria-selected="' . ($is_active_section ? 'true' : 'false') . '" aria-controls="birthReportPanel-' . $section_panel_key . '" data-section="' . $group_id . '/' . $section_id . '" tabindex="' . ($is_active_section ? '0' : '-1') . '">' . $section_label . '</button>';
-		}
-	}
-}
+$birth_chart_tablist_label = htmlspecialchars(__('birthchart_tablist_label'), ENT_QUOTES, 'UTF-8');
+$birth_chart_tab_summary = htmlspecialchars(__('tab.summary'), ENT_QUOTES, 'UTF-8');
+$birth_chart_tab_chart = htmlspecialchars(__('birthchart_tab_chart'), ENT_QUOTES, 'UTF-8');
+$birth_chart_tab_time = htmlspecialchars(__('birthchart_tab_time'), ENT_QUOTES, 'UTF-8');
+$birth_chart_tab_remedies = htmlspecialchars(__('tab.remedies'), ENT_QUOTES, 'UTF-8');
 $birth_summary_name_label = __('name');
 $birth_summary_date_label = __('birth_date');
 $birth_summary_time_label = __('birth_time');
@@ -6263,26 +6235,19 @@ echo <<<EOL
 			</div>
 			<div class="bc-nav" id="bcNav">
 				<div class="bc-nav-group-row">
-					<div class="bc-group-viewport">
-						<div class="bc-group-tabs" id="bcGroupTabs" role="tablist" aria-label="$birth_chart_group_list_label">
-							$birth_chart_group_tabs_html
+					<div class="bc-view-viewport">
+						<div class="bc-view-tabs" id="bcViewTabs" role="tablist" aria-label="$birth_chart_tablist_label">
+							<button type="button" class="bc-view-tab" id="bcViewTab-summary" role="tab" aria-selected="true" aria-controls="birthReportView-summary" data-view="summary" tabindex="0">$birth_chart_tab_summary</button>
+							<button type="button" class="bc-view-tab" id="bcViewTab-chart" role="tab" aria-selected="false" aria-controls="birthReportView-chart" data-view="chart" tabindex="-1">$birth_chart_tab_chart</button>
+							<button type="button" class="bc-view-tab" id="bcViewTab-time" role="tab" aria-selected="false" aria-controls="birthReportView-time" data-view="time" tabindex="-1">$birth_chart_tab_time</button>
+							<button type="button" class="bc-view-tab" id="bcViewTab-remedies" role="tab" aria-selected="false" aria-controls="birthReportView-remedies" data-view="remedies" tabindex="-1">$birth_chart_tab_remedies</button>
 						</div>
 					</div>
-					<span class="bc-scroll-chevron bc-scroll-chevron--groups" aria-hidden="true"><i class="fa fa-chevron-right"></i></span>
 					<button type="button" class="birth-chart-full-pdf-button hide-in-pdf" data-app-pdf-trigger="exclude" aria-label="$full_pdf_label" title="$full_pdf_label" onclick="downloadFullBirthChartPdf(this)">
 						<i class="fa fa-file-pdf-o" aria-hidden="true"></i>
 						<span>$full_pdf_label</span>
 					</button>
 				</div>
-				<div class="bc-nav-section-row">
-					<div class="bc-section-viewport">
-						<div class="bc-section-tabs" id="bcSectionTabs" role="tablist" aria-label="$birth_chart_section_list_label" data-group="charts" data-group-label="$birth_chart_initial_group_label">
-							$birth_chart_initial_chips_html
-						</div>
-					</div>
-					<span class="bc-scroll-chevron bc-scroll-chevron--sections" aria-hidden="true"><i class="fa fa-chevron-right"></i></span>
-				</div>
-				<span class="bc-section-status" id="bcSectionStatus" aria-live="polite" aria-atomic="true"></span>
 			</div>
 		</nav>
 		<div class='column-body'>
@@ -6454,7 +6419,13 @@ EOL;
 					echo "<br><div id='birth_info' style='text-align: -webkit-center;'></div>";
 					calculateVimDasaBalance($moon_degree,$moon_house,$chart_time,$chart_time,$panchang['nak'],$nak_pad_idx, true);
 					displayButtons(true); //this will calculate star lord as well 
-					displayStarLord_transit();
+					if (count(array_filter($tr_sw_planet)) > 0) {
+						displayStarLord_transit();
+					} else {
+						$transit_details_message = htmlspecialchars(__('transit_details_on_demand'), ENT_QUOTES, 'UTF-8');
+						echo "<center><div class='divTable blueTable' id='starlordHeadMutable_transit' style='height:32px;display:none;margin-top:20px'><div class='divTableRow'><div class='divTableCell' colspan='3'><H6 style='font-weight:bold;color:black'>" . __('kot_planet_essence') . "</H6></div></div></div></center>";
+						echo "<center><div class='divTable blueTable' id='starlordBodyMutable_transit' style='height:auto;display:none'><div class='divTableRow'><div class='divTableCell' colspan='5'>" . $transit_details_message . "</div></div></div></center>";
+					}
 					calculateCurrentDasaBukthi(true);
 					
 					echo "<div class='html2pdf__page-break'></div>";
@@ -6547,6 +6518,118 @@ $_SESSION["sunrise"] = explode(' ',$today_sunrise)[1];
 $_SESSION["sunset"] = explode(' ',$today_sunset)[1];
 $_SESSION["in_place"] = $place;
 
+$_SESSION["last_chart_summary"] = [
+	"name" => $in_name,
+	"sex" => $in_sex,
+	"birth_date" => $chart_date,
+	"birth_time" => $chart_time,
+	"place" => $in_place,
+	"latitude" => isset($lat) ? (float)$lat : null,
+	"longitude" => isset($lon) ? (float)$lon : null,
+	"lagna" => $g_lagnam,
+	"rasi" => $g_rasi,
+	"nakshatra" => $g_nak,
+	"nakshatra_padam" => isset($nak_pad_idx) ? (int)$nak_pad_idx : null,
+	"paksham" => isset($g_paksham) ? $g_paksham : null,
+	"panchang" => isset($panchang) && is_array($panchang) ? $panchang : [],
+	"pancha_pakshi" => $g_pancha_pakshi,
+	"planet_degrees" => isset($planetDeg_default) && is_array($planetDeg_default) ? $planetDeg_default : [],
+	"planet_rasi" => isset($sw_planet_disp) && is_array($sw_planet_disp) ? $sw_planet_disp : [],
+	"navamsa_rasi" => isset($g_navamsam_arr) && is_array($g_navamsam_arr) ? $g_navamsam_arr : [],
+	"retro_planets" => [],
+	"ucham_neecham" => isset($g_ucha_details) ? $g_ucha_details : [],
+	"dasa_balance" => isset($g_dasaBalance[0]) ? $g_dasaBalance[0] : '',
+	"current_dasa" => isset($g_dasaCurrent[0]) ? $g_dasaCurrent[0] : '',
+	"dasa_periods" => isset($g_dasa_arr) && is_array($g_dasa_arr) ? $g_dasa_arr : [],
+	"bhukti_periods" => isset($g_bukthi_arr) && is_array($g_bukthi_arr) ? $g_bukthi_arr : [],
+	"transit_date" => isset($transit_date) ? $transit_date : null,
+	"transit_time" => isset($transit_time) ? $transit_time : null,
+	"transit_planet_degrees" => isset($planetDeg_default_transit) && is_array($planetDeg_default_transit) ? $planetDeg_default_transit : [],
+	"transit_rasi" => isset($tr_sw_planet_disp) && is_array($tr_sw_planet_disp) ? $tr_sw_planet_disp : [],
+	"yogi" => isset($yogi_arr) && isset($yogi_arr[1]) ? $yogi_arr : [],
+	"thithi_soonyam" => isset($g_thithi_soonyam_matching_arr[0]) ? $g_thithi_soonyam_matching_arr[0] : '',
+	"age" => isset($g_age) ? $g_age : null,
+	"vayadhotta_lagna" => isset($g_vayadhotta_lagna) ? $g_vayadhotta_lagna : null,
+	"sunrise" => isset($today_sunrise) ? $today_sunrise : null,
+	"sunset" => isset($today_sunset) ? $today_sunset : null,
+	"thithi" => isset($g_thithi) ? $g_thithi : null,
+	"karana" => isset($g_karan) ? $g_karan : null,
+	"yogi" => isset($yogi_arr) && isset($yogi_arr[1]) ? ['planet'=>$yogi_arr[1],'nakshatra'=>$yogi_arr[0]] : [],
+	"avayogi" => isset($yogi_arr) && isset($yogi_arr[3]) ? ['planet'=>$yogi_arr[3],'nakshatra'=>$yogi_arr[2]] : [],
+	"ucham" => isset($g_ucha_details) ? $g_ucha_details : null,
+	"neecham" => isset($g_neecha_details) ? $g_neecha_details : null,
+	"mudakku" => isset($g_mudakku_detail) ? $g_mudakku_detail : null,
+	"asthangam" => isset($g_asthangam_arr) ? $g_asthangam_arr : [],
+	"bhava_chart" => isset($g_bhava_arr) ? $g_bhava_arr : [],
+	"thithi_soonyam_houses" => isset($g_thithi_soonyam_arr) ? $g_thithi_soonyam_arr : [],
+	"planet_nakshatra" => isset($planet_starlord) ? $planet_starlord : [],
+	"planet_karana_lord" => isset($g_planetKaranaLord) ? $g_planetKaranaLord : [],
+	"planet_thithi_lord" => isset($g_planetThithiLord) ? $g_planetThithiLord : [],
+	"vainasiga_nakshatra" => isset($g_planetVainasigamNak) ? $g_planetVainasigamNak : [],
+	"abhijit_nakshatra" => isset($g_planetAbhijitNak) ? $g_planetAbhijitNak : [],
+	"other_panchang" => isset($otherPanchangDetails) ? $otherPanchangDetails : [],
+	"remedies" => isset($g_all_parigaaram) ? $g_all_parigaaram : null,
+	"notes" => isset($g_notes) ? $g_notes : null,
+];
+
+$birthPlanetsCompact = [];
+$planetKeyMap = [
+	'Sun' => 'sun', 'Moon' => 'moon', 'Mars' => 'mars', 'Mercury' => 'mercury',
+	'Jupiter' => 'jupiter', 'Venus' => 'venus', 'Saturn' => 'saturn',
+	'mean Node' => 'rahu', 'true Node' => 'rahu', 'Ascendant' => 'lagna'
+];
+foreach ($tot_degree as $englishKey => $absoluteLongitude) {
+	if (!is_numeric($absoluteLongitude) || !is_string($englishKey)) continue;
+	if (ctype_digit(trim((string)$englishKey))) continue;
+	$compactKey = $planetKeyMap[$englishKey] ?? strtolower($englishKey);
+	$longitude = fmod((float)$absoluteLongitude + 360.0, 360.0);
+	$signIndex = (int)floor($longitude / 30.0);
+	$retrograde = false;
+	if (isset($sw_dir)) {
+		$directionIndexByKey = ['Sun'=>0,'Moon'=>1,'Mercury'=>2,'Venus'=>3,'Mars'=>4,'Jupiter'=>5,'Saturn'=>6];
+		if (isset($directionIndexByKey[$englishKey]) && isset($sw_dir[$directionIndexByKey[$englishKey]]) && (float)$sw_dir[$directionIndexByKey[$englishKey]] < 0) {
+			$retrograde = true;
+		}
+	}
+	$nak = isset($planet_starlord[$englishKey][0]) ? $planet_starlord[$englishKey][0] : null;
+	$birthPlanetsCompact[] = [
+		'p' => $compactKey,
+		'si' => $signIndex,
+		'r' => getRasi($signIndex),
+		'h' => isset($lagna_house) ? ((($signIndex - ((int)$lagna_house - 1) + 12) % 12) + 1) : null,
+		'd' => round(fmod($longitude, 30.0), 2),
+		'lon' => round($longitude, 4),
+		'nak' => $nak,
+		'retro' => $retrograde,
+	];
+}
+if (isset($ragu_house) && isset($planetDeg_default['ரா'])) {
+	// Rahu/Ketu position is already represented from $tot_degree; keep Ketu derived here.
+	$rahuLongitude = isset($tot_degree['mean Node']) ? (float)$tot_degree['mean Node'] : null;
+	if ($rahuLongitude !== null) {
+		$ketuLongitude = fmod($rahuLongitude + 180.0, 360.0);
+		$ketuSign = (int)floor($ketuLongitude / 30.0);
+		$birthPlanetsCompact[] = [
+			'p' => 'ketu', 'si' => $ketuSign, 'r' => getRasi($ketuSign),
+			'h' => isset($lagna_house) ? ((($ketuSign - ((int)$lagna_house - 1) + 12) % 12) + 1) : null,
+			'd' => round(fmod($ketuLongitude, 30.0), 2), 'lon' => round($ketuLongitude, 4),
+			'nak' => isset($planet_starlord['கே'][0]) ? $planet_starlord['கே'][0] : null, 'retro' => false,
+		];
+	}
+}
+$_SESSION["last_chart_summary"]["lagna_sign_index"] = isset($lagna_house) ? ((int)$lagna_house - 1) : null;
+$_SESSION["last_chart_summary"]["birth_planets"] = $birthPlanetsCompact;
+
+$retroPlanetNames = [];
+$retroNameByKey = [2 => 'Mercury', 3 => 'Venus', 4 => 'Mars', 5 => 'Jupiter', 6 => 'Saturn'];
+foreach ($retroNameByKey as $planetKey => $planetName) {
+	if (isset($sw_dir[$planetKey]) && (float)$sw_dir[$planetKey] < 0) {
+		$retroPlanetNames[] = $planetName;
+	}
+}
+$_SESSION["retro_planet_names"] = $retroPlanetNames;
+$_SESSION["last_chart_summary"]["retro_planets"] = $retroPlanetNames;
+
 
 prepareWallpaper();
 
@@ -6572,6 +6655,47 @@ $charts = [
     40 => calculateD40Chart(),
     45 => calculateD45Chart(),
     60 => calculateD60Chart()
+];
+
+$divisionalChartsCompact = [];
+foreach ($charts as $division => $chartData) {
+	$chartRows = [];
+	if (is_array($chartData)) {
+		foreach (array_values($chartData) as $signIndex => $signContent) {
+			$chartRows[] = [
+				'si' => (int)$signIndex,
+				'r' => getRasi((int)$signIndex),
+				'data' => is_string($signContent) ? trim(strip_tags($signContent)) : $signContent,
+			];
+		}
+	}
+	$divisionalChartsCompact['D' . $division] = $chartRows;
+}
+
+$ashtavargaCompact = [];
+foreach (['सूरி','சந்','செ','புத','குரு','சுக்','சனி','லக்'] as $planetIndex => $ashtaPlanet) {
+	// Use actual chart abbreviations expected by calculateAshtavarga.
+	$abbrMap = [1=>'சூரி',2=>'சந்',3=>'செ',4=>'புத',5=>'குரு',6=>'சுக்',7=>'சனி',8=>'லக்'];
+	$abbr = $abbrMap[$planetIndex + 1] ?? $ashtaPlanet;
+	if (function_exists('calculateAshtavarga')) {
+		$ashtavargaCompact[$abbr] = calculateAshtavarga($abbr);
+	}
+}
+
+$_SESSION["last_chart_summary"]["divisional_charts"] = $divisionalChartsCompact;
+$_SESSION["last_chart_summary"]["ashtakavarga"] = [
+	'binnashtaka' => $ashtavargaCompact,
+	'sarvashtaka' => isset($g_astavargam_total_arr) ? $g_astavargam_total_arr : [],
+];
+
+$_SESSION["last_chart_summary"]["navamsa_rasi"] = $g_navamsam_arr;
+$_SESSION["last_chart_summary"]["remedies"] = isset($g_all_parigaaram) ? $g_all_parigaaram : null;
+$_SESSION["last_chart_summary"]["dosha"] = [
+	'avayogi' => isset($yogi_arr) && isset($yogi_arr[3]) ? ['planet'=>$yogi_arr[3],'nakshatra'=>$yogi_arr[2]] : [],
+	'mudakku' => isset($g_mudakku_detail) ? $g_mudakku_detail : null,
+	'asthangam' => isset($g_asthangam_arr) ? $g_asthangam_arr : [],
+	'thithi_soonyam' => isset($g_thithi_soonyam_matching_arr[0]) ? $g_thithi_soonyam_matching_arr[0] : null,
+	'chandra_ashtama_rasi' => isset($moon_house) ? getRasi(targetHouse($moon_house - 1, 8)) : null,
 ];
 
 

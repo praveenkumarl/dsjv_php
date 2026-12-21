@@ -195,6 +195,35 @@ usort($positionsByKey, static function ($left, $right) {
 	return ($left['degree'] <=> $right['degree']) ?: strcmp($left['key'], $right['key']);
 });
 
+$rasiNamesTransit = array('மேஷம்','ரிஷபம்','மிதுனம்','கடகம்','சிம்மம்','கன்னி','துலாம்','விருச்சிகம்','தனுசு','மகரம்','கும்பம்','மீனம்');
+$lagnaSignIndexTransit = null;
+if (isset($_SESSION['last_chart_summary']['lagna_sign_index'])) {
+	$lagnaSignIndexTransit = (int)$_SESSION['last_chart_summary']['lagna_sign_index'];
+}
+$transitCompact = [];
+foreach ($positionsByKey as $position) {
+	$signIndex = (int)$position['sign_index'];
+	$transitCompact[] = array(
+		'p' => $position['key'],
+		'si' => $signIndex,
+		'r' => $rasiNamesTransit[$signIndex],
+		'h' => $lagnaSignIndexTransit !== null
+			? ((($signIndex - $lagnaSignIndexTransit + 12) % 12) + 1)
+			: null,
+		'd' => round((float)$position['degree'], 2),
+		'lon' => round((float)$position['longitude'], 4),
+		'retro' => (bool)$position['retrograde'],
+	);
+}
+$_SESSION['last_chart_summary'] = is_array($_SESSION['last_chart_summary'] ?? null)
+	? $_SESSION['last_chart_summary']
+	: array();
+$_SESSION['last_chart_summary']['transit'] = array(
+	'date' => $dateInput,
+	'time' => $time->format('H:i:s'),
+	'planets' => $transitCompact,
+);
+
 echo json_encode(array(
 	'status' => 'success',
 	'date' => $dateInput,

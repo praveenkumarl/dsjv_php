@@ -475,6 +475,140 @@ function calculateHoraPrevDay($lat,$lon)
 	}
 }
 
+/**
+ * Short guidance on what the given hora lord supports (shown with the current hora and inside each hora row).
+ * Returns [title, text] for the active language, or null for an unknown lord.
+ */
+function getHoraLordNote($hora_lord)
+{
+	$notes = array(
+		"சூரி" => array(
+			"en" => array("Sun hora", "Not an all-round favourable hora, but good for government-related work, dealings with officials and authorities, political activity, leadership matters, and other Sun-ruled (karaka) matters such as father, status and health of the heart and eyes."),
+			"ta" => array("சூரிய ஓரை", "பொதுவாக முழுமையாக சுபமான ஓரை அல்ல; ஆனால் அரசு தொடர்பான காரியங்கள், அதிகாரிகளைச் சந்தித்தல், அரசியல் தொடர்பான செயல்கள், தலைமைப் பொறுப்பு மற்றும் சூரியன் காரகத்துவம் கொண்ட விஷயங்களுக்கு (தந்தை, பதவி, கண்/இதய ஆரோக்கியம்) ஏற்றது."),
+		),
+		"சந்" => array(
+			"en" => array("Moon hora", "Favourable for travel, public dealings, buying and selling, mother and family matters, food, water-related work, creative and emotional matters, and starting gentle new activities."),
+			"ta" => array("சந்திர ஓரை", "பயணம், மக்களுடன் தொடர்பு, வாங்குதல்-விற்றல், தாய் மற்றும் குடும்ப விஷயங்கள், உணவு, நீர் தொடர்பான பணிகள், கலை மற்றும் மனம் சார்ந்த செயல்கள், மென்மையான புதிய முயற்சிகளுக்கு ஏற்றது."),
+		),
+		"செ" => array(
+			"en" => array("Mars hora", "Not generally auspicious, but useful for work needing courage and energy: property and land matters, construction, machinery, sports, competitions, surgery, and dealing with conflicts. Avoid starting peaceful ventures or signing important agreements."),
+			"ta" => array("செவ்வாய் ஓரை", "பொதுவாக சுபமல்ல; ஆனால் தைரியமும் உழைப்பும் தேவைப்படும் செயல்கள் - நிலம்/சொத்து, கட்டுமானம், இயந்திரங்கள், விளையாட்டு, போட்டி, அறுவை சிகிச்சை, பிரச்சினைகளை எதிர்கொள்ளுதல் ஆகியவற்றுக்குப் பயன்படுத்தலாம். அமைதியான புதிய தொடக்கங்கள், முக்கிய ஒப்பந்தங்களைத் தவிர்க்கவும்."),
+		),
+		"புத" => array(
+			"en" => array("Mercury hora", "Good for studies, exams, writing, communication, business and trade, accounts, contracts and agreements, technology and short trips."),
+			"ta" => array("புதன் ஓரை", "கல்வி, தேர்வு, எழுத்து, தகவல் தொடர்பு, வியாபாரம், கணக்கு, ஒப்பந்தம், தொழில்நுட்பம் மற்றும் குறுகிய பயணங்களுக்கு ஏற்றது."),
+		),
+		"குரு" => array(
+			"en" => array("Jupiter hora", "Most auspicious hora: ideal for religious and spiritual work, auspicious beginnings, education, advice and counselling, finance and investments, marriage talks and anything involving elders and teachers."),
+			"ta" => array("குரு ஓரை", "மிகவும் சுபமான ஓரை; தெய்வீக/ஆன்மிகச் செயல்கள், சுப தொடக்கங்கள், கல்வி, ஆலோசனை, நிதி-முதலீடு, திருமணப் பேச்சு, பெரியோர்-ஆசிரியர் தொடர்பான காரியங்களுக்கு மிகவும் ஏற்றது."),
+		),
+		"சுக்" => array(
+			"en" => array("Venus hora", "Favourable for marriage and relationships, romance, arts, music, jewellery and clothing, vehicles, luxury purchases, beauty and comforts of home."),
+			"ta" => array("சுக்கிர ஓரை", "திருமணம், உறவுகள், கலை, இசை, நகை-ஆடை, வாகனம், ஆடம்பரப் பொருட்கள் வாங்குதல், அழகு மற்றும் வீட்டு வசதி தொடர்பான செயல்களுக்கு ஏற்றது."),
+		),
+		"சனி" => array(
+			"en" => array("Saturn hora", "Not favourable for new beginnings, but fine for routine, long-term and discipline-based work: labour, iron and oil dealings, agriculture, repairs, legal and service matters, and clearing old pending tasks."),
+			"ta" => array("சனி ஓரை", "புதிய தொடக்கங்களுக்கு ஏற்றதல்ல; ஆனால் நீண்டகால/ஒழுங்கு சார்ந்த பணிகள் - உடல் உழைப்பு, இரும்பு-எண்ணெய் தொழில், விவசாயம், பழுது நீக்கம், சட்டம் மற்றும் சேவை தொடர்பான செயல்கள், நிலுவைப் பணிகளை முடித்தல் ஆகியவற்றுக்குப் பயன்படுத்தலாம்."),
+		),
+	);
+	foreach ($notes as $lord => $n) {
+		if (strpos($hora_lord, $lord) === 0) {
+			return is_english() ? $n["en"] : $n["ta"];
+		}
+	}
+	return null;
+}
+
+function renderHoraLordNote($hora_lord, $extraClass = '')
+{
+	$n = getHoraLordNote($hora_lord);
+	if (!$n) {
+		return '';
+	}
+	return "<div class='hora-lord-note ".$extraClass."'><strong>".htmlspecialchars($n[0], ENT_QUOTES, 'UTF-8')."</strong><p>".htmlspecialchars($n[1], ENT_QUOTES, 'UTF-8')."</p></div>";
+}
+
+/**
+ * Sub-horai (upa-horai) sequence for a hora lord: each hora is split into 5 equal parts,
+ * ruled in the order below (same order getSubHora() uses for the "current" sub hora).
+ */
+function getSubHoraOrder($hora_lord)
+{
+	$orders = array(
+		"சூரி" => array("சூரி","சந்","செ","புத","குரு"),
+		"சந்"  => array("சந்","செ","புத","குரு","சுக்"),
+		"புத"  => array("புத","குரு","சுக்","சனி","சூரி"),
+		"சுக்" => array("சுக்","சனி","சூரி","சந்","செ"),
+		"செ"   => array("செ","புத","குரு","சுக்","சனி"),
+		"குரு" => array("குரு","சுக்","சனி","சூரி","சந்"),
+		"சனி"  => array("சனி","சூரி","சந்","செ","புத")
+	);
+	foreach ($orders as $lord => $order) {
+		if (strpos($hora_lord, $lord) === 0) {
+			return $order;
+		}
+	}
+	return array();
+}
+
+/**
+ * Collapsible list of the 5 sub-horas of one hora row. Pure presentation of data that is
+ * derived from the hora's own start/end; the current sub-hora is highlighted for the current hora.
+ */
+function buildSubHoraDetails($data, $isCurrentHora)
+{
+	global $curr_time;
+
+	$order = getSubHoraOrder($data[3]);
+	if (count($order) !== 5) {
+		return '';
+	}
+
+	$toSeconds = function($t) {
+		$p = explode(':', $t);
+		return ((int)$p[0]) * 3600 + ((int)(isset($p[1]) ? $p[1] : 0)) * 60 + ((int)(isset($p[2]) ? $p[2] : 0));
+	};
+
+	$start = $toSeconds($data[1]);
+	$end = $toSeconds($data[2]);
+	if ($end <= $start) {
+		$end += 86400; // hora crosses midnight
+	}
+	$slice = ($end - $start) / 5;
+
+	$currentIdx = -1;
+	if ($isCurrentHora) {
+		$now = $toSeconds($curr_time);
+		if ($now < $start) {
+			$now += 86400;
+		}
+		$currentIdx = (int)max(0, min(4, floor(($now - $start) / $slice)));
+	}
+
+	$fmt = function($seconds) {
+		return date("h:i A", strtotime(gmdate("H:i:s", ((int)round($seconds)) % 86400)));
+	};
+
+	$html = "<details class='hora-subs'".($isCurrentHora ? " open" : "").">";
+	$html .= "<summary><span>".htmlspecialchars(__('sub_horai'), ENT_QUOTES, 'UTF-8')."</span><span class='hora-subs-count'>5</span></summary>";
+	$html .= renderHoraLordNote($data[3]);
+	$html .= "<ol class='hora-sub-list'>";
+	for ($i = 0; $i < 5; $i++) {
+		$lord = $order[$i];
+		$isGood = strpos($lord, "குரு") === 0 || strpos($lord, "சுக்") === 0 || strpos($lord, "புத") === 0 || strpos($lord, "சந்") === 0;
+		$class = ($isGood ? 'hora-sub-good' : 'hora-sub-bad') . ($i === $currentIdx ? ' hora-sub-current' : '');
+		$from = $start + $i * $slice;
+		$to = ($i === 4) ? $end : $start + ($i + 1) * $slice;
+		$html .= "<li class='".$class."'".($i === $currentIdx ? " aria-current='true'" : "").">";
+		$html .= "<span class='hora-sub-lord'>".map_display_text($lord)."</span>";
+		$html .= "<span class='hora-sub-time'>".$fmt($from)." – ".$fmt($to)."</span>";
+		$html .= "</li>";
+	}
+	$html .= "</ol></details>";
+
+	return $html;
+}
+
 function displayHoraTable($hora_data)
 {
 	global $current_hora;
@@ -513,6 +647,7 @@ function displayHoraTable($hora_data)
 		echo "</div>";
 	echo "</div><center>";
 	
+	echo renderHoraLordNote($current_hora[3], "hora-lord-note-current");
 	echo "<BR><BR>";
 	
 	echo "<div class='divTable blueTable' style='height:40px;margin-left:5px' id='fullHoraHeading'>";
@@ -543,10 +678,15 @@ function displayHoraTable($hora_data)
 		$horaClass = $isGoodHora ? 'divThaaraPalanGreen' : 'divThaaraPalanRed';
 		$horaStatus = $isGoodHora ? 'hora-favorable' : 'hora-unfavorable';
 
-		echo "<div class='divTableRow ".$horaStatus."'>";
+		$isCurrentHora = isset($data[4]) && $data[4] === "current hora";
+		$rowClass = $horaStatus . ($isCurrentHora ? ' hora-current' : '');
+		$nowBadge = $isCurrentHora ? "<span class='hora-now'>".htmlspecialchars(__('now'), ENT_QUOTES, 'UTF-8')."</span>" : '';
+
+		echo "<div class='divTableRow ".$rowClass."'".($isCurrentHora ? " id='currentHoraRow' aria-current='true'" : "").">";
 			echo $horaCell($horaClass, __('start'), date("h:i A",strtotime($data[1])));
 			echo $horaCell($horaClass, __('end'), date("h:i A",strtotime($data[2])));
-			echo $horaCell($horaClass, __('planet'), map_display_text($data[3]));
+			echo $horaCell($horaClass, __('planet'), map_display_text($data[3]).$nowBadge);
+			echo buildSubHoraDetails($data, $isCurrentHora);
 		echo "</div>";
 	}
 	
@@ -612,6 +752,7 @@ if (isset($place_from_post) && $place_from_post) {
 	<link rel="stylesheet" href="css/chart_style.css?<?php echo date('ymdhis'); ?>" id='chartstyle'>
 	<link rel="stylesheet" href="style.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/module-landing.css?<?php echo date('ymdhis'); ?>">
+	<link rel="stylesheet" href="css/modules-modern.css?<?php echo date('ymdhis'); ?>">
 	
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script> 
     

@@ -970,6 +970,10 @@ function getApplicationOverlayConfig($scriptName, $currentLanguage)
 			array('href' => 'Matching_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New matching chart' : 'புதிய திருமணப் பொருத்தம்'),
 			array('href' => 'matchingChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Saved matches' : 'சேமித்த பொருத்தங்கள்')
 		),
+		'planet_kaaragam.php' => array(
+			array('href' => '#planets', 'icon' => 'fa-globe', 'label' => $isEnglish ? 'Planets' : 'கிரகங்கள்', 'onclick' => 'if (typeof closePlanetSheet === "function") { closePlanetSheet(); } switchTab("browse"); window.scrollTo(0, 0); return false;'),
+			array('href' => '#search', 'icon' => 'fa-search', 'label' => $isEnglish ? 'Search' : 'காரக தேடல்', 'shortLabel' => $isEnglish ? 'Search' : 'தேடல்', 'onclick' => 'if (typeof closePlanetSheet === "function") { closePlanetSheet(); } switchTab("search"); return false;')
+		),
 		'gen_panchang_form.php' => array(
 			array('href' => 'new_panchang.php', 'icon' => 'fa-calendar', 'label' => $isEnglish ? 'Back to Panchangam' : 'பஞ்சாங்கத்திற்குத் திரும்பு')
 		),
@@ -1173,6 +1177,8 @@ function displayUserInfo($userinfo, $includePagePanel = true, $headerClass = 'en
 	$profileActionLabel = ($currentLanguage === 'english') ? 'Open user profile' : 'பயனர் சுயவிவரத்தைத் திற';
 	$editProfileLabel = ($currentLanguage === 'english') ? 'Edit profile' : 'சுயவிவரத்தைத் திருத்து';
 	$cancelEditLabel = ($currentLanguage === 'english') ? 'Cancel editing' : 'திருத்தத்தை ரத்துசெய்';
+	$editButtonLabel = ($currentLanguage === 'english') ? 'Edit' : 'திருத்து';
+	$cancelButtonLabel = ($currentLanguage === 'english') ? 'Cancel' : 'ரத்து';
 	$copyKeyLabel = ($currentLanguage === 'english') ? 'Copy key' : 'விசையை நகலெடு';
 	$keyCopiedLabel = ($currentLanguage === 'english') ? 'Key copied' : 'விசை நகலெடுக்கப்பட்டது';
 	$copyFailedLabel = ($currentLanguage === 'english') ? 'Copy failed' : 'நகலெடுக்க முடியவில்லை';
@@ -1223,8 +1229,8 @@ function displayUserInfo($userinfo, $includePagePanel = true, $headerClass = 'en
 	echo "<div class='profile-heading'><h2>" . htmlspecialchars($profileLabel, ENT_QUOTES, 'UTF-8') . "</h2>";
 	if ($profileCanSave && !$profileNeedsLocation) {
 		$editLabel = $profileEditOpen ? $cancelEditLabel : $editProfileLabel;
-		$editIcon = $profileEditOpen ? 'fa-times' : 'fa-pencil';
-		echo "<button class='profile-edit-toggle' id='profileEditToggle' type='button' aria-controls='profileLocationForm' aria-expanded='" . ($profileEditOpen ? 'true' : 'false') . "' aria-label='" . htmlspecialchars($editLabel, ENT_QUOTES, 'UTF-8') . "' title='" . htmlspecialchars($editLabel, ENT_QUOTES, 'UTF-8') . "' data-edit-label='" . htmlspecialchars($editProfileLabel, ENT_QUOTES, 'UTF-8') . "' data-cancel-label='" . htmlspecialchars($cancelEditLabel, ENT_QUOTES, 'UTF-8') . "' onclick='toggleAppProfileEdit(this)'><i class='fa $editIcon' aria-hidden='true'></i></button>";
+		$editButtonText = $profileEditOpen ? $cancelButtonLabel : $editButtonLabel;
+		echo "<button class='profile-edit-toggle' id='profileEditToggle' type='button' aria-controls='profileLocationForm' aria-expanded='" . ($profileEditOpen ? 'true' : 'false') . "' aria-label='" . htmlspecialchars($editLabel, ENT_QUOTES, 'UTF-8') . "' title='" . htmlspecialchars($editLabel, ENT_QUOTES, 'UTF-8') . "' data-edit-label='" . htmlspecialchars($editProfileLabel, ENT_QUOTES, 'UTF-8') . "' data-cancel-label='" . htmlspecialchars($cancelEditLabel, ENT_QUOTES, 'UTF-8') . "' data-edit-button-label='" . htmlspecialchars($editButtonLabel, ENT_QUOTES, 'UTF-8') . "' data-cancel-button-label='" . htmlspecialchars($cancelButtonLabel, ENT_QUOTES, 'UTF-8') . "' onclick='toggleAppProfileEdit(this)'>" . htmlspecialchars($editButtonText, ENT_QUOTES, 'UTF-8') . "</button>";
 	}
 	echo "</div>";
 	echo "<dl class='profile-details'>";
@@ -1297,7 +1303,7 @@ window.toggleAppProfileEdit = function(button) {
 	var label = form.hidden ? button.getAttribute('data-edit-label') : button.getAttribute('data-cancel-label');
 	button.setAttribute('aria-label', label);
 	button.title = label;
-	button.querySelector('i').className = form.hidden ? 'fa fa-pencil' : 'fa fa-times';
+	button.textContent = form.hidden ? button.getAttribute('data-edit-button-label') : button.getAttribute('data-cancel-button-label');
 };
 
 window.copyAppProfileKey = function(button) {
@@ -3067,7 +3073,11 @@ function resortStarLordArray($inner=true){
 	}
 	
 	$sort_order = array('லக்', 'சூரி', 'சந்', 'செ', 'புத', 'குரு', 'சுக்', 'சனி', 'ரா', 'கே', 'மா');
-	$temp_startlord = array_merge(array_flip($sort_order), $temp_startlord);
+	$temp_startlord = array_filter($temp_startlord, 'is_array');
+	$temp_startlord = array_merge(
+		array_intersect_key(array_flip($sort_order), $temp_startlord),
+		$temp_startlord
+	);
 	
 	if($inner==true){  //inner chart/girl
 		$planet_starlord = $temp_startlord;
@@ -6088,6 +6098,9 @@ function calculateAbhijitAllPlanets($inner=true)
 		if(strcmp($planet,"R.K")==0){ //rahu kaalam used in jamakol
 			continue;
 		}
+		if (!isset($temp_planet_starlord[$planet][4]) || !is_numeric($temp_planet_starlord[$planet][4])) {
+			continue;
+		}
 		
 		$abhijit_idx_1 = $temp_planet_starlord[$planet][4] + ABHIJIT_PAD_COUNT - 1;
 		$abhijit_idx_2 = $temp_planet_starlord[$planet][4] + ABHIJIT_PAD_COUNT;
@@ -6191,6 +6204,9 @@ function calculateVainasigamAllPlanets($inner=true)
 		if(strcmp($planet,"R.K")==0){
 			continue;
 		}
+		if (!isset($temp_planet_starlord[$planet][4]) || !is_numeric($temp_planet_starlord[$planet][4])) {
+			continue;
+		}
 		
 		$vaisaisam_idx = $temp_planet_starlord[$planet][4] + VAINASIGAM_PAD_COUNT - 1;
 		
@@ -6244,6 +6260,9 @@ function calculateYogamAllPlanets($inner=true)
 	
 	foreach($temp_planetDeg as $planet => $deg){
 		if(strcmp($planet,"R.K")==0){
+			continue;
+		}
+		if (!isset($temp_planet_starlord[$planet][2]) || !is_numeric($temp_planet_starlord[$planet][2])) {
 			continue;
 		}
 
@@ -6370,6 +6389,9 @@ function calculateThithiAllPlanets($inner=true)
 	
 	foreach($temp_planetDeg as $planet => $deg){
 		if(strcmp($planet,"R.K")==0){
+			continue;
+		}
+		if (!isset($temp_planet_starlord[$planet][2]) || !is_numeric($temp_planet_starlord[$planet][2])) {
 			continue;
 		}
 

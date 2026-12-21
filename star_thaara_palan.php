@@ -115,6 +115,29 @@ function thaara_star_options($selected_star) {
 	}
 }
 
+function thaara_caution_text() {
+	return is_english()
+		? "\u{26A0} Caution: very inauspicious star - avoid important work, travel and new beginnings."
+		: "\u{26A0} எச்சரிக்கை: மிகவும் அசுபமான நட்சத்திரம் - முக்கிய காரியங்கள், பயணம், புதிய தொடக்கங்களைத் தவிர்க்கவும்.";
+}
+
+function displayBadStarsPreview() {
+	global $star;
+	$labels = array(11 => (is_english() ? "11th" : "11"), 18 => (is_english() ? "18th" : "18"), 22 => (is_english() ? "22nd" : "22"));
+	$arr = calculateThaaraPalan($star);
+	$items = "";
+	foreach ($arr as $key => $value) {
+		if (is_numeric($value) && isset($labels[(int)$value])) {
+			$name = is_english() ? translate_tamil_text($key) : $key;
+			$items .= "<li><span class='thaara-bad-no'>".$labels[(int)$value]."</span><span class='thaara-bad-name'>".htmlspecialchars($name, ENT_QUOTES, "UTF-8")."</span></li>";
+		}
+	}
+	if ($items === "") {
+		return;
+	}
+	echo "<div class='thaara-bad-preview' role='note'><strong>\u{26A0} ".(is_english() ? "Stars to avoid for this star" : "இந்த நட்சத்திரத்திற்கு தவிர்க்க வேண்டிய நட்சத்திரங்கள்")."</strong><ul>".$items."</ul></div>";
+}
+
 function displayThaaraPalan(){
 	global $star;
 	
@@ -166,7 +189,7 @@ function displayThaaraPalan(){
 					//echo "<div class='divThaaraPalanRedBright'>".($value % 9)."</div>";
 					echo "<div class='divThaaraPalanRedBright'>$value</div>";
 					echo "<div class='divThaaraPalanRedBright'>" . __('money_enemy_star', 'பணப்பகை நட்சத்திரம்') . "</div>";
-					echo "<div class='divThaaraPalanRedBright'>" . __('not_good', 'நல்லதல்ல') . "</div>";
+					echo "<div class='divThaaraPalanRedBright'>" . __('not_good', 'நல்லதல்ல') . "<span class='thaara-caution'>" . thaara_caution_text() . "</span></div>";
 				}
 				else{
 					//echo "<div class='divThaaraPalanGreenBright'>"."9"."</div>";
@@ -182,13 +205,13 @@ function displayThaaraPalan(){
 						//echo "<div class='divThaaraPalanRedBright'>".($value % 9)."</div>";
 						echo "<div class='divThaaraPalanRedBright'>$value</div>";
 						echo "<div class='divThaaraPalanRedBright'>" . __('vainasika_star', 'வைநாசிக நட்சத்திரம்') . "</div>";
-						echo "<div class='divThaaraPalanRedBright'>" . __('not_good', 'நல்லதல்ல') . "</div>";
+						echo "<div class='divThaaraPalanRedBright'>" . __('not_good', 'நல்லதல்ல') . "<span class='thaara-caution'>" . thaara_caution_text() . "</span></div>";
 					}
 					else if($value == 11){
 						//echo "<div class='divThaaraPalanRedBright'>".($value % 9)."</div>";
 						echo "<div class='divThaaraPalanRedBright'>$value</div>";
 						echo "<div class='divThaaraPalanRedBright'>" . __('community_enemy_star', 'சமுதாய பகை நட்சத்திரம்') . "</div>";
-						echo "<div class='divThaaraPalanRedBright'>" . __('not_good', 'நல்லதல்ல') . "</div>";
+						echo "<div class='divThaaraPalanRedBright'>" . __('not_good', 'நல்லதல்ல') . "<span class='thaara-caution'>" . thaara_caution_text() . "</span></div>";
 					}
 					else{
 						//echo "<div class='divThaaraPalanGreen'>".($value % 9)."</div>";
@@ -239,6 +262,7 @@ dbDisconnect($conn);
 	<link rel="stylesheet" href="css/chart_style.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="style.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/module-landing.css?<?php echo date('ymdhis'); ?>">
+	<link rel="stylesheet" href="css/modules-modern.css?<?php echo date('ymdhis'); ?>">
 	<link href='https://fonts.googleapis.com/css?family=Julius Sans One' rel='stylesheet'>
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 
@@ -267,6 +291,7 @@ dbDisconnect($conn);
 	}
 
 	function updatePanchangData(){
+		var starPosted = <?php echo isset($_POST['star']) ? 'true' : 'false'; ?>;
 		const t = new Date('<?php echo $date." ".$time; ?>');
 		var timezone = '<?php echo $TZ; ?>';
 
@@ -276,8 +301,16 @@ dbDisconnect($conn);
 		
 		panchang.calculate(newdate, function() {
 			var objSelect = document.getElementById("star");
-			//Set selected
+			// Default to today's star only on the first visit; never override a star the user chose.
+			if (starPosted) { return; }
+			var before = objSelect.value;
 			setSelectedValue(objSelect,panchang.Nakshatra.name);
+			if (objSelect.value !== before) {
+				// Wait >1s after page load: activity_log uses the timestamp (1s resolution) as its
+				// primary key, so an immediate second request would collide with the first one's row.
+				var wait = Math.max(0, 1300 - performance.now());
+				setTimeout(formSubmitDropdown, wait);
+			}
 		}, timezone);
 	}
 	
@@ -372,6 +405,7 @@ dbDisconnect($conn);
 							<select name="star" id="star" style="width:fit;font-size:12px;background:#FDE966;font-weight:bold" onChange="formSubmitDropdown()">
 										<?php thaara_star_options($star); ?>
 									</select>
+									<?php displayBadStarsPreview(); ?>
 									
 						</td>
 					</tr>

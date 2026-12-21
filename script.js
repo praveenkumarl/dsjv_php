@@ -16,7 +16,7 @@ function setLanguage(lang) {
 	document.cookie = 'language=' + lang + ';path=/;max-age=' + (60*60*24*365);
 	// update visible label if present
 	var lbl = document.getElementById('currentLangLabel');
-	if(lbl) lbl.textContent = (lang === 'english') ? 'EN' : 'தமிழ்';
+	if(lbl) lbl.textContent = (lang === 'english') ? 'E' : 'த';
 	var message = (lang === 'english') ? 'Language changed to English' : 'தமிழ் மொழிக்கு மாற்றப்பட்டது';
 	// Inform server (if logged-in) so DB and session are updated, then reload
 	try {
@@ -69,6 +69,22 @@ function getCookie(name){
 	return m ? m.pop() : '';
 }
 
+var appTextSizeSteps = [100, 125, 150];
+function getAppTextSize() {
+	var stored = parseInt(getCookie('appTextSize'), 10);
+	return appTextSizeSteps.indexOf(stored) === -1 ? 100 : stored;
+}
+
+function applyAppTextSize(size, persist) {
+	if (appTextSizeSteps.indexOf(size) === -1) return;
+	document.documentElement.style.setProperty('--app-text-size-adjust', size + '%');
+	if (persist) {
+		document.cookie = 'appTextSize=' + size + ';path=/;max-age=' + (60*60*24*365) + ';SameSite=Lax';
+	}
+}
+
+applyAppTextSize(getAppTextSize(), false);
+
 function toggleLanguage(){
 	var cur = getCookie('language') || 'tamil';
 	var next = (cur === 'english') ? 'tamil' : 'english';
@@ -104,6 +120,7 @@ document.addEventListener('DOMContentLoaded', function(){
 	var pagePath = window.location.pathname.split('/').pop().toLowerCase();
 	var currentLanguage = getCookie('language') || 'tamil';
 	var isEnglish = currentLanguage === 'english';
+	applyAppTextSize(getAppTextSize(), false);
 	var isIndexPage = document.body.classList.contains('theme-index-preview')
 		|| pagePath === 'index.php'
 		|| pagePath === 'indexmobile.php';
@@ -176,6 +193,91 @@ document.addEventListener('DOMContentLoaded', function(){
 		}
 	}
 
+	var topbarTextSizeHost = document.querySelector('.app-topbar .language-switch');
+	var textSizeHost = topbarTextSizeHost
+		|| pagePanel
+		|| document.querySelector('.panchang-bottom-nav')
+		|| document.querySelector('#favoriteModules')
+		|| document.querySelector('.bottom-nav');
+	if (textSizeHost && !textSizeHost.querySelector('.app-text-size-trigger')) {
+		var textSizeLabel = isEnglish ? 'Text size' : 'எழுத்து அளவு';
+		var textSizeTrigger = document.createElement('button');
+		textSizeTrigger.type = 'button';
+		textSizeTrigger.className = 'app-text-size-trigger';
+		textSizeTrigger.setAttribute('aria-label', textSizeLabel);
+		textSizeTrigger.setAttribute('title', textSizeLabel);
+		textSizeTrigger.setAttribute('aria-expanded', 'false');
+		textSizeTrigger.setAttribute('aria-controls', 'appTextSizePopover');
+		var textSizeSymbol = document.createElement('span');
+		textSizeSymbol.className = 'app-text-size-symbol';
+		textSizeSymbol.textContent = 'A';
+		var textSizeSymbolSmall = document.createElement('span');
+		textSizeSymbolSmall.className = 'app-text-size-symbol-small';
+		textSizeSymbolSmall.textContent = 'A';
+		textSizeSymbol.appendChild(textSizeSymbolSmall);
+		textSizeTrigger.appendChild(textSizeSymbol);
+		textSizeHost.appendChild(textSizeTrigger);
+
+		var textSizePopover = document.createElement('div');
+		textSizePopover.className = 'app-text-size-popover';
+		textSizePopover.id = 'appTextSizePopover';
+		if (!topbarTextSizeHost) textSizePopover.classList.add('app-text-size-popover-floating');
+		textSizePopover.hidden = true;
+		textSizePopover.setAttribute('role', 'group');
+		textSizePopover.setAttribute('aria-label', textSizeLabel);
+		var textSizeHeading = document.createElement('strong');
+		textSizeHeading.className = 'app-text-size-heading';
+		textSizeHeading.textContent = textSizeLabel;
+		var textSizeActions = document.createElement('div');
+		textSizeActions.className = 'app-text-size-actions';
+		var textSizeOptions = isEnglish ? ['Normal', 'Medium', 'Big'] : ['இயல்பு', 'நடுத்தரம்', 'பெரியது'];
+		var textSizeButtons = [];
+		for (var sizeOptionIndex = 0; sizeOptionIndex < appTextSizeSteps.length; sizeOptionIndex++) {
+			var textSizeOption = document.createElement('button');
+			textSizeOption.type = 'button';
+			textSizeOption.className = 'app-text-size-option';
+			textSizeOption.textContent = textSizeOptions[sizeOptionIndex];
+			textSizeOption.setAttribute('aria-pressed', 'false');
+			textSizeOption.setAttribute('data-size-index', sizeOptionIndex);
+			textSizeOption.addEventListener('click', function() {
+				var selectedSizeIndex = parseInt(this.getAttribute('data-size-index'), 10);
+				applyAppTextSize(appTextSizeSteps[selectedSizeIndex], true);
+				refreshTextSizeControls();
+			});
+			textSizeActions.appendChild(textSizeOption);
+			textSizeButtons.push(textSizeOption);
+		}
+		textSizePopover.appendChild(textSizeHeading);
+		textSizePopover.appendChild(textSizeActions);
+		textSizeHost.appendChild(textSizePopover);
+
+		var refreshTextSizeControls = function() {
+			var size = getAppTextSize();
+			var selectedSizeIndex = appTextSizeSteps.indexOf(size);
+			for (var i = 0; i < textSizeButtons.length; i++) {
+				textSizeButtons[i].setAttribute('aria-pressed', i === selectedSizeIndex ? 'true' : 'false');
+			}
+		};
+		textSizeTrigger.addEventListener('click', function(event) {
+			event.stopPropagation();
+			textSizePopover.hidden = !textSizePopover.hidden;
+			textSizeTrigger.setAttribute('aria-expanded', textSizePopover.hidden ? 'false' : 'true');
+		});
+		textSizePopover.addEventListener('click', function(event) { event.stopPropagation(); });
+		document.addEventListener('click', function() {
+			textSizePopover.hidden = true;
+			textSizeTrigger.setAttribute('aria-expanded', 'false');
+		});
+		document.addEventListener('keydown', function(event) {
+			if (event.key === 'Escape' && !textSizePopover.hidden) {
+				textSizePopover.hidden = true;
+				textSizeTrigger.setAttribute('aria-expanded', 'false');
+				textSizeTrigger.focus();
+			}
+		});
+		refreshTextSizeControls();
+	}
+
 	if(document.querySelector('#menuPanel .lang-selector')) return;
 	if(document.getElementById('panchangBody')) return;
 	if(document.querySelector('#panchangDock .panchang-dock-language')) return;
@@ -211,13 +313,17 @@ document.addEventListener('DOMContentLoaded', function(){
 	var btnEn = document.createElement('button');
 	btnEn.className = 'fab-option';
 	btnEn.setAttribute('data-lang','english');
-	btnEn.textContent = 'EN';
+	btnEn.textContent = 'E';
+	btnEn.setAttribute('aria-label', isEnglish ? 'English' : 'ஆங்கிலம்');
+	btnEn.title = isEnglish ? 'English' : 'ஆங்கிலம்';
 	if(curLang === 'english') btnEn.classList.add('selected');
 
 	var btnTa = document.createElement('button');
 	btnTa.className = 'fab-option';
 	btnTa.setAttribute('data-lang','tamil');
-	btnTa.textContent = 'தமிழ்';
+	btnTa.textContent = 'த';
+	btnTa.setAttribute('aria-label', isEnglish ? 'Tamil' : 'தமிழ்');
+	btnTa.title = isEnglish ? 'Tamil' : 'தமிழ்';
 	if(curLang === 'tamil') btnTa.classList.add('selected');
 
 	pop.appendChild(btnEn);
