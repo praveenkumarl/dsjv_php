@@ -1,0 +1,514 @@
+/* Birth chart presentation layer (loaded after birthchart-full.css). Theme variables only. */
+
+/* ---- charts: gently rounded houses ---- */
+body.module-birth-chart .birth-chart-square-frame > .birth-report-chart { border-radius: 10px !important; }
+body.module-birth-chart .birth-chart-square-frame .birth-report-chart :is(.divTableCell, [class*="divTableCenterCell"], [class*="divTableOuterCell"]),
+body.module-birth-chart .birth-chart-square-frame .birth-report-chart [class*="divTableCenterCell"] img {
+	border-radius: 4px !important;
+}
+body.module-birth-chart .birth-chart-square-frame .birth-report-chart .divTableCell:has(.lagna) {
+	position: relative;
+	box-shadow: inset 0 0 0 2px var(--birth-chart-text);
+}
+body.module-birth-chart .birth-chart-square-frame .birth-report-chart .divTableCell:has(.lagna)::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 0;
+	border-top: 14px solid var(--birth-chart-text);
+	border-right: 14px solid transparent;
+	pointer-events: none;
+}
+
+/* ---- tabs: segmented control ---- */
+body.module-birth-chart .bc-view-tabs {
+	gap: 4px !important;
+	padding: 4px;
+	border: 1px solid var(--ui-border-card);
+	border-radius: 12px;
+	background: var(--ui-bg-field);
+}
+body.module-birth-chart .bc-view-tabs .bc-view-tab {
+	flex: 1 1 0;
+	min-height: 40px;
+	border: 0 !important;
+	border-radius: 9px !important;
+	background: transparent !important;
+	color: var(--ui-text-on-card) !important;
+	font-weight: 700;
+	box-shadow: none !important;
+}
+body.module-birth-chart .bc-view-tabs .bc-view-tab::after { display: none !important; }
+body.module-birth-chart .bc-view-tabs .bc-view-tab[aria-selected="true"] {
+	background: var(--theme-button-gradient, var(--theme-button-background)) !important;
+	color: var(--theme-button-text, #fff) !important;
+}
+
+/* ---- summary ---- */
+body.module-birth-chart .bc-summary-facts {
+	display: grid !important;
+	grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+	gap: 8px !important;
+}
+body.module-birth-chart .bc-summary-facts > .bc-summary-fact {
+	grid-column: span 3;
+	min-width: 0;
+	margin: 0;
+	padding: 10px 8px !important;
+	border: 1px solid var(--ui-border-card) !important;
+	border-radius: 10px !important;
+	background: var(--ui-bg-field) !important;
+}
+body.module-birth-chart .bc-summary-facts > .bc-summary-fact:nth-child(3) { grid-column: 1 / -1; }
+body.module-birth-chart .bc-summary-facts > .bc-summary-fact.bc-enh-key {
+	grid-column: span 2;
+	border-top: 3px solid var(--ui-accent) !important;
+}
+body.module-birth-chart .bc-summary-fact > span {
+	display: block;
+	color: var(--ui-text-muted-card);
+	font-size: 12px;
+	font-weight: 600;
+}
+body.module-birth-chart .bc-summary-fact > strong {
+	display: block;
+	margin-top: 2px;
+	color: var(--ui-text-on-card);
+	font-size: 15px;
+	overflow-wrap: anywhere;
+}
+body.module-birth-chart .bc-summary-fact.bc-enh-key > strong { color: var(--ui-accent); font-size: 16px; }
+
+body.module-birth-chart .bc-enh-current {
+	margin-top: 10px;
+	padding: 10px 12px;
+	border: 1px solid var(--ui-border-card);
+	border-radius: 10px;
+	background: var(--ui-bg-field);
+	color: var(--ui-text-on-card);
+	text-align: left;
+}
+body.module-birth-chart .bc-enh-current-head {
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 7px;
+	font-size: 13px;
+}
+body.module-birth-chart .bc-enh-progress {
+	display: block;
+	width: 100%;
+	height: 6px;
+	overflow: hidden;
+	border-radius: 3px;
+	background: color-mix(in srgb, var(--ui-text-on-card) 16%, transparent);
+}
+body.module-birth-chart .bc-enh-progress > span { display: block; height: 100%; background: var(--ui-accent); }
+
+/* ---- dasa timeline ---- */
+body.module-birth-chart .bc-enh-timeline {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+	gap: 8px;
+	margin: 0 0 12px;
+}
+body.module-birth-chart .bc-enh-timeline .bc-enh-period {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: 3px 6px;
+	width: 100%;
+	height: auto;
+	margin: 0;
+	padding: 10px 12px;
+	border: 1px solid var(--ui-border-card) !important;
+	border-radius: 10px;
+	background: var(--ui-bg-field) !important;
+	color: var(--ui-text-on-card) !important;
+	font: inherit;
+	letter-spacing: 0;
+	line-height: 1.3;
+	text-align: left;
+	text-indent: 0;
+	text-transform: none;
+	box-shadow: none !important;
+}
+body.module-birth-chart .bc-enh-timeline .bc-enh-period > strong { font-size: 16px; color: inherit; }
+body.module-birth-chart .bc-enh-timeline .bc-enh-years { grid-column: 1 / -1; color: var(--ui-text-muted-card); font-size: 12px; }
+body.module-birth-chart .bc-enh-timeline .bc-enh-percent { grid-row: 1; grid-column: 2; font-size: 12px; font-weight: 700; color: var(--ui-accent); }
+body.module-birth-chart .bc-enh-timeline .bc-enh-progress { grid-column: 1 / -1; }
+body.module-birth-chart .bc-enh-timeline .bc-enh-period.is-current { border-left: 4px solid var(--ui-accent) !important; }
+body.module-birth-chart .bc-enh-timeline .bc-enh-period[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ui-accent) !important; }
+
+/* ---- remedies: collapsible cards, one heading only ---- */
+body.module-birth-chart .bc-view-panel #birthReportPanel-remedies-list :is(.parigaaram-overlay-header h2, .parigaaram-overlay-header .close-btn) { display: none !important; }
+body.module-birth-chart .bc-view-panel #birthReportPanel-remedies-list .parigaaram-overlay-actions { margin-left: auto; }
+body.module-birth-chart .bc-view-panel #birthReportPanel-remedies-list .parigaaram-grid-container {
+	margin-bottom: 10px !important;
+	overflow: hidden;
+	border-radius: 10px !important;
+}
+body.module-birth-chart .bc-view-panel #birthReportPanel-remedies-list .parigaaram-grid-item-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-height: 46px;
+	text-align: left;
+	cursor: pointer;
+}
+body.module-birth-chart .bc-view-panel #birthReportPanel-remedies-list .parigaaram-grid-item-head::after {
+	content: "";
+	flex: 0 0 8px;
+	width: 8px;
+	height: 8px;
+	border-right: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	transform: rotate(225deg);
+}
+body.module-birth-chart .bc-view-panel #birthReportPanel-remedies-list .bc-collapsed > .parigaaram-grid-item-head::after { transform: rotate(45deg); }
+body.module-birth-chart .bc-view-panel #birthReportPanel-remedies-list .bc-collapsed > :not(.parigaaram-grid-item-head) { display: none !important; }
+
+/* beat the site-wide gradient button style */
+html body.module-birth-chart .bc-enh-timeline button.bc-enh-period.bc-enh-period:not(#a):not(#b) {
+	background: var(--ui-bg-field) !important;
+	background-image: none !important;
+	color: var(--ui-text-on-card) !important;
+	-webkit-text-fill-color: currentColor !important;
+}
+html body.module-birth-chart .bc-enh-timeline button.bc-enh-period .bc-enh-years:not(#a):not(#b) { color: var(--ui-text-muted-card) !important; -webkit-text-fill-color: currentColor !important; }
+html body.module-birth-chart .bc-enh-timeline button.bc-enh-period .bc-enh-percent:not(#a):not(#b) { color: var(--ui-accent) !important; -webkit-text-fill-color: currentColor !important; }
+html body.module-birth-chart .bc-enh-timeline button.bc-enh-period.is-current:not(#a):not(#b) { border-left: 4px solid var(--ui-accent) !important; }
+html body.module-birth-chart .bc-view-panel #birthReportPanel-remedies-list :is(.birth-report-panel-content, #allParigaaramDiv, .parigaaram-overlay-content):not(#a) {
+	height: auto !important;
+	min-height: 0 !important;
+	max-height: none !important;
+	margin-top: 0 !important;
+	padding-top: 0 !important;
+}
+html body.module-birth-chart .bc-view-panel #birthReportPanel-remedies-list .parigaaram-overlay-header:not(#a) {
+	position: static !important;
+	display: flex !important;
+	height: auto !important;
+	min-height: 0 !important;
+	margin: 0 0 8px !important;
+	padding: 0 !important;
+	border: 0 !important;
+	background: transparent !important;
+}
+html body.module-birth-chart .bc-view-panel #birthReportPanel-remedies-list section#allParigaaramDiv:not(#a) { top: 0 !important; margin-bottom: 0 !important; }
+
+/* ---- rows the page has hidden must stay hidden ---- */
+html body.module-birth-chart .bc-view-panel .divTableRow[hidden]:not(#a):not(#b) { display: none !important; }
+
+/* ---- dasa / bhukti table and its inline sub-levels: three columns ---- */
+html body.module-birth-chart .bc-view-panel #BukthiMatable.divTable:not(#a) {
+	display: block !important;
+	width: 100% !important;
+	max-width: none !important;
+	height: auto !important;
+}
+html body.module-birth-chart .bc-view-panel #BukthiMatable .divTableRow:not([hidden]):not(#a) {
+	display: grid !important;
+	grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr) !important;
+	grid-auto-flow: row;
+}
+html body.module-birth-chart .bc-view-panel #BukthiMatable .divTableRow > div:not(#a):not(#b) {
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	min-width: 0;
+	padding: 10px 4px !important;
+	border: 0 !important;
+	background: transparent !important;
+	color: var(--ui-text-on-card) !important;
+	-webkit-text-fill-color: currentColor !important;
+	font-size: 13px !important;
+	font-weight: 600 !important;
+	text-align: center !important;
+	overflow-wrap: anywhere;
+}
+html body.module-birth-chart .bc-view-panel #BukthiMatable .divTableRow:first-child > div:not(#a):not(#b) {
+	background: var(--ui-bg-card-alt) !important;
+	color: var(--ui-accent) !important;
+	font-size: 12px !important;
+	font-weight: 800 !important;
+}
+html body.module-birth-chart .bc-view-panel #BukthiMatable .divTableRow[onclick] { cursor: pointer; }
+html body.module-birth-chart .bc-view-panel #BukthiMatable .divTableRow:is(.is-current-period, :has([class*="divCurr"])):not(#a) {
+	background: color-mix(in srgb, var(--ui-accent) 18%, transparent) !important;
+	box-shadow: inset 4px 0 0 var(--ui-accent);
+}
+html body.module-birth-chart .bc-view-panel #BukthiMatable .divTableRow[onclick] > div:first-child::after {
+	content: "";
+	flex: 0 0 6px;
+	width: 6px;
+	height: 6px;
+	margin-left: 7px;
+	border-right: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	transform: rotate(-45deg);
+}
+html body.module-birth-chart .bc-view-panel #BukthiMatable .divTableRow[aria-expanded="true"] > div:first-child::after { transform: rotate(45deg); }
+html body.module-birth-chart .bc-view-panel #BukthiMatable .bc-sub {
+	margin: 0 0 6px 10px;
+	border-left: 3px solid var(--ui-accent);
+	border-radius: 0 0 0 8px;
+	background: color-mix(in srgb, var(--ui-bg-field) 70%, transparent);
+}
+body.module-birth-chart #BukthiMatable .bc-sub-title {
+	padding: 7px 10px;
+	color: var(--ui-accent);
+	font-size: 12px;
+	font-weight: 800;
+	text-align: left;
+}
+
+/* ---- thaara and pushkara markers ---- */
+html body.module-birth-chart .bc-view-panel .divTableRow > :is(.divThaaraPalanGreen, .divThaaraPalanGreenBright, .divPanchangSmallGreen):not(#a):not(#b) {
+	background: color-mix(in srgb, #1f9d45 20%, var(--ui-bg-card)) !important;
+}
+html body.module-birth-chart .bc-view-panel .divTableRow > :is(.divThaaraPalanRed, .divThaaraPalanRedBright):not(#a):not(#b) {
+	background: color-mix(in srgb, #e02b2b 18%, var(--ui-bg-card)) !important;
+}
+html body.module-birth-chart .bc-view-panel .divTableRow > :is(.divThaaraPalanGreen, .divThaaraPalanGreenBright, .divThaaraPalanRed, .divThaaraPalanRedBright, .divPanchangSmallGreen):not(#a):not(#b)::before {
+	content: "";
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	margin-right: 4px;
+	border-radius: 50%;
+	background: #178a39;
+	vertical-align: middle;
+}
+html body.module-birth-chart .bc-view-panel .divTableRow > :is(.divThaaraPalanRed, .divThaaraPalanRedBright):not(#a):not(#b)::before { background: #d11f1f; }
+
+/* sookshma thaara: same dot and tint as thaara */
+html body.module-birth-chart .bc-view-panel .divTableRow > .sookshma-good:not(#a):not(#b) {
+	background: color-mix(in srgb, #1f9d45 20%, var(--ui-bg-card)) !important;
+}
+html body.module-birth-chart .bc-view-panel .divTableRow > .sookshma-bad:not(#a):not(#b) {
+	background: color-mix(in srgb, #e02b2b 18%, var(--ui-bg-card)) !important;
+}
+html body.module-birth-chart .bc-view-panel .divTableRow > :is(.sookshma-good, .sookshma-bad):not(#a):not(#b)::before {
+	content: "";
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	margin-right: 4px;
+	border-radius: 50%;
+	background: #178a39;
+	vertical-align: middle;
+}
+html body.module-birth-chart .bc-view-panel .divTableRow > .sookshma-bad:not(#a):not(#b)::before { background: #d11f1f; }
+
+/* ---- tappable items: same colour and arrow everywhere ---- */
+html body.module-birth-chart .birth-summary-table .divTableRow > [onclick]:not(#a):not(#b),
+html body.module-birth-chart .birth-chart-remedy-link:not(#a) {
+	color: var(--ui-accent) !important;
+	font-weight: 700 !important;
+	cursor: pointer;
+}
+html body.module-birth-chart .birth-summary-table .divTableRow > [onclick]::after,
+html body.module-birth-chart .birth-chart-remedy-link::after {
+	content: " \203A";
+	font-size: 1.35em;
+	line-height: 1;
+}
+
+/* ---- Navamsa / divisional chart title sits in the middle ---- */
+html body.module-birth-chart .birth-chart-square-frame .birth-chart-center-anchor .birth-chart-center-title:not(#a) {
+	position: static !important;
+	transform: none !important;
+	width: 100%;
+	text-align: center;
+}
+
+/* ---- transit planets: outside the houses, in a band around the chart ---- */
+html body.module-birth-chart .birth-chart-square-frame > #chart.birth-report-chart:not(.transit-overlay-hidden):not(#a) {
+	padding: 2px !important;
+	border-color: transparent !important;
+	background: transparent !important;
+}
+html body.module-birth-chart .birth-chart-square-frame > #chart:not(.transit-overlay-hidden) > .divTableBody:not(#a) {
+	grid-template-columns: 12% repeat(4, minmax(0, 1fr)) 12% !important;
+	grid-template-rows: 9% repeat(4, minmax(0, 1fr)) 9% !important;
+}
+html body.module-birth-chart .birth-chart-square-frame > #chart:not(.transit-overlay-hidden) [class*="divTableOuterCell"]:not(#a):not(#b) {
+	display: flex !important;
+	flex-flow: row wrap;
+	align-content: center;
+	align-items: center;
+	justify-content: center;
+	gap: 0 3px;
+	width: auto !important;
+	height: auto !important;
+	min-width: 0;
+	min-height: 0;
+	margin: 2px;
+	padding: 1px !important;
+	overflow: hidden;
+	border: 0 !important;
+	background: transparent !important;
+	font-size: clamp(12px, 3.7cqw, 18px) !important;
+	font-weight: 700;
+	line-height: 1.2 !important;
+	text-align: center;
+}
+html body.module-birth-chart .birth-chart-square-frame > #chart:not(.transit-overlay-hidden) [data-transit-sign]:not(:empty):not(#a):not(#b):not(#c) {
+	border: 1px solid #7aa2e3 !important;
+	border-radius: 4px !important;
+	background: #eaf2ff !important;
+}
+html body.module-birth-chart .birth-chart-square-frame > #chart:not(.transit-overlay-hidden) [data-transit-sign]:not(#a):not(#b),
+html body.module-birth-chart .birth-chart-square-frame > #chart:not(.transit-overlay-hidden) [data-transit-sign] *:not(#a):not(#b) {
+	color: #06357a !important;
+	-webkit-text-fill-color: #06357a !important;
+}
+html body.module-birth-chart .birth-chart-square-frame > #chart:not(.transit-overlay-hidden) [data-transit-sign] *:not(#a):not(#b) {
+	padding: 0 !important;
+	background: transparent !important;
+	font-size: 1em !important;
+}
+body.module-birth-chart .bc-transit-legend {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	margin: 0 0 6px;
+	color: var(--ui-text-on-card);
+	font-size: 13px;
+	font-weight: 700;
+}
+body.module-birth-chart .bc-transit-legend::before {
+	content: "";
+	width: 12px;
+	height: 12px;
+	border: 1px solid #7aa2e3;
+	border-radius: 3px;
+	background: #eaf2ff;
+}
+html body.module-birth-chart .birth-chart-square-frame .birth-chart-center-anchor .birth-chart-center-title:not(#a):not(#b) {
+	font-size: clamp(17px, 6cqw, 28px) !important;
+	font-weight: 800;
+}
+
+/* never break inside a planet-degree token; the text shrinks to fit instead */
+html body.module-birth-chart .bc-view-panel .birth-chart-square-frame .birth-report-chart :is(.divTableCell, [class*="divTableOuterCell"]):not(#a):not(#b) {
+	overflow-wrap: normal !important;
+	word-break: keep-all;
+}
+
+/* ---- one merged centre cell, aligned with the houses ---- */
+html body.module-birth-chart .bc-view-panel .birth-chart-square-frame .birth-report-chart [class*="divTableCenterCell"].bc-centre:not(#a):not(#b) {
+	display: flex !important;
+	position: static !important;
+	grid-area: 2 / 2 / 4 / 4;
+	flex-direction: column;
+	flex-wrap: nowrap;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	margin: 0 !important;
+	border: 1px solid var(--ui-border-card) !important;
+	border-radius: 4px !important;
+	background: #fff !important;
+}
+html body.module-birth-chart .bc-view-panel .birth-chart-square-frame .birth-report-chart:has(.bc-centre) [class*="divTableCenterCell"]:not(.bc-centre):not(#a):not(#b) {
+	display: none !important;
+}
+html body.module-birth-chart .bc-view-panel .birth-chart-square-frame .bc-centre :is(.varga-chart-center-title, .birth-chart-center-title):not(#a):not(#b) {
+	display: flex;
+	position: static !important;
+	inset: auto !important;
+	width: 100% !important;
+	height: auto !important;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	margin: 0;
+	padding: 0 6px;
+	transform: none !important;
+	border: 0;
+	background: transparent !important;
+	color: #172033 !important;
+	-webkit-text-fill-color: #172033 !important;
+	font-size: clamp(17px, 6cqw, 28px) !important;
+	font-weight: 800;
+	text-align: center;
+	box-shadow: none;
+}
+html body.module-birth-chart .bc-view-panel .birth-chart-square-frame .bc-centre .varga-chart-center-title * {
+	color: inherit !important;
+	-webkit-text-fill-color: inherit !important;
+}
+html body.module-birth-chart .bc-view-panel .birth-chart-square-frame .bc-centre .varga-chart-center-division { font-size: .68em; }
+/* divisional and ashtakavarga charts centred and as wide as the others */
+html body.module-birth-chart .bc-view-panel .birth-report-panel :is(.varga-chart, .ashtavarga-chart):not(#a) {
+	width: 100% !important;
+	max-width: 560px !important;
+	margin-inline: auto !important;
+}
+html body.module-birth-chart .bc-view-panel .birth-report-panel-content > :is(.varga-chart, .ashtavarga-chart, #varga, #vargaDescription):not(#a) {
+	grid-column: 1 / -1 !important;
+	justify-self: center;
+}
+
+/* ---- transit slider stays with the chart ---- */
+html body.module-birth-chart .bc-view-panel #transitDateControl:not([hidden]):not(#a) {
+	position: sticky !important;
+	top: 0;
+	z-index: 6;
+	margin: 0 0 4px !important;
+	padding: 6px 8px !important;
+	background: var(--ui-bg-card) !important;
+}
+html body.module-birth-chart .bc-view-panel #transitDateControl .transit-update-status:not(#a) {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: -2px;
+	height: 14px;
+	margin: 0;
+	overflow: hidden;
+	font-size: 11px;
+	line-height: 14px;
+	text-align: center;
+}
+html body.module-birth-chart .bc-view-panel .birth-chart-square-frame:has(> #chart:not(.transit-overlay-hidden)):not(#a) { margin-top: 0 !important; }
+html body.module-birth-chart .bc-view-panel .birth-chart-square-frame > #chart:not(.transit-overlay-hidden):not(#a):not(#b) { margin: 0 !important; }
+body.module-birth-chart .bc-transit-legend { margin: 2px 0 0; }
+
+/* all bottom-bar buttons, including the one-page PDF, fit on a phone */
+@media (max-width: 600px) {
+	html body.module-birth-chart nav.app-page-panel:not(#a):not(#b) { gap: 0 !important; padding-left: 4px !important; padding-right: 4px !important; }
+	html body.module-birth-chart nav.app-page-panel > *:not(#a):not(#b) {
+		flex: 1 1 0 !important;
+		min-width: 0 !important;
+		width: auto !important;
+		margin-left: 0 !important;
+		margin-right: 0 !important;
+		padding-left: 1px !important;
+		padding-right: 1px !important;
+	}
+}
+
+/* one download entry: the PDF button in the bottom bar opens a sheet of choices */
+body.module-birth-chart :is(.birth-chart-full-pdf-button, .parigaaram-pdf-download) { display: none !important; }
+.bc-sheet-backdrop { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: flex-end; justify-content: center; background: rgba(15, 10, 30, .55); animation: bc-fade .2s ease-out; }
+.bc-sheet { box-sizing: border-box; width: min(520px, 100%); max-height: 85vh; overflow-y: auto; padding: 8px 14px calc(16px + env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; background: var(--ui-surface, #fffdf8); color: var(--ui-text, #1d1b4b); box-shadow: 0 -8px 30px rgba(0, 0, 0, .25); animation: bc-rise .25s ease-out; }
+.bc-sheet-head { display: flex; align-items: center; justify-content: space-between; }
+.bc-sheet-head h2 { margin: 8px 0; font-size: 1.1rem; color: inherit; }
+body.module-birth-chart .bc-sheet-close { width: 40px; height: 40px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 26px; line-height: 1; cursor: pointer; }
+body.module-birth-chart .bc-sheet-option { display: flex; align-items: center; gap: 14px; width: 100%; margin: 8px 0 0; padding: 12px 14px; border: 1px solid rgba(140, 100, 30, .35); border-radius: 12px; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+body.module-birth-chart .bc-sheet-option:hover, body.module-birth-chart .bc-sheet-option:focus-visible { border-color: var(--ui-accent, #8a5a10); background: rgba(184, 121, 31, .12); }
+.bc-sheet-option > i { flex: 0 0 28px; font-size: 22px; text-align: center; color: var(--ui-accent, #8a5a10); }
+.bc-sheet-copy { display: flex; flex-direction: column; gap: 2px; }
+.bc-sheet-copy strong { font-size: .98rem; }
+.bc-sheet-copy small { font-size: .8rem; opacity: .85; }
+@keyframes bc-fade { from { opacity: 0; } }
+@keyframes bc-rise { from { transform: translateY(100%); } }
+/* the theme styles every button; keep the sheet's rows as list items */
+html body.module-birth-chart .bc-sheet button.bc-sheet-option:not(#a):not(#b) { display: flex !important; flex: 0 0 auto !important; width: 100% !important; height: auto !important; min-height: 60px !important; max-height: none !important; margin: 8px 0 0 !important; padding: 10px 14px !important; justify-content: flex-start !important; align-items: center !important; line-height: 1.35 !important; border: 1px solid rgba(140, 100, 30, .4) !important; border-radius: 12px !important; background: transparent !important; box-shadow: none !important; color: var(--ui-text, #1d1b4b) !important; white-space: normal !important; transform: none !important; }
+html body.module-birth-chart .bc-sheet button.bc-sheet-option:not(#a):not(#b):is(:hover, :focus-visible) { background: rgba(184, 121, 31, .14) !important; }
+html body.module-birth-chart .bc-sheet .bc-sheet-option :is(i, strong, small):not(#a) { color: inherit !important; white-space: normal !important; line-height: 1.35 !important; text-align: left; }
+html body.module-birth-chart .bc-sheet button.bc-sheet-close:not(#a):not(#b) { background: transparent !important; color: var(--ui-text, #1d1b4b) !important; box-shadow: none !important; min-height: 0 !important; width: 40px !important; }

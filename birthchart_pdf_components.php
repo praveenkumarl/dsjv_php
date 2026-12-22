@@ -232,12 +232,12 @@ function birthChartPdfRenderChartSvg($title, $chartCells, $planets, $lagnaSign, 
 			if ($flag !== '') {
 				$lines[] = array('key' => 'ts', 'label' => $flag);
 			}
-			$indhuAbbr = birthChartPdfPlainText(function_exists('__') ? __('indhu_abbr') : 'இந்');
+			$indhuAbbr = birthChartPdfPlainText(function_exists('__') ? __('indhu_abbr', 'இந்') : 'இந்');
 			if ($indhuAbbr !== '' && (mb_stripos($cellText, 'இந்') !== false || mb_stripos($cellText, 'Indhu') !== false || mb_stripos($cellText, $indhuAbbr) !== false)) {
 				$lines[] = array('key' => 'in', 'label' => $indhuAbbr);
 			}
 		} elseif ($isD1) {
-			$indhuAbbr = birthChartPdfPlainText(function_exists('__') ? __('indhu_abbr') : 'இந்');
+			$indhuAbbr = birthChartPdfPlainText(function_exists('__') ? __('indhu_abbr', 'இந்') : 'இந்');
 			if ($indhuAbbr !== '' && (mb_stripos($cellText, 'இந்') !== false || mb_stripos($cellText, 'Indhu') !== false || mb_stripos($cellText, $indhuAbbr) !== false)) {
 				$lines[] = array('key' => 'in', 'label' => $indhuAbbr);
 			}

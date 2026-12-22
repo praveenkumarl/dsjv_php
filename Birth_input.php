@@ -97,6 +97,7 @@ function getChartDetails()
 	<link rel="stylesheet" href="style.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/module-landing.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/modules-modern.css?<?php echo date('ymdhis'); ?>">
+	<link rel="stylesheet" href="css/birth-input.css?v=<?php echo @filemtime(__DIR__ . '/css/birth-input.css'); ?>">
 
    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
@@ -253,6 +254,7 @@ function updateNow() {
 	
 		
     </script>
+<script src="js/date-display.js?v=1"></script>
 </head>
 
 <body class="module-landing module-form-page<?php echo $isNumerologyEmbed ? ' module-numerology-embed' : ''; ?>" onLoad="init()">
@@ -335,14 +337,11 @@ function updateNow() {
 					<tr style="background-color: #FFFFFF">
 						<td colspan="2" align="center"><div id="error" style="color:red;"></div></td>
 					</tr>
-					<tr  style="background-color: #FFFFFF">
-						<td align="center">
-							<button type="button" id="historyBtn" class="primary wide" style="text-align:center; font-weight:bold; background:var(--menu-background)" onclick="openBirthHistory()"><?php _e('history'); ?></button>
-						</td>
-						<td align="center">
-							<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-								<input type="button" value="<?php echo $language === 'english' ? 'Classic report' : 'அசல் அறிக்கை'; ?>" class="primary wide" style="text-align:center; font-weight:bold; background:var(--menu-background)" onclick="return validateForm('Birth_Chart.php');">
-								<input type="button" value="<?php echo $language === 'english' ? 'New report' : 'புதிய அறிக்கை'; ?>" class="primary wide" style="text-align:center; font-weight:bold; background:var(--menu-background)" onclick="return validateForm('birth_chart_new.php');">
+					<tr class="birth-input-actions-row">
+						<td colspan="2">
+							<div class="birth-input-actions">
+								<button type="button" id="historyBtn" class="birth-input-btn birth-input-btn-secondary" onclick="openBirthHistory()"><i class="fa fa-history" aria-hidden="true"></i><span><?php _e('history'); ?></span></button>
+								<button type="button" id="showChartBtn" class="birth-input-btn birth-input-btn-primary" onclick="return validateForm('Birth_Chart.php');"><i class="fa fa-star-o" aria-hidden="true"></i><span><?php echo $language === 'english' ? 'Birth chart' : 'ஜாதகம் காண்க'; ?></span></button>
 							</div>
 						</td>
 					</tr>

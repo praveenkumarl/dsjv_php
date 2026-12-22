@@ -7,6 +7,7 @@ return [
 		'sections' => [
 			['id' => 'birth', 'label_key' => 'sub.summary.birth', 'content_key' => 'summary-birth'],
 			['id' => 'panchang', 'label_key' => 'sub.summary.panchang', 'content_key' => 'summary-panchang'],
+			['id' => 'strength', 'label_key' => 'sub.summary.strength', 'content_key' => 'summary-strength'],
 			['id' => 'special', 'label_key' => 'sub.summary.special', 'content_key' => 'summary-special'],
 			['id' => 'dosha', 'label_key' => 'sub.summary.dosha', 'content_key' => 'summary-dosha'],
 		],

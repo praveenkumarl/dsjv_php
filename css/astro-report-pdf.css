@@ -16,8 +16,8 @@
 	--theme-gold-strong: #8a5a10 !important;
 	--theme-title: #9a5b0f !important;
 	--theme-text: #1d1b4b !important;
-	--theme-text-2: #4a4e7a !important;
-	--theme-muted: #6b6f93 !important;
+	--theme-text-2: #2f3257 !important;
+	--theme-muted: #41445f !important;
 	--theme-row-alt: rgba(184, 121, 31, .06) !important;
 	--theme-bad-strong: #b52f35 !important;
 	--theme-planet-lagna-text: #00717f !important;
@@ -209,7 +209,7 @@
 	margin: 1mm 0 2mm;
 	padding: 0 2mm;
 	color: #6b6f93 !important;
-	color: var(--theme-muted, #6b6f93) !important;
+	color: var(--theme-muted, #41445f) !important;
 	font-family: inherit !important;
 	font-size: 7.2pt !important;
 	font-weight: 500 !important;
@@ -381,7 +381,7 @@
 .astro-pdf-report .info-row span:first-child,
 .astro-pdf-report .header-label {
 	color: #6b6f93;
-	color: var(--theme-muted, #6b6f93);
+	color: var(--theme-muted, #41445f);
 }
 
 .astro-pdf-report .info-row span:last-child,
@@ -555,7 +555,7 @@
 }
 
 .astro-pdf-report--matching #onepage .matching-pdf-header-phone {
-	color: var(--theme-muted, #6b6f93);
+	color: var(--theme-muted, #41445f);
 	font-size: 7pt;
 	font-weight: 400;
 }
@@ -818,7 +818,7 @@
 	border-top-color: var(--theme-card-border, rgba(160, 115, 40, .30)) !important;
 	background: transparent !important;
 	color: #6b6f93 !important;
-	color: var(--theme-muted, #6b6f93) !important;
+	color: var(--theme-muted, #41445f) !important;
 	font-family: inherit !important;
 	font-size: 7pt !important;
 	font-weight: 500 !important;
@@ -879,7 +879,7 @@
 
 .astro-pdf-report--api .header-bottom td div:first-child {
 	color: #6b6f93 !important;
-	color: var(--theme-muted, #6b6f93) !important;
+	color: var(--theme-muted, #41445f) !important;
 }
 
 .astro-pdf-report--api .header-bottom td div:last-child {
@@ -1687,3 +1687,9 @@
 		display: none !important;
 	}
 }
+
+/* readable on colour and black & white printers */
+.astro-pdf-report--matching #onepage .matching-pdf-brand-mark:not(#a) { color: #8a3414 !important; }
+.astro-pdf-report--matching #onepage .divDisclaimer:not(#a), .astro-pdf-report--matching #onepage .divDisclaimer:not(#a) * { color: #9c0000 !important; }
+/* the score box is filled red, amber or green: a dark frame and white chip keep the figure legible in grey */
+.astro-pdf-report--matching #onepage .divMatchingPercent:not(#a) { border: 3px solid #1d1b4b !important; background-image: linear-gradient(#fff, #fff) !important; background-size: calc(100% - 14px) calc(100% - 14px) !important; background-position: center !important; background-repeat: no-repeat !important; color: #14122e !important; font-weight: 800 !important; }

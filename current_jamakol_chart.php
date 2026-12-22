@@ -179,6 +179,9 @@ $_SESSION['debug'] = 0;
 		});
 	}
     </script>
+<link rel="stylesheet" href="css/chart-format.css?v=2">
+<script defer src="js/chart-format.js?v=1"></script>
+<script src="js/date-display.js?v=1"></script>
 </head>
 <body class="module-landing module-jamakol-chart" onLoad="init();">
 

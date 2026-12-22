@@ -26,8 +26,8 @@ setcookie($cookie_name, $cookie_value, time() + (86400 * 30), "/"); // 86400 = 1
 
 $DEBUG= (int) isset($_SESSION['debug']) ? $_SESSION['debug'] : 0;
 
-$office_name=($_SESSION['userinfo'])['office_name'];
-$office_contact=($_SESSION['userinfo'])['office_contact'];
+$office_name=($_SESSION['userinfo'])['office_name'] ?? '';
+$office_contact=($_SESSION['userinfo'])['office_contact'] ?? '';
 
 $conn="";
 $lat="";
@@ -169,7 +169,16 @@ $dayofweek = date('w', strtotime($chart_date));
     <script src="script.js"></script>
 	<script src="html2pdf.bundle.min.js" type="text/javascript"></script>
 	<script>
-		var PDF_FILENAME = 'matching_chart.pdf';
+		<?php
+		$pdfNamePart = function ($key, $alternative, $fallback) {
+			$value = trim((string)($_POST[$key] ?? $_POST[$alternative] ?? ''));
+			$value = trim(preg_replace('#[\\\\/:*?"<>|\s]+#u', '-', $value), '-');
+			return $value === '' ? $fallback : $value;
+		};
+		$matchingPdfName = $pdfNamePart('girlname', 'nGirlName', 'Bride') . '_and_' . $pdfNamePart('boyname', 'nBoyName', 'Groom')
+			. '_Matching-Report_' . date('d-M-Y') . '.pdf';
+		?>
+		var PDF_FILENAME = <?php echo json_encode($matchingPdfName, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?>;
 		var AUTO_DOWNLOAD = <?php echo isset($_POST['auto_download']) && $_POST['auto_download'] === '1' ? 'true' : 'false'; ?>;
 	</script>
 	<script src="pdf_bridge.js?v=<?php echo filemtime(__DIR__ . '/pdf_bridge.js'); ?>" type="text/javascript"></script>
@@ -211,7 +220,7 @@ $dayofweek = date('w', strtotime($chart_date));
 		function updateDateTime() {
 			var now = new Date();
 			var options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
-			var formattedDateTime = now.toLocaleString('en-IN', options);
+			var formattedDateTime = DateDisplay.format(now.toLocaleDateString('en-CA')) + ' ' + now.toLocaleTimeString('en-IN');
 			document.getElementById('currentDateTime').textContent = " | " + formattedDateTime;
 		}
 		
@@ -383,6 +392,8 @@ $dayofweek = date('w', strtotime($chart_date));
 
 				
 	</script>
+<script src="js/date-display.js?v=1"></script>
+<script src="js/pdf-loader.js?v=2"></script>
 </head>
 
 <body class="astro-pdf-report astro-pdf-report--matching theme-panchang-light" onLoad="init();">

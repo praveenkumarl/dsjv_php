@@ -4,9 +4,9 @@
 :root {
 	/* Site palette values are supplied by client_theme_css.php. */
 	--app-page-gradient:
-		radial-gradient(1100px 820px at 10% -12%,var(--client-secondary,#8b1e4b),transparent 62%),
-		radial-gradient(900px 700px at 102% -4%,var(--client-primary,#5b2be0),transparent 60%),
-		radial-gradient(760px 760px at 86% 58%,var(--client-accent,#f2a7c3),transparent 62%),
+		radial-gradient(1100px 820px at 10% -12%,color-mix(in srgb,var(--client-secondary,#8b1e4b) var(--app-glow-strength,40%),var(--client-page,#1a0b2e)),transparent 62%),
+		radial-gradient(900px 700px at 102% -4%,color-mix(in srgb,var(--client-primary,#5b2be0) var(--app-glow-strength,40%),var(--client-page,#1a0b2e)),transparent 60%),
+		radial-gradient(760px 760px at 86% 58%,color-mix(in srgb,var(--client-accent,#f2a7c3) var(--app-glow-accent-strength,14%),var(--client-page,#1a0b2e)),transparent 62%),
 		linear-gradient(165deg,var(--client-page,#1a0b2e),var(--client-surface-alt,#2a0f3d),var(--client-page,#1a0b2e));
 	--menu-background: var(--client-primary, SaddleBrown);
 	--menu-text-color: var(--client-text, white);

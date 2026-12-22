@@ -59,7 +59,13 @@ $pageBackground = 'linear-gradient(135deg,' . $page . ',' . $surface . ')';
 $buttonGradient = 'linear-gradient(135deg,' . $secondary . ',' . $primary . ')';
 $buttonHover = 'linear-gradient(135deg,' . $primary . ',' . $accent . ')';
 
+$pageIsLight = clientThemeContrastRatio($page, '#000000') > 8;
+$glowStrength = $pageIsLight ? '6%' : '40%';
+$glowAccentStrength = $pageIsLight ? '3%' : '14%';
+
 echo ":root {\n";
+echo "  --app-glow-strength: {$glowStrength};\n";
+echo "  --app-glow-accent-strength: {$glowAccentStrength};\n";
 echo "  --client-page: {$page};\n";
 echo "  --client-surface: {$surface};\n";
 echo "  --theme-surface-glass: {$surfaceGlass};\n";
@@ -184,7 +190,8 @@ echo "body .divPanchangHeading { border-color: {$accentBorder} !important; backg
 echo "body button, body input[type=button], body input[type=submit], body .actionBtn, body .actionBtnSmall, body .glow-button {\n";
 echo "  border-color: {$accentBorder} !important; background-color: {$primary} !important; color: {$buttonText} !important;\n";
 echo "}\n";
-echo "body button.language-option:not(.is-active) { border-color: transparent !important; background: transparent !important; color: #9ca3af !important; }\n";
+echo "body button.language-option:not(.is-active), body .app-topbar .language-option:not(.is-active) { border-color: transparent !important; background: transparent !important; color: {$muted} !important; }\n";
+echo "body .app-topbar .language-option.is-active { background: {$accent} !important; color: {$onAccent} !important; }\n";
 echo "body input:not([type=color]), body select, body textarea {\n";
 echo "  border-color: {$accentBorder} !important; background-color: {$surfaceAlt} !important; color: {$text} !important;\n";
 echo "}\n";

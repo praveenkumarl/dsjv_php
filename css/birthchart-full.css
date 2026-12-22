@@ -1487,61 +1487,7 @@ body.module-birth-chart #birthReportPanel-remedies-list .parigaaram-grid-item-le
 	}
 }
 
-@media (min-width: 601px) and (max-width: 1024px) {
-	body.module-birth-chart .birth-report-data-table.birth-report-table-cards {
-		overflow: visible !important;
-		border: 0 !important;
-		background: transparent !important;
-	}
-
-	body.module-birth-chart .birth-report-data-table.birth-report-table-cards .divTableRow:first-child {
-		position: absolute;
-		left: -10000px;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip: rect(0, 0, 0, 0);
-		white-space: nowrap;
-	}
-
-	body.module-birth-chart .birth-report-data-table.birth-report-table-cards .divTableRow:not(:first-child) {
-		grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-		gap: 8px;
-		margin: 0 0 10px;
-		padding: 8px;
-		border: 1px solid var(--ui-border-card);
-		border-radius: 12px;
-		background: var(--birth-chart-surface);
-		color: var(--birth-chart-text);
-		box-sizing: border-box;
-	}
-
-	body.module-birth-chart .birth-report-data-table.birth-report-table-cards .divTableRow:not(:first-child) > * {
-		display: flex;
-		min-width: 0;
-		height: auto;
-		flex-direction: column;
-		align-items: flex-start;
-		padding: 10px 8px !important;
-		border: 1px solid var(--ui-border-card) !important;
-		border-radius: 8px;
-		background: var(--birth-chart-surface) !important;
-		color: var(--birth-chart-text) !important;
-		font-size: clamp(14px, 1.45vw, 16px) !important;
-		line-height: 1.45;
-		text-align: left;
-		overflow-wrap: anywhere;
-	}
-
-	body.module-birth-chart .birth-report-data-table.birth-report-table-cards [data-column-label]::before {
-		margin-bottom: 5px;
-		color: var(--ui-text-muted-card);
-		content: attr(data-column-label);
-		font-size: clamp(11px, 1vw, 13px);
-		font-weight: 700;
-		line-height: 1.35;
-	}
-}
+/* legacy 601-1024px "table-cards" mode replaced by the modern list rows below */
 
 body.module-birth-chart .birth-summary-table {
 	width: 100%;
@@ -1565,77 +1511,7 @@ body.module-birth-chart .birth-summary-table .divPanchang {
 	color: var(--ui-text-on-card) !important;
 }
 
-@media (min-width: 540px) {
-	body.module-birth-chart .birth-summary-table[data-summary-category="birth"] {
-		display: grid !important;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: clamp(10px, 1.4vw, 16px);
-		height: auto !important;
-		min-height: 0;
-		overflow: visible !important;
-		border: 0 !important;
-		background: transparent !important;
-		box-shadow: none !important;
-	}
 
-	body.module-birth-chart .birth-summary-table[data-summary-category="birth"] > .divTableRow {
-		display: flex !important;
-		min-width: 0;
-		min-height: 100px;
-		flex-direction: column;
-		align-items: stretch;
-		justify-content: center;
-		gap: 6px;
-		padding: clamp(10px, 1.4vw, 16px);
-		border: 1px solid var(--ui-border-card);
-		border-radius: var(--radius-ctl);
-		border-left: 3px solid var(--ui-accent);
-		background: var(--ui-bg-card) !important;
-		box-shadow: var(--shadow-card);
-		box-sizing: border-box;
-	}
-
-	body.module-birth-chart .birth-summary-table[data-summary-category="birth"] .divPanchangHeading,
-	body.module-birth-chart .birth-summary-table[data-summary-category="birth"] .divPanchangHeadingRed {
-		display: block;
-		width: 100% !important;
-		min-width: 0;
-		height: auto !important;
-		padding: 0;
-		border: 0 !important;
-		background: transparent !important;
-		color: var(--ui-text-muted-card) !important;
-		font-size: clamp(13px, 1.2vw, 15px);
-		font-weight: 700;
-		line-height: 1.4;
-		overflow-wrap: anywhere;
-	}
-
-	body.module-birth-chart .birth-summary-table[data-summary-category="birth"] .divPanchang {
-		display: block;
-		width: 100% !important;
-		min-width: 0;
-		height: auto !important;
-		padding: 0;
-		border: 0 !important;
-		background: transparent !important;
-		color: var(--ui-text-on-card) !important;
-		font-size: clamp(15px, 1.45vw, 18px);
-		font-weight: 700;
-		line-height: 1.5;
-		text-align: left;
-		overflow-wrap: anywhere;
-	}
-
-	body.module-birth-chart .birth-summary-table[data-summary-category="birth"] .divPanchang[onclick] {
-		color: var(--ui-accent) !important;
-		cursor: pointer;
-	}
-
-	body.module-birth-chart .birth-summary-table[data-summary-category="birth"] .divTableDummyCell {
-		display: none !important;
-	}
-}
 
 @media (min-width: 1025px) {
 	body.module-birth-chart .birth-summary-table[data-summary-category="birth"] {
@@ -1963,4 +1839,410 @@ body.module-birth-chart .ashtavarga-chart .divTableRow > :not(:first-child):not(
 	body.module-birth-chart #d9_chart .divTableRow:nth-child(n+2):nth-child(-n+5) > [class*="divTableCenterCell"] {
 		height: 22.8cqw;
 	}
+}
+
+
+/* =====================================================================
+   Modern report tables - theme card surfaces instead of the chart-box fill.
+   Only the chart grids themselves keep the chart-box colours.
+   ===================================================================== */
+body.module-birth-chart .birth-report-data-table {
+	background: var(--ui-bg-card) !important;
+	color: var(--ui-text-on-card) !important;
+	overflow: hidden;
+}
+
+body.module-birth-chart .birth-report-data-table .divTableRow > :not([class*="ThaaraPalan"]):not([class*="Green"]):not([class*="Red"]) {
+	background: var(--ui-bg-field) !important;
+	color: var(--ui-text-on-card) !important;
+	border-color: var(--ui-border-card) !important;
+}
+
+body.module-birth-chart .birth-report-data-table .divTableRow:nth-child(even) > :not([class*="ThaaraPalan"]):not([class*="Green"]):not([class*="Red"]) {
+	background: var(--ui-bg-card-alt) !important;
+}
+
+body.module-birth-chart .birth-report-data-table .divTableRow:first-child > :not([class*="ThaaraPalan"]):not([class*="Green"]):not([class*="Red"]),
+body.module-birth-chart .birth-report-data-table .divTableRow > [class*="Heading"],
+body.module-birth-chart .birth-summary-table .divPanchangHeading {
+	background: var(--ui-bg-card-alt) !important;
+	color: var(--ui-accent) !important;
+	font-weight: 700;
+}
+
+body.module-birth-chart .birth-summary-table .divPanchang {
+	background: var(--ui-bg-field) !important;
+	color: var(--ui-text-on-card) !important;
+}
+
+/* Section tabs: keep all four visible on phones, wrap long labels instead of hiding them. */
+@media (max-width: 520px) {
+	body.module-birth-chart .bc-view-tab {
+		flex: 1 1 0;
+		min-width: 0;
+		padding-right: 6px;
+		padding-left: 6px;
+		font-size: 13px;
+		line-height: 1.2;
+		text-align: center;
+		white-space: normal;
+	}
+	body.module-birth-chart .bc-view-tabs {
+		display: flex;
+		width: 100%;
+		gap: 2px;
+	}
+}
+
+/* Key/value summary tables: the first row is data, not a heading. */
+body.module-birth-chart .birth-summary-table.birth-report-data-table .divTableRow:first-child > .divPanchang,
+body.module-birth-chart .birth-summary-table.birth-report-data-table .divTableRow:first-child > .divSmall {
+	background: var(--ui-bg-field) !important;
+	color: var(--ui-text-on-card) !important;
+	font-weight: inherit;
+}
+
+/* Colour-coded cells inside report tables keep their meaning but use fixed readable pairs. */
+body.module-birth-chart .birth-report-data-table .divTableRow > [class*="Green"] {
+	background: #c5f2a0 !important;
+	color: #10210a !important;
+}
+body.module-birth-chart .birth-report-data-table .divTableRow > [class*="Red"]:not([class*="Heading"]) {
+	background: #ffc2b8 !important;
+	color: #3a0d08 !important;
+}
+body.module-birth-chart .divPanchangHeadingRed,
+body.module-birth-chart .birth-summary-table .divPanchangHeadingRed,
+html body.module-landing.module-birth-chart .divPanchangHeadingRed:not(#a):not(#b) {
+	color: color-mix(in srgb, #d6291b 40%, var(--ui-text-on-card)) !important;
+	-webkit-text-fill-color: currentColor !important;
+}
+
+/* Controls and links that used to sit on the chart-box fill */
+body.module-birth-chart .dasa-browser-controls {
+	background: var(--ui-bg-card-alt) !important;
+	color: var(--ui-text-on-card) !important;
+	border-color: var(--ui-border-card) !important;
+}
+body.module-birth-chart .dasa-browser-label { color: var(--ui-text-on-card) !important; }
+body.module-birth-chart .column-body a:not(.birthSectionNav):not([class*="button"]):not([class*="btn"]) { color: var(--ui-accent); text-decoration-color: currentColor; }
+
+/* Planet state tags inside chart cells: readable on any chart-box colour. */
+body.module-birth-chart .birth-report-chart .retro,
+body.module-birth-chart .birth-report-chart .thithi_soonyam,
+body.module-birth-chart #chart .retro,
+body.module-birth-chart #chart .thithi_soonyam {
+	padding: 0 3px;
+	border-radius: 4px;
+	background: rgba(255, 255, 255, .88);
+	color: #8f0000 !important;
+}
+body.module-birth-chart .mandhi,
+body.module-birth-chart .thithi_soonyam_main,
+body.module-birth-chart .thithi_soonyam_main_txt {
+	background-color: #b80000 !important;
+	color: #fff !important;
+}
+
+/* Inline-styled legacy colours (set in PHP markup) */
+body.module-birth-chart a[style*="color:blue"],
+body.module-birth-chart a[style*="color: blue"] {
+	color: var(--ui-accent) !important;
+	text-decoration: underline;
+}
+body.module-birth-chart .divTable span[style*="color:red"],
+body.module-birth-chart .birth-report-chart span[style*="color:red"] {
+	padding: 0 3px;
+	border-radius: 4px;
+	background: rgba(255, 255, 255, .88);
+	color: #8f0000 !important;
+}
+
+/* Nadi chart is drawn on a fixed white sheet, so its red arrows need a dark red. */
+body.module-birth-chart .divBNN span[style*="color:red"] {
+	color: #b00020 !important;
+}
+
+/* Header: sticky bars must not be re-centred with left:50% + translate (it pushed the left half off-screen on tablet/desktop). */
+body.module-birth-chart .app-topbar {
+	left: auto !important;
+	right: auto !important;
+	transform: none !important;
+	width: min(calc(100% - 24px), 1120px) !important;
+	margin-right: auto !important;
+	margin-left: auto !important;
+}
+
+/* ===== Modern content display: report tables become clean list cards ===== */
+body.module-birth-chart .birth-report-panel :is(.birth-report-data-table, .birth-summary-table) {
+	width: 100%;
+	border: 1px solid var(--ui-border-card) !important;
+	border-radius: 16px;
+	overflow: hidden;
+	background: var(--ui-bg-card) !important;
+	box-shadow: none;
+}
+
+body.module-birth-chart .birth-report-panel :is(.birth-report-data-table, .birth-summary-table):is(.divTable, .blueTable) .divTableRow {
+	display: grid;
+	grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+	align-items: stretch;
+	border: 0 !important;
+}
+
+body.module-birth-chart .birth-report-panel :is(.birth-report-data-table, .birth-summary-table):is(.divTable, .blueTable) .divTableRow + .divTableRow {
+	border-top: 1px solid color-mix(in srgb, var(--ui-border-card) 70%, transparent) !important;
+}
+
+body.module-birth-chart .birth-report-panel :is(.birth-report-data-table, .birth-summary-table):is(.divTable, .blueTable) .divTableRow > * {
+	display: block !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	padding: 12px 14px !important;
+	text-align: left !important;
+	line-height: 1.45 !important;
+	background: transparent !important;
+}
+
+body.module-birth-chart .birth-report-panel :is(.birth-report-data-table, .birth-summary-table):is(.divTable, .blueTable) .divTableRow:nth-child(even) > :not([class*="Green"]):not([class*="Red"]) {
+	background: color-mix(in srgb, var(--ui-bg-card-alt) 55%, transparent) !important;
+}
+
+/* label column */
+body.module-birth-chart .birth-report-panel :is(.birth-report-data-table, .birth-summary-table) .divPanchangHeading,
+body.module-birth-chart .birth-report-panel :is(.birth-report-data-table, .birth-summary-table):is(.divTable, .blueTable) .divTableRow > :first-child:not(:only-child) {
+	color: var(--ui-text-muted-card) !important;
+	font-size: 12.5px !important;
+	font-weight: 700 !important;
+	letter-spacing: .02em;
+	background: color-mix(in srgb, var(--ui-bg-card-alt) 80%, transparent) !important;
+	-webkit-text-fill-color: currentColor !important;
+}
+
+/* value column */
+body.module-birth-chart .birth-report-panel :is(.birth-report-data-table, .birth-summary-table) .divPanchang,
+body.module-birth-chart .birth-report-panel :is(.birth-report-data-table, .birth-summary-table):is(.divTable, .blueTable) .divTableRow > :nth-child(2) {
+	color: var(--ui-text-on-card) !important;
+	font-size: 15px !important;
+	font-weight: 700 !important;
+}
+
+body.module-birth-chart .birth-report-panel :is(.birth-report-data-table, .birth-summary-table) .divSmall {
+	margin-top: 3px;
+	color: var(--ui-text-muted-card) !important;
+	font-size: 12px !important;
+	font-weight: 500 !important;
+	line-height: 1.5 !important;
+}
+
+/* first row of the panchang card is no longer a banner */
+body.module-birth-chart .birth-summary-table.birth-report-data-table .divTableRow:first-child > .divPanchang {
+	background: transparent !important;
+}
+
+/* section titles get an accent bar instead of a heavy underline */
+body.module-birth-chart .birth-report-panel-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	border-bottom: 0 !important;
+	padding-bottom: 4px;
+}
+body.module-birth-chart .birth-report-panel-title::before {
+	content: "";
+	flex: 0 0 4px;
+	align-self: stretch;
+	min-height: 20px;
+	border-radius: 4px;
+	background: var(--ui-accent);
+}
+
+/* panels as soft cards */
+body.module-birth-chart .birth-report-panel {
+	border-radius: 20px;
+	box-shadow: var(--shadow-card);
+}
+
+/* summary hero detail tiles */
+body.module-birth-chart .bc-summary-hero .divTableRow > * {
+	border-radius: 14px;
+}
+
+@media (max-width: 420px) {
+	body.module-birth-chart .birth-report-panel :is(.birth-report-data-table, .birth-summary-table):is(.divTable, .blueTable) .divTableRow {
+		grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+	}
+	body.module-birth-chart .birth-report-panel :is(.birth-report-data-table, .birth-summary-table):is(.divTable, .blueTable) .divTableRow > * { padding: 10px 11px !important; }
+}
+
+/* Beat the inline grid columns and legacy cell borders on report rows */
+body.module-birth-chart .birth-report-panel :is(.birth-report-data-table, .birth-summary-table):is(.divTable, .blueTable) .divTableRow {
+	grid-template-columns: minmax(0, 38%) minmax(0, 1fr) !important;
+}
+body.module-birth-chart .birth-report-panel :is(.birth-report-data-table, .birth-summary-table):is(.divTable, .blueTable) .divTableRow > * {
+	border-right: 0 !important;
+	border-left: 0 !important;
+	border-bottom: 0 !important;
+	border-top: 0 !important;
+}
+body.module-birth-chart .birth-report-panel :is(.birth-report-data-table, .birth-summary-table):is(.divTable, .blueTable) .divTableRow > :nth-child(2) {
+	border-left: 1px solid color-mix(in srgb, var(--ui-border-card) 55%, transparent) !important;
+}
+
+body.module-birth-chart .birth-report-panel .birth-summary-table.divTable,
+body.module-birth-chart .birth-report-panel .birth-report-data-table.divTable {
+	display: block !important;
+	width: 100% !important;
+	max-width: none !important;
+	margin: 0 !important;
+	box-sizing: border-box;
+}
+body.module-birth-chart .birth-report-panel :is(.birth-report-data-table, .birth-summary-table) .divTableRow > * {
+	width: auto !important;
+	height: auto !important;
+	min-width: 0 !important;
+	max-width: none !important;
+	box-sizing: border-box;
+	overflow-wrap: anywhere;
+}
+
+body.module-birth-chart .birth-report-panel .birth-summary-table.divTable,
+body.module-birth-chart .birth-report-panel .birth-report-data-table.divTable,
+body.module-birth-chart .birth-report-panel .birth-report-panel-content {
+	height: auto !important;
+	min-height: 0 !important;
+}
+
+/* helper cells that only exist for the old card layout stay hidden */
+body.module-birth-chart .birth-report-panel .birth-summary-table:not(#BukthiMatable) .divTableRow > :is(.divDasaHeading, .divDasa) {
+	display: none !important;
+}
+
+/* Multi-column data tables (star lord, KP, yoga/karana...): equal columns, header row, no label styling */
+body.module-birth-chart .birth-report-panel :is(.birth-report-data-table, .birth-summary-table) .divTableRow:has(> :nth-child(3):not(.divDasaHeading):not(.divDasa)) {
+	grid-template-columns: none !important;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(0, 1fr);
+}
+body.module-birth-chart .birth-report-panel :is(.birth-report-data-table, .birth-summary-table) .divTableRow:has(> :nth-child(3):not(.divDasaHeading):not(.divDasa)) > * {
+	padding: 9px 6px !important;
+	font-size: 13px !important;
+	font-weight: 600 !important;
+	text-align: center !important;
+	color: var(--ui-text-on-card) !important;
+	border-left: 0 !important;
+	-webkit-text-fill-color: currentColor !important;
+}
+body.module-birth-chart .birth-report-panel :is(.birth-report-data-table, .birth-summary-table) .divTableRow:first-child:has(> :nth-child(3):not(.divDasaHeading):not(.divDasa)) > * {
+	background: var(--ui-bg-card-alt) !important;
+	color: var(--ui-accent) !important;
+	font-size: 12px !important;
+	font-weight: 800 !important;
+}
+
+/* ===== Large 4x4 charts (same format as the Panchang transit chart) =====
+   The outer ring only matters while the transit overlay is shown, so hide it otherwise. */
+body.module-birth-chart:not(:has(#onepage.birth-chart-full-report)) .birth-chart-square-frame {
+	width: min(100%, 560px);
+	max-width: 560px;
+}
+body.module-birth-chart:not(:has(#onepage.birth-chart-full-report)) .birth-chart-square-frame > .birth-report-chart {
+	display: block !important;
+	max-width: 100% !important;
+	margin: 0 !important;
+	padding: 6px !important;
+	border-radius: 20px;
+	box-sizing: border-box;
+}
+body.module-birth-chart:not(:has(#onepage.birth-chart-full-report)) .birth-chart-square-frame > .birth-report-chart > .divTableBody {
+	display: grid !important;
+	width: 100%;
+	height: 100%;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	grid-template-rows: repeat(4, minmax(0, 1fr));
+}
+body.module-birth-chart:not(:has(#onepage.birth-chart-full-report)) .birth-chart-square-frame > .birth-report-chart .divTableRow {
+	display: contents !important;
+}
+body.module-birth-chart:not(:has(#onepage.birth-chart-full-report)) .birth-chart-square-frame > .birth-report-chart :is([class*="divTableOuterCell"], .divTableDummyCell) {
+	display: none !important;
+}
+body.module-birth-chart:not(:has(#onepage.birth-chart-full-report)) .birth-chart-square-frame > .birth-report-chart :is(.divTableCell, [class*="divTableCenterCell"]) {
+	display: flex !important;
+	flex-flow: row wrap;
+	align-content: center;
+	align-items: center;
+	justify-content: center;
+	gap: 1px 3px;
+	width: auto !important;
+	height: auto !important;
+	min-width: 0;
+	min-height: 0;
+	padding: 2px !important;
+	border-width: 1px !important;
+	border-style: solid !important;
+	font-size: clamp(13px, 4.3cqw, 21px) !important;
+	font-weight: 700;
+	line-height: 1.2 !important;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+	text-align: center;
+}
+body.module-birth-chart:not(:has(#onepage.birth-chart-full-report)) .birth-chart-square-frame > .birth-report-chart [class*="divTableCenterCell"] {
+	border: 0 !important;
+}
+body.module-birth-chart:not(:has(#onepage.birth-chart-full-report)) .birth-chart-square-frame > .birth-report-chart [class*="divTableCenterCell"] img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+/* divisional charts: one title spanning the whole centre */
+body.module-birth-chart:not(:has(#onepage.birth-chart-full-report)) .birth-chart-square-frame > .birth-report-chart:not(#chart):has(.birth-chart-center-anchor) .birth-chart-center-anchor {
+	grid-area: 2 / 2 / 4 / 4;
+}
+body.module-birth-chart:not(:has(#onepage.birth-chart-full-report)) .birth-chart-square-frame > .birth-report-chart:not(#chart):has(.birth-chart-center-anchor) [class*="divTableCenterCell"]:not(.birth-chart-center-anchor) {
+	display: none !important;
+}
+body.module-birth-chart:not(:has(#onepage.birth-chart-full-report)) .birth-chart-square-frame > .birth-report-chart :is(.ubagraha, .thithi_soonyam, .thithi_soonyam_main) {
+	font-size: .68em !important;
+	line-height: 1.2;
+}
+body.module-birth-chart:not(:has(#onepage.birth-chart-full-report)) .birth-chart-square-frame > .birth-report-chart .symbol {
+	font-size: .8em;
+}
+
+/* ===== One card per tab instead of a stack of separate panels ===== */
+body.module-birth-chart .bc-view-panel {
+	gap: 0 !important;
+	margin: 0 auto;
+	border: 1px solid var(--ui-border-card);
+	border-radius: 20px;
+	background: var(--ui-bg-card);
+	box-shadow: var(--shadow-card);
+}
+body.module-birth-chart .bc-view-panel[hidden] {
+	display: none !important;
+}
+body.module-birth-chart .bc-view-panel > :is(.birth-report-panel, .bc-advanced-details, .bc-summary-hero) {
+	margin: 0 !important;
+	padding: 14px 8px !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
+}
+body.module-birth-chart .bc-view-panel > :is(.birth-report-panel, .bc-advanced-details, .bc-summary-hero) + :is(.birth-report-panel, .bc-advanced-details) {
+	border-top: 1px solid color-mix(in srgb, var(--ui-border-card) 70%, transparent) !important;
+}
+body.module-birth-chart .bc-view-panel .bc-advanced-details > summary {
+	border: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
+}
+body.module-birth-chart .bc-view-panel .bc-advanced-details .birth-report-panel {
+	margin: 0 !important;
+	padding: 12px 0 !important;
+	border: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
 }

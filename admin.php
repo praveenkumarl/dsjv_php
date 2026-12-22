@@ -487,6 +487,7 @@ function getTamilDate(){
 }
 		
     </script>
+<script src="js/date-display.js?v=1"></script>
 </head>
 
 <body class="admin-ui admin-ui-admin"<?php echo $adminSection === 'theme' ? '' : ' onLoad="init();"'; ?>>

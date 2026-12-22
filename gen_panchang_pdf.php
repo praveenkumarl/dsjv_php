@@ -138,7 +138,7 @@ $officeContactEscaped = htmlspecialchars($officeContact, ENT_QUOTES, 'UTF-8');
    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
    <script src="html2pdf.bundle.min.js" type="text/javascript"></script>
 	<script>
-		var PDF_FILENAME = <?php echo json_encode(($isDetailedMonthlyPanchang ? 'detailed_panchang_' : 'panchang_') . $month . '_' . $year . '.pdf'); ?>;
+		var PDF_FILENAME = <?php echo json_encode(($isDetailedMonthlyPanchang ? 'Detailed-Panchang_' : 'Monthly-Panchang_') . date('M-Y', mktime(0, 0, 0, (int)$month, 1, (int)$year)) . '.pdf'); ?>;
 		var AUTO_DOWNLOAD = <?php echo (isset($_POST['auto_download']) && $_POST['auto_download'] === '1') || (isset($_GET['auto_download']) && $_GET['auto_download'] === '1') ? 'true' : 'false'; ?>;
 		var AUTO_RETURN_URL = <?php echo json_encode($returnTo); ?>;
 	</script>
@@ -176,6 +176,8 @@ $officeContactEscaped = htmlspecialchars($officeContact, ENT_QUOTES, 'UTF-8');
 			}
 		}, { once: true });
 	</script>
+<script src="js/date-display.js?v=1"></script>
+<script src="js/pdf-loader.js?v=2"></script>
 </head>
 <body class="astro-pdf-report astro-pdf-report--monthly-panchang<?php echo $isDetailedMonthlyPanchang ? ' astro-pdf-report--detailed-monthly-panchang' : ''; ?> theme-panchang-light">
 

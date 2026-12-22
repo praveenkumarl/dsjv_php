@@ -18,6 +18,16 @@ function _getFlutterPdfBridge() {
 }
 
 async function generateAppPdf(customFilename) {
+    var loader = window.self === window.top ? window.PdfLoader : null;
+    if (loader) loader.show();
+    try {
+        return await buildAppPdf(customFilename);
+    } finally {
+        if (loader) loader.hide();
+    }
+}
+
+async function buildAppPdf(customFilename) {
     var flutterPdfBridge = _getFlutterPdfBridge();
     var monthlyLoadingOverlay = document.body &&
         document.body.classList.contains('astro-pdf-report--detailed-monthly-panchang')
@@ -210,7 +220,7 @@ async function generateAppPdf(customFilename) {
             }
         };
         if (isFullBirthChartReport) {
-            opt.pagebreak = { mode: ['css'] };
+            opt.pagebreak = { mode: [] }; // paged by js/birth-chart-full-pdf.js
         } else if (isDetailedMonthlyPanchangReport) {
             opt.pagebreak = {
                 mode: ['css'],

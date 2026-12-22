@@ -1,0 +1,61 @@
+/* Birth input form - theme driven action buttons and form rows */
+body.module-form-page .birth-input-actions-row,
+body.module-form-page .birth-input-actions-row > td {
+	background: transparent !important;
+}
+
+body.module-form-page .birth-input-actions {
+	display: flex;
+	gap: 10px;
+	width: 100%;
+	margin-top: 6px;
+}
+
+body.module-form-page .birth-input-btn {
+	display: inline-flex;
+	flex: 1 1 0;
+	min-width: 0;
+	min-height: 48px;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	margin: 0;
+	padding: 10px 14px;
+	border: 1px solid var(--theme-accent-border, rgba(128, 128, 128, .4)) !important;
+	border-radius: 14px;
+	font: inherit;
+	font-size: 15px;
+	font-weight: 800;
+	letter-spacing: 0;
+	line-height: 1.2;
+	text-align: center;
+	text-indent: 0;
+	text-transform: none;
+	white-space: normal;
+	cursor: pointer;
+	box-shadow: none !important;
+	transition: transform .15s ease, filter .15s ease;
+}
+
+body.module-form-page .birth-input-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+body.module-form-page .birth-input-btn:active { transform: none; }
+body.module-form-page .birth-input-btn:focus-visible {
+	outline: 3px solid var(--theme-border-focus, currentColor);
+	outline-offset: 2px;
+}
+
+body.module-form-page .birth-input-btn-primary {
+	background: var(--theme-button-gradient, var(--theme-button-background)) !important;
+	color: var(--theme-button-text, #fff) !important;
+	flex-grow: 1.4;
+}
+
+body.module-form-page .birth-input-btn-secondary {
+	background: var(--theme-surface-field, transparent) !important;
+	color: var(--theme-text, inherit) !important;
+}
+
+@media (max-width: 420px) {
+	body.module-form-page .birth-input-actions { flex-direction: column-reverse; }
+	body.module-form-page .birth-input-btn { width: 100%; flex: 0 0 auto; }
+}

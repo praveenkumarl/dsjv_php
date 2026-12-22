@@ -168,7 +168,7 @@ function translate_planet_abbr($tamil_planet) {
 	
 	// If we have a translation key for this planet, use it
 	if (isset($planet_key_map[$tamil_planet])) {
-		return __($planet_key_map[$tamil_planet]);
+		return __($planet_key_map[$tamil_planet], $tamil_planet);
 	}
 	
 	// Otherwise fall back to translate_tamil_text
@@ -860,7 +860,7 @@ function getUserInfo_web($phone)
 	
 	dbDisconnect($conn);
 	
-	$_COOKIE['phone'] = $row['phone'];
+	$_COOKIE['phone'] = $row['phone'] ?? null;
 	
 	
 	return $row;
@@ -5586,7 +5586,7 @@ function updateIndhuLagna()
 	
 	debug($indhu_lagna_house);
 	
-	$sw_planet[$indhu_lagna_house-1] = $sw_planet[$indhu_lagna_house-1] . " " . "<span class='indhu'>" . __('indhu_abbr') . "</span>" ;
+	$sw_planet[$indhu_lagna_house-1] = $sw_planet[$indhu_lagna_house-1] . " " . "<span class='indhu'>" . __('indhu_abbr', 'இந்') . "</span>" ;
 }
 
 function findKethuPos($pos)
@@ -6613,20 +6613,38 @@ function getThithiParigaaram($thithi_idx)
 //get karana parigaaram based on karana idx
 function getKaranaParigaaram($karan)
 {					
-	global $timestamp, $g_all_parigaaram;
+	global $conn, $timestamp, $g_all_parigaaram;
 	$karan_parts = explode('/',$karan,2);
 	$kar_display = is_english() ? $karan_parts[0] : (isset($karan_parts[1]) ? $karan_parts[1] : $karan_parts[0]);
 	$kar = isset($karan_parts[1]) ? $karan_parts[1] : $karan_parts[0];
-	//$details = "<DIV class='parigaraDiv'><div id='labelParigaraDiv'>கரண பரிகாரம்</div><img src='images/karanam_gods/$kar.jpg' /></DIV>";
+	$dbData = null;
+	if (!empty($conn) && $conn instanceof mysqli) {
+		$stmt = $conn->prepare('SELECT name_ta, name_en, temple_ta, temple_en, remedy_ta, remedy_en, map_link, image_path FROM karana_remedy WHERE name_ta=? LIMIT 1');
+		if ($stmt) {
+			$stmt->bind_param('s', $kar);
+			$stmt->execute();
+			$dbData = $stmt->get_result()->fetch_assoc();
+			$stmt->close();
+		}
+	}
 	
 	$details = "<DIV class='parigaaram-grid-container' data-remedy-key='karana'>";
 	$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-head'>".translate_text('கரண விவரங்கள்')."</DIV>";
         
 		$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-left'>".translate_text('கரணம்')."</DIV>";
 		$details = $details . "<DIV class='parigaaram-grid-item parigaaram-grid-item-right'>".$kar_display."</DIV>";
-        
+
+		$temple = is_english() ? ($dbData['temple_en'] ?? '') : ($dbData['temple_ta'] ?? '');
+		$remedy = is_english() ? ($dbData['remedy_en'] ?? '') : ($dbData['remedy_ta'] ?? '');
+		$imagePath = $dbData['image_path'] ?? 'images/karanam_gods/' . $kar . '.jpg';
 		$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-left'>".translate_text('கரண பரிகாரம் கோவில்')."</DIV>";
-		$details = $details . "<DIV class='parigaaram-grid-item parigaaram-grid-item-right'><img style='width:150px' src='images/karanam_gods/$kar.jpg?$timestamp' /></DIV>";
+		$details = $details . "<DIV class='parigaaram-grid-item parigaaram-grid-item-right'>";
+		if (trim((string)$temple) !== '') $details .= translate_text($temple);
+		if (trim((string)$remedy) !== '') $details .= (trim((string)$temple) !== '' ? '<BR>' : '') . translate_text($remedy);
+		if (trim((string)$temple) === '' && trim((string)$remedy) === '') {
+			$details .= "<img style='width:150px' src='" . htmlspecialchars($imagePath, ENT_QUOTES, 'UTF-8') . '?' . $timestamp . "' />";
+		}
+		$details .= "</DIV>";
         
 		$g_all_parigaaram = $g_all_parigaaram . $details . "</DIV>";
             
@@ -6701,14 +6719,32 @@ function getYogiParigaaram($yogi_idx)
 
 function getAvaYogiParigaaram($ayogi_idx)
 {
-	global $timestamp, $g_all_parigaaram;
-	//$details = "<DIV class='parigaraDiv'><div id='labelParigaraDiv'>அவயோகி பரிகாரம்</div><img src='images/avayogi_parigaaram/$ayogi_idx.png' /></DIV>";
+	global $conn, $timestamp, $g_all_parigaaram;
+	$dbData = null;
+	if (!empty($conn) && $conn instanceof mysqli) {
+		$stmt = $conn->prepare('SELECT yoga_name_ta, yoga_name_en, temple_ta, temple_en, remedy_ta, remedy_en, map_link, image_path FROM avayogi_remedy WHERE id=? LIMIT 1');
+		if ($stmt) {
+			$stmt->bind_param('i', $ayogi_idx);
+			$stmt->execute();
+			$dbData = $stmt->get_result()->fetch_assoc();
+			$stmt->close();
+		}
+	}
 	
 	$details = "<DIV class='parigaaram-grid-container' data-remedy-key='avayogi'>";
 	$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-head'>".__('avayogi_details')."</DIV>";
-		
+
+		$temple = is_english() ? ($dbData['temple_en'] ?? '') : ($dbData['temple_ta'] ?? '');
+		$remedy = is_english() ? ($dbData['remedy_en'] ?? '') : ($dbData['remedy_ta'] ?? '');
+		$imagePath = $dbData['image_path'] ?? 'images/avayogi_parigaaram/' . $ayogi_idx . '.png';
 		$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-left'>".__('avayogi_temple')."</DIV>";
-		$details = $details . "<DIV class='parigaaram-grid-item parigaaram-grid-item-right'><img style='width:150px' src='images/avayogi_parigaaram/$ayogi_idx.png?$timestamp' /></DIV>";
+		$details = $details . "<DIV class='parigaaram-grid-item parigaaram-grid-item-right'>";
+		if (trim((string)$temple) !== '') $details .= translate_text($temple);
+		if (trim((string)$remedy) !== '') $details .= (trim((string)$temple) !== '' ? '<BR>' : '') . translate_text($remedy);
+		if (trim((string)$temple) === '' && trim((string)$remedy) === '') {
+			$details .= "<img class='parigaaram-avayogi-img' style='width:100%;max-width:360px;height:auto' src='" . htmlspecialchars($imagePath, ENT_QUOTES, 'UTF-8') . '?' . $timestamp . "' />";
+		}
+		$details .= "</DIV>";
 		
 		$g_all_parigaaram = $g_all_parigaaram . $details . "</DIV>";
 			
@@ -6752,14 +6788,33 @@ function getNakParigaaram($nak_idx)
 function getMudakkuParigaaram($mudakku_idx)
 {
 	global $conn, $timestamp, $g_all_parigaaram;
-	
-	//$details = "<DIV class='parigaraDiv'><div id='labelParigaraDiv'>நட் பரிகாரம்</div><img src='images/nak_parigaaram/$nak_idx.png' /></DIV>";
+	$dbData = null;
+	$subject = preg_replace('/\d+$/u', '', (string)$mudakku_idx);
+	$house = (int)preg_replace('/\D+/', '', (string)$mudakku_idx);
+	if (!empty($conn) && $conn instanceof mysqli) {
+		$stmt = $conn->prepare('SELECT subject_ta, subject_en, house_no, temple_ta, temple_en, remedy_ta, remedy_en, map_link, image_path FROM mudakku_remedy WHERE subject_ta=? AND house_no=? LIMIT 1');
+		if ($stmt) {
+			$stmt->bind_param('si', $subject, $house);
+			$stmt->execute();
+			$dbData = $stmt->get_result()->fetch_assoc();
+			$stmt->close();
+		}
+	}
 	
 	$details = "<DIV class='parigaaram-grid-container' data-remedy-key='mudakku'>";
 	$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-head'>முடக்கு விவரங்கள்</DIV>";
-		
+
+		$temple = is_english() ? ($dbData['temple_en'] ?? '') : ($dbData['temple_ta'] ?? '');
+		$remedy = is_english() ? ($dbData['remedy_en'] ?? '') : ($dbData['remedy_ta'] ?? '');
+		$imagePath = $dbData['image_path'] ?? 'images/mudakku_parigaaram/' . $mudakku_idx . '.png';
 		$details = $details . "<div class='parigaaram-grid-item parigaaram-grid-item-left'>முடக்கு கோவில்</DIV>";
-		$details = $details . "<DIV class='parigaaram-grid-item parigaaram-grid-item-right'><img style='width:150px' src='images/mudakku_parigaaram/$mudakku_idx.png?$timestamp' /></DIV>";
+		$details = $details . "<DIV class='parigaaram-grid-item parigaaram-grid-item-right'>";
+		if (trim((string)$temple) !== '') $details .= translate_text($temple);
+		if (trim((string)$remedy) !== '') $details .= (trim((string)$temple) !== '' ? '<BR>' : '') . translate_text($remedy);
+		if (trim((string)$temple) === '' && trim((string)$remedy) === '') {
+			$details .= "<img style='width:150px' src='" . htmlspecialchars($imagePath, ENT_QUOTES, 'UTF-8') . '?' . $timestamp . "' />";
+		}
+		$details .= "</DIV>";
 		
 		$g_all_parigaaram = $g_all_parigaaram . $details . "</DIV>";
 			
@@ -11527,7 +11582,10 @@ function getThaaraHtml($instar_padham, $referenceRearrangedArr = null) {
     }
 	*/
 	
-	return "<div class='divThaaraPalanWhite'>" . translate_tamil_text($suk_thara) . "</div>";
+	// good/bad marker, same grouping as getThaaraPalan()
+	$suk_tone = in_array($suk_thara, array("சம்பத்", "ஷேமம்", "சாதக", "மைத்ரம்", "ப.மைத்ர"), true) ? "sookshma-good" : "sookshma-bad";
+
+	return "<div class='divThaaraPalanWhite $suk_tone'>" . translate_tamil_text($suk_thara) . "</div>";
 }
 
 // Main function

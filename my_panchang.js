@@ -228,7 +228,7 @@ function generatePDF() {
 		// Create the datetime string in the format: "YYYY-MM-DD HH:MM:SS"
 		//const formattedDatetime = `${day}-${month}-${year} ${hours}:${minutes}:${seconds} ${ampm}`;
 		//const formattedDatetime = `${day}-${month} ${hours}:${minutes}:${seconds} ${ampm}`;
-		const formattedDatetime = `${day}-${month} ${hours}:${minutes} ${ampm}`;
+		const formattedDatetime = `${day}-${month}-${year} ${hours}:${minutes} ${ampm}`;
 		return formattedDatetime;
 	}
 	

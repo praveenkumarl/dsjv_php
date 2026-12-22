@@ -657,7 +657,7 @@ $dayofweek = date('w', strtotime($chart_date));
 			if (window.FlutterPdfBridge) {
 				window.FlutterPdfBridge.postMessage(JSON.stringify({
 					type: 'open_pdf_options',
-					filename: 'matching_chart.pdf',
+					filename: 'Matching-Report_' + DateDisplay.format(new Date().toISOString().slice(0, 10)) + '.pdf',
 					action: 'matching_chart'
 				}));
 				return;
@@ -733,6 +733,10 @@ $dayofweek = date('w', strtotime($chart_date));
 		}
 				
 	</script>
+<link rel="stylesheet" href="css/chart-format.css?v=2">
+<script defer src="js/chart-format.js?v=1"></script>
+<script src="js/date-display.js?v=1"></script>
+<script src="js/pdf-loader.js?v=2"></script>
 </head>
 
 <body class="module-landing module-matching-chart" onLoad="init();">

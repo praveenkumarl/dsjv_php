@@ -746,6 +746,8 @@ EOL;
 	<link rel="stylesheet" href="style.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/prasannam.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/modules-modern.css?<?php echo date('ymdhis'); ?>">
+	<link rel="stylesheet" href="css/chart-format.css?v=2">
+	<script defer src="js/chart-format.js?v=1"></script>
 	<link href='https://fonts.googleapis.com/css?family=Julius Sans One' rel='stylesheet'>
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">    

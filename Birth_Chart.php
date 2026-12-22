@@ -8,23 +8,15 @@ function asset_version($path) {
 	return file_exists($full_path) ? filemtime($full_path) : time();
 }
 
+// lib.php prints a stray <head> fragment; keep it out so the page starts with the DOCTYPE (avoids quirks mode).
+ob_start();
 include_once "lib.php";
+ob_end_clean();
 include_once "lang/lang.php";
 
 // Handle language selection (default to Tamil)
 if(isset($_COOKIE['language'])){
 	$_COOKIE['language'] = strtolower($_COOKIE['language']);
-}
-
-// Debug display mapping when English selected
-if (get_current_language() === 'english') {
-	echo "<!-- DISPLAY MAPPING DEBUG:\n";
-	for ($i = 0; $i < 12; $i++) {
-		$orig = isset($sw_planet[$i]) ? $sw_planet[$i] : '';
-		$mapped = isset($sw_planet_disp[$i]) ? $sw_planet_disp[$i] : '';
-		echo "IDX[$i] ORIG:" . htmlspecialchars($orig, ENT_QUOTES) . " => MAPPED:" . htmlspecialchars($mapped, ENT_QUOTES) . "\n";
-	}
-	echo "-->\n";
 }
 
 if(isset($_POST['language'])){
@@ -274,6 +266,8 @@ if((isset($_SERVER['HTTP_REFERER']) && strstr($_SERVER['HTTP_REFERER'],'Birth_in
 	<link rel="stylesheet" href="css/module-landing.css?v=<?php echo asset_version('css/module-landing.css'); ?>">
 	<link rel="stylesheet" href="css/modules-modern.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="css/birthchart-full.css?v=<?php echo asset_version('css/birthchart-full.css'); ?>">
+	<link rel="stylesheet" href="css/birth-chart-enhance.css?v=<?php echo asset_version('css/birth-chart-enhance.css'); ?>">
+	<script defer src="js/birth-chart-enhance.js?v=<?php echo asset_version('js/birth-chart-enhance.js'); ?>"></script>
 	
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
@@ -814,24 +808,17 @@ document.addEventListener('DOMContentLoaded', function() {
 				table.replaceChildren.apply(table, rows);
 			}
 
-			var requestTimer = null;
-			var activeRequest = null;
-			var requestNumber = 0;
-			transitPositionUpdater = function(immediate) {
-				if (requestTimer !== null) {
-					clearTimeout(requestTimer);
-					requestTimer = null;
+			// One request at a time: while the slider is being dragged the chart keeps refreshing,
+			// and the latest selected date is always fetched once the current request finishes.
+			var requestRunning = false;
+			var requestPending = false;
+			transitPositionUpdater = function() {
+				if (requestRunning) {
+					requestPending = true;
+					return;
 				}
-				var currentRequest = ++requestNumber;
-				if (activeRequest) {
-					activeRequest.abort();
-					activeRequest = null;
-				}
-
 				var update = function() {
-					if (currentRequest !== requestNumber) return;
-					var controller = new AbortController();
-					activeRequest = controller;
+					requestRunning = true;
 					var payload = new URLSearchParams({
 						date: dateField.value,
 						time: timeField.value || '12:00:00',
@@ -849,7 +836,6 @@ document.addEventListener('DOMContentLoaded', function() {
 						method: 'POST',
 						headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
 						body: payload,
-						signal: controller.signal,
 						credentials: 'same-origin'
 					}).then(function(response) {
 						return response.json().then(function(result) {
@@ -859,26 +845,26 @@ document.addEventListener('DOMContentLoaded', function() {
 							return result;
 						});
 					}).then(function(result) {
-						if (currentRequest !== requestNumber) return;
 						renderPositions(result.positions);
 						updateTransitDateSummary();
 						status.textContent = '';
 					}).catch(function(error) {
-						if (error.name === 'AbortError' || currentRequest !== requestNumber) return;
 						status.textContent = currentLanguage === 'english'
 							? 'Could not update transit positions. Try again.'
 							: 'கோட்சார நிலைகளைப் புதுப்பிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
 						console.error('Transit chart update failed:', error);
 					}).finally(function() {
-						if (currentRequest === requestNumber) {
+						requestRunning = false;
+						if (requestPending) {
+							requestPending = false;
+							update();
+						} else {
 							chart.removeAttribute('aria-busy');
-							activeRequest = null;
 						}
 					});
 				};
 
-				if (immediate) update();
-				else requestTimer = setTimeout(update, 160);
+				update();
 			};
 
 			slider.addEventListener('change', function() {
@@ -1797,9 +1783,9 @@ document.addEventListener('DOMContentLoaded', function() {
 		if (button) {
 			button.disabled = true;
 			button.setAttribute('aria-busy', 'true');
-			button.textContent = isEnglish ? 'Preparing PDF...' : 'PDF தயாராகிறது...';
 		}
 
+		window.PdfLoader && PdfLoader.show();
 		try {
 			await ensurePdfLibraries();
 			if (typeof generateAppPdf !== 'function') {
@@ -1840,15 +1826,15 @@ document.addEventListener('DOMContentLoaded', function() {
 			pdfPage.style.cssText = 'position:relative;left:0;top:0;z-index:998;width:210mm;height:297mm;overflow:hidden;padding:7mm 9mm 5mm;box-sizing:border-box;display:flex;flex-direction:column;gap:1.8mm;isolation:isolate;background:radial-gradient(circle at 8% 6%,rgba(255,170,110,.30),transparent 35%),radial-gradient(circle at 88% 16%,rgba(150,130,255,.20),transparent 34%),radial-gradient(circle at 58% 92%,rgba(60,200,220,.16),transparent 38%),linear-gradient(170deg,#fffaf0,#f6f1ff 53%,#eef6fb);color:#1d1b4b;font-family:"Noto Sans Tamil","Mukta Malar",system-ui,sans-serif;font-size:8.4pt;line-height:1.35;-webkit-print-color-adjust:exact;print-color-adjust:exact;pointer-events:none;';
 
 			const header = document.createElement('header');
-			header.style.cssText = 'display:flex;min-height:10mm;align-items:center;justify-content:space-between;gap:5mm;padding-bottom:2mm;border-bottom:.35mm solid rgba(184,121,31,.3);';
+			header.style.cssText = 'display:flex;min-height:10mm;align-items:center;justify-content:space-between;gap:5mm;padding-bottom:2mm;border-bottom:.35mm solid rgba(120,82,20,.6);';
 			const titleBlock = document.createElement('div');
 			titleBlock.style.cssText = 'min-width:0;';
 			const title = document.createElement('h1');
 			title.textContent = isEnglish ? 'Birth Chart Wallpaper' : 'பிறப்பு ஜாதக வால்பேப்பர்';
-			title.style.cssText = 'margin:0;color:#9a5b0f;font-size:20pt;font-weight:800;line-height:1.2;';
+			title.style.cssText = 'margin:0;color:#754606;font-size:20pt;font-weight:800;line-height:1.2;';
 			const subtitle = document.createElement('p');
 			subtitle.textContent = isEnglish ? 'Personalized birth-chart symbols' : 'உங்கள் பிறப்பு ஜாதகக் குறியீடுகள்';
-			subtitle.style.cssText = 'margin:1mm 0 0;color:#6b6f93;font-size:7.4pt;line-height:1.35;';
+			subtitle.style.cssText = 'margin:1mm 0 0;color:#41445f;font-size:7.4pt;line-height:1.35;';
 			titleBlock.appendChild(title);
 			titleBlock.appendChild(subtitle);
 			const brand = document.createElement('div');
@@ -1866,7 +1852,7 @@ document.addEventListener('DOMContentLoaded', function() {
 					cell.style.cssText = 'min-width:0;padding:2mm 2.5mm;border:.3mm solid rgba(160,115,40,.25);border-radius:2mm;background:rgba(255,255,255,.78);';
 					const label = document.createElement('span');
 					label.textContent = item.label;
-					label.style.cssText = 'display:block;margin-bottom:1mm;color:#6b6f93;font-size:6.5pt;font-weight:600;';
+					label.style.cssText = 'display:block;margin-bottom:1mm;color:#41445f;font-size:6.5pt;font-weight:600;';
 					const value = document.createElement('strong');
 					value.textContent = item.value;
 					value.style.cssText = 'display:block;overflow:hidden;color:#1d1b4b;font-size:8pt;font-weight:700;text-overflow:ellipsis;white-space:nowrap;';
@@ -1883,7 +1869,7 @@ document.addEventListener('DOMContentLoaded', function() {
 			sectionTitle.textContent = isEnglish ? 'Birth-chart symbols' : 'பிறப்பு ஜாதகக் குறியீடுகள்';
 			const itemCount = document.createElement('span');
 			itemCount.textContent = isEnglish ? wallpaperItems.length + ' items' : wallpaperItems.length + ' குறியீடுகள்';
-			itemCount.style.cssText = 'color:#6b6f93;font-size:7pt;font-weight:600;';
+			itemCount.style.cssText = 'color:#41445f;font-size:7pt;font-weight:600;';
 			sectionHeader.appendChild(sectionTitle);
 			sectionHeader.appendChild(itemCount);
 			pdfPage.appendChild(sectionHeader);
@@ -1910,7 +1896,7 @@ document.addEventListener('DOMContentLoaded', function() {
 				image.style.cssText = 'display:block;flex:1 1 auto;width:100%;min-height:0;max-height:66mm;padding:1mm;box-sizing:border-box;object-fit:contain;';
 				const reason = document.createElement('p');
 				reason.textContent = reasonElement.textContent.trim();
-				reason.style.cssText = 'width:100%;margin:0;padding:1mm 1.5mm;border-left:.6mm solid #b8791f;border-radius:1mm;background:rgba(255,255,255,.72);color:#6b6f93;font-size:5.8pt;line-height:1.25;text-align:center;box-sizing:border-box;';
+				reason.style.cssText = 'width:100%;margin:0;padding:1mm 1.5mm;border-left:.6mm solid #8a5a10;border-radius:1mm;background:rgba(255,255,255,.72);color:#41445f;font-size:5.8pt;line-height:1.25;text-align:center;box-sizing:border-box;';
 				card.appendChild(label);
 				card.appendChild(image);
 				card.appendChild(reason);
@@ -1920,7 +1906,7 @@ document.addEventListener('DOMContentLoaded', function() {
 			pdfPage.appendChild(grid);
 
 			const footer = document.createElement('footer');
-			footer.style.cssText = 'display:flex;min-height:3mm;align-items:center;justify-content:space-between;gap:3mm;border-top:.25mm solid rgba(184,121,31,.25);color:#6b6f93;font-size:6.8pt;';
+			footer.style.cssText = 'display:flex;min-height:3mm;align-items:center;justify-content:space-between;gap:3mm;border-top:.25mm solid rgba(184,121,31,.25);color:#41445f;font-size:6.8pt;';
 			const footerBrand = document.createElement('span');
 			footerBrand.textContent = 'DSJV & PNK Astro Labs';
 			const footerTitle = document.createElement('span');
@@ -1929,7 +1915,7 @@ document.addEventListener('DOMContentLoaded', function() {
 			footer.appendChild(footerTitle);
 			pdfPage.appendChild(footer);
 
-			document.body.appendChild(pdfPage);
+			mountPdfPage(pdfPage);
 			await Promise.all(Array.from(grid.querySelectorAll('img')).map(waitForImage));
 			await new Promise(function(resolve) {
 				requestAnimationFrame(function() {
@@ -1937,7 +1923,7 @@ document.addEventListener('DOMContentLoaded', function() {
 				});
 			});
 
-			const generated = await generateAppPdf('birth_wallpaper.pdf');
+			const generated = await generateAppPdf(birthPdfName('Birth-Wallpaper'));
 			if (!generated) throw new Error('Wallpaper PDF generation failed.');
 		} catch (error) {
 			console.error('Wallpaper PDF generation failed:', error);
@@ -1945,7 +1931,8 @@ document.addEventListener('DOMContentLoaded', function() {
 				? 'The wallpaper PDF could not be downloaded. Please try again.'
 				: 'வால்பேப்பர் PDF பதிவிறக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.');
 		} finally {
-			if (pdfPage && pdfPage.parentNode) pdfPage.parentNode.removeChild(pdfPage);
+			window.PdfLoader && PdfLoader.hide();
+			unmountPdfPage(pdfPage);
 			if (button) {
 				button.disabled = false;
 				button.removeAttribute('aria-busy');
@@ -2908,6 +2895,7 @@ document.addEventListener('DOMContentLoaded', function() {
 		var rendererByKey = {
 			'summary-birth': {nodes: birthDetailsNodes},
 			'summary-panchang': {nodes: birthSummary.panchang},
+			'summary-strength': {nodes: [birthSummary.planetPositions[0]]},
 			'summary-special': {nodes: birthSummary.special},
 			'summary-dosha': {nodes: birthSummary.dosha},
 			'chart-rasi': {nodes: [showTransitButton, transitDateControl, chart]},
@@ -2916,7 +2904,7 @@ document.addEventListener('DOMContentLoaded', function() {
 			'chart-varga': {nodes: [document.getElementById('vargaDropdown'), document.getElementById('vargaDescription')].concat(Array.from(document.querySelectorAll('.varga-chart')))},
 			'chart-ashtaka': {nodes: [document.getElementById('ashtaDropdown')].concat(Array.from(document.querySelectorAll('.ashtavarga-chart')))},
 			'chart-nadi': {nodes: [document.querySelector('.divBNN')]},
-			'planet-positions': {nodes: [getReportCenter('starlordHeadMutable'), getReportCenter('starlordBodyMutable'), birthSummary.planetPositions[0]]},
+			'planet-positions': {nodes: [getReportCenter('starlordHeadMutable'), getReportCenter('starlordBodyMutable')]},
 			'planet-stars': {nodes: [planetStarsWrapper || null]},
 			'planet-panchang': {nodes: [getReportCenter('thithiYogamKaranamHeadMutable'), getReportCenter('thithiYogamKaranamBodyMutable')]},
 			'planet-vainasikam': {nodes: [getReportCenter('abhijitHeadMutable'), getReportCenter('abhijitBodyMutable')]},
@@ -3091,9 +3079,9 @@ document.addEventListener('DOMContentLoaded', function() {
 			hero.appendChild(miniChartFrame);
 		}
 		summaryView.appendChild(hero);
-		appendSection(summaryView, 'summary/panchang');
-		appendDetails(summaryView, birthChartViewLabels.moreBirth, ['summary/birth']);
-		appendDetails(summaryView, birthChartViewLabels.moreSummary, ['summary/special', 'summary/dosha']);
+		['birth', 'panchang', 'strength', 'special', 'dosha'].forEach(function(id) {
+			appendSection(summaryView, 'summary/' + id);
+		});
 
 		var chartView = createView('chart');
 		appendSection(chartView, 'charts/rasi');
@@ -3541,6 +3529,33 @@ document.addEventListener('DOMContentLoaded', function() {
 		hideDetailsDiv(false);
 	}
 	
+/* the report is laid out off screen, so nothing shows while the file is prepared */
+function mountPdfPage(page) {
+	const holder = document.createElement('div');
+	holder.className = 'pdf-offscreen';
+	holder.style.cssText = 'position:fixed;left:-20000px;top:0;width:210mm;';
+	holder.appendChild(page);
+	document.body.appendChild(holder);
+}
+
+function unmountPdfPage(page) {
+	if (!page) return;
+	(page.closest('.pdf-offscreen') || page).remove();
+}
+
+/* e.g. M-supreeth_Full-Birth-Chart_03-Feb-2003_Tamil.pdf */
+function birthPdfName(report) {
+	const read = function(id) {
+		const field = document.getElementById(id);
+		return field ? String(field.value || '').trim() : '';
+	};
+	const name = (read('nName') || read('name') || 'Chart')
+		.replace(/[\\\/:*?"<>|\s]+/g, '-').replace(/^-+|-+$/g, '') || 'Chart';
+	const born = window.DateDisplay ? DateDisplay.format(read('nDate')) : read('nDate');
+	const language = currentLanguage === 'english' ? 'English' : 'Tamil';
+	return [name, report, born, language].filter(Boolean).join('_') + '.pdf';
+}
+
 function loadAstroReportPdfStylesheet() {
 	const stylesheet = document.createElement('link');
 	stylesheet.rel = 'stylesheet';
@@ -3650,7 +3665,6 @@ async function downloadFullBirthChartPdf(button) {
 	let pdfPage = null;
 	let pdfStyleLink = null;
 	let birthChartPdfStyleLink = null;
-	let addedPdfExportClass = false;
 
 	const birthDate = document.getElementById('nDate');
 	const birthTime = document.getElementById('nTime');
@@ -3660,6 +3674,7 @@ async function downloadFullBirthChartPdf(button) {
 		return;
 	}
 
+	window.PdfLoader && PdfLoader.show();
 	try {
 		const sections = getBirthChartSections(true);
 		const sectionKeys = sections.map(function(section) {
@@ -3676,7 +3691,6 @@ async function downloadFullBirthChartPdf(button) {
 		if (button) {
 			button.disabled = true;
 			button.setAttribute('aria-busy', 'true');
-			button.textContent = fullBirthChartPdfCopy.preparing;
 		}
 
 		const birthChartData = await fetchFullBirthChartApiData();
@@ -3688,6 +3702,9 @@ async function downloadFullBirthChartPdf(button) {
 			throw new Error('The shared PDF generator could not be loaded.');
 		}
 
+		if (!window.FullBirthPdf) {
+			await loadScriptOnce('js/birth-chart-full-pdf.js?v=<?php echo asset_version('js/birth-chart-full-pdf.js'); ?>');
+		}
 		pdfStyleLink = await loadAstroReportPdfStylesheet();
 		birthChartPdfStyleLink = await loadBirthChartPdfStylesheet();
 		if (document.fonts && document.fonts.load) {
@@ -3766,11 +3783,7 @@ async function downloadFullBirthChartPdf(button) {
 		const generatedOn = document.createElement('div');
 		generatedOn.className = 'bc-footer full-birth-pdf-generated-on';
 		generatedOn.textContent = (currentLanguage === 'english' ? 'Prepared on ' : 'தயாரித்த தேதி: ')
-			+ new Intl.DateTimeFormat(currentLanguage === 'english' ? 'en-IN' : 'ta-IN', {
-				day: 'numeric',
-				month: 'short',
-				year: 'numeric'
-			}).format(new Date());
+			+ DateDisplay.format(new Date().toLocaleDateString('en-CA'));
 		pdfPage.appendChild(generatedOn);
 
 		const bridgeHiddenIds = [
@@ -3852,7 +3865,7 @@ async function downloadFullBirthChartPdf(button) {
 			content.querySelectorAll(
 				'.birth-edit-fields, .transit-date-range-row, .transit-direct-edit-fields, ' +
 				'.transit-update-status, .dasa-browser-controls, .dasa-browser-hint, ' +
-				'.parigaaram-overlay-backdrop, .close-btn, #buttons, #buttons_inner, #buttons_outer, ' +
+				'.parigaaram-overlay-backdrop, .close-btn, .bc-enh, #buttons, #buttons_inner, #buttons_outer, ' +
 				'button, input, select, textarea'
 			).forEach(function(control) {
 				control.remove();
@@ -3899,11 +3912,8 @@ async function downloadFullBirthChartPdf(button) {
 		footer.className = 'full-birth-pdf-footer';
 		footer.textContent = 'DSJV  |  PNK Astro Labs';
 		pdfPage.appendChild(footer);
-		if (!document.body.classList.contains('birth-chart-pdf-exporting')) {
-			document.body.classList.add('birth-chart-pdf-exporting');
-			addedPdfExportClass = true;
-		}
-		document.body.appendChild(pdfPage);
+		window.FullBirthPdf.prepare(pdfPage, birthChartData, createFullPdfApiChart);
+		mountPdfPage(pdfPage);
 
 		await Promise.all(Array.from(pdfPage.querySelectorAll('img')).map(function(image) {
 			return new Promise(function(resolve, reject) {
@@ -3927,20 +3937,18 @@ async function downloadFullBirthChartPdf(button) {
 			});
 		});
 
-		const now = new Date();
-		const dateTag = String(now.getFullYear())
-			+ String(now.getMonth() + 1).padStart(2, '0')
-			+ String(now.getDate()).padStart(2, '0');
-		const generated = await generateAppPdf('birth_chart_full_' + dateTag + '.pdf');
+		window.FullBirthPdf.paginate(pdfPage);
+
+		const generated = await generateAppPdf(birthPdfName('Full-Birth-Chart'));
 		if (!generated) throw new Error('Full birth chart PDF generation failed.');
 	} catch (error) {
 		console.error('Full birth chart PDF download failed:', error);
 		alert(fullBirthChartPdfCopy.error);
 	} finally {
-		if (pdfPage && pdfPage.parentNode) pdfPage.parentNode.removeChild(pdfPage);
+		window.PdfLoader && PdfLoader.hide();
+		unmountPdfPage(pdfPage);
 		if (pdfStyleLink && pdfStyleLink.parentNode) pdfStyleLink.parentNode.removeChild(pdfStyleLink);
 		if (birthChartPdfStyleLink && birthChartPdfStyleLink.parentNode) birthChartPdfStyleLink.parentNode.removeChild(birthChartPdfStyleLink);
-		if (addedPdfExportClass) document.body.classList.remove('birth-chart-pdf-exporting');
 		if (button) {
 			button.disabled = false;
 			button.removeAttribute('aria-busy');
@@ -3957,7 +3965,9 @@ async function downloadAllParigaaramPdf(button) {
 	const originalMarkup = button ? button.innerHTML : '';
 	let pdfPage = null;
 	let pdfStyleLink = null;
+	let chartStyleLink = null;
 
+	window.PdfLoader && PdfLoader.show();
 	try {
 		const source = document.querySelector('#allParigaaramDiv .parigaaram-overlay-content');
 		if (!source) throw new Error('The Parigaaram list is unavailable.');
@@ -3970,7 +3980,6 @@ async function downloadAllParigaaramPdf(button) {
 		if (button) {
 			button.disabled = true;
 			button.setAttribute('aria-busy', 'true');
-			button.textContent = isEnglish ? 'Preparing PDF...' : 'PDF தயாராகிறது...';
 		}
 
 		await ensurePdfLibraries();
@@ -3980,7 +3989,9 @@ async function downloadAllParigaaramPdf(button) {
 		if (typeof generateAppPdf !== 'function') {
 			throw new Error('The shared PDF generator could not be loaded.');
 		}
+		await loadScriptOnce('js/birth-chart-full-pdf.js?v=<?php echo asset_version('js/birth-chart-full-pdf.js'); ?>');
 		pdfStyleLink = await loadAstroReportPdfStylesheet();
+		chartStyleLink = await loadBirthChartPdfStylesheet();
 		if (document.fonts && document.fonts.load) {
 			await document.fonts.load('8pt "Noto Sans Tamil"', 'தமிழ்');
 			await document.fonts.ready;
@@ -3988,180 +3999,39 @@ async function downloadAllParigaaramPdf(button) {
 
 		pdfPage = document.createElement('main');
 		pdfPage.id = 'onepage';
-		pdfPage.className = 'astro-pdf-report theme-panchang-light bc-page parigaaram-pdf-report';
+		pdfPage.className = 'astro-pdf-report theme-panchang-light theme-bc-light bc-page birth-chart-full-report';
 		pdfPage.lang = isEnglish ? 'en' : 'ta';
-		pdfPage.setAttribute('aria-hidden', 'true');
-		pdfPage.style.cssText = 'position:relative;z-index:998;pointer-events:none;';
 
-		const summaryData = Array.from(document.querySelectorAll('.birth-chart-summary-item'))
-			.map(function(item) {
-				const label = item.querySelector('span');
-				const value = item.querySelector('strong');
-				return {
-					label: label ? label.textContent.trim() : '',
-					value: value ? value.textContent.trim() : ''
-				};
-			})
-			.filter(function(item) {
-				return item.label && item.value && !/not saved/i.test(item.value);
-			});
-
-		const header = document.createElement('header');
-		header.className = 'header-box parigaaram-pdf-header';
-		const brand = document.createElement('div');
-		brand.className = 'header-top';
-		brand.textContent = 'DSJV  |  PNK Astro Labs';
-		header.appendChild(brand);
-
-		const titleRow = document.createElement('div');
-		titleRow.className = 'parigaaram-pdf-title-row';
-		const title = document.createElement('h1');
-		title.textContent = isEnglish ? 'Parigaaram' : 'பரிகாரங்கள்';
-		const count = document.createElement('span');
-		count.className = 'parigaaram-pdf-count';
-		count.textContent = isEnglish
-			? sourceSections.length + ' sections'
-			: sourceSections.length + ' பரிகாரப் பகுதிகள்';
-		titleRow.appendChild(title);
-		titleRow.appendChild(count);
-		header.appendChild(titleRow);
-
-		const subtitle = document.createElement('p');
-		subtitle.className = 'parigaaram-pdf-subtitle';
-		subtitle.textContent = isEnglish
-			? 'Personalized guidance from your birth chart'
-			: 'உங்கள் பிறப்பு ஜாதக அடிப்படையிலான வழிகாட்டி';
-		header.appendChild(subtitle);
-
-		if (summaryData.length) {
-			const metadata = document.createElement('div');
-			metadata.className = 'parigaaram-pdf-summary';
-			summaryData.slice(0, 4).forEach(function(item) {
-				const cell = document.createElement('div');
-				cell.className = 'parigaaram-pdf-summary-item';
-				const label = document.createElement('span');
-				label.textContent = item.label;
-				const value = document.createElement('strong');
-				value.textContent = item.value;
-				cell.appendChild(label);
-				cell.appendChild(value);
-				metadata.appendChild(cell);
-			});
-			header.appendChild(metadata);
-		}
-
-		const generatedOn = document.createElement('div');
-		generatedOn.className = 'parigaaram-pdf-generated-on';
-		generatedOn.textContent = (isEnglish ? 'Prepared on ' : 'தயாரித்த தேதி: ')
-			+ new Intl.DateTimeFormat(isEnglish ? 'en-IN' : 'ta-IN', {
-				day: 'numeric',
-				month: 'short',
-				year: 'numeric'
-			}).format(new Date());
-		header.appendChild(generatedOn);
-		pdfPage.appendChild(header);
-
-		const cardList = document.createElement('section');
-		cardList.className = 'parigaaram-pdf-card-list';
-		sourceSections.forEach(function(sourceSection) {
-			const sourceChildren = Array.from(sourceSection.children);
-			const sourceHeading = sourceChildren.find(function(child) {
-				return child.classList.contains('parigaaram-grid-item-head');
-			});
-			if (!sourceHeading) throw new Error('A Parigaaram section is missing its title.');
-
-			const card = document.createElement('article');
-			card.className = 'table-card parigaaram-pdf-card';
-			const cardHeading = document.createElement('h2');
-			cardHeading.className = 'section-title';
-			cardHeading.textContent = sourceHeading.textContent.trim();
-			card.appendChild(cardHeading);
-
-			const table = document.createElement('table');
-			table.className = 'parigaaram-pdf-table';
-			const tableBody = document.createElement('tbody');
-			for (let index = 0; index < sourceChildren.length; index++) {
-				const labelSource = sourceChildren[index];
-				if (!labelSource.classList.contains('parigaaram-grid-item-left')) continue;
-
-				const valueSource = sourceChildren[index + 1];
-				if (!valueSource || !valueSource.classList.contains('parigaaram-grid-item-right')) {
-					throw new Error('A Parigaaram entry is missing its value.');
-				}
-
-				const row = document.createElement('tr');
-				const label = document.createElement('th');
-				label.scope = 'row';
-				label.textContent = labelSource.textContent.trim();
-				const value = document.createElement('td');
-				Array.from(valueSource.childNodes).forEach(function(node) {
-					value.appendChild(node.cloneNode(true));
-				});
-				value.querySelectorAll('[id]').forEach(function(node) {
-					node.removeAttribute('id');
-				});
-				value.querySelectorAll('[onclick]').forEach(function(node) {
-					node.removeAttribute('onclick');
-				});
-				value.querySelectorAll('button, input').forEach(function(node) {
-					node.remove();
-				});
-				value.querySelectorAll('img, image').forEach(function(image) {
-					if (!image.getAttribute('alt')) image.setAttribute('alt', label.textContent);
-				});
-				row.appendChild(label);
-				row.appendChild(value);
-				tableBody.appendChild(row);
-				index++;
-			}
-			table.appendChild(tableBody);
-			card.appendChild(table);
-			cardList.appendChild(card);
-		});
-		pdfPage.appendChild(cardList);
-
-		const footer = document.createElement('footer');
-		footer.className = 'footer parigaaram-pdf-footer';
-		footer.textContent = isEnglish
-			? 'DSJV & PNK Astro Labs  ·  Full Parigaaram List'
-			: 'DSJV & PNK Astro Labs  ·  முழு பரிகாரப் பட்டியல்';
-		pdfPage.appendChild(footer);
-
-		document.body.appendChild(pdfPage);
-		const waitForImage = function(image) {
-			return new Promise(function(resolve, reject) {
-				const checkImage = function() {
-					if (image.naturalWidth > 0) resolve(image);
-					else reject(new Error('A Parigaaram image could not be loaded.'));
-				};
-				if (image.complete) {
-					checkImage();
-					return;
-				}
-				image.addEventListener('load', checkImage, { once: true });
-				image.addEventListener('error', function() {
-					reject(new Error('A Parigaaram image could not be loaded.'));
-				}, { once: true });
-			});
+		const read = function(id) {
+			const field = document.getElementById(id);
+			return field ? String(field.value || '').trim() : '';
 		};
-		await Promise.all(Array.from(pdfPage.querySelectorAll('img, image')).map(waitForImage));
-		await new Promise(function(resolve) {
-			requestAnimationFrame(function() {
-				requestAnimationFrame(resolve);
-			});
+		window.FullBirthPdf.remedies(pdfPage, source.parentNode, {
+			title: isEnglish ? 'Remedies' : 'பரிகாரங்கள்',
+			subtitle: isEnglish ? 'Guidance from your birth chart' : 'உங்கள் பிறப்பு ஜாதக அடிப்படையிலான வழிகாட்டி',
+			printed: (isEnglish ? 'Prepared on ' : 'தயாரித்த தேதி: ') + DateDisplay.format(new Date().toLocaleDateString('en-CA')),
+			name: read('nName'),
+			born: [read('nDate'), read('nTime'), String(read('chartPlace') || read('nPlace')).split('|')[0]].filter(Boolean).join('  •  ')
 		});
 
-		const now = new Date();
-		const dateTag = String(now.getFullYear())
-			+ String(now.getMonth() + 1).padStart(2, '0')
-			+ String(now.getDate()).padStart(2, '0');
-		const generated = await generateAppPdf('parigaaram_' + dateTag + '.pdf');
+		mountPdfPage(pdfPage);
+		await Promise.all(Array.from(pdfPage.querySelectorAll('img')).map(function(image) {
+			return image.complete ? Promise.resolve() : new Promise(function(resolve) {
+				image.addEventListener('load', resolve, { once: true });
+				image.addEventListener('error', resolve, { once: true });
+			});
+		}));
+		window.FullBirthPdf.paginate(pdfPage);
+
+		const generated = await generateAppPdf(birthPdfName('Remedies'));
 		if (!generated) throw new Error('Parigaaram PDF generation failed.');
 	} catch (error) {
 		console.error('Parigaaram PDF download failed:', error);
 		alert(errorMessage);
 	} finally {
-		if (pdfPage && pdfPage.parentNode) pdfPage.parentNode.removeChild(pdfPage);
+		window.PdfLoader && PdfLoader.hide();
+		unmountPdfPage(pdfPage);
+		if (chartStyleLink) chartStyleLink.remove();
 		if (pdfStyleLink && pdfStyleLink.parentNode) pdfStyleLink.parentNode.removeChild(pdfStyleLink);
 		if (button) {
 			button.disabled = false;
@@ -4544,11 +4414,14 @@ async function generateOptimizedPDF() {
         pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
     };
 
+    window.PdfLoader && PdfLoader.show();
     try {
         await html2pdf().set(opt).from(pdfContainer).save();
     } catch (error) {
         console.error("PDF generation failed:", error);
     }
+
+    window.PdfLoader && PdfLoader.hide();
 
     // Clean up
     document.body.removeChild(pdfContainer);
@@ -4560,6 +4433,9 @@ async function generateOptimizedPDF() {
 }
 				
 	</script>
+<script src="js/date-display.js?v=1"></script>
+<script src="js/pdf-loader.js?v=2"></script>
+<script src="js/birth-download-menu.js?v=1"></script>
 </head>
 <?php
 
@@ -4601,6 +4477,7 @@ function downloadOnePageBirthChartPdf() {
 		return;
 	}
 
+	window.PdfLoader && PdfLoader.show();
 	var frame = document.createElement('iframe');
 	frame.id = 'onePageBirthChartPdfFrame';
 	frame.title = 'Birth Chart PDF download';
@@ -4610,6 +4487,7 @@ function downloadOnePageBirthChartPdf() {
 	frame.pdfDownloadTimeout = window.setTimeout(function() {
 		if (!frame.isConnected) return;
 		frame.remove();
+		window.PdfLoader && PdfLoader.hide();
 		window.alert('The PDF could not be generated. Please try again.');
 	}, 90000);
 	document.body.appendChild(frame);
@@ -4634,7 +4512,9 @@ function requestBirthChartPdf(action, button) {
 		window.__dsjvPendingBirthChartPdf = { action: action, button: button };
 		window.FlutterPdfBridge.postMessage(JSON.stringify({
 			type: 'open_pdf_options',
-			filename: action === 'birth_chart_wallpaper' ? 'birth_wallpaper.pdf' : 'birth_chart.pdf',
+			filename: birthPdfName(action === 'birth_chart_wallpaper' ? 'Birth-Wallpaper'
+				: action === 'birth_chart_full' ? 'Full-Birth-Chart'
+				: action === 'birth_chart_parigaaram' ? 'Remedies' : 'One-Page-Birth-Chart'),
 			action: action
 		}));
 		return;
@@ -4667,6 +4547,7 @@ window.addEventListener('message', function(event) {
 
 	window.clearTimeout(frame.pdfDownloadTimeout);
 	frame.remove();
+	window.PdfLoader && PdfLoader.hide();
 	if (!event.data.success) {
 		window.alert('The PDF could not be generated. Please try again.');
 	}
@@ -6300,7 +6181,7 @@ echo <<<EOL
 											<input type='hidden' id='nSex' name='nSex' value='$in_sex'>
 											<input type='hidden' id='nNotes' name='hNotes' value='$g_notes'>
 											<input type='hidden' id='nRowid' name='nRowid' value='$g_rowid'>
-											<button type='button' id='birthChartPdfTrigger' aria-label='Download PDF' title='Download PDF' data-onepage-pdf-url='$onePagePdfURL' onclick='downloadOnePageBirthChartPdf();' hidden></button>
+											<button type='button' id='birthChartPdfTrigger' aria-label='Download PDF' title='Download PDF' data-onepage-pdf-url='$onePagePdfURL' onclick='openBirthDownloadMenu();' hidden></button>
 											
 											<!-- <button type="button" class="actionBtn" value="DownloadFull" onClick="generateOptimizedPDF();">Full PDF</button>
 											<button type="button" class="actionBtn" value="DownloadFull1" onClick="sendForServerPDFGeneration();">Full PDF php</button> -->
@@ -6661,7 +6542,7 @@ $divisionalChartsCompact = [];
 foreach ($charts as $division => $chartData) {
 	$chartRows = [];
 	if (is_array($chartData)) {
-		foreach (array_values($chartData) as $signIndex => $signContent) {
+		foreach (array_slice(array_values($chartData), 0, 12) as $signIndex => $signContent) { // 12 signs only; some charts carry extra non-sign entries
 			$chartRows[] = [
 				'si' => (int)$signIndex,
 				'r' => getRasi((int)$signIndex),

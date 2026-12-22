@@ -143,6 +143,8 @@ for ($i = 1; $i <= 12; $i++) {
         return submitMonthlyPanchangPdf();
     }
     </script>
+<script src="js/date-display.js?v=1"></script>
+<script src="js/pdf-loader.js?v=2"></script>
 </head>
 
 <body onload="init();">

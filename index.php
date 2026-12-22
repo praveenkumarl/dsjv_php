@@ -504,6 +504,7 @@ function handleSwipe(){
     .migration-code-row button { min-height: 42px; }
 }
 </style>
+<script src="js/date-display.js?v=1"></script>
 </head>
 
 <body class="theme-landing theme-index-preview" onLoad="init();">

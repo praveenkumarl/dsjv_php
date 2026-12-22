@@ -106,6 +106,33 @@
 		return dateTime(start) + '–' + dateTime(end);
 	}
 
+	function guidanceFor(code) {
+		return labels.guidance && labels.guidance[code] ? labels.guidance[code] : null;
+	}
+
+	function verdictChip(code) {
+		var info = guidanceFor(code);
+		if (!info) return null;
+		var chip = document.createElement('span');
+		chip.className = 'pp-verdict pp-verdict-' + info.level;
+		chip.textContent = info.verdict;
+		return chip;
+	}
+
+	function renderNowGuidance(result) {
+		var box = element('pp-now-verdict');
+		if (!box) return;
+		var sub = guidanceFor(result.current.subActivity);
+		var main = guidanceFor(result.current.mainActivity);
+		box.hidden = !sub;
+		if (!sub) return;
+		var chip = element('pp-now-verdict-chip');
+		chip.className = 'pp-verdict pp-verdict-' + sub.level;
+		chip.textContent = labels.nowVerdictLabel + ': ' + sub.verdict;
+		setText(element('pp-now-advice'), sub.advice);
+		setText(element('pp-now-whole'), main ? labels.wholeYamaLabel + ': ' + main.verdict : '');
+	}
+
 	function renderAudit(result) {
 		setText(element('pp-ruling-bird'), birdName(result.rulingBird));
 		setText(element('pp-dying-bird'), birdName(result.dyingBird));
@@ -196,6 +223,8 @@
 		button.appendChild(heading);
 		button.appendChild(activity);
 		button.appendChild(strength);
+		var yamaChip = verdictChip(yama.mainActivity);
+		if (yamaChip) button.appendChild(yamaChip);
 		button.appendChild(track);
 		button.addEventListener('click', function() {
 			renderSubTimeline(periodName, yama);
@@ -311,6 +340,7 @@
 		element('pp-sub-strength-bar').style.width = Math.max(0, Math.min(100, result.current.strengthPercent.sub)) + '%';
 		setText(element('pp-now-time'), timeRange(result.current.subStart, result.current.subEnd) + ' · ' + labels.remaining + ' ' + remainingTime(result.current.subEnd, result.evaluatedAt));
 		renderAudit(result);
+		renderNowGuidance(result);
 		renderCurrentSequence(result);
 		renderWarnings(result.warnings);
 		renderTimelines(dayPayload, result);
@@ -319,8 +349,81 @@
 		if (birdSelect && result.birthBird) birdSelect.value = result.birthBird;
 		if (result.birthBird) pendingBird = result.birthBird;
 		renderBirdScreen();
+		renderDasa(result);
 		var activeScreen = element('pp-screen-' + currentScreen);
 		if (activeScreen) activeScreen.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+	}
+
+	function yearsMonths(years) {
+		var totalMonths = Math.round(years * 12);
+		var y = Math.floor(totalMonths / 12);
+		var m = totalMonths % 12;
+		var parts = [];
+		if (y) parts.push(y + ' ' + labels.dasaYears);
+		if (m || !y) parts.push(m + ' ' + labels.dasaMonths);
+		return parts.join(' ');
+	}
+
+	function renderDasa(result) {
+		var empty = element('pp-dasa-empty');
+		var content = element('pp-dasa-content');
+		if (!empty || !content) return;
+		var dasa = result && result.dasa;
+		empty.hidden = !!dasa;
+		content.hidden = !dasa;
+		if (!dasa) return;
+		setText(element('pp-dasa-balance'), labels.dasaBalance + ': ' + activityName(dasa.startActivity) + ' · ' + yearsMonths(dasa.balanceYears));
+		var list = element('pp-dasa-list');
+		clearNode(list);
+		dasa.periods.forEach(function(period) {
+			var item = document.createElement('li');
+			item.className = 'pp-dasa-item pp-activity-' + period.activity.toLowerCase() + (period.isCurrent ? ' is-current' : '');
+			var name = document.createElement('strong');
+			name.textContent = activityName(period.activity);
+			var span = document.createElement('span');
+			span.textContent = yearsMonths(period.years) + (period.isBalance ? ' (' + labels.dasaBalance + ')' : '');
+			var range = document.createElement('small');
+			range.textContent = labels.dasaAge + ' ' + period.startAge.toFixed(1) + '–' + period.endAge.toFixed(1) + ' · ' + period.start.slice(0, 4) + '–' + period.end.slice(0, 4);
+			item.appendChild(name);
+			item.appendChild(span);
+			item.appendChild(range);
+			if (period.bukthi && period.bukthi.length) {
+				var details = document.createElement('details');
+				details.className = 'pp-bukthi';
+				if (period.isCurrent) details.open = true;
+				var summary = document.createElement('summary');
+				summary.textContent = labels.bukthiTitle;
+				var rows = document.createElement('ul');
+				period.bukthi.forEach(function(sub) {
+					var row = document.createElement('li');
+					if (sub.isCurrent) row.className = 'is-current';
+					var subName = document.createElement('strong');
+					subName.textContent = activityName(sub.activity);
+					var subLength = document.createElement('span');
+					subLength.textContent = yearsMonths(sub.years);
+					var subDates = document.createElement('small');
+					subDates.textContent = sub.start.split('-').reverse().join('-') + ' → ' + sub.end.split('-').reverse().join('-');
+					row.appendChild(subName);
+					row.appendChild(subLength);
+					row.appendChild(subDates);
+					if (sub.isCurrent) {
+						var subBadge = document.createElement('em');
+						subBadge.textContent = labels.dasaCurrent;
+						row.appendChild(subBadge);
+					}
+					rows.appendChild(row);
+				});
+				details.appendChild(summary);
+				details.appendChild(rows);
+				item.appendChild(details);
+			}
+			if (period.isCurrent) {
+				var badge = document.createElement('em');
+				badge.textContent = labels.dasaCurrent;
+				item.appendChild(badge);
+			}
+			list.appendChild(item);
+		});
 	}
 
 	function remainingTime(end, evaluatedAt) {
@@ -453,6 +556,14 @@
 			card.appendChild(copy);
 			card.appendChild(value);
 			card.appendChild(track);
+			var info = guidanceFor(activity);
+			if (info) {
+				var note = document.createElement('p');
+				note.className = 'pp-activity-advice';
+				note.appendChild(verdictChip(activity));
+				note.appendChild(document.createTextNode(' ' + info.advice));
+				card.appendChild(note);
+			}
 			container.appendChild(card);
 		});
 		renderDurationTable();

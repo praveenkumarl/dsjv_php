@@ -258,7 +258,7 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 	</script>
 	<script src="html2pdf.bundle.min.js" type="text/javascript"></script>
 	<script>
-		var PDF_FILENAME = <?php echo json_encode('panchang_' . date('Ymd', strtotime($chart_date)) . '.pdf'); ?>;
+		var PDF_FILENAME = <?php echo json_encode('Panchang_' . date('d-M-Y', strtotime($chart_date)) . '.pdf'); ?>;
 		var PANCHANG_PDF_ERROR = <?php echo json_encode($language === 'english' ? 'Unable to download the Panchang PDF. Please try again.' : 'பஞ்சாங்கம் PDF பதிவிறக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.'); ?>;
 	</script>
 	<script src="pdf_bridge.js?v=<?php echo filemtime(__DIR__ . '/pdf_bridge.js'); ?>" type="text/javascript"></script>
@@ -3677,6 +3677,12 @@ function closePushkaraTable() {
 			return;
 		}
 
+		/* build the report in a hidden copy of this page, so the screen does not change */
+		if (!isPanchangPdfFrame() && !window.FlutterPdfBridge) {
+			downloadPanchangPdfQuietly();
+			return;
+		}
+
 		const snap = window.panchangSnapshot || {};
 		const needed = ['hora', 'thithi', 'nak', 'karanam', 'yogam'];
 		if (!needed.every(key => (snap[key] || '').trim())) {
@@ -3736,8 +3742,8 @@ function closePushkaraTable() {
 			const weekday = sourceText('day') || snap.day_local || '';
 			const time = sourceText('etime');
 			const place = sourceText('placename') || snap.localPlace || '';
-			const dateParts = date.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
-			setText('pkDateNumber', dateParts ? dateParts[1] : date);
+			const dateValue = window.DateDisplay ? DateDisplay.parse(date) : null;
+			setText('pkDateNumber', dateValue ? String(dateValue.getDate()) : date);
 			setText('pkFullDate', date);
 			setText('pkCurrentTime', time);
 			setText('pkWeekday', weekday);
@@ -4201,6 +4207,32 @@ function closePushkaraTable() {
 		}
 	}
 
+	function isPanchangPdfFrame() {
+		return !!(window.frameElement && window.frameElement.id === 'panchangPdfFrame');
+	}
+
+	function downloadPanchangPdfQuietly() {
+		const form = document.createElement('form');
+		form.method = 'post';
+		form.action = window.location.href;
+		form.hidden = true;
+		const fields = <?php echo json_encode((object)array_filter($_POST, 'is_string'), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE); ?>;
+		Object.keys(fields).forEach(name => {
+			const input = document.createElement('input');
+			input.type = 'hidden';
+			input.name = name;
+			input.value = fields[name];
+			form.appendChild(input);
+		});
+		document.body.appendChild(form);
+		submitPdfFormInHiddenFrame(form, 'panchangPdfFrame', 'panchang-pdf-complete', PANCHANG_PDF_ERROR);
+		form.remove();
+	}
+
+	window.addEventListener('load', () => {
+		if (isPanchangPdfFrame()) setTimeout(displayOnePagePanchang, 2500);
+	});
+
 	function saveContent() {
 		displayOnePagePanchang();
 	}
@@ -4295,6 +4327,12 @@ function closePushkaraTable() {
 		}
 	}
 
+	function reportPanchangPdf(success) {
+		if (!isPanchangPdfFrame()) return false;
+		window.parent.postMessage({ type: 'panchang-pdf-complete', success: success }, window.location.origin);
+		return true;
+	}
+
 	async function downloadPreparedPanchangPdf() {
 		const container = document.getElementById('divContainer');
 		const progress = document.getElementById('panchangPdfProgress');
@@ -4326,9 +4364,10 @@ function closePushkaraTable() {
 			if (!generated) {
 				throw new Error('PDF generation failed.');
 			}
+			reportPanchangPdf(true);
 		} catch (error) {
 			console.error('Panchang PDF download failed:', error);
-			alert(PANCHANG_PDF_ERROR);
+			if (!reportPanchangPdf(false)) alert(PANCHANG_PDF_ERROR);
 		} finally {
 			restoreSvgs();
 			container.classList.remove('panchang-pdf-exporting');
@@ -4379,6 +4418,8 @@ function closePushkaraTable() {
 	}
 	
 	</script>
+<script src="js/date-display.js?v=1"></script>
+<script src="js/pdf-loader.js?v=2"></script>
 </head>
 
 <body id='mybody1' class='theme-panchang-dark theme-landing'>
@@ -5181,7 +5222,7 @@ $formDateLabel = htmlspecialchars(__('date'), ENT_QUOTES, 'UTF-8');
 $formTimeLabel = htmlspecialchars(__('time'), ENT_QUOTES, 'UTF-8');
 $formPlaceLabel = htmlspecialchars(__('place'), ENT_QUOTES, 'UTF-8');
 $formEditSummaryLabel = htmlspecialchars($language === 'english' ? 'Edit date, time and place' : 'தேதி, நேரம், இடத்தைத் திருத்து', ENT_QUOTES, 'UTF-8');
-$formSummaryDate = htmlspecialchars(date('j M Y', strtotime($chart_date)), ENT_QUOTES, 'UTF-8');
+$formSummaryDate = htmlspecialchars(date('d-M-Y', strtotime($chart_date)), ENT_QUOTES, 'UTF-8');
 $formSummaryTime = htmlspecialchars(date('g:i A', strtotime($chart_time)), ENT_QUOTES, 'UTF-8');
 $panchangFormExpandedState = isset($_POST['panchang_form_expanded']) && (string)$_POST['panchang_form_expanded'] === '1' ? '1' : '0';
 $panchangFormExpanded = $panchangFormExpandedState === '1' ? ' open' : '';
@@ -5607,12 +5648,11 @@ echo <<<EOL
 					const timeDisplay = document.getElementById('nTimeDisplay');
 					const summaryDate = document.getElementById('panchangSummaryDate');
 					const summaryTime = document.getElementById('panchangSummaryTime');
-					const dateTimeDateFormatter = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 					const timeDisplayFormatter = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
 					const updateDateTimeDisplay = function() {
 						const dateParts = dateInput.value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
 						dateDisplay.textContent = dateParts
-							? dateTimeDateFormatter.format(new Date(Number(dateParts[1]), Number(dateParts[2]) - 1, Number(dateParts[3]), 12))
+							? DateDisplay.format(dateInput.value)
 							: '';
 						if (summaryDate) summaryDate.textContent = dateDisplay.textContent;
 

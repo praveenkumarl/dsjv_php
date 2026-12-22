@@ -58,10 +58,12 @@ date_default_timezone_set($TZ);
    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
    <script src="html2pdf.bundle.min.js" type="text/javascript"></script>
 	<script>
-		var PDF_FILENAME = <?php echo json_encode('panchang_' . $month . '_' . $year . '.pdf'); ?>;
+		var PDF_FILENAME = <?php echo json_encode('Panchang_' . date('M-Y', mktime(0, 0, 0, (int)$month, 1, (int)$year)) . '.pdf'); ?>;
 	</script>
 	<script src="pdf_bridge.js?v=<?php echo filemtime(__DIR__ . '/pdf_bridge.js'); ?>" type="text/javascript"></script>
 	<script src="panchang.js"></script>
+<script src="js/date-display.js?v=1"></script>
+<script src="js/pdf-loader.js?v=2"></script>
 </head>
 <body class="astro-pdf-report astro-pdf-report--monthly-panchang theme-panchang-light">
 
@@ -342,7 +344,7 @@ date_default_timezone_set($TZ);
 	  // Create the datetime string in the format: "YYYY-MM-DD HH:MM:SS"
 	  //const formattedDatetime = `${day}-${month}-${year} ${hours}:${minutes}:${seconds} ${ampm}`;
 	  //const formattedDatetime = `${day}-${month} ${hours}:${minutes}:${seconds} ${ampm}`;
-	  const formattedDatetime = `${day}-${month} ${hours}:${minutes} ${ampm}`;
+	  const formattedDatetime = `${day}-${month}-${year} ${hours}:${minutes} ${ampm}`;
 	  return formattedDatetime;
 	}
 	

@@ -1,0 +1,113 @@
+/* Shared chart format (matches Birth_Chart and Panchang): large 4x4 houses, gentle corners,
+   one centre box, theme chart colours. Classes are added by js/chart-format.js. */
+html body .divTable.app-chart:not(#a):not(#b) {
+	width: min(100%, 560px) !important;
+	max-width: 560px !important;
+	min-width: 0 !important;
+	height: auto !important;
+	margin: 8px auto 14px !important;
+	padding: 6px !important;
+	border: 1px solid var(--theme-chart-box-border, var(--theme-border-strong, #9a7b3a)) !important;
+	border-radius: 10px !important;
+	background: var(--theme-surface-card, transparent) !important;
+	box-sizing: border-box;
+}
+html body .app-chart .divTableBody:not(#a):not(#b) {
+	display: grid !important;
+	width: 100% !important;
+	height: auto !important;
+	aspect-ratio: 1 / 1;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	grid-template-rows: repeat(4, minmax(0, 1fr));
+	gap: 0;
+	container-type: inline-size;
+}
+html body .app-chart-banded .divTableBody:not(#a):not(#b) {
+	grid-template-columns: 15% repeat(4, minmax(0, 1fr)) 15%;
+	grid-template-rows: 11% repeat(4, minmax(0, 1fr)) 11%;
+}
+html body .app-chart .divTableRow:not(#a):not(#b) { display: contents !important; }
+html body .app-chart:not(.app-chart-banded) :is(.divTableDummyCell, [class*="divTableOuterCell"]):not(#a):not(#b),
+html body .app-chart [class*="divTableCenterCell"]:not(#a):not(#b) { display: none !important; }
+
+html body .app-chart :is(.divTableCell, [class*="divTableOuterCell"], .divTableDummyCell, .app-chart-centre):not(#a):not(#b) {
+	width: auto !important;
+	height: auto !important;
+	min-width: 0 !important;
+	min-height: 0 !important;
+	box-sizing: border-box;
+}
+html body .app-chart :is(.divTableCell, [class*="divTableOuterCell"]):not(#a):not(#b) {
+	display: flex !important;
+	flex-flow: row wrap;
+	align-content: center;
+	align-items: center;
+	justify-content: center;
+	gap: 0 3px;
+	padding: 2px !important;
+	overflow: hidden;
+	font-weight: 700 !important;
+	line-height: 1.2 !important;
+	text-align: center !important;
+	overflow-wrap: normal;
+	word-break: keep-all;
+}
+html body .app-chart .divTableCell:not(#a):not(#b) {
+	position: relative;
+	border: 1px solid var(--theme-chart-box-border, #6b5320) !important;
+	border-radius: 4px !important;
+	background: var(--theme-chart-box-background, #e9bf74) !important;
+	color: var(--theme-chart-box-text, #241a05) !important;
+	font-size: clamp(13px, 4.3cqw, 21px) !important;
+}
+html body .app-chart .divTableCell:has(.lagna):not(#a):not(#b) { box-shadow: inset 0 0 0 2px var(--theme-chart-box-text, #241a05); }
+html body .app-chart :is(.ubagraha, .thithi_soonyam, .thithi_soonyam_main):not(#a):not(#b) { font-size: .68em !important; }
+html body .app-chart .retro:not(#a):not(#b),
+html body .app-chart .thithi_soonyam:not(#a):not(#b) {
+	padding: 0 2px;
+	border-radius: 3px;
+	background: rgba(255, 255, 255, .88) !important;
+	color: #8f0000 !important;
+}
+
+/* outer band (transit / jamakol planets), outside the houses */
+html body .app-chart-banded [class*="divTableOuterCell"]:not(#a):not(#b) {
+	margin: 2px;
+	border: 0 !important;
+	border-radius: 4px !important;
+	background: transparent !important;
+	font-size: clamp(10px, 3cqw, 16px) !important;
+}
+html body .app-chart-banded [class*="divTableOuterCell"]:not(:empty):not(#a):not(#b):not(#c) {
+	border: 1px solid #7aa2e3 !important;
+	background: #eaf2ff !important;
+	color: #06357a !important;
+}
+html body .app-chart-banded .divTableDummyCell:not(#a):not(#b) {
+	border: 0 !important;
+	background: transparent !important;
+}
+
+/* single centre box */
+html body .app-chart-centre {
+	display: flex;
+	grid-area: 2 / 2 / 4 / 4;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	padding: 6px;
+	border: 1px solid var(--theme-chart-box-border, #6b5320);
+	border-radius: 4px;
+	background: #fff;
+	color: #172033;
+	font-size: clamp(13px, 4.6cqw, 22px);
+	font-weight: 800;
+	text-align: center;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+}
+html body .app-chart-banded .app-chart-centre { grid-area: 3 / 3 / 5 / 5; }
+
+/* charts built as real <table> elements (Matching) need block layout for the grid to size */
+html body table.divTable.app-chart:not([style*="none"]):not(#a):not(#b) { display: block !important; }

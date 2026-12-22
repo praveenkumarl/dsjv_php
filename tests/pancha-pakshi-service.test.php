@@ -104,4 +104,53 @@ $overridden = pp_normalize_options(
 );
 pp_service_test_assert($overridden['timeMode'] === 'FIXED_0600_1800', 'Request options should override saved preferences.');
 
+// Dasa: worked example from the reference video (Shatabhisha, 4deg08' elapsed of 13deg20').
+list($dasaConfig) = pp_load_config();
+$dasaBirth = new DateTimeImmutable('2000-06-01 10:00:00', new DateTimeZone('Asia/Kolkata'));
+$dasaAt = new DateTimeImmutable('2024-06-01 10:00:00', new DateTimeZone('Asia/Kolkata'));
+$video = pp_build_dasa($dasaConfig, 248 / 800, $dasaBirth, $dasaAt);
+pp_service_test_assert(abs($video['position'] - 69.0) < 0.01, 'Video example should land at 69 years of the cycle.');
+pp_service_test_assert($video['startActivity'] === 'SAAVU', 'Video example should start in SAAVU.');
+pp_service_test_assert(abs($video['balanceYears'] - 1.0) < 0.01, 'Video example should have 1 year of SAAVU balance.');
+$videoOrder = array_map(function($period) { return $period['activity']; }, array_slice($video['periods'], 0, 5));
+pp_service_test_assert($videoOrder === array('SAAVU', 'ARASU', 'OON', 'NADAI', 'THUYIL'), 'Dasa should continue SAAVU, ARASU, OON, NADAI, THUYIL.');
+pp_service_test_assert(abs($video['periods'][1]['endAge'] - 31.0) < 0.01, 'ARASU should end 31 years after birth (video: 2031 for a 2000 birth).');
+pp_service_test_assert(abs($video['periods'][2]['endAge'] - 36.0) < 0.01, 'OON should end at age 36.');
+pp_service_test_assert(abs($video['periods'][3]['endAge'] - 61.0) < 0.01, 'NADAI should end at age 61.');
+pp_service_test_assert(abs($video['periods'][4]['endAge'] - 81.0) < 0.01, 'THUYIL should end at age 81.');
+pp_service_test_assert($video['periods'][1]['isCurrent'] === true, 'Age 24 should fall inside the ARASU dasa.');
+$totalYears = 0.0;
+foreach ($video['periods'] as $period) { $totalYears += $period['years']; }
+pp_service_test_assert(abs($totalYears - 100.0) < 0.05, 'Dasa periods should cover exactly one 100-year cycle.');
+
+
+// Bukthi: printed book table (p.184) - dasa -> bukthi lengths in years, in order.
+$bukthiTable = array(
+	'OON' => array('OON' => 0.25, 'NADAI' => 1.25, 'THUYIL' => 1, 'SAAVU' => 1, 'ARASU' => 1.5),
+	'NADAI' => array('NADAI' => 6.25, 'THUYIL' => 5, 'SAAVU' => 5, 'ARASU' => 7.5, 'OON' => 1.25),
+	'THUYIL' => array('THUYIL' => 4, 'SAAVU' => 4, 'ARASU' => 6, 'OON' => 1, 'NADAI' => 5),
+	'SAAVU' => array('SAAVU' => 4, 'ARASU' => 6, 'OON' => 1, 'NADAI' => 5, 'THUYIL' => 4),
+	'ARASU' => array('ARASU' => 9, 'OON' => 1.5, 'NADAI' => 7.5, 'THUYIL' => 6, 'SAAVU' => 6)
+);
+foreach ($bukthiTable as $dasaActivity => $expected) {
+	$full = (float)$dasaConfig['dasa']['years'][$dasaActivity];
+	$items = pp_build_bukthi($dasaConfig, $dasaActivity, $full, 0.0, $full, 0.0, $dasaBirth, $dasaAt);
+	$actual = array();
+	foreach ($items as $item) { $actual[$item['activity']] = $item['years']; }
+	pp_service_test_assert(array_keys($actual) === array_keys($expected), "Bukthi order for $dasaActivity should follow the book table.");
+	foreach ($expected as $activity => $years) {
+		pp_service_test_assert(abs($actual[$activity] - $years) < 0.001, "Bukthi $dasaActivity/$activity should be $years years.");
+	}
+}
+// Book worked example: Mrigashira, 4deg20' (260') remaining -> 32.5 years -> THUYIL with 17.5 years balance.
+$book = pp_build_dasa($dasaConfig, 1 - 260 / 800, $dasaBirth, $dasaAt);
+pp_service_test_assert($book['startActivity'] === 'THUYIL' && abs($book['balanceYears'] - 17.5) < 0.01, 'Book example should start in THUYIL with 17.5 years balance.');
+$bookOrder = array_map(function($period) { return $period['activity']; }, array_slice($book['periods'], 0, 3));
+pp_service_test_assert($bookOrder === array('THUYIL', 'SAAVU', 'ARASU'), 'Book example should run THUYIL, SAAVU, ARASU.');
+$firstBukthiYears = 0.0;
+foreach ($book['periods'][0]['bukthi'] as $item) { $firstBukthiYears += $item['years']; }
+pp_service_test_assert(abs($firstBukthiYears - 17.5) < 0.01, 'Bukthi of the balance dasa should cover exactly the balance years.');
+pp_service_test_assert($book['periods'][0]['bukthi'][0]['activity'] === 'THUYIL' && abs($book['periods'][0]['bukthi'][0]['years'] - 1.5) < 0.01, 'First bukthi should be the unexpired 1.5 years of THUYIL/THUYIL.');
+
+
 echo "Pancha Pakshi service tests passed.\n";

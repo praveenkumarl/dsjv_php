@@ -167,9 +167,9 @@ $filenameDateInput = isset($_GET['nDate']) ? $_GET['nDate'] : '';
 $filenameDateTimestamp = strtotime($filenameDateInput);
 $filenameDate = $filenameDateTimestamp === false
 	? preg_replace('/[^0-9-]/', '', (string)$filenameDateInput)
-	: date('Y-m-d', $filenameDateTimestamp);
+	: date('d-M-Y', $filenameDateTimestamp);
 $filenameLanguage = $language === 'english' ? 'English' : 'Tamil';
-$pdfFilename = 'birth_chart_' . $filenameName . '_' . $filenameDate . '_' . $filenameLanguage . '.pdf';
+$pdfFilename = str_replace('_', '-', $filenameName) . '_One-Page-Birth-Chart_' . $filenameDate . '_' . $filenameLanguage . '.pdf';
 
 ?>
 
@@ -182,13 +182,15 @@ $pdfFilename = 'birth_chart_' . $filenameName . '_' . $filenameDate . '_' . $fil
     <title>PNK Astro Birth Chart</title>
     <meta name="description" content="One stop website for Astrology">
 	<meta name="pdf-exportable" content="true">
-    <link rel="stylesheet" href="css/birthchart-pdf.css?v=9">
+    <link rel="stylesheet" href="css/birthchart-pdf.css?v=<?php echo filemtime(__DIR__ . '/css/birthchart-pdf.css'); ?>">
     <script src="html2pdf.bundle.min.js" type="text/javascript"></script>
 	<script>
 		var PDF_FILENAME = <?php echo json_encode($pdfFilename); ?>;
 	</script>
 	<script src="pdf_bridge.js?v=<?php echo filemtime(__DIR__ . '/pdf_bridge.js'); ?>" type="text/javascript"></script>
     <script src="js/birthchart-pdf.js?v=4" defer></script>
+<script src="js/date-display.js?v=1"></script>
+<script src="js/pdf-loader.js?v=2"></script>
 </head>
 
 <?php

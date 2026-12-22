@@ -1175,3 +1175,43 @@ body.panchang-pdf-view {
 		display: none !important;
 	}
 }
+
+/* ink that stays readable on colour and black & white printers */
+.pk-page.pk-page {
+	--theme-muted: #41445f;
+	--theme-text-2: #2f3257;
+	--theme-gold: #8a5a10;
+	--theme-gold-strong: #6b4306;
+	--theme-accent: #a8431d;
+	--theme-good-strong: #0a5c39;
+	--theme-bad: #a81f1f;
+}
+.pk-page .pk-weekday-pill { background: #6b4306 !important; color: #fff !important; }
+
+/* planet names in the chart, dark enough for a black & white printer */
+.pk-page.pk-page {
+	--theme-planet-rahu: #3b2a99;
+	--theme-planet-rahu-text: #3b2a99;
+	--theme-planet-ketu: #56248f;
+	--theme-planet-ketu-text: #56248f;
+	--theme-planet-venus: #8f1450;
+	--theme-planet-venus-text: #8f1450;
+	--theme-planet-jupiter: #6b4600;
+	--theme-planet-jupiter-text: #6b4600;
+	--theme-planet-mars: #8c1414;
+	--theme-planet-mars-text: #8c1414;
+	--theme-planet-lagna: #04505c;
+	--theme-planet-lagna-text: #04505c;
+	--theme-planet-sun: #823a00;
+	--theme-planet-sun-text: #823a00;
+	--theme-planet-saturn: #17337f;
+	--theme-planet-saturn-text: #17337f;
+	--theme-planet-moon: #2c3350;
+	--theme-planet-moon-text: #2c3350;
+	--theme-planet-maandi: #343a52;
+	--theme-planet-maandi-text: #343a52;
+	--theme-planet-mercury: #07553a;
+	--theme-planet-mercury-text: #07553a;
+	--theme-chart-line: rgba(90, 62, 14, .85);
+}
+.pk-page.pk-page svg text { font-weight: 700; }

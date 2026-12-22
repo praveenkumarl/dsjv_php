@@ -193,6 +193,7 @@ $languageValue = $isEnglish ? "English" : "Tamil";
 			updateList();
 		});
 	</script>
+<script src="js/date-display.js?v=1"></script>
 </head>
 <body class="module-landing module-history module-matching-history">
 <div id="loader" class="center" hidden></div>

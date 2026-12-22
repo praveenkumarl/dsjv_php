@@ -193,6 +193,37 @@ $text = array(
 	'settingsFailed' => $isEnglish ? 'Settings could not be saved.' : 'அமைப்புகளைச் சேமிக்க முடியவில்லை.',
 	'placeSearchError' => $isEnglish ? 'Place search is unavailable. Try again.' : 'இடத் தேடல் கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்.',
 	'noPlaces' => $isEnglish ? 'No matching places found.' : 'பொருந்தும் இடங்கள் இல்லை.',
+	'dasaTitle' => $isEnglish ? 'Pancha Pakshi Dasa' : 'பஞ்ச பட்சி தசை',
+	'dasaIntro' => $isEnglish ? 'Life periods ruled by the five activities, counted from the birth nakshatra.' : 'பிறந்த நட்சத்திரத்தின் அடிப்படையில் ஐந்து தொழில்களின் வாழ்க்கைக் காலங்கள்.',
+	'dasaNeedsBirth' => $isEnglish ? 'The dasa needs birth details. Choose “Calculate from birth details” and calculate.' : 'தசைக்குப் பிறந்த விவரங்கள் தேவை. “பிறந்த விவரங்களிலிருந்து கணக்கிடு” என்பதைத் தேர்ந்து கணக்கிடவும்.',
+	'dasaBalance' => $isEnglish ? 'Balance at birth' : 'பிறப்பில் இருப்பு',
+	'bukthiTitle' => $isEnglish ? 'Bukthi (sub-periods)' : 'புக்தி (உட்காலங்கள்)',
+	'dasaCurrent' => $isEnglish ? 'Running now' : 'நடப்பு',
+	'dasaAge' => $isEnglish ? 'Age' : 'வயது',
+	'dasaYears' => $isEnglish ? 'yrs' : 'ஆண்டு',
+	'dasaMonths' => $isEnglish ? 'mo' : 'மாதம்',
+	'dasaCalcNote' => $isEnglish ? 'Remaining part of the birth nakshatra × 100 years is counted from Eating → Walking → Sleeping → Dying → Ruling (5, 25, 20, 20, 30 years). Each dasa is split into bukthis in the same proportion, starting with its own activity.' : 'பிறந்த நட்சத்திரத்தில் மீதமுள்ள பகுதி × 100 ஆண்டு, ஊண் → நடை → துயில் → சாவு → அரசு (5, 25, 20, 20, 30 ஆண்டு) வரிசையில் கணக்கிடப்படுகிறது. ஒவ்வொரு தசையும் அதே விகிதத்தில் புக்திகளாகப் பிரிக்கப்படுகிறது; தசையின் சொந்தத் தொழிலிலிருந்து தொடங்கும்.',
+	'guidance' => array(
+		'ARASU' => array('level' => 5, 'verdict' => $isEnglish ? 'Excellent time' : 'மிக நல்ல நேரம்', 'advice' => $isEnglish ? 'Best time to start important work, meet officials or elders, sign papers and take decisions.' : 'முக்கிய வேலைகளைத் தொடங்க, அதிகாரிகள் / பெரியோரைச் சந்திக்க, கையெழுத்திட, முடிவெடுக்க மிகச் சிறந்த நேரம்.'),
+		'OON' => array('level' => 4, 'verdict' => $isEnglish ? 'Good time' : 'நல்ல நேரம்', 'advice' => $isEnglish ? 'Good for money matters, buying, meals, celebrations and everyday work. Results come easily.' : 'பணம், வாங்குதல், உணவு, விழா, அன்றாட வேலைகளுக்கு நல்லது. பலன் எளிதில் கிடைக்கும்.'),
+		'NADAI' => array('level' => 3, 'verdict' => $isEnglish ? 'Average time' : 'நடுத்தர நேரம்', 'advice' => $isEnglish ? 'Fine for travel and routine work. Expect moderate results; avoid big risks.' : 'பயணம், வழக்கமான வேலைகளுக்கு ஏற்றது. பலன் நடுத்தரம்; பெரிய ஆபத்தான முயற்சிகளைத் தவிர்க்கவும்.'),
+		'THUYIL' => array('level' => 2, 'verdict' => $isEnglish ? 'Weak time' : 'பலவீனமான நேரம்', 'advice' => $isEnglish ? 'Better to rest or finish old tasks. Avoid starting anything new.' : 'ஓய்வெடுக்க அல்லது பழைய வேலைகளை முடிக்க ஏற்றது. புதிதாக எதையும் தொடங்க வேண்டாம்.'),
+		'SAAVU' => array('level' => 1, 'verdict' => $isEnglish ? 'Avoid important work' : 'முக்கிய வேலை வேண்டாம்', 'advice' => $isEnglish ? 'Weakest time. Postpone new beginnings, big decisions, signing and travel if you can.' : 'மிகப் பலவீனமான நேரம். புதிய தொடக்கம், பெரிய முடிவு, கையெழுத்து, பயணம் ஆகியவற்றை முடிந்தால் தள்ளிவைக்கவும்.')
+	),
+	'nowVerdictLabel' => $isEnglish ? 'Right now' : 'இப்போது',
+	'wholeYamaLabel' => $isEnglish ? 'This whole yama is' : 'இந்த யாமம் முழுவதும்',
+	'howTitle' => $isEnglish ? 'How to read this page' : 'இந்தப் பக்கத்தை எப்படிப் படிப்பது',
+	'howIntro' => $isEnglish ? 'Pancha Pakshi divides each day and night into five parts (yamas). Your birth bird is "ruled" by one of five activities at every moment. The stronger the activity, the better the time for your work.' : 'பஞ்ச பட்சியில் பகலும் இரவும் தலா ஐந்து யாமங்களாகப் பிரிக்கப்படும். ஒவ்வொரு நேரத்திலும் உங்கள் பட்சி ஐந்து தொழில்களில் ஒன்றில் இருக்கும். தொழில் வலிமையாக இருந்தால் அந்த நேரம் உங்கள் வேலைக்கு நல்லது.',
+	'howTerms' => array(
+		array($isEnglish ? 'Birth bird' : 'பிறந்த பட்சி', $isEnglish ? 'Your own bird, decided by your birth star and moon phase. All results are for this bird.' : 'உங்கள் பிறந்த நட்சத்திரம், பிறை (பக்ஷம்) அடிப்படையில் வரும் உங்கள் பட்சி. எல்லாப் பலன்களும் இந்தப் பட்சிக்கானவை.'),
+		array($isEnglish ? 'Yama' : 'யாமம்', $isEnglish ? 'One of the five parts of the day or night, about 2.5 hours each in the day.' : 'பகல் அல்லது இரவின் ஐந்து பகுதிகளில் ஒன்று; பகலில் சுமார் 2½ மணி நேரம்.'),
+		array($isEnglish ? 'Main and sub-activity' : 'முதன்மைத் தொழில் / உட்தொழில்', $isEnglish ? 'The main activity rules the whole yama. Inside it, shorter sub-activities follow one after another. The "Right now" line follows the sub-activity.' : 'முதன்மைத் தொழில் அந்த யாமம் முழுவதும் நடக்கும். அதற்குள் சிறிய உட்தொழில்கள் ஒன்றன்பின் ஒன்றாக வரும். "இப்போது" என்ற வரி உட்தொழிலைப் பின்பற்றும்.'),
+		array($isEnglish ? 'Strength %' : 'வலிமை %', $isEnglish ? 'How strong the activity is: Ruling 100, Eating 80, Walking 60, Sleeping 40, Dying 20. Higher is better.' : 'தொழிலின் வலிமை: அரசு 100, ஊண் 80, நடை 60, துயில் 40, சாவு 20. அதிகம் என்றால் நல்லது.'),
+		array($isEnglish ? 'Ruling bird' : 'அதிகாரப் பட்சி', $isEnglish ? 'The bird that is strongest during this period.' : 'இந்தக் காலத்தில் அதிக ஆற்றலுடன் இருக்கும் பட்சி.'),
+		array($isEnglish ? 'Dying bird' : 'படுபட்சி', $isEnglish ? 'The bird that is weakest during this period.' : 'இந்தக் காலத்தில் மிகவும் பலவீனமாக இருக்கும் பட்சி.'),
+		array($isEnglish ? 'Friend / enemy' : 'நண்பர் / பகைவர்', $isEnglish ? 'Whether the ruling bird is friendly to your bird. A friend adds support; an enemy makes the time harder.' : 'அதிகாரப் பட்சி உங்கள் பட்சிக்கு நண்பரா பகைவரா என்பது. நண்பர் என்றால் ஆதரவு; பகைவர் என்றால் கடினமான நேரம்.')
+	),
+	'howNote' => $isEnglish ? 'This is traditional guidance, not a guarantee. Use it as one input alongside your own judgement.' : 'இது பாரம்பரிய வழிகாட்டுதல் மட்டுமே; உறுதியான முடிவு அல்ல. உங்கள் சொந்த முடிவுடன் சேர்த்துப் பயன்படுத்தவும்.',
 	'selectDateTime' => $isEnglish ? 'Enter a valid local date and time.' : 'சரியான உள்ளூர் தேதி மற்றும் நேரத்தை உள்ளிடவும்.'
 );
 
@@ -319,6 +350,7 @@ $boot = array(
 	<link rel="stylesheet" href="css/pancha-pakshi.css?v=<?php echo $assetVersion('css/pancha-pakshi.css'); ?>">
 	<link rel="stylesheet" href="css/modules-modern.css?<?php echo date('ymdhis'); ?>">
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<script src="js/date-display.js?v=1"></script>
 </head>
 <body class="pp-page">
 	<div class="column-menu">
@@ -490,7 +522,18 @@ $boot = array(
 					<span><?php echo $e($text['refreshNow']); ?></span>
 				</button>
 			</div>
-			<p class="pp-empty-state" id="pp-now-empty"><?php echo $e($text['noCalculationYet']); ?></p>
+			<details class="pp-howto" id="pp-howto">
+					<summary><i class="fa fa-question-circle" aria-hidden="true"></i><?php echo $e($text['howTitle']); ?></summary>
+					<p><?php echo $e($text['howIntro']); ?></p>
+					<dl>
+<?php foreach ($text['howTerms'] as $term) { ?>
+						<dt><?php echo $e($term[0]); ?></dt>
+						<dd><?php echo $e($term[1]); ?></dd>
+<?php } ?>
+					</dl>
+					<p class="pp-howto-note"><?php echo $e($text['howNote']); ?></p>
+				</details>
+				<p class="pp-empty-state" id="pp-now-empty"><?php echo $e($text['noCalculationYet']); ?></p>
 			<div id="pp-now-content" hidden>
 				<section class="pp-now-card" aria-labelledby="pp-now-title">
 					<div class="pp-now-heading">
@@ -501,6 +544,11 @@ $boot = array(
 						<p class="pp-now-yama" id="pp-yama"></p>
 					</div>
 					<p class="pp-now-time" id="pp-now-time"></p>
+						<div class="pp-verdict-box" id="pp-now-verdict" hidden>
+							<span class="pp-verdict" id="pp-now-verdict-chip"></span>
+							<p id="pp-now-advice"></p>
+							<small id="pp-now-whole"></small>
+						</div>
 					<div class="pp-strength-pair">
 						<div class="pp-strength-meter">
 							<span><?php echo $e($text['mainStrength']); ?></span>
@@ -595,7 +643,17 @@ $boot = array(
 				</div>
 			</section>
 			<p class="pp-relation-hint"><?php echo $e($text['relationHint']); ?></p>
-			<button class="pp-button pp-use-bird" id="pp-use-bird" type="submit" form="pp-form" name="calculate" value="1"><?php echo $e($text['useBirdAndCalculate']); ?></button>
+			<section class="pp-dasa" id="pp-dasa" aria-labelledby="pp-dasa-title">
+					<h2 id="pp-dasa-title"><i class="fa fa-hourglass-half" aria-hidden="true"></i><?php echo $e($text['dasaTitle']); ?></h2>
+					<p class="pp-screen-intro"><?php echo $e($text['dasaIntro']); ?></p>
+					<p class="pp-empty-state" id="pp-dasa-empty"><?php echo $e($text['dasaNeedsBirth']); ?></p>
+					<div id="pp-dasa-content" hidden>
+						<p class="pp-dasa-balance" id="pp-dasa-balance"></p>
+						<ol class="pp-dasa-list" id="pp-dasa-list"></ol>
+						<p class="pp-duration-note"><?php echo $e($text['dasaCalcNote']); ?></p>
+					</div>
+				</section>
+				<button class="pp-button pp-use-bird" id="pp-use-bird" type="submit" form="pp-form" name="calculate" value="1"><?php echo $e($text['useBirdAndCalculate']); ?></button>
 		</section>
 
 		<section class="pp-screen" id="pp-screen-activities" data-pp-screen="activities" hidden>

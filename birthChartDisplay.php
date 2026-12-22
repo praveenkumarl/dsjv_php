@@ -135,7 +135,6 @@ function displayHistory()
 			echo "<div><dt>" . $escape($birthTimeLabel) . "</dt><dd>" . $escape($time !== '' ? $time : '-') . "</dd></div>";
 			echo "</dl><div class='birth-chart-actions'>";
 			echo "<button class='birth-history-button birth-history-button-primary' type='button' data-open-birth-chart><i class='fa fa-eye' aria-hidden='true'></i><span>" . $escape($openLabel) . "</span></button>";
-			echo "<button class='birth-history-button birth-history-button-secondary' type='button' data-open-birth-chart-new><i class='fa fa-compass' aria-hidden='true'></i><span>" . $escape($isEnglish ? 'New report' : 'புதிய அறிக்கை') . "</span></button>";
 			if ($allowedNumerology) {
 				echo "<button class='birth-history-button birth-history-button-secondary' type='button' data-open-numerology><i class='fa fa-calculator' aria-hidden='true'></i><span>" . $escape($numerologyLabel) . "</span></button>";
 			}
@@ -223,11 +222,6 @@ function displayHistory()
 				showChart(button.closest('.birth-chart-card').getAttribute('data-birth-chart-row'), false, 'Birth_Chart.php');
 			});
 		});
-		Array.prototype.forEach.call(document.querySelectorAll('[data-open-birth-chart-new]'), function(button) {
-			button.addEventListener('click', function() {
-				showChart(button.closest('.birth-chart-card').getAttribute('data-birth-chart-row'), false, 'birth_chart_new.php');
-			});
-		});
 		Array.prototype.forEach.call(document.querySelectorAll('[data-open-numerology]'), function(button) {
 			button.addEventListener('click', function() {
 				showChart(button.closest('.birth-chart-card').getAttribute('data-birth-chart-row'), true);
@@ -287,6 +281,7 @@ function displayHistory()
 
 		
     </script>
+<script src="js/date-display.js?v=1"></script>
 </head>
 
 <body class="module-landing module-history module-birth-history">

@@ -260,6 +260,7 @@ function pp_panchang_at($dateTime)
 		'tithiIndex' => $tithiIndex + 1,
 		'nakshatraNumber' => $nakshatraNumber,
 		'nakshatraName' => $panchang->nakshatra[$nakshatraNumber - 1],
+		'nakshatraElapsedFraction' => $nakshatraSegmentPosition / (360 / 27),
 		'nakshatraBoundaryDistance' => min($nakshatraSegmentPosition, (360 / 27) - $nakshatraSegmentPosition),
 		'tithiBoundaryDistance' => min($tithiSegmentPosition, 12 - $tithiSegmentPosition),
 		'calculationSource' => 'Panchang::calcPanchanga (Lahiri sidereal model)'
@@ -284,7 +285,115 @@ function pp_resolve_birth_bird($birthDate, $birthTime, $birthTimezone, $config)
 		'birthPaksha' => $birthPanchang['paksha'],
 		'nakshatraNumber' => $birthPanchang['nakshatraNumber'],
 		'nakshatraName' => $birthPanchang['nakshatraName'],
+		'nakshatraElapsedFraction' => $birthPanchang['nakshatraElapsedFraction'],
+		'birthInstant' => $birthInstant,
 		'warnings' => $warnings
+	);
+}
+
+/**
+ * Pancha Pakshi dasa from the birth nakshatra.
+ * Rule (video worked example): remaining fraction of the nakshatra x 100 is treated as years already
+ * consumed from the start of the OON, NADAI, THUYIL, SAAVU, ARASU cycle; the activity that position
+ * falls in is running at birth with the rest of its years as balance.
+ * Bukthi: each dasa is split into five parts proportional to the activity years (years / 100 of the dasa),
+ * starting with the dasa's own activity and following the same cycle order (book table, p.184).
+ */
+function pp_build_bukthi($config, $dasaActivity, $dasaFullYears, $offsetYears, $years, $dasaStartAgeAtOffset, $birthInstant, $at)
+{
+	$dasa = $config['dasa'];
+	$order = $dasa['order'];
+	$cycleYears = (float)$dasa['cycleYears'];
+	$secondsPerYear = 365.2425 * 86400;
+	$birthTimestamp = (int)$birthInstant->format('U');
+	$atTimestamp = (int)$at->format('U');
+	$startIndex = array_search($dasaActivity, $order, true);
+	$windowStart = $offsetYears;
+	$windowEnd = $offsetYears + $years;
+	$cursor = 0.0;
+	$items = array();
+	for ($i = 0; $i < count($order); $i++) {
+		$activity = $order[($startIndex + $i) % count($order)];
+		$length = $dasaFullYears * (float)$dasa['years'][$activity] / $cycleYears;
+		$from = max($cursor, $windowStart);
+		$to = min($cursor + $length, $windowEnd);
+		if ($to - $from > 0.0001) {
+			$startAge = $dasaStartAgeAtOffset + ($from - $windowStart);
+			$endAge = $dasaStartAgeAtOffset + ($to - $windowStart);
+			$startTs = $birthTimestamp + (int)round($startAge * $secondsPerYear);
+			$endTs = $birthTimestamp + (int)round($endAge * $secondsPerYear);
+			$items[] = array(
+				'activity' => $activity,
+				'years' => round($to - $from, 3),
+				'startAge' => round($startAge, 2),
+				'endAge' => round($endAge, 2),
+				'start' => $birthInstant->setTimestamp($startTs)->format('Y-m-d'),
+				'end' => $birthInstant->setTimestamp($endTs)->format('Y-m-d'),
+				'isCurrent' => ($atTimestamp >= $startTs && $atTimestamp < $endTs)
+			);
+		}
+		$cursor += $length;
+	}
+	return $items;
+}
+
+function pp_build_dasa($config, $elapsedFraction, $birthInstant, $at)
+{
+	$dasa = $config['dasa'];
+	$cycleYears = (float)$dasa['cycleYears'];
+	$remainingFraction = max(0.0, min(1.0, 1 - (float)$elapsedFraction));
+	$position = $remainingFraction * $cycleYears;
+	$order = $dasa['order'];
+	$startIndex = 0;
+	$cumulative = 0.0;
+	$balance = 0.0;
+	foreach ($order as $index => $activity) {
+		$cumulative += (float)$dasa['years'][$activity];
+		if ($position < $cumulative || $index === count($order) - 1) {
+			$startIndex = $index;
+			$balance = $cumulative - $position;
+			break;
+		}
+	}
+
+	$secondsPerYear = 365.2425 * 86400;
+	$birthTimestamp = (int)$birthInstant->format('U');
+	$atTimestamp = (int)$at->format('U');
+	$periods = array();
+	$elapsedYears = 0.0;
+	$index = $startIndex;
+	$first = true;
+	while ($elapsedYears < $cycleYears - 0.0001) {
+		$activity = $order[$index % count($order)];
+		$years = $first ? $balance : (float)$dasa['years'][$activity];
+		$years = min($years, $cycleYears - $elapsedYears);
+		$start = $birthTimestamp + (int)round($elapsedYears * $secondsPerYear);
+		$end = $birthTimestamp + (int)round(($elapsedYears + $years) * $secondsPerYear);
+		$elapsedInDasa = $first ? ((float)$dasa['years'][$activity] - $balance) : 0.0;
+		$periods[] = array(
+			'activity' => $activity,
+			'bukthi' => pp_build_bukthi($config, $activity, (float)$dasa['years'][$activity], $elapsedInDasa, $years, $elapsedYears, $birthInstant, $at),
+			'years' => round($years, 2),
+			'fullYears' => (float)$dasa['years'][$activity],
+			'isBalance' => $first,
+			'startAge' => round($elapsedYears, 2),
+			'endAge' => round($elapsedYears + $years, 2),
+			'start' => $birthInstant->setTimestamp($start)->format('Y-m-d'),
+			'end' => $birthInstant->setTimestamp($end)->format('Y-m-d'),
+			'isCurrent' => ($atTimestamp >= $start && $atTimestamp < $end)
+		);
+		$elapsedYears += $years;
+		$index++;
+		$first = false;
+	}
+
+	return array(
+		'remainingPercent' => round($remainingFraction * 100, 2),
+		'position' => round($position, 2),
+		'startActivity' => $order[$startIndex],
+		'balanceYears' => round($balance, 2),
+		'ageAtEvaluation' => round(($atTimestamp - $birthTimestamp) / $secondsPerYear, 2),
+		'periods' => $periods
 	);
 }
 
@@ -400,6 +509,14 @@ function pp_calculate_request($request, $savedSettings = array())
 			'birthPaksha' => $birthBirdResolution['birthPaksha']
 		);
 		$result['warnings'] = array_merge($result['warnings'], $birthBirdResolution['warnings']);
+		if (isset($config['dasa'])) {
+			$result['dasa'] = pp_build_dasa(
+				$config,
+				$birthBirdResolution['nakshatraElapsedFraction'],
+				$birthBirdResolution['birthInstant'],
+				$at
+			);
+		}
 	}
 	if ($options['pakshaAt'] === 'QUERY_TIME') {
 		$result['warnings'][] = 'Paksha is based on the evaluation time, not the Vedic-day sunrise.';

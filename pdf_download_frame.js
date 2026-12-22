@@ -12,6 +12,7 @@ function submitPdfFormInHiddenFrame(form, frameId, completionType, errorMessage)
 
     var frame = document.createElement('iframe');
     frame.id = frameId;
+    frame.name = frameId; // form.target matches the name; without it the form opens a new window
     frame.title = 'PDF download';
     frame.tabIndex = -1;
     frame.setAttribute('aria-hidden', 'true');
@@ -34,6 +35,7 @@ function submitPdfFormInHiddenFrame(form, frameId, completionType, errorMessage)
             form.setAttribute('target', previousTarget);
         }
         frame.remove();
+        window.PdfLoader && PdfLoader.hide();
         if (!success) window.alert(errorMessage);
     }
 
@@ -51,6 +53,7 @@ function submitPdfFormInHiddenFrame(form, frameId, completionType, errorMessage)
     window.addEventListener('message', handleMessage);
     document.body.appendChild(frame);
 
+    window.PdfLoader && PdfLoader.show();
     form.target = frameId;
     try {
         form.submit();

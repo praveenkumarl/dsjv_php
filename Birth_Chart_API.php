@@ -771,7 +771,7 @@ function build_dasa_summary($g_dasaCurrent, $bukthi_table) {
 
 function birth_chart_api_cells($chartCells, $lagnaSignIndex, $isD1, $thithiSoonyam = array()) {
     $result = array();
-    $indhuAbbr = function_exists('__') ? birthChartPdfPlainText(__('indhu_abbr')) : 'இந்';
+    $indhuAbbr = function_exists('__') ? birthChartPdfPlainText(__('indhu_abbr', 'இந்')) : 'இந்';
     $planetNames = array(
         'la' => 'ascendant',
         'su' => 'sun',

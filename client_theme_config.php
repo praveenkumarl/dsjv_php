@@ -478,6 +478,23 @@ function clientThemePresets()
 				'chart_text' => '#2b1a0e'
 			)
 		),
+		// Deep crimson with glowing orange
+		'crimson_orange' => array(
+			'label' => 'Crimson + Orange',
+			'colors' => array(
+				'page' => '#1a0707',
+				'surface' => '#2c0f0d',
+				'surface_alt' => '#3e1712',
+				'primary' => '#c62828',
+				'secondary' => '#bf360c',
+				'accent' => '#ff8a3d',
+				'text' => '#fff1e8',
+				'muted' => '#e8bfa9',
+				'on_accent' => '#1a0707',
+				'chart_box' => '#ff8a3d',
+				'chart_text' => '#1a0707'
+			)
+		),
 		// Fresh sky blue with deep teal
 		'sky_lotus' => array(
 			'label' => 'Sky + Lotus',
