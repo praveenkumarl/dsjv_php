@@ -214,6 +214,7 @@ return [
     'sub.planets.panchang' => 'கிரக பஞ்சாங்கம்',
     'sub.planets.vainasikam' => 'வைநாசிகம்',
     'sub.planets.kp' => 'கே.பி.',
+    'sub.planets.shadbala' => 'ஷட்பலம்',
     'sub.dasha.current' => 'நடப்பு தசா',
     'sub.dasha.all' => 'அனைத்து தசா',
     'sub.transit.positions' => 'கோட்சார நிலை',

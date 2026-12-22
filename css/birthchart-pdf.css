@@ -1176,3 +1176,9 @@ html body.module-birth-chart #onepage.birth-chart-full-report .fp-picture .fp-ca
 html body.module-birth-chart #onepage.birth-chart-full-report .fp-picture-frame { display: flex; height: 232px; align-items: center; justify-content: center; padding: 6px; }
 html body.module-birth-chart #onepage.birth-chart-full-report .fp-picture-frame img:not(#a):not(#b) { width: auto !important; height: auto !important; max-width: 100% !important; max-height: 220px !important; }
 html body.module-birth-chart #onepage.birth-chart-full-report .fp-picture p:not(#a) { margin: 0; padding: 4px 6px; color: var(--theme-text-2); font-size: 9px; line-height: 1.35; text-align: center; }
+
+/* header: office name and number stay inside the page, one below the other */
+html body.module-birth-chart #onepage.birth-chart-full-report .full-birth-pdf-header:not(#a) { box-sizing: border-box; width: 100%; min-width: 0; gap: 12px; }
+html body.module-birth-chart #onepage.birth-chart-full-report .full-birth-pdf-header > :first-child:not(#a) { flex: 1 1 0; min-width: 0; }
+html body.module-birth-chart #onepage.birth-chart-full-report .full-birth-pdf-brand:not(#a):not(#b) { display: flex; flex: 0 1 46%; flex-direction: column; align-items: flex-end; min-width: 0; margin: 0; padding: 0; text-align: right; }
+html body.module-birth-chart #onepage.birth-chart-full-report .full-birth-pdf-brand > :not(#a):not(#b) { max-width: 100%; margin: 0; white-space: normal; overflow-wrap: anywhere; text-align: right; }

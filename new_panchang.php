@@ -60,6 +60,9 @@ $panchangOfficeName = isset($panchangProfile['office_name']) ? trim((string)$pan
 $panchangOfficeContact = isset($panchangProfile['office_contact']) ? trim((string)$panchangProfile['office_contact']) : '';
 $panchangOfficeNameEscaped = htmlspecialchars($panchangOfficeName, ENT_QUOTES, 'UTF-8');
 $panchangOfficeContactEscaped = htmlspecialchars($panchangOfficeContact, ENT_QUOTES, 'UTF-8');
+$panchangFooterBrand = $panchangOfficeName !== ''
+	? "<strong>$panchangOfficeNameEscaped</strong><span class=\"pk-foot-separator\"> · </span>"
+	: '';
 $panchangOfficeHeader = '';
 if ($panchangOfficeName !== '') {
 	$panchangOfficeHeader .= '<div class="panchang-report-office-name">' . htmlspecialchars($panchangOfficeName, ENT_QUOTES, 'UTF-8') . '</div>';
@@ -6540,8 +6543,7 @@ echo <<<EOL
 							<p class="pk-subtitle"><span class="pk-subtitle-en">DAILY PANCHANG</span><span class="pk-subtitle-separator"> · </span><span class="pk-subtitle-ta">தினசரி பஞ்சாங்கம்</span></p>
 						</div>
 						<div class="pk-brand">
-							<div class="pk-brand-name"><span>PNK</span> <span class="pk-brand-accent">ASTRO</span></div>
-							<div class="pk-brand-office">$panchangOfficeNameEscaped</div>
+							<div class="pk-brand-name">$panchangOfficeNameEscaped</div>
 							<div class="pk-brand-contact">$panchangOfficeContactEscaped</div>
 						</div>
 					</header>
@@ -6642,7 +6644,7 @@ echo <<<EOL
 					</section>
 
 					<footer class="pk-foot">
-						<span><strong>PNK ASTRO</strong><span class="pk-foot-separator"> · </span><span id="pkFooterCity"></span></span>
+						<span>$panchangFooterBrand<span id="pkFooterCity"></span></span>
 						<span><span id="pkFooterDate"></span><span class="pk-foot-separator"> · </span><span id="pkFooterDay"></span></span>
 					</footer>
 				</div>

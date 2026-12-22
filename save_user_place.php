@@ -59,7 +59,7 @@ $nameLength = preg_match_all('/./us', $name, $nameMatches);
 $officeNameMatches = array();
 $officeNameLength = preg_match_all('/./us', $officeName, $officeNameMatches);
 
-if ($name === '' || $nameLength === false || $nameLength > 160 || $place === '' || $timezone === '' || $officeNameLength === false || $officeNameLength > 160 || strlen($officeContact) > 40) {
+if ($name === '' || $nameLength === false || $nameLength > 160 || $place === '' || $timezone === '' || $officeName === '' || $officeContact === '' || $officeNameLength === false || $officeNameLength > 160 || strlen($officeContact) > 40) {
 	redirectProfileLocation('error');
 }
 

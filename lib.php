@@ -1122,6 +1122,12 @@ function displayUserInfo($userinfo, $includePagePanel = true, $headerClass = 'en
 	$userKey = isset($userinfo['imei']) ? trim((string)$userinfo['imei']) : '';
 	$officeName = isset($userinfo['office_name']) ? trim((string)$userinfo['office_name']) : '';
 	$officeContact = isset($userinfo['office_contact']) ? trim((string)$userinfo['office_contact']) : '';
+	if ($officeName === '' && $officeContact === '' && $userPhone !== ''
+		&& $userPhone === (string)($_SESSION['userinfo']['phone'] ?? '')) {
+		$office = pdfOfficeProfile();
+		$officeName = $office['name'];
+		$officeContact = $office['contact'];
+	}
 	$userPlace = isset($userinfo['place']) ? trim((string)$userinfo['place']) : '';
 	$userTimezone = isset($userinfo['tz']) ? trim((string)$userinfo['tz']) : '';
 	$userPlaceParts = explode('|', $userPlace);
@@ -1188,14 +1194,16 @@ function displayUserInfo($userinfo, $includePagePanel = true, $headerClass = 'en
 	$searchCityLabel = ($currentLanguage === 'english') ? 'Search city' : 'நகரத்தைத் தேடுங்கள்';
 	$placePlaceholder = ($currentLanguage === 'english') ? 'Start typing a city' : 'நகரத்தின் பெயரை உள்ளிடுங்கள்';
 	$placePrompt = ($currentLanguage === 'english')
-		? 'Add your place and timezone to show accurate Panchang details.'
-		: 'சரியான பஞ்சாங்க விவரங்களைக் காண உங்கள் இடத்தையும் நேர மண்டலத்தையும் சேர்க்கவும்.';
+		? 'Please fill in your office name, office phone and place, then save to continue.'
+		: 'தொடர, உங்கள் அலுவலகப் பெயர், அலுவலகத் தொலைபேசி, இடம் ஆகியவற்றை நிரப்பிச் சேமிக்கவும்.';
 	$profileSavedMessage = ($currentLanguage === 'english') ? 'Your profile has been saved.' : 'உங்கள் சுயவிவரம் சேமிக்கப்பட்டது.';
 	$profileErrorMessage = ($currentLanguage === 'english')
 		? 'Your profile could not be saved. Please select a city from the suggestions and try again.'
 		: 'உங்கள் சுயவிவரத்தைச் சேமிக்க முடியவில்லை. பரிந்துரைகளிலிருந்து நகரத்தைத் தேர்ந்தெடுத்து மீண்டும் முயற்சிக்கவும்.';
 	$profileCanSave = $userPhone !== '' && $userPhone !== '9999999999';
-	$profileNeedsLocation = $profileCanSave && ($userPlace === '' || $userTimezone === '');
+	/* the panel cannot be closed until these are saved */
+	$profileNeedsLocation = $profileCanSave
+		&& ($userPlace === '' || $userTimezone === '' || $officeName === '' || $officeContact === '');
 	$profilePanelOpen = $profileNeedsLocation || isset($_GET['profile_error']) || isset($_GET['profile_saved']);
 	$profileEditOpen = $profileNeedsLocation || isset($_GET['profile_error']);
 	if ($profileCanSave && !isset($_SESSION['profile_location_token'])) {
@@ -1210,6 +1218,7 @@ function displayUserInfo($userinfo, $includePagePanel = true, $headerClass = 'en
 		: '';
 	$safeHeaderClass = htmlspecialchars(trim((string)$headerClass), ENT_QUOTES, 'UTF-8');
 
+	echo "<link rel='stylesheet' href='css/app-header.css?v=" . filemtime(__DIR__ . '/css/app-header.css') . "'>";
 	echo "<header class='$safeHeaderClass'>";
 	echo "<div class='topbar-user'>";
 	echo "<div class='welcome-row'>";
@@ -1225,7 +1234,7 @@ function displayUserInfo($userinfo, $includePagePanel = true, $headerClass = 'en
 	echo "</p>";
 	echo "<p class='subscription-details'>$safeSubscription</p>";
 	echo "</div>";
-	echo "<section class='profile-panel' id='profilePanel' aria-label='" . htmlspecialchars($profileLabel, ENT_QUOTES, 'UTF-8') . "'" . ($profilePanelOpen ? '' : ' hidden') . ">";
+	echo "<section class='profile-panel" . ($profileNeedsLocation ? ' is-required' : '') . "' id='profilePanel' aria-label='" . htmlspecialchars($profileLabel, ENT_QUOTES, 'UTF-8') . "'" . ($profilePanelOpen ? '' : ' hidden') . ">";
 	echo "<div class='profile-heading'><h2>" . htmlspecialchars($profileLabel, ENT_QUOTES, 'UTF-8') . "</h2>";
 	if ($profileCanSave && !$profileNeedsLocation) {
 		$editLabel = $profileEditOpen ? $cancelEditLabel : $editProfileLabel;
@@ -1265,26 +1274,29 @@ function displayUserInfo($userinfo, $includePagePanel = true, $headerClass = 'en
 		echo "<label for='profileName'>" . htmlspecialchars($nameLabel, ENT_QUOTES, 'UTF-8') . "</label>";
 		echo "<input id='profileName' name='name' type='text' maxlength='160' required value='$safeName'>";
 		echo "<label for='profileOfficeName'>" . htmlspecialchars($officeNameLabel, ENT_QUOTES, 'UTF-8') . "</label>";
-		echo "<input id='profileOfficeName' name='office_name' type='text' maxlength='160' value='$safeOfficeNameInput'>";
+		echo "<input id='profileOfficeName' name='office_name' type='text' maxlength='160' required pattern='.*\\S.*' value='$safeOfficeNameInput'>";
 		echo "<label for='profileOfficePhone'>" . htmlspecialchars($officePhoneLabel, ENT_QUOTES, 'UTF-8') . "</label>";
-		echo "<input id='profileOfficePhone' name='office_contact' type='tel' maxlength='40' value='$safeOfficeContactInput'>";
+		echo "<input id='profileOfficePhone' name='office_contact' type='tel' maxlength='40' required pattern='.*\\S.*' value='$safeOfficeContactInput'>";
 		echo "<label for='profilePlace'>" . htmlspecialchars($searchCityLabel, ENT_QUOTES, 'UTF-8') . "</label>";
 		echo "<input id='profilePlace' name='place' type='text' autocomplete='off' required value='$safePlace' placeholder='" . htmlspecialchars($placePlaceholder, ENT_QUOTES, 'UTF-8') . "' aria-controls='profilePlaceResults'>";
 		echo "<div id='profilePlaceResults' class='profile-place-results' role='listbox' aria-live='polite'></div>";
 		echo "<label for='profileTimezone'>" . htmlspecialchars($timezoneLabel, ENT_QUOTES, 'UTF-8') . "</label>";
 		echo "<input id='profileTimezone' name='tz' type='text' readonly required value='$safeTimezone'>";
-		echo "<button type='submit' aria-label='" . htmlspecialchars($saveProfileLabel, ENT_QUOTES, 'UTF-8') . "' title='" . htmlspecialchars($saveProfileLabel, ENT_QUOTES, 'UTF-8') . "'><i class='fa fa-floppy-o' aria-hidden='true'></i></button>";
+		echo "<button type='submit' aria-label='" . htmlspecialchars($saveProfileLabel, ENT_QUOTES, 'UTF-8') . "' title='" . htmlspecialchars($saveProfileLabel, ENT_QUOTES, 'UTF-8') . "'><i class='fa fa-floppy-o' aria-hidden='true'></i><span>" . htmlspecialchars($saveProfileLabel, ENT_QUOTES, 'UTF-8') . "</span></button>";
 		echo "</form>";
 	}
-	echo "</section>";
-	echo "</div>";
-	echo "</div>";
+	if ($profileNeedsLocation) {
+		echo "<a class='profile-signout' href='new_logout.php'>" . htmlspecialchars($signOutLabel, ENT_QUOTES, 'UTF-8') . "</a>";
+	}
 	$settingsUserType = isset($_SESSION['user_type']) ? strtoupper(trim((string)$_SESSION['user_type'])) : $userType;
 	if (in_array($settingsUserType, array('ADMIN', 'SUPER'), true)) {
 		$settingsLabel = ($currentLanguage === 'english') ? 'Settings' : 'அமைப்புகள்';
 		$settingsHref = ($settingsUserType === 'SUPER') ? 'maintenance.php' : 'admin.php';
-		echo "<a class='topbar-settings' href='" . $settingsHref . "' aria-label='" . htmlspecialchars($settingsLabel, ENT_QUOTES, 'UTF-8') . "' title='" . htmlspecialchars($settingsLabel, ENT_QUOTES, 'UTF-8') . "'><i class='fa fa-cog' aria-hidden='true'></i></a>";
+		echo "<a class='topbar-settings' href='" . $settingsHref . "' aria-label='" . htmlspecialchars($settingsLabel, ENT_QUOTES, 'UTF-8') . "' title='" . htmlspecialchars($settingsLabel, ENT_QUOTES, 'UTF-8') . "'><i class='fa fa-cog' aria-hidden='true'></i> <span>" . htmlspecialchars($settingsLabel, ENT_QUOTES, 'UTF-8') . "</span></a>";
 	}
+	echo "</section>";
+	echo "</div>";
+	echo "</div>";
 	renderLanguageSwitch($currentLanguage);
 	echo "</header>";
 	$profileNoPlaces = json_encode(($currentLanguage === 'english') ? 'No matching places found.' : 'பொருந்தும் இடங்கள் இல்லை.', JSON_UNESCAPED_UNICODE);
@@ -1358,6 +1370,21 @@ window.copyAppProfileKey = function(button) {
 	var trigger = document.getElementById('profileTrigger');
 	var panel = document.getElementById('profilePanel');
 	if (!trigger || !panel) return;
+
+	if (panel.classList.contains('is-required')) {
+		/* leave only the panel usable until the details are saved */
+		var lockPage = function() {
+			for (var node = panel; node && node !== document.body; node = node.parentElement) {
+				Array.prototype.forEach.call(node.parentElement.children, function(sibling) {
+					if (sibling !== node && sibling.tagName !== 'SCRIPT') sibling.inert = true;
+				});
+			}
+		};
+		lockPage();
+		document.addEventListener('DOMContentLoaded', lockPage);
+		window.addEventListener('load', lockPage);
+		return;
+	}
 
 	trigger.addEventListener('click', function() {
 		var opening = panel.hidden;
@@ -7915,6 +7942,32 @@ function checkUserType($in_usertype){
 			//it will just open the index.php
 			break;
 	}
+}
+
+/* office name and number shown on PDFs, so a report carries the user's own brand */
+function pdfOfficeProfile()
+{
+	$info = isset($_SESSION['userinfo']) && is_array($_SESSION['userinfo']) ? $_SESSION['userinfo'] : array();
+	/* the session can be older than the saved profile: read the two columns on their own connection */
+	$phone = (string)($info['phone'] ?? '');
+	if ($phone !== '' && empty($info['office_name']) && empty($info['office_contact'])) {
+		try {
+			$link = dbConnect('');
+			$statement = $link->prepare('SELECT office_name, office_contact FROM user WHERE phone=? LIMIT 1');
+			$statement->bind_param('s', $phone);
+			$statement->execute();
+			$saved = $statement->get_result()->fetch_assoc();
+			$statement->close();
+			dbDisconnect($link);
+			if ($saved) $info = $_SESSION['userinfo'] = array_merge($info, $saved);
+		} catch (Exception $error) {
+			error_log('Office profile lookup failed: ' . $error->getMessage());
+		}
+	}
+	return array(
+		'name' => trim((string)($info['office_name'] ?? '')),
+		'contact' => trim((string)($info['office_contact'] ?? ''))
+	);
 }
 
 function updateOfficeDetails($conn,$in_phone,$in_office_name,$in_office_contact)

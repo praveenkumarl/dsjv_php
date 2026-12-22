@@ -1917,7 +1917,7 @@ else{
 }
 
 $pdf_header_text = __('pdf_birth_horoscope').' ('.$in_name.', '.$birth_date.', '.$birth_time.', '.$place.')';
-$pdf_footer_text = 'DSJV & PNK Astro Labs';
+$pdf_footer_text = implode('  |  ', array_filter(array(trim((string)$office_name), trim((string)$office_phone)), 'strlen'));
 $pdf_sloka = __('pdf_sloka');
 
 ?>

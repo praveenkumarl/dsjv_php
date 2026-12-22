@@ -392,6 +392,13 @@
 			.forEach(function (item) { item.className += ' fp-dense'; });
 		bands.push(positions, pairOne, pairTwo);
 
+		var strength = panel('planet-shadbala') && panel('planet-shadbala').querySelector('.sb');
+		if (strength) {
+			var strengthBand = band(sectionTitle(panel('planet-shadbala')), [[strength]]);
+			strengthBand.dataset.newPage = strengthBand.dataset.whole = '1';
+			bands.push(strengthBand);
+		}
+
 		var running = band(copy('தசா புக்தி', 'Dasa and Bukthi'), [[sectionCard(panel('dasha-current'), false, true)]]);
 		running.dataset.newPage = '1';
 		bands.push(running);
@@ -492,7 +499,7 @@
 			body = el('div', 'fp-body');
 			sheet.appendChild(body);
 			count++;
-			sheet.appendChild(el('div', 'fp-footer', 'DSJV  |  PNK Astro Labs  •  ' + count));
+			sheet.appendChild(el('div', 'fp-footer', [window.pdfOfficeLine, count].filter(Boolean).join('  •  ')));
 			host.appendChild(sheet);
 		}
 		newPage();
@@ -543,8 +550,8 @@
 		titles.appendChild(el('h1', '', heading.title));
 		titles.appendChild(el('p', 'full-birth-pdf-subtitle', heading.subtitle));
 		var brand = el('div', 'bc-brand full-birth-pdf-brand');
-		brand.appendChild(el('strong', '', 'DSJV'));
-		brand.appendChild(el('span', '', 'PNK Astro Labs'));
+		brand.appendChild(el('strong', '', window.pdfOffice.name));
+		brand.appendChild(el('span', '', window.pdfOffice.contact));
 		brand.appendChild(el('small', '', heading.printed));
 		header.appendChild(titles);
 		header.appendChild(brand);

@@ -29,6 +29,7 @@ return [
 		'label_key' => 'tab.planets',
 		'sections' => [
 			['id' => 'positions', 'label_key' => 'sub.planets.positions', 'content_key' => 'planet-positions'],
+			['id' => 'shadbala', 'label_key' => 'sub.planets.shadbala', 'content_key' => 'planet-shadbala'],
 			['id' => 'stars', 'label_key' => 'sub.planets.stars', 'content_key' => 'planet-stars'],
 			['id' => 'panchang', 'label_key' => 'sub.planets.panchang', 'content_key' => 'planet-panchang'],
 			['id' => 'vainasikam', 'label_key' => 'sub.planets.vainasikam', 'content_key' => 'planet-vainasikam'],

@@ -94,6 +94,18 @@ if(isset($_GET['date']) && isset($_GET['time']) && isset($_GET['place'])){
 	$place = $_GET["place"];
 }
 
+// A hora can run across midnight (e.g. 23:00 - 00:02); its end is then smaller than its start.
+function isTimeInHora($time,$start,$end)
+{
+	$now = strtotime($time);
+	$from = strtotime($start);
+	$to = strtotime($end);
+	if ($to <= $from) {
+		return $now >= $from || $now < $to;
+	}
+	return $now >= $from && $now < $to;
+}
+
 function displayHorai($lat,$lon)
 {
 	global $curr_time,$sunrise,$sunset,$curr_date,$day_hora_data,$night_hora_data;
@@ -131,7 +143,9 @@ function getSubHora($start_time,$curr_time,$hora_lord,$hora_time)
 	
 	$subHoraTime = minutesToTime(timeToMinutes($hora_time)/5);
 	//$sub_hora_idx = ceil(timeToMinutes(subtractTime($curr_time,$start_time))/timeToMinutes($subHoraTime))-1;
-	$sub_hora_idx = floor(timeToMinutes(subtractTime($curr_time,$start_time))/timeToMinutes($subHoraTime));
+	// minutes since this hora began; it may have begun before midnight
+	$elapsed = (timeToMinutes($curr_time) - timeToMinutes($start_time) + 1440) % 1440;
+	$sub_hora_idx = (int)min(4, floor($elapsed / timeToMinutes($subHoraTime)));
 	
 	debug ("subHoraTime=".$subHoraTime);
 
@@ -187,7 +201,6 @@ function getSubHora($start_time,$curr_time,$hora_lord,$hora_time)
 function calculateHoraCurrentDay($lat,$lon)
 {
 	global $curr_date, $curr_time, $sunrise, $sunset, $sunrise_tom, $next_day,$prev_day,$day_hora_data,$current_hora;
-	$current_hora_flag = false;
 	
 	$sun_hora = array("சூரி","சுக்","புத","சந்","சனி","குரு","செ","சூரி","சுக்","புத","சந்","சனி","குரு","செ","சூரி","சுக்","புத","சந்","சனி","குரு","செ","சூரி","சுக்","புத");
 	$mon_hora = array("சந்","சனி","குரு","செ","சூரி","சுக்","புத","சந்","சனி","குரு","செ","சூரி","சுக்","புத","சந்","சனி","குரு","செ","சூரி","சுக்","புத","சந்","சனி","குரு");
@@ -270,10 +283,9 @@ function calculateHoraCurrentDay($lat,$lon)
 			}
 			debug("<BR>C".$curr_date." s".$start_time."---c".$curr_time." e".$end_time."---".$value."<BR>");
 			
-			if(strtotime($curr_time) >= strtotime($start_time) && strtotime($curr_time) < strtotime($end_time)){	
+			if(isTimeInHora($curr_time,$start_time,$end_time)){	
 				//$value = $value . getSubHora($start_time,$curr_time,$value,$day_hora_time);
 				$day_hora_data[$count] = array($curr_date, $start_time, $end_time, $value, "current hora",getSubHora($start_time,$curr_time,$value,$day_hora_time));
-				$current_hora_flag = true;
 				$current_hora = $day_hora_data[$count];
 			}
 			else{
@@ -299,10 +311,9 @@ function calculateHoraCurrentDay($lat,$lon)
 				debug("Inside if count>18");
 				debug("<BR>n".$next_day." s".$start_time."---n".$curr_time." e".$end_time."---".$value."<BR>");
 				
-				if(strtotime($curr_time) >= strtotime($start_time) && strtotime($curr_time) < strtotime($end_time)){	
+				if(isTimeInHora($curr_time,$start_time,$end_time)){	
 					//$value = $value . getSubHora($start_time,$curr_time,$value,$night_hora_time);
 					$day_hora_data[$count] = array($next_day, $start_time, $end_time, $value, "current hora",getSubHora($start_time,$curr_time,$value,$night_hora_time));
-					$current_hora_flag = true;
 					$current_hora = $day_hora_data[$count];
 				}
 				else{
@@ -312,10 +323,9 @@ function calculateHoraCurrentDay($lat,$lon)
 			else{
 				debug("<BR>c".$curr_date." s".$start_time."---c".$curr_time." e".$end_time."---".$value."<BR>");
 				
-				if(strtotime($curr_time) >= strtotime($start_time) && strtotime($curr_time) < strtotime($end_time)){	
+				if(isTimeInHora($curr_time,$start_time,$end_time)){	
 					//$value = $value . getSubHora($start_time,$curr_time,$value,$night_hora_time);
 					$day_hora_data[$count] = array($curr_date, $start_time, $end_time, $value, "current hora",getSubHora($start_time,$curr_time,$value,$night_hora_time));
-					$current_hora_flag = true;
 					$current_hora = $day_hora_data[$count];
 				}
 				else{
@@ -329,12 +339,6 @@ function calculateHoraCurrentDay($lat,$lon)
 		$count = $count + 1;
 	}
 	
-	if($current_hora_flag==false){
-		$day_hora_data[18][4] =  "current hora";
-	}
-	else{
-		unset($day_hora_data[18][4]);
-	}
 }
 
 function calculateHoraPrevDay($lat,$lon)
@@ -423,7 +427,7 @@ function calculateHoraPrevDay($lat,$lon)
 			}
 			debug("<BR>".$curr_date." ".$start_time."---".$curr_date." ".$end_time."---".$value."<BR>");
 			
-			if(strtotime($curr_time) >= strtotime($start_time) && strtotime($curr_time) < strtotime($end_time)){	
+			if(isTimeInHora($curr_time,$start_time,$end_time)){	
 				$night_hora_data[$count] = array($curr_date, $start_time, $end_time, $value, "current hora",getSubHora($start_time,$curr_time,$value,$night_hora_time));
 				$current_hora = $night_hora_data[$count];
 			}
@@ -448,7 +452,7 @@ function calculateHoraPrevDay($lat,$lon)
 			if($count>18){
 				debug("<BR>".$next_day." ".$start_time."---".$next_day." ".$end_time."---".$value."<BR>");
 				
-				if(strtotime($curr_time) >= strtotime($start_time) && strtotime($curr_time) < strtotime($end_time)){	
+				if(isTimeInHora($curr_time,$start_time,$end_time)){	
 					$night_hora_data[$count] = array($next_day, $start_time, $end_time, $value, "current hora",getSubHora($start_time,$curr_time,$value,$night_hora_time));
 					$current_hora = $night_hora_data[$count];
 				}
@@ -459,7 +463,7 @@ function calculateHoraPrevDay($lat,$lon)
 			else{
 				debug("<BR>".$curr_date." ".$start_time."---".$curr_date." ".$end_time."---".$value."<BR>");
 				
-				if(strtotime($curr_time) >= strtotime($start_time) && strtotime($curr_time) < strtotime($end_time)){	
+				if(isTimeInHora($curr_time,$start_time,$end_time)){	
 					$night_hora_data[$count] = array($curr_date, $start_time, $end_time, $value, "current hora",getSubHora($start_time,$curr_time,$value,$night_hora_time));
 					$current_hora = $night_hora_data[$count];
 				}

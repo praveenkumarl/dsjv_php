@@ -1,0 +1,49 @@
+/* Shadbala section: birth chart tab and full PDF */
+.sb { container-type: normal; display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 820px; margin: 0 auto; text-align: left; color: #23264a; }
+.sb small { display: block; font-size: .72em; font-weight: 500; line-height: 1.35; color: #41445f; }
+.sb-intro, .sb-note { margin: 0; font-size: 12px; line-height: 1.5; color: #41445f; }
+.sb-highlights { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sb-highlight { padding: 8px 10px; border: 1px solid #1e6b3a; border-left-width: 5px; border-radius: 8px; background: #eef8f0; color: #174f2c; }
+.sb-highlight.sb-low { border-color: #9c2a1c; border-left-style: double; background: #fdf0ee; color: #7d1f14; }
+.sb-highlight span { display: block; font-size: 11px; font-weight: 700; }
+.sb-highlight strong { display: block; font-size: 17px; }
+.sb-highlight small { color: inherit; font-size: 11px; }
+.sb-bars { display: flex; flex-direction: column; gap: 7px; }
+.sb-row { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 2fr) minmax(64px, .7fr); gap: 8px; align-items: center; font-size: 14px; }
+.sb-track { position: relative; height: 18px; border: 1px solid rgba(40, 44, 80, .35); border-radius: 9px; background: #f1f1f6; }
+.sb-track i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 8px; }
+.sb-track b { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #15172e; }
+.sb-strong .sb-track i { background: #1e6b3a; }
+.sb-fair .sb-track i { background: #9a6a06; }
+.sb-weak .sb-track i { box-sizing: border-box; border: 2px dashed #7d1f14; background: #eeb4ab; }
+.sb-score { text-align: right; }
+.sb-strong .sb-score strong { color: #174f2c; }
+.sb-fair .sb-score strong { color: #6b4904; }
+.sb-weak .sb-score strong { color: #7d1f14; }
+.sb-sub { font-size: 13px; font-weight: 800; }
+.sb-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) repeat(7, minmax(0, 1fr)); border: 1px solid rgba(40, 44, 80, .2); border-radius: 8px; overflow: hidden; background: #fff; color: #23264a; font-size: 12px; }
+.sb-grid > div { min-width: 0; padding: 4px 3px; border-bottom: 1px solid rgba(40, 44, 80, .12); overflow-wrap: anywhere; }
+.sb-grid small { color: #41445f; }
+.sb-head { font-size: 10px; font-weight: 800; text-align: center; background: #f3f1fa; }
+.sb-label { padding-left: 7px !important; }
+.sb-label strong { font-size: 11px; }
+.sb-cell { text-align: center; }
+.sb-cell i { display: block; height: 4px; margin: 2px auto 0; border-radius: 2px; background: #4a4e8c; }
+.sb-cell i.sb-minus { height: 0; border-top: 4px dotted #9c2a1c; background: none; }
+.sb-total { font-weight: 800; background: #f7f6fc; }
+
+@media (max-width: 520px) {
+	.sb-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(60px, .6fr); font-size: 12px; }
+	.sb-grid { grid-template-columns: minmax(0, 1.5fr) repeat(7, minmax(0, 1fr)); font-size: 10px; }
+	.sb-grid small { display: none; }
+	.sb-head { font-size: 8.5px; }
+}
+
+/* The panel is always its own light sheet, so it reads the same under light and dark themes. */
+.birth-report-panel .sb { box-sizing: border-box; padding: 10px; border-radius: 10px; background: #fff; }
+html body .sb.sb.sb :is(.sb-intro, .sb-note, small) { color: #41445f; }
+html body .sb.sb.sb :is(.sb-name, .sb-name > strong, .sb-sub, .sb-label > strong, .sb-cell) { color: #23264a; }
+html body .sb.sb.sb .sb-highlight :is(span, strong, small) { color: inherit; }
+html body .sb.sb.sb .sb-strong .sb-score :is(strong, small) { color: #174f2c; }
+html body .sb.sb.sb .sb-fair .sb-score :is(strong, small) { color: #6b4904; }
+html body .sb.sb.sb .sb-weak .sb-score :is(strong, small) { color: #7d1f14; }

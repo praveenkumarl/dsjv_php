@@ -428,7 +428,7 @@ function renderBirthChartPdf()
 		: '';
 	$brandMarkup = trim((string)$office_name) !== ''
 		? '<strong>' . birthChartPdfEscape($office_name) . '</strong>'
-		: '<strong>PNK </strong><span>ASTRO</span>';
+		: '';
 	$phoneText = trim((string)$office_phone) !== '' ? '<span class="bc-header-phone">' . birthChartPdfEscape($office_phone) . '</span>' : '';
 	$lagnaSign = (int)$lagna_house - 1;
 	$themeClass = 'theme-bc-light';

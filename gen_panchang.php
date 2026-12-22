@@ -69,11 +69,11 @@ date_default_timezone_set($TZ);
 
 <div id='onepage' style="width: min-content">
 <div class="header-parent">
-  <div class="header-left"><img src='images/dsjv_title.png' height="25px"></div>
+  <div class="header-left"><strong><?php echo htmlspecialchars(pdfOfficeProfile()['name'], ENT_QUOTES, 'UTF-8'); ?></strong></div>
   <!-- <div class="header-left"><button class="actionBtn" onclick="window.open('gen_panchang_form.php','_self')">Back</button></div>  -->
   <div class="header-center"><div class='divTableTextOfficeName'>பஞ்சாங்கம் (<?php echo "$monthName/$year/$place"; ?>)</div></div>
   <!-- <a href='#' onClick='generatePDF();'>download</a> -->
-  <div class="header-right"><img src='images/pkastro_title.png' height="25px"></div>
+  <div class="header-right"><strong><?php echo htmlspecialchars(pdfOfficeProfile()['contact'], ENT_QUOTES, 'UTF-8'); ?></strong></div>
 </div>
 
 <script>

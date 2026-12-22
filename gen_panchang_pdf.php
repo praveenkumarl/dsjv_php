@@ -193,9 +193,7 @@ $officeContactEscaped = htmlspecialchars($officeContact, ENT_QUOTES, 'UTF-8');
 <div id="onepage">
 <header class="monthly-panchang-header">
 	<div class="monthly-panchang-brand">
-		<strong><span>PNK</span> <span class="monthly-brand-accent">ASTRO</span></strong>
-		<small>DSJV</small>
-		<?php if ($officeNameEscaped !== ''): ?><span class="monthly-office-name"><?php echo $officeNameEscaped; ?></span><?php endif; ?>
+		<?php if ($officeNameEscaped !== ''): ?><strong><?php echo $officeNameEscaped; ?></strong><?php endif; ?>
 		<?php if ($officeContactEscaped !== ''): ?><span class="monthly-office-contact"><?php echo $officeContactEscaped; ?></span><?php endif; ?>
 	</div>
 	<div class="monthly-panchang-title">
@@ -293,7 +291,7 @@ yog = ["Vishkambham","Preethi","Aayushman","Saubhaghyam","Shobhanam","Adhikandam
 <?php endif; ?>
 
 <footer class="PageFooter monthly-panchang-footer">
-	<span>DSJV | PNK Astro Labs</span>
+	<span><?php echo implode(' | ', array_filter(array($officeNameEscaped, $officeContactEscaped), 'strlen')); ?></span>
 	<span><?php echo $panchangTitle . ' | ' . $monthYearLabel; ?></span>
 </footer>
 </body>

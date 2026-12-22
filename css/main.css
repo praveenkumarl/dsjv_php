@@ -7455,3 +7455,18 @@ body {
 	}
 
 }
+
+/* profile panel: readable on light and dark themes */
+html body .app-topbar #profilePanel .profile-location-form label:not(#a) { color: inherit; font-size: 13px; font-weight: 700; }
+html body .app-topbar #profilePanel .profile-location-form input:not(#a) { border: 1px solid rgba(128, 112, 90, .75); background: rgba(128, 128, 128, .1); color: inherit; }
+html body .app-topbar #profilePanel .profile-location-form input::placeholder { color: inherit; opacity: .65; }
+html body .app-topbar #profilePanel :is(.profile-location-prompt, .profile-message:not(.is-error), .profile-details dt):not(#a) { color: inherit; }
+html body .app-topbar #profilePanel .profile-location-prompt { font-size: 13px; font-weight: 700; }
+html body .app-topbar #profilePanel .profile-location-form > button:not(#a) { display: flex; width: 100% !important; height: auto !important; min-height: 44px; align-items: center; justify-content: center; gap: 8px; }
+/* details missing: the panel takes the screen until they are saved */
+body .app-topbar:has(.profile-panel.is-required) { z-index: 100001 !important; transform: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html body .app-topbar #profilePanel.is-required { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(420px, calc(100vw - 24px)); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); box-shadow: 0 0 0 100vmax rgba(15, 10, 30, .65); }
+#profilePanel .profile-signout { display: inline-block; margin-top: 12px; color: inherit; font-size: 13px; text-decoration: underline; }
+html body .app-topbar #profilePanel.is-required .profile-details { display: none; }
+html body .app-topbar #profilePanel .profile-location-form input:not(#a):not(#b) { color: inherit; -webkit-text-fill-color: currentColor; font-size: 15px; font-weight: 600; }
+html body .app-topbar #profilePanel .profile-details dd:not(#a) { color: inherit; }

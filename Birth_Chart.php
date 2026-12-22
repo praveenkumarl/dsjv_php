@@ -1838,7 +1838,7 @@ document.addEventListener('DOMContentLoaded', function() {
 			titleBlock.appendChild(title);
 			titleBlock.appendChild(subtitle);
 			const brand = document.createElement('div');
-			brand.textContent = 'DSJV  |  PNK Astro Labs';
+			brand.textContent = window.pdfOfficeLine;
 			brand.style.cssText = 'flex:0 0 auto;color:#8a5a10;font-size:9pt;font-weight:800;text-align:right;';
 			header.appendChild(titleBlock);
 			header.appendChild(brand);
@@ -1908,7 +1908,7 @@ document.addEventListener('DOMContentLoaded', function() {
 			const footer = document.createElement('footer');
 			footer.style.cssText = 'display:flex;min-height:3mm;align-items:center;justify-content:space-between;gap:3mm;border-top:.25mm solid rgba(184,121,31,.25);color:#41445f;font-size:6.8pt;';
 			const footerBrand = document.createElement('span');
-			footerBrand.textContent = 'DSJV & PNK Astro Labs';
+			footerBrand.textContent = window.pdfOfficeLine;
 			const footerTitle = document.createElement('span');
 			footerTitle.textContent = isEnglish ? 'Birth Chart Wallpaper' : 'பிறப்பு ஜாதக வால்பேப்பர்';
 			footer.appendChild(footerBrand);
@@ -2905,6 +2905,7 @@ document.addEventListener('DOMContentLoaded', function() {
 			'chart-ashtaka': {nodes: [document.getElementById('ashtaDropdown')].concat(Array.from(document.querySelectorAll('.ashtavarga-chart')))},
 			'chart-nadi': {nodes: [document.querySelector('.divBNN')]},
 			'planet-positions': {nodes: [getReportCenter('starlordHeadMutable'), getReportCenter('starlordBodyMutable')]},
+			'planet-shadbala': {nodes: [document.getElementById('shadbalaBlock')]},
 			'planet-stars': {nodes: [planetStarsWrapper || null]},
 			'planet-panchang': {nodes: [getReportCenter('thithiYogamKaranamHeadMutable'), getReportCenter('thithiYogamKaranamBodyMutable')]},
 			'planet-vainasikam': {nodes: [getReportCenter('abhijitHeadMutable'), getReportCenter('abhijitBodyMutable')]},
@@ -3005,19 +3006,6 @@ document.addEventListener('DOMContentLoaded', function() {
 			view.appendChild(panel);
 		}
 
-		function appendDetails(view, label, routeKeys) {
-			var disclosure = document.createElement('details');
-			disclosure.className = 'bc-advanced-details';
-			var summary = document.createElement('summary');
-			summary.textContent = label;
-			disclosure.appendChild(summary);
-			routeKeys.forEach(function(routeKey) {
-				appendSection(disclosure, routeKey);
-			});
-			view.appendChild(disclosure);
-			return disclosure;
-		}
-
 		var summaryView = createView('summary');
 		var hero = document.createElement('section');
 		hero.className = 'bc-summary-hero';
@@ -3086,12 +3074,13 @@ document.addEventListener('DOMContentLoaded', function() {
 		var chartView = createView('chart');
 		appendSection(chartView, 'charts/rasi');
 		appendSection(chartView, 'charts/navamsa');
-		appendDetails(chartView, birthChartViewLabels.moreCharts, [
-			'charts/bhava', 'charts/varga', 'charts/ashtaka', 'charts/nadi'
-		]);
-		appendDetails(chartView, birthChartViewLabels.planetDetails, [
-			'planets/positions', 'planets/stars', 'planets/panchang', 'planets/vainasikam', 'planets/kp'
-		]);
+		appendSection(chartView, 'planets/shadbala');
+		['charts/bhava', 'charts/varga', 'charts/ashtaka',
+			'planets/positions', 'planets/stars', 'planets/panchang', 'planets/vainasikam', 'planets/kp',
+			'charts/nadi'
+		].forEach(function(route) {
+			appendSection(chartView, route);
+		});
 
 		var timeView = createView('time');
 		appendSection(timeView, 'dasha/current');
@@ -3734,10 +3723,10 @@ async function downloadFullBirthChartPdf(button) {
 		const brand = document.createElement('div');
 		brand.className = 'bc-brand full-birth-pdf-brand';
 		const brandName = document.createElement('strong');
-		brandName.textContent = 'DSJV';
+		brandName.textContent = window.pdfOffice.name;
 		brand.appendChild(brandName);
 		const brandAccent = document.createElement('span');
-		brandAccent.textContent = 'PNK Astro Labs';
+		brandAccent.textContent = window.pdfOffice.contact;
 		brand.appendChild(brandAccent);
 		header.appendChild(heading);
 		header.appendChild(brand);
@@ -3910,7 +3899,7 @@ async function downloadFullBirthChartPdf(button) {
 
 		const footer = document.createElement('footer');
 		footer.className = 'full-birth-pdf-footer';
-		footer.textContent = 'DSJV  |  PNK Astro Labs';
+		footer.textContent = window.pdfOfficeLine;
 		pdfPage.appendChild(footer);
 		window.FullBirthPdf.prepare(pdfPage, birthChartData, createFullPdfApiChart);
 		mountPdfPage(pdfPage);
@@ -4436,6 +4425,11 @@ async function generateOptimizedPDF() {
 <script src="js/date-display.js?v=1"></script>
 <script src="js/pdf-loader.js?v=2"></script>
 <script src="js/birth-download-menu.js?v=1"></script>
+<link rel="stylesheet" href="css/shadbala.css?v=3">
+<script>
+window.pdfOffice = <?php echo json_encode(pdfOfficeProfile(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP); ?>;
+window.pdfOfficeLine = [window.pdfOffice.name, window.pdfOffice.contact].filter(Boolean).join('  |  ');
+</script>
 </head>
 <?php
 
@@ -5033,7 +5027,7 @@ function displayHoroDetails()
 		echo "</div>";
 		
 		[$guberaStarPaadham,$guberaRasi,$guberaRasiHouse, $guberaStarIdx] = getKubera();  //$guberaRasiHouse not used as of now. It will be used if we need to show some symbold in chart
-		echo "<div class='divTableRow' style='background-color:yellow'>";
+		echo "<div class='divTableRow'>";
 			echo "<div class='divPanchangHeading'>" . __('kubera_point') . "</div>";
 			echo "<div class='divPanchang' OnClick='showDetailsDiv(event, 31)' style='color:blue;cursor:pointer'>" . translate_tamil_text($guberaStarPaadham) . "<BR>". translate_tamil_text($guberaRasi) . "</div>";
 		echo "</div>";
@@ -5767,6 +5761,16 @@ if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
 
 debug("swetest64 -edir$libPath -b$date -ut$time -p0123456t -n1 -sid1 -eswe -fPls -g, -head -house$lon,$lat,$h_sys");
 
+require_once __DIR__ . '/includes/shadbala.php';
+$shadbala_positions = shadbalaPositions($date, $time, $lat, $lon);
+$shadbala = $shadbala_positions ? shadbalaCalculate(
+	$shadbala_positions,
+	strtotime(date('Y-m-d', $utcTimestamp) . ' ' . date('H:i:s', $utcTimestamp) . ' UTC'),
+	strtotime(date('Y-m-d', $birthTimestamp) . ' ' . date('H:i:s', $birthTimestamp) . ' UTC'),
+	(float)$lat,
+	(float)$lon
+) : null;
+
 # OUTPUT ARRAY
 # Planet Name, Planet Degree, Planet Speed per day
  
@@ -6311,6 +6315,7 @@ EOL;
 					
 					echo "<div class='html2pdf__page-break'></div>";
 					getOtherPanchangamDetails();
+					echo '<div id="shadbalaBlock" hidden>' . shadbalaHtml($shadbala, is_english()) . '</div>';
 					echo '<div id="horoDetailsTab" class="tabContent">';
 					echo '<div class="tableWrapper">';
 						displayHoroDetails();

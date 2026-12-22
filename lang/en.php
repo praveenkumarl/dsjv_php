@@ -215,6 +215,7 @@ return [
     'sub.planets.panchang' => 'Planet Panchang',
     'sub.planets.vainasikam' => 'Vainasikam',
     'sub.planets.kp' => 'KP',
+    'sub.planets.shadbala' => 'Shadbala (Strength)',
     'sub.dasha.current' => 'Current Period',
     'sub.dasha.all' => 'All Periods',
     'sub.transit.positions' => 'Transit Positions',

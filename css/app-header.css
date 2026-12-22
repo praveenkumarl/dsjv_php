@@ -1,0 +1,28 @@
+/*
+ * The one header of every page (markup: displayUserInfo() in lib.php, which loads
+ * this file): a single slim bar. Selectors are deliberately heavy so page
+ * stylesheets cannot restyle it.
+ */
+html body .app-topbar.app-topbar:not(#_) { box-sizing: border-box; display: flex !important; flex-flow: row nowrap; align-items: center; justify-content: space-between; gap: 6px; width: calc(100% - 12px) !important; max-width: 1068px !important; min-height: 0 !important; height: auto !important; margin: 4px auto !important; padding: 4px 6px !important; border: 1px solid var(--ui-border-card, rgba(128,112,90,.35)) !important; border-radius: 999px !important; background: var(--ui-bg-panel, var(--client-surface, #fffdf8)) !important; color: var(--ui-text-on-card, var(--client-text, #38244f)) !important; box-shadow: 0 2px 8px rgba(20,12,40,.1) !important; }
+html body .app-topbar.app-topbar:not(#_) .topbar-user { flex: 1 1 0; min-width: 0; }
+html body .app-topbar.app-topbar:not(#_) .welcome-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+html body .app-topbar.app-topbar:not(#_) .profile-trigger { position: relative; flex: 0 0 34px; width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important; margin: 0; padding: 0; }
+html body .app-topbar.app-topbar:not(#_) .profile-trigger > i { font-size: 15px; }
+html body .app-topbar.app-topbar:not(#_) .profile-badge { bottom: -3px; padding: 0 4px; font-size: 7px; line-height: 1.5; }
+html body .app-topbar.app-topbar:not(#_) .welcome-copy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+html body .app-topbar.app-topbar:not(#_) :is(.welcome, .subscription-details) { max-width: 100%; margin: 0; padding: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+html body .app-topbar.app-topbar:not(#_) .welcome { font-size: 14px; font-weight: 800; line-height: 1.25; }
+html body .app-topbar.app-topbar:not(#_) .subscription-details { border: 0; background: none; color: inherit; font-size: 11px; font-weight: 600; line-height: 1.35; opacity: .85; }
+html body .app-topbar.app-topbar:not(#_) .language-switch { display: flex; flex: 0 0 auto; align-items: center; gap: 2px; width: auto; min-height: 0; margin: 0; padding: 2px; border-radius: 999px; }
+html body .app-topbar.app-topbar:not(#_) :is(.language-switch > .language-option, .language-switch > .app-text-size-trigger) { box-sizing: border-box; flex: 0 0 30px; width: 30px !important; height: 30px !important; min-width: 30px !important; min-height: 30px !important; margin: 0; padding: 0 !important; border-radius: 50% !important; font-size: 12px; line-height: 1; }
+
+/* settings entry inside the profile panel */
+html body .app-topbar.app-topbar:not(#_) .profile-panel .topbar-settings { display: flex; width: 100%; height: auto; min-height: 44px; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 0; border: 1px solid var(--ui-border-card, rgba(128,112,90,.45)); border-radius: 8px; color: inherit; text-decoration: none; }
+@media print { html body .app-topbar.app-topbar:not(#_) { display: none !important; } }
+html body .app-topbar.app-topbar:not(#_) .app-text-size-symbol { font-size: 13px; line-height: 1; }
+html body .app-topbar.app-topbar:not(#_) .app-text-size-symbol-small { font-size: 9px; }
+
+/* one width on every page, whatever padding the surrounding column has */
+html body .app-topbar.app-topbar.app-topbar:not(#_) { width: min(1068px, calc(100vw - 12px)) !important; margin-left: calc(50% - min(534px, 50vw - 6px)) !important; margin-right: 0 !important; }
+/* the home page scrolls inside its column; a visible scrollbar there would narrow and shift the header */
+body.theme-index-preview main.wrap { scrollbar-width: none; }
