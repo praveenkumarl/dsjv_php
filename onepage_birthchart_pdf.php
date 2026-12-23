@@ -183,6 +183,7 @@ $pdfFilename = str_replace('_', '-', $filenameName) . '_One-Page-Birth-Chart_' .
     <meta name="description" content="One stop website for Astrology">
 	<meta name="pdf-exportable" content="true">
     <link rel="stylesheet" href="css/birthchart-pdf.css?v=<?php echo filemtime(__DIR__ . '/css/birthchart-pdf.css'); ?>">
+    <script src="html2canvas.min.js" type="text/javascript"></script>
     <script src="html2pdf.bundle.min.js" type="text/javascript"></script>
 	<script>
 		var PDF_FILENAME = <?php echo json_encode($pdfFilename); ?>;

@@ -17,6 +17,29 @@ function _getFlutterPdfBridge() {
     return null;
 }
 
+// A long report drawn as one canvas is limited to about 30000px in height, which
+// forces a low resolution. Its pages are A4 sheets already, so draw each one on
+// its own canvas: about 290 dots per inch, and much less memory at a time.
+async function _renderSheetsToPdf(sheets, opt) {
+    var blank = document.createElement('div');
+    blank.style.cssText = 'width:10px;height:10px';
+    var pdf = await html2pdf().set({ margin: 0, jsPDF: opt.jsPDF }).from(blank).toPdf().get('pdf');
+    var blankPages = pdf.internal.getNumberOfPages(); // removed at the end
+    var width = pdf.internal.pageSize.getWidth();
+    var height = pdf.internal.pageSize.getHeight();
+    for (var i = 0; i < sheets.length; i++) {
+        var options = Object.assign({}, opt.html2canvas, { scale: 3, backgroundColor: '#ffffff' });
+        var canvas = await html2canvas(sheets[i], options);
+        pdf.addPage();
+        // the sheet keeps its own proportions, a hair short of A4
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, width,
+            Math.min(height, width * canvas.height / canvas.width));
+        canvas.width = canvas.height = 0; // release it before the next sheet
+    }
+    while (blankPages--) pdf.deletePage(1);
+    return pdf.output('datauristring');
+}
+
 async function generateAppPdf(customFilename) {
     var loader = window.self === window.top ? window.PdfLoader : null;
     if (loader) loader.show();
@@ -102,7 +125,7 @@ async function buildAppPdf(customFilename) {
 
         var fullBirthChartScale = isFullBirthChartReport
             ? Math.min(1.25, 30000 / Math.max(element.scrollHeight, 1))
-            : 1.5;
+            : (isBirthChartPage ? Math.min(3, 30000 / Math.max(element.scrollHeight, 1)) : 1.5);
         var opt = {
             margin: isBirthChartPage || isMatchingReport ? 0 : (isDetailedMonthlyPanchangReport ? [6, 8, 6, 8] : [3, 2, 3, 2]),
             filename: filename,
@@ -234,7 +257,15 @@ async function buildAppPdf(customFilename) {
             };
         }
 
-        var dataUri = await html2pdf().set(opt).from(element).outputPdf('datauristring');
+        var sheets = isFullBirthChartReport ? element.querySelectorAll(':scope > .fp-page') : [];
+        // A one-page report is one sheet too: cutting it into pages by pixel height
+        // can leave a blank second page holding a single row of pixels.
+        if (!sheets.length && isBirthChartPage && element.offsetHeight <= element.offsetWidth * 297 / 210 + 2) {
+            sheets = [element];
+        }
+        var dataUri = sheets.length && typeof html2canvas === 'function'
+            ? await _renderSheetsToPdf(sheets, opt)
+            : await html2pdf().set(opt).from(element).outputPdf('datauristring');
 
         if (flutterPdfBridge) {
             // Send PDF back to Flutter for native Download/Share handling
