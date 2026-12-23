@@ -7,6 +7,12 @@
  *   Falls back to direct browser download via Blob URL.
  */
 
+// One quality setting for every PDF drawn in the browser. About 200 dots per inch:
+// sharp when zoomed, without making files too heavy for a phone to build or share.
+var APP_PDF_SCALE = 2.1;
+var APP_PDF_JPEG = 0.84;
+var _renderingSheet = null;
+
 // ─── Core PDF generation ─────────────────────────────────────────────────────
 
 function _getFlutterPdfBridge() {
@@ -28,14 +34,27 @@ async function _renderSheetsToPdf(sheets, opt) {
     var width = pdf.internal.pageSize.getWidth();
     var height = pdf.internal.pageSize.getHeight();
     for (var i = 0; i < sheets.length; i++) {
-        var options = Object.assign({}, opt.html2canvas, { scale: 3, backgroundColor: '#ffffff' });
-        var canvas = await html2canvas(sheets[i], options);
+        var sheet = sheets[i];
+        _renderingSheet = sheet;
+        // html2canvas copies the whole document for every canvas. Leave out all that
+        // is not this sheet (other sheets stay as empty boxes), or each page takes
+        // seconds and the app gives up waiting on a phone.
+        var options = Object.assign({}, opt.html2canvas, {
+            scale: APP_PDF_SCALE,
+            backgroundColor: '#ffffff',
+            ignoreElements: function(node) {
+                return !(node === document.head || document.head.contains(node) ||
+                    node.contains(sheet) || sheet.contains(node) || node.classList.contains('fp-page'));
+            }
+        });
+        var canvas = await html2canvas(sheet, options);
         pdf.addPage();
         // the sheet keeps its own proportions, a hair short of A4
-        pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, width,
+        pdf.addImage(canvas.toDataURL('image/jpeg', APP_PDF_JPEG), 'JPEG', 0, 0, width,
             Math.min(height, width * canvas.height / canvas.width));
         canvas.width = canvas.height = 0; // release it before the next sheet
     }
+    _renderingSheet = null;
     while (blankPages--) pdf.deletePage(1);
     return pdf.output('datauristring');
 }
@@ -123,20 +142,22 @@ async function buildAppPdf(customFilename) {
             if (printModeControl && printModeControl.value === 'bw') monthlyPrintMode = 'bw';
         }
 
-        var fullBirthChartScale = isFullBirthChartReport
-            ? Math.min(1.25, 30000 / Math.max(element.scrollHeight, 1))
-            : (isBirthChartPage ? Math.min(3, 30000 / Math.max(element.scrollHeight, 1)) : 1.5);
+        // lowered only for a report too tall for one canvas at full resolution
+        var renderScale = Math.min(APP_PDF_SCALE, 30000 / Math.max(element.scrollHeight, 1));
         var opt = {
             margin: isBirthChartPage || isMatchingReport ? 0 : (isDetailedMonthlyPanchangReport ? [6, 8, 6, 8] : [3, 2, 3, 2]),
             filename: filename,
-            image: { type: 'jpeg', quality: 0.95 },
+            image: { type: 'jpeg', quality: APP_PDF_JPEG },
             html2canvas: {
-                scale: fullBirthChartScale,
+                scale: renderScale,
                 useCORS: true,
                 logging: false,
                 windowWidth: isDetailedMonthlyPanchangReport ? 1063 : (isMonthlyPanchangReport ? 1107 : 820),
                 onclone: function(clonedDocument) {
-                    var sourceCharts = element.querySelectorAll('.bc-chart-svg');
+                    // only the charts that are in the copy, so source and copy stay in step
+                    var sourceCharts = Array.prototype.filter.call(element.querySelectorAll('.bc-chart-svg'), function(chart) {
+                        return !_renderingSheet || _renderingSheet.contains(chart);
+                    });
                     if (isBirthChartPage || sourceCharts.length > 0) {
                         var clonedContainer = element.id
                             ? clonedDocument.getElementById(element.id)
