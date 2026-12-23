@@ -1327,6 +1327,10 @@ function displayUserInfo($userinfo, $includePagePanel = true, $headerClass = 'en
 		$settingsHref = ($settingsUserType === 'SUPER') ? 'maintenance.php' : 'admin.php';
 		echo "<a class='topbar-settings' href='" . $settingsHref . "' aria-label='" . htmlspecialchars($settingsLabel, ENT_QUOTES, 'UTF-8') . "' title='" . htmlspecialchars($settingsLabel, ENT_QUOTES, 'UTF-8') . "'><i class='fa fa-cog' aria-hidden='true'></i> <span>" . htmlspecialchars($settingsLabel, ENT_QUOTES, 'UTF-8') . "</span></a>";
 	}
+	// Inside the Android app (which has no bar of its own) this opens the app's menu.
+	$appMenuLabel = ($currentLanguage === 'english') ? 'Help / Device Info' : 'உதவி / சாதன விவரம்';
+	echo "<button type='button' class='topbar-settings topbar-app-menu' onclick=\"FlutterAppBridge.postMessage('open_menu')\"><i class='fa fa-info-circle' aria-hidden='true'></i> <span>" . htmlspecialchars($appMenuLabel, ENT_QUOTES, 'UTF-8') . "</span></button>";
+	echo "<script>if (window.FlutterAppBridge) document.documentElement.classList.add('in-app');</script>";
 	echo "</section>";
 	echo "</div>";
 	echo "</div>";
