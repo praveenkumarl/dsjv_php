@@ -4424,7 +4424,7 @@ async function generateOptimizedPDF() {
 	</script>
 <script src="js/date-display.js?v=1"></script>
 <script src="js/pdf-loader.js?v=2"></script>
-<script src="js/birth-download-menu.js?v=1"></script>
+<script src="js/birth-download-menu.js?v=2"></script>
 <link rel="stylesheet" href="css/shadbala.css?v=3">
 <script>
 window.pdfOffice = <?php echo json_encode(pdfOfficeProfile(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP); ?>;

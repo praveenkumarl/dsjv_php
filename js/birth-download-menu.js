@@ -32,7 +32,7 @@
 		return element;
 	}
 
-	window.openBirthDownloadMenu = function () {
+	window.openBirthDownloadMenu = function (onChoose) {
 		if (sheet) return;
 		var en = english();
 		lastFocus = document.activeElement;
@@ -64,7 +64,8 @@
 			button.appendChild(copy);
 			button.addEventListener('click', function () {
 				close();
-				requestBirthChartPdf(choice[0], null);
+				if (onChoose) onChoose(choice[0]);
+				else requestBirthChartPdf(choice[0], null);
 			});
 			panel.appendChild(button);
 		});

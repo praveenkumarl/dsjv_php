@@ -135,6 +135,7 @@ function displayHistory()
 			echo "<div><dt>" . $escape($birthTimeLabel) . "</dt><dd>" . $escape($time !== '' ? $time : '-') . "</dd></div>";
 			echo "</dl><div class='birth-chart-actions'>";
 			echo "<button class='birth-history-button birth-history-button-primary' type='button' data-open-birth-chart><i class='fa fa-eye' aria-hidden='true'></i><span>" . $escape($openLabel) . "</span></button>";
+			echo "<button class='birth-history-button birth-history-button-secondary' type='button' data-chart-pdf data-app-pdf-trigger='exclude' aria-label='" . $escape('PDF: ' . $displayName) . "'><i class='fa fa-file-pdf-o' aria-hidden='true'></i><span>PDF</span></button>";
 			if ($allowedNumerology) {
 				echo "<button class='birth-history-button birth-history-button-secondary' type='button' data-open-numerology><i class='fa fa-calculator' aria-hidden='true'></i><span>" . $escape($numerologyLabel) . "</span></button>";
 			}
@@ -282,6 +283,10 @@ function displayHistory()
 		
     </script>
 <script src="js/date-display.js?v=1"></script>
+<link rel="stylesheet" href="css/birth-history-pdf.css?v=1">
+<script src="js/pdf-loader.js?v=2" defer></script>
+<script src="js/birth-download-menu.js?v=2" defer></script>
+<script src="js/birth-history-pdf.js?v=1" defer></script>
 </head>
 
 <body class="module-landing module-history module-birth-history">
