@@ -4525,11 +4525,18 @@ window.displayOnePagePanchang = function() {
 		: downloadOnePageBirthChartPdf();
 };
 
-document.addEventListener('click', function(event) {
+// The PDF button always opens the list of reports. This listens on window, so it runs
+// before the Flutter app's own document listeners, which would otherwise take the click
+// and show their Download / Share bar for the one-page chart only.
+window.addEventListener('click', function(event) {
 	var target = event.target && event.target.closest
-		? event.target.closest('.app-panel-download')
+		? event.target.closest('.app-panel-download, #birthChartPdfTrigger')
 		: null;
-	if (target) window.__dsjvPendingBirthChartPdf = null;
+	if (!target || typeof window.openBirthDownloadMenu !== 'function') return;
+	event.preventDefault();
+	event.stopPropagation();
+	window.__dsjvPendingBirthChartPdf = null;
+	window.openBirthDownloadMenu();
 }, true);
 
 window.addEventListener('message', function(event) {

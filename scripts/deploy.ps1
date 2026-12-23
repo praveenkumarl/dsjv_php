@@ -43,7 +43,7 @@ if ($changes) {
 }
 
 # the server runs the deploy script from the branch being deployed, not its old copy
-$remote = "cd $sitePath && git fetch origin $branch && git show origin/${branch}:scripts/deploy_preprod.sh > ~/.dsjv_deploy.sh && { grep -qF '1:-working_version' ~/.dsjv_deploy.sh || { echo 'This branch has an old deploy script: commit and push scripts/deploy_preprod.sh first.'; false; }; } && bash ~/.dsjv_deploy.sh $branch"
+$remote = "cd $sitePath && git fetch origin $branch && git show FETCH_HEAD:scripts/deploy_preprod.sh > ~/.dsjv_deploy.sh && { grep -qF '1:-working_version' ~/.dsjv_deploy.sh || { echo 'This branch has an old deploy script: commit and push scripts/deploy_preprod.sh first.'; false; }; } && bash ~/.dsjv_deploy.sh $branch"
 if ($ApplyDb) {
     $remote += ' && php scripts/migrate.php --apply'
     if ($AllowRisky) { $remote += ' --allow-risky' }
