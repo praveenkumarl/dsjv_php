@@ -18,9 +18,9 @@ html body .app-topbar.app-topbar:not(#_) :is(.language-switch > .language-option
 
 /* settings entry inside the profile panel */
 html body .app-topbar.app-topbar:not(#_) .profile-panel .topbar-settings { display: flex; width: 100%; height: auto; min-height: 44px; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 0; border: 1px solid var(--ui-border-card, rgba(128,112,90,.45)); border-radius: 8px; color: inherit; text-decoration: none; }
-/* app menu entry: only inside the Android app */
-html body .app-topbar.app-topbar:not(#_) .profile-panel .topbar-app-menu { display: none; background: none; font: inherit; letter-spacing: normal; cursor: pointer; }
-html.in-app body .app-topbar.app-topbar:not(#_) .profile-panel .topbar-app-menu { display: flex; }
+/* help button: only inside the Android app */
+html body .app-topbar.app-topbar:not(#_) .topbar-app-help { display: none; box-sizing: border-box; flex: 0 0 30px; width: 30px; height: 30px; min-width: 30px; min-height: 30px; margin: 0; padding: 0; align-items: center; justify-content: center; border: 1px solid var(--ui-border-card, rgba(128,112,90,.45)); border-radius: 50%; background: none; color: inherit; font-size: 14px; cursor: pointer; }
+html.in-app body .app-topbar.app-topbar:not(#_) .topbar-app-help { display: flex; }
 @media print { html body .app-topbar.app-topbar:not(#_) { display: none !important; } }
 html body .app-topbar.app-topbar:not(#_) .app-text-size-symbol { font-size: 13px; line-height: 1; }
 html body .app-topbar.app-topbar:not(#_) .app-text-size-symbol-small { font-size: 9px; }

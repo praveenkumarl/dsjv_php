@@ -49,7 +49,7 @@ if (clientThemeContrastRatio($colors['page'], '#000000') > 8) {
 $appUiConfig = [
     // false: the colours below are final; reading the page's own colours would undo them
     'sync_server_theme'      => false,
-    'show_native_appbar'     => false, // the menu is in the page header's profile panel
+    'show_native_appbar'     => false, // help is a button in the page header
     'show_floating_menu'     => false,
     'status_bar_color'       => $appTheme['surface'],
     'status_bar_light_icons' => true,
