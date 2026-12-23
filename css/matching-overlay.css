@@ -1,0 +1,86 @@
+/* Matching chart overlay: bride inside (pink), groom in the outer ring (blue), with a view toggle. */
+html body .mo-toggle.mo-toggle:not(#a):not(#b) { display: flex; width: min(100%, 560px); margin: 4px auto 6px; padding: 3px; gap: 3px; border: 1px solid var(--theme-border, #b9a46a); border-radius: 999px; box-sizing: border-box; }
+html body .mo-toggle button.mo-view:not(#a):not(#b) { flex: 1 1 0; min-width: 0; min-height: 34px; margin: 0; padding: 4px 6px; border: 0; border-radius: 999px; background: transparent !important; box-shadow: none !important; color: var(--theme-text, inherit) !important; -webkit-text-fill-color: currentColor !important; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+html body .mo-toggle button.mo-view[aria-pressed="true"]:not(#a):not(#b) { color: #172033 !important; background: linear-gradient(90deg, #ffd9ea 50%, #d6e8ff 50%) !important; }
+html body .mo-toggle button.mo-view[data-view="bride"][aria-pressed="true"]:not(#a):not(#b) { background: #ffd9ea !important; }
+html body .mo-toggle button.mo-view[data-view="groom"][aria-pressed="true"]:not(#a):not(#b) { background: #d6e8ff !important; }
+
+/* houses: bride pink, groom blue when shown alone */
+html body table#chart.divTable .divTableCell:not(#a):not(#b) { border-color: #d0719f !important; background: #ffe6f2 !important; color: #2b0a1c !important; }
+html body table#chart[data-view="groom"] .divTableCell:not(#a):not(#b) { border-color: #6f97d6 !important; background: #e3f0ff !important; color: #06245a !important; }
+html body table#chart .divTableCell:not(#a):not(#b):not(#c) { box-shadow: none; }
+html body table#chart:not([data-view="groom"]) .divTableCell:has(.mc-bride .lagna):not(#a):not(#b) { box-shadow: inset 0 0 0 2px #2b0a1c; }
+html body table#chart[data-view="groom"] .divTableCell:has(.mc-groom .lagna):not(#a):not(#b) { box-shadow: inset 0 0 0 2px #06245a; }
+html body table#chart .mc-groom, html body table#chart[data-view="groom"] .mc-bride { display: none; }
+html body table#chart[data-view="groom"] .mc-groom { display: contents; }
+html body table#chart .mc-bride { display: contents; }
+html body table#chart[data-view="groom"] .mc-bride { display: none; }
+
+/* outer ring: every house has its box, planets or not */
+html body table#chart.app-chart-banded .divTableOuterCell:not(#a):not(#b):not(#c) { border: 1px solid #7aa2e3 !important; background: #e3f0ff !important; color: #06357a !important; }
+
+/* one person at a time: no outer ring */
+html body table#chart:is([data-view="bride"], [data-view="groom"]) .divTableBody:not(#a):not(#b) { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); }
+html body table#chart:is([data-view="bride"], [data-view="groom"]) :is(.divTableOuterCell, .divTableDummyCell):not(#a):not(#b):not(#c) { display: none !important; }
+html body table#chart:is([data-view="bride"], [data-view="groom"]) .app-chart-centre:not(#a):not(#b) { grid-area: 2 / 2 / 4 / 4; }
+
+/* both views: every box has a fixed place; the four corner boxes are L shapes around their house.
+   The house is painted over the box's inner quarter, which leaves the L. */
+html body table#chart[data-view="both"] .mo-o0:not(#a):not(#b) { grid-area: 1 / 3 / 2 / 4; }
+html body table#chart[data-view="both"] .mo-o1:not(#a):not(#b) { grid-area: 1 / 4 / 2 / 5; }
+html body table#chart[data-view="both"] .mo-o2:not(#a):not(#b) { grid-area: 1 / 5 / 3 / 7; }
+html body table#chart[data-view="both"] .mo-o3:not(#a):not(#b) { grid-area: 3 / 6 / 4 / 7; }
+html body table#chart[data-view="both"] .mo-o4:not(#a):not(#b) { grid-area: 4 / 6 / 5 / 7; }
+html body table#chart[data-view="both"] .mo-o5:not(#a):not(#b) { grid-area: 5 / 5 / 7 / 7; }
+html body table#chart[data-view="both"] .mo-o6:not(#a):not(#b) { grid-area: 6 / 4 / 7 / 5; }
+html body table#chart[data-view="both"] .mo-o7:not(#a):not(#b) { grid-area: 6 / 3 / 7 / 4; }
+html body table#chart[data-view="both"] .mo-o8:not(#a):not(#b) { grid-area: 5 / 1 / 7 / 3; }
+html body table#chart[data-view="both"] .mo-o9:not(#a):not(#b) { grid-area: 4 / 1 / 5 / 2; }
+html body table#chart[data-view="both"] .mo-o10:not(#a):not(#b) { grid-area: 3 / 1 / 4 / 2; }
+html body table#chart[data-view="both"] .mo-o11:not(#a):not(#b) { grid-area: 1 / 1 / 3 / 3; }
+html body table#chart[data-view="both"] .mo-i0:not(#a):not(#b) { grid-area: 2 / 3; }
+html body table#chart[data-view="both"] .mo-i1:not(#a):not(#b) { grid-area: 2 / 4; }
+html body table#chart[data-view="both"] .mo-i2:not(#a):not(#b) { grid-area: 2 / 5; }
+html body table#chart[data-view="both"] .mo-i3:not(#a):not(#b) { grid-area: 3 / 5; }
+html body table#chart[data-view="both"] .mo-i4:not(#a):not(#b) { grid-area: 4 / 5; }
+html body table#chart[data-view="both"] .mo-i5:not(#a):not(#b) { grid-area: 5 / 5; }
+html body table#chart[data-view="both"] .mo-i6:not(#a):not(#b) { grid-area: 5 / 4; }
+html body table#chart[data-view="both"] .mo-i7:not(#a):not(#b) { grid-area: 5 / 3; }
+html body table#chart[data-view="both"] .mo-i8:not(#a):not(#b) { grid-area: 5 / 2; }
+html body table#chart[data-view="both"] .mo-i9:not(#a):not(#b) { grid-area: 4 / 2; }
+html body table#chart[data-view="both"] .mo-i10:not(#a):not(#b) { grid-area: 3 / 2; }
+html body table#chart[data-view="both"] .mo-i11:not(#a):not(#b) { grid-area: 2 / 2; }
+html body table#chart[data-view="both"] .divTableCell:not(#a):not(#b) { z-index: 1; }
+/* the planets sit in the outer corner of the L: 15% of 32.5% wide, 11% of 30.5% high */
+html body table#chart .mo-corner { display: contents; }
+html body table#chart[data-view="both"] .mo-corner { position: absolute; display: flex; flex-flow: row wrap; align-content: center; justify-content: center; gap: 0 3px; width: 46%; min-height: 36%; box-sizing: border-box; padding: 3px 1px; }
+html body table#chart[data-view="both"] .mo-l-tl .mo-corner { top: 0; left: 0; }
+html body table#chart[data-view="both"] .mo-l-tr .mo-corner { top: 0; right: 0; }
+html body table#chart[data-view="both"] .mo-l-bl .mo-corner { bottom: 0; left: 0; }
+html body table#chart[data-view="both"] .mo-l-br .mo-corner { bottom: 0; right: 0; }
+
+/* toggle: each person keeps their colour; a stronger ring shows which view is on */
+html body .mo-toggle button.mo-view:not(#a):not(#b):not(#c) { border: 2px solid transparent; color: #172033 !important; -webkit-text-fill-color: #172033 !important; background: linear-gradient(90deg, #ffe6f2 50%, #e3f0ff 50%) !important; }
+html body .mo-toggle button.mo-view[data-view="bride"]:not(#a):not(#b):not(#c) { background: #ffe6f2 !important; }
+html body .mo-toggle button.mo-view[data-view="groom"]:not(#a):not(#b):not(#c) { background: #e3f0ff !important; }
+html body .mo-toggle button.mo-view[aria-pressed="true"]:not(#a):not(#b):not(#c) { border-color: var(--client-accent, #b8860b); box-shadow: 0 0 0 2px var(--client-accent, #b8860b) !important; }
+
+/* outer boxes meet edge to edge, like the houses */
+html body table#chart.app-chart-banded .divTableOuterCell:not(#a):not(#b):not(#c) { margin: 0; border-radius: 4px !important; }
+
+/* bride / groom summary; the input fields open with Edit */
+html body #matchingInputPanel .mo-summary { margin-bottom: 8px; display: flex; flex-direction: column; gap: 8px; width: 100%; text-align: left; }
+html body #matchingInputPanel .mo-people { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+html body #matchingInputPanel .mo-person { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 8px 12px; border-radius: 10px; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+html body #matchingInputPanel .mo-person:not(#a):not(#b) * { color: #172033 !important; -webkit-text-fill-color: #172033 !important; }
+html body #matchingInputPanel .mo-person--bride { background: #ffe6f2; border-left: 4px solid #d0719f; }
+html body #matchingInputPanel .mo-person--groom { background: #e3f0ff; border-left: 4px solid #6f97d6; }
+html body #matchingInputPanel .mo-person-role { font-size: 11px; font-weight: 700; }
+html body #matchingInputPanel .mo-person strong { font-size: 15px; }
+html body #matchingInputPanel button.mo-edit:not(#a):not(#b) { align-self: flex-end; width: auto; min-height: 34px; margin: 0; padding: 4px 14px; border: 1px solid var(--client-accent, #b8860b); border-radius: 999px; background: transparent !important; box-shadow: none !important; color: var(--theme-text, inherit) !important; -webkit-text-fill-color: currentColor !important; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+html body #matchingChart.is-collapsed:not(#a):not(#b) > :is(.matching-chart-field, .matching-chart-field-spacer, br, #btnSubmit) { display: none !important; }
+
+/* a planet and its degree stay on one line: inside a normal text block they are not split apart */
+html body table#chart:not([data-view="groom"]) .mc-bride,
+html body table#chart[data-view="groom"] .mc-groom { display: block; width: 100%; text-align: center; }
+html body table#chart.app-chart .divTableCell:not(#a):not(#b):not(#c) { font-size: clamp(11px, 3.7cqw, 18px) !important; }

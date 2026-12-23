@@ -734,6 +734,8 @@ $dayofweek = date('w', strtotime($chart_date));
 	</script>
 <link rel="stylesheet" href="css/chart-format.css?v=2">
 <script defer src="js/chart-format.js?v=1"></script>
+<link rel="stylesheet" href="css/matching-overlay.css?v=<?php echo filemtime(__DIR__ . '/css/matching-overlay.css'); ?>">
+<script defer src="js/matching-overlay.js?v=<?php echo filemtime(__DIR__ . '/js/matching-overlay.js'); ?>"></script>
 <script src="js/date-display.js?v=1"></script>
 <script src="js/pdf-loader.js?v=5"></script>
 </head>
@@ -4425,6 +4427,35 @@ $lbl_details = __('details', 'Details');
 $lbl_bride = __('bride', 'Bride');
 $lbl_groom = __('groom', 'Groom');
 $lbl_matching_and = htmlspecialchars(__('matching_and', 'and'), ENT_QUOTES, 'UTF-8');
+// keep each planet and its degree on one line ("Sa-25" must not break at the hyphen)
+for ($i = 0; $i < 12; $i++) {
+	if (isset($sw_planet_disp[$i])) $sw_planet_disp[$i] = preg_replace('/(?:(?<=<\/span>)|(?<=[^\s<>]))-(?=\d)/u', "\u{2011}", $sw_planet_disp[$i]);
+}
+// retrograde planets carry a written mark, (R) / (வ), instead of red text
+$moRetroMark = ($language === 'english') ? '(R)' : '(வ)';
+for ($i = 0; $i < 12; $i++) {
+	foreach (array(&$sw_planet_disp, &$tr_sw_planet_disp) as &$moDisp) {
+		if (isset($moDisp[$i])) $moDisp[$i] = preg_replace('/<span class=([\'"])retro\1>(.*?)<\/span>/u', '<span class="mo-retro">$2' . $moRetroMark . '</span>', $moDisp[$i]);
+	}
+	unset($moDisp);
+}
+// short bride / groom summary shown instead of the input fields until Edit is pressed
+$moSummary = '';
+foreach (array(
+	array('bride', $in_girlname, $chart_date, $chart_time, $in_place_girl),
+	array('groom', $in_boyname, $transit_date, $transit_time, $in_place_boy),
+) as $person) {
+	list($role, $name, $date, $time, $personPlace) = $person;
+	$when = trim((strtotime($date) ? date('d-M-Y', strtotime($date)) : $date) . ', ' . (strtotime($time) ? date('h:i A', strtotime($time)) : $time), ', ');
+	$placeName = trim(explode('|', (string)$personPlace)[0]);
+	$moSummary .= "<div class='mo-person mo-person--$role'><span class='mo-person-role'>" . htmlspecialchars(__($role), ENT_QUOTES, 'UTF-8') . "</span>"
+		. "<strong>" . htmlspecialchars((string)$name, ENT_QUOTES, 'UTF-8') . "</strong>"
+		. "<span>" . htmlspecialchars($when . ($placeName !== '' ? ' · ' . $placeName : ''), ENT_QUOTES, 'UTF-8') . "</span></div>";
+}
+$lbl_edit_details = ($language === 'english') ? 'Edit' : 'திருத்து';
+$lbl_view_both = ($language === 'english') ? 'Both' : 'இருவரும்';
+$lbl_view_bride = htmlspecialchars(__('bride'), ENT_QUOTES, 'UTF-8');
+$lbl_view_groom = htmlspecialchars(__('groom'), ENT_QUOTES, 'UTF-8');
 $matching_center_bride_name = htmlspecialchars((string)$in_girlname, ENT_QUOTES, 'UTF-8');
 $matching_center_groom_name = htmlspecialchars((string)$in_boyname, ENT_QUOTES, 'UTF-8');
 $lbl_girl_bd = __('girl_birth_date', 'Girl Birth Date');
@@ -4491,7 +4522,11 @@ echo <<<EOL
 								<div class="divTableRow" style="background-color:rgba(0,0,0,0)">
 									<div class="divTableDummyCell" colspan=3 style="border-radius: 20px 20px 0 0;">
 										
-										<form id='matchingChart' action='Matching_Chart.php' method='post'>
+											<div class="mo-summary">
+												<div class="mo-people">$moSummary</div>
+												<button type="button" class="mo-edit" aria-expanded="false" aria-controls="matchingChart"><i class="fa fa-pencil" aria-hidden="true"></i> <span>$lbl_edit_details</span></button>
+											</div>
+										<form id='matchingChart' class='is-collapsed' action='Matching_Chart.php' method='post'>
 											<input type='hidden' id='matchingPdfAutoDownload' name='auto_download' value=''>
 											<input type='hidden' id='nPlace_girl' name='nPlace_girl' value='$in_place_girl'>
 											<input type='hidden' id='nPlace_boy' name='nPlace_boy' value='$in_place_boy'>
@@ -4531,7 +4566,12 @@ echo <<<EOL
 								</div>
 							</div>
 					
-					<table class="divTable blueTable" id="chart">
+					<div class="mo-toggle" role="group" aria-label="$lbl_matching_title">
+						<button type="button" class="mo-view" data-view="both" aria-pressed="true">$lbl_view_both</button>
+						<button type="button" class="mo-view" data-view="bride" data-name="$matching_center_bride_name" aria-pressed="false">$lbl_view_bride</button>
+						<button type="button" class="mo-view" data-view="groom" data-name="$matching_center_groom_name" aria-pressed="false">$lbl_view_groom</button>
+					</div>
+					<table class="divTable blueTable" id="chart" data-view="both">
 						<colgroup>
 							<col style="width:10%">
 							<col style="width:20%">
@@ -4542,24 +4582,20 @@ echo <<<EOL
 						</colgroup>
 						<tbody class="divTableBody">
 							<tr class="divTableRow">
-								<td class="divTableOuterCellLeftTop">$tr_sw_planet_disp[11]</td>
-								<td class="divTableOuterCell" style='border-left:none'></td>
-								<td class="divTableOuterCell">$tr_sw_planet_disp[0]</td>
-								<td class="divTableOuterCell">$tr_sw_planet_disp[1]</td>
-								<td class="divTableOuterCell" style='border-right:none'></td>
-								<td class="divTableOuterCellRightTop">$tr_sw_planet_disp[2]</td>
+								<td class="divTableOuterCell mo-o11 mo-l mo-l-tl"><span class="mo-corner">$tr_sw_planet_disp[11]</span></td>
+								<td class="divTableOuterCell mo-o0">$tr_sw_planet_disp[0]</td>
+								<td class="divTableOuterCell mo-o1">$tr_sw_planet_disp[1]</td>
+								<td class="divTableOuterCell mo-o2 mo-l mo-l-tr"><span class="mo-corner">$tr_sw_planet_disp[2]</span></td>
 							</tr>
 							<tr class="divTableRow">
-								<td class="divTableOuterCell" style='border-top:none'></td>
-								<td class="divTableCell">$sw_planet_disp[11]<span class='symbol'>&#9795;<span></td>
-								<td class="divTableCell">$sw_planet_disp[0]<span class='symbol'>&#9794;<span></td>
-								<td class="divTableCell">$sw_planet_disp[1]<span class='symbol'>&#9792;<span></td>
-								<td class="divTableCell">$sw_planet_disp[2]<span class='symbol'>&#9791;<span></td>
-								<td class="divTableOuterCell" style='border-top:none'></td>
+								<td class="divTableCell mo-i11"><span class="mc-bride">$sw_planet_disp[11]</span><span class="mc-groom">$tr_sw_planet_disp[11]</span><span class='symbol'>&#9795;<span></td>
+								<td class="divTableCell mo-i0"><span class="mc-bride">$sw_planet_disp[0]</span><span class="mc-groom">$tr_sw_planet_disp[0]</span><span class='symbol'>&#9794;<span></td>
+								<td class="divTableCell mo-i1"><span class="mc-bride">$sw_planet_disp[1]</span><span class="mc-groom">$tr_sw_planet_disp[1]</span><span class='symbol'>&#9792;<span></td>
+								<td class="divTableCell mo-i2"><span class="mc-bride">$sw_planet_disp[2]</span><span class="mc-groom">$tr_sw_planet_disp[2]</span><span class='symbol'>&#9791;<span></td>
 							</tr>
 							<tr class="divTableRow">
-								<td class="divTableOuterCell">$tr_sw_planet_disp[10]</td>
-								<td class="divTableCell">$sw_planet_disp[10]<span class='symbol'>&#9796;<span></td>
+								<td class="divTableOuterCell mo-o10">$tr_sw_planet_disp[10]</td>
+								<td class="divTableCell mo-i10"><span class="mc-bride">$sw_planet_disp[10]</span><span class="mc-groom">$tr_sw_planet_disp[10]</span><span class='symbol'>&#9796;<span></td>
 								<td class="divTableCenterCell1" colspan="2" rowspan="2">
 									<div class="matching-chart-center-label">
 										<span>$matching_center_bride_name</span>
@@ -4567,32 +4603,28 @@ echo <<<EOL
 										<span>$matching_center_groom_name</span>
 									</div>
 								</td>
-								<td class="divTableCell">$sw_planet_disp[3]<span class='symbol'>&#9790;<span></td>
-								<td class="divTableOuterCell">$tr_sw_planet_disp[3]</td>
+								<td class="divTableCell mo-i3"><span class="mc-bride">$sw_planet_disp[3]</span><span class="mc-groom">$tr_sw_planet_disp[3]</span><span class='symbol'>&#9790;<span></td>
+								<td class="divTableOuterCell mo-o3">$tr_sw_planet_disp[3]</td>
 							</tr>
 							<tr class="divTableRow">
-								<td class="divTableOuterCell">$tr_sw_planet_disp[9]</td>
-								<td class="divTableCell">$sw_planet_disp[9]<span class='symbol'>&#9796;<span></td>
-								<td class="divTableCell">$sw_planet_disp[4]<span class='symbol'>&#9737;<span></td>
-								<td class="divTableOuterCell">$tr_sw_planet_disp[4]</td>
+								<td class="divTableOuterCell mo-o9">$tr_sw_planet_disp[9]</td>
+								<td class="divTableCell mo-i9"><span class="mc-bride">$sw_planet_disp[9]</span><span class="mc-groom">$tr_sw_planet_disp[9]</span><span class='symbol'>&#9796;<span></td>
+								<td class="divTableCell mo-i4"><span class="mc-bride">$sw_planet_disp[4]</span><span class="mc-groom">$tr_sw_planet_disp[4]</span><span class='symbol'>&#9737;<span></td>
+								<td class="divTableOuterCell mo-o4">$tr_sw_planet_disp[4]</td>
 							</tr>
 							<tr class="divTableRow">
-								<td class="divTableOuterCell" style='border-bottom:none'></td>
-								<td class="divTableCell">$sw_planet_disp[8]<span class='symbol'>&#9795;<span></td>
-								<td class="divTableCell">$sw_planet_disp[7]<span class='symbol'>&#9794;<span></td>
-								<td class="divTableCell">$sw_planet_disp[6]<span class='symbol'>&#9792;<span></td>
-								<td class="divTableCell">$sw_planet_disp[5]<span class='symbol'>&#9791;<span></td>
-								<td class="divTableOuterCell" style='border-bottom:none'></td>
+								<td class="divTableCell mo-i8"><span class="mc-bride">$sw_planet_disp[8]</span><span class="mc-groom">$tr_sw_planet_disp[8]</span><span class='symbol'>&#9795;<span></td>
+								<td class="divTableCell mo-i7"><span class="mc-bride">$sw_planet_disp[7]</span><span class="mc-groom">$tr_sw_planet_disp[7]</span><span class='symbol'>&#9794;<span></td>
+								<td class="divTableCell mo-i6"><span class="mc-bride">$sw_planet_disp[6]</span><span class="mc-groom">$tr_sw_planet_disp[6]</span><span class='symbol'>&#9792;<span></td>
+								<td class="divTableCell mo-i5"><span class="mc-bride">$sw_planet_disp[5]</span><span class="mc-groom">$tr_sw_planet_disp[5]</span><span class='symbol'>&#9791;<span></td>
 							</tr>
 							<tr class="divTableRow">
-								<td class="divTableOuterCellLeftBottom">$tr_sw_planet_disp[8]</td>
-								<td class="divTableOuterCell" style='border-left:none'></td>
-								<td class="divTableOuterCell">$tr_sw_planet_disp[7]</td>
-								<td class="divTableOuterCell">$tr_sw_planet_disp[6]</td>
-								<td class="divTableOuterCell" style='border-right:none'></td>
-								<td class="divTableOuterCellRightBottom">$tr_sw_planet_disp[5]</td>
+								<td class="divTableOuterCell mo-o8 mo-l mo-l-bl"><span class="mo-corner">$tr_sw_planet_disp[8]</span></td>
+								<td class="divTableOuterCell mo-o7">$tr_sw_planet_disp[7]</td>
+								<td class="divTableOuterCell mo-o6">$tr_sw_planet_disp[6]</td>
+								<td class="divTableOuterCell mo-o5 mo-l mo-l-br"><span class="mo-corner">$tr_sw_planet_disp[5]</span></td>
 							</tr>
-						</tbody>
+							</tbody>
 					</table>
 					<div class="divTableRow" style="background-color:rgba(0,0,0,0)">
 EOL;
