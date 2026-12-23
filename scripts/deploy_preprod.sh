@@ -1,7 +1,8 @@
 #!/bin/bash
 set -e
 
-BRANCH="working_version"
+# branch to deploy: first argument, or working_version
+BRANCH="${1:-working_version}"
 REPO_URL="https://github.com/praveenkumarl/dsjv_php.git"
 DEPLOY_TMP="$(mktemp -d ./.dsjv-deploy.XXXXXX)"
 SWEPH_BACKUP="$DEPLOY_TMP/sweph"
