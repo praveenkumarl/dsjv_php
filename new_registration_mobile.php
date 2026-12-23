@@ -4,7 +4,11 @@ include_once "lib.php";
 $key = isset($_GET['key']) ? $_GET['key'] : "-1";
 $_SESSION['menu_clicked'] = true;
 
+echo "<meta name='viewport' content='width=device-width, initial-scale=1.0'><title>DSJV</title>";
 displayRegistrationMsg();
+if (isset($_GET['notice']) && $_GET['notice'] === 'register') {
+	echo "<script>if (window.AppUI) { AppUI.toast(AppUI.isEnglish() ? 'Please register to access this service.' : 'இந்தச் சேவையைப் பயன்படுத்த பதிவு செய்யவும்.', { type: 'info', duration: 6000 }); }</script>";
+}
 return; //users are restricted to register on their own due to multiple phone registration. New page created for admin to register for users.
 ?>
 
@@ -28,25 +32,7 @@ return; //users are restricted to register on their own due to multiple phone re
     <script type="text/javascript">
 		
 		$(document).ready(function(){
-		$('.search-box input[type="text"]').on("keyup input", function(){
-			/* Get input value on change */
-			var inputVal = $(this).val();
-			var resultDropdown = $(this).siblings(".result");
-			if(inputVal.length>2){
-				$.get("backend-search.php", {term: inputVal}).done(function(data){
-					// Display the returned data in browser
-				   resultDropdown.html(data);
-				});
-			} else{
-				resultDropdown.empty();
-			}
-		});
 		
-		// Set search input value on click of result item
-			$(document).on("click", ".result div", function(){
-				$(this).parents(".search-box").find('input[type="text"]').val($(this).text());
-				$(this).parent(".result").empty();
-			});
 		});
 		
 
@@ -146,7 +132,7 @@ function onlyNumberKey(evt) {
 							</tr>
 							<tr style="background-color: #FFFFFF">
 								<td><H5 style="color:#660000; font-family: 'Source Sans Pro', Helvetica, sans-serif; font-weight:bold; font-size:20px">*Place :</H5></td>
-								<td><div class="search-box"><input type="text" name="place" id="place" autocomplete="off" style="background:#ffffff" placeholder="Search place..." onfocus=this.value='' onblur="placeOnBlur();" /><div class="result"></div>
+								<td><div class="search-box"><input data-place-search type="text" name="place" id="place" autocomplete="off" style="background:#ffffff" placeholder="Search place..." />
 								</td>
 							</tr>
 							<tr style="background-color: #FFFFFF">

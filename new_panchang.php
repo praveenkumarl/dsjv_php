@@ -1453,7 +1453,7 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			font-weight:700;
 			text-align:left;
 		}
-		#monthlyPanchangForm input,
+		#monthlyPanchangForm input:not(.app-place__input),
 		#monthlyPanchangForm select {
 			box-sizing:border-box;
 			width:100%;
@@ -1465,41 +1465,6 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			color:var(--theme-text);
 			font-size:15px;
 			font-weight:500;
-		}
-		#monthlyPanchangForm .monthly-panchang-place-search {
-			position:relative;
-			min-width:0;
-		}
-		#monthlyPanchangPlaceResults:not(:empty) {
-			position:absolute;
-			top:calc(100% + 4px);
-			left:0;
-			right:0;
-			z-index:2;
-			max-height:220px;
-			overflow:auto;
-			padding:5px;
-			border:1px solid var(--theme-border);
-			border-radius:12px;
-			background:var(--theme-surface-panel-solid);
-			box-shadow:0 12px 28px var(--theme-shadow-panel);
-		}
-		#monthlyPanchangPlaceResults .monthly-panchang-place-option {
-			display:block;
-			width:100%;
-			padding:10px;
-			border:0;
-			border-radius:8px;
-			background:transparent;
-			color:var(--theme-text);
-			font:inherit;
-			text-align:left;
-			cursor:pointer;
-		}
-		#monthlyPanchangPlaceResults .monthly-panchang-place-option:hover,
-		#monthlyPanchangPlaceResults .monthly-panchang-place-option:focus-visible {
-			background:var(--theme-accent-soft);
-			outline:2px solid var(--theme-border-focus);
 		}
 		#monthlyPanchangForm .monthly-panchang-form-actions {
 			display:flex;
@@ -2171,7 +2136,6 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
   
 		function post_data(imageURL) {  
             //console.log(imageURL);  
-			alert(imageURL);
             $.ajax({  
                 url: "save_data.php",  
                 type: "POST",  
@@ -2180,7 +2144,7 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
                 },  
                 dataType: "html",  
                 success: function() {  
-                    alert('Success!!');  
+                    AppUI.toastNext(AppUI.isEnglish() ? 'Saved.' : 'சேமிக்கப்பட்டது.', { type: 'success' });
                     location.reload();  
                 }  
             });  
@@ -2229,6 +2193,7 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			  document.getElementById('nDate').value= today ; 
 			  document.getElementById('nTime').value= time ; 
 			  document.getElementById('time_mode').value = 'custom';
+			  document.getElementById('panchangView').value = 'now';
 			  
 			  return true;
 			}
@@ -2274,92 +2239,22 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		}
 		
 		$(document).ready(function(){
-			$('#panchangForm .search-box input[type="text"]').on("keyup input", function(){
-				/* Get input value on change */
-				//var inputVal = $(this).val();
-				var inputVal = $(this).val().trim();
-				document.getElementById('place').value=inputVal;
-				var resultDropdown = $(this).siblings(".result");
-				if(inputVal.length>2){
-					$.get("backend-search.php", {term: inputVal}).done(function(data){
-						// Display the returned data in browser
-					   resultDropdown.html(data);
-					});
-				} else{
-					resultDropdown.empty();
-				}
-			});
 			
-			 // Set search input value on click of result item
-			$(document).on("click", "#panchangForm .result div", function(){
-				$(this).parents(".search-box").find('input[type="text"]').val($(this).text());
-				$(this).parent(".result").empty();
-				$(this).parent("#lplace").hide();
-				// Auto-submit form when place is selected
-				if(validateForm()==true){
+
+			// Auto-submit form when a place is selected
+			document.addEventListener('place:select', function(event) {
+				if (event.target.id === 'place' && validateForm() == true) {
 					document.forms["updatePanchang"].submit();
 				}
 			});
 
-			$('#monthlyPanchangPlace').on('input', function() {
-				var placeInput = this;
-				var searchTerm = placeInput.value.trim();
-				var resultList = document.getElementById('monthlyPanchangPlaceResults');
-				document.getElementById('monthlyPanchangPlaceValue').value = '';
-				window.clearTimeout(monthlyPlaceSearchTimer);
-				if (monthlyPlaceSearchRequest && monthlyPlaceSearchRequest.readyState !== 4) {
-					monthlyPlaceSearchRequest.abort();
+			AppUI.bindPlace(document.getElementById('monthlyPanchangPlace'), {
+				onSelect: function(location) {
+					document.getElementById('monthlyPanchangPlaceValue').value = [location.place, location.timezone, location.country].join('|');
+				},
+				onInput: function() {
+					document.getElementById('monthlyPanchangPlaceValue').value = '';
 				}
-				resultList.innerHTML = '';
-				if (searchTerm.length < 3) return;
-
-				monthlyPlaceSearchTimer = window.setTimeout(function() {
-					monthlyPlaceSearchRequest = $.getJSON('backend-search.php', {
-						format: 'json',
-						term: searchTerm
-					}).done(function(data) {
-						if (placeInput.value.trim() !== searchTerm) return;
-						resultList.innerHTML = '';
-						if (!Array.isArray(data)) {
-							resultList.textContent = monthlyPlaceSearchError;
-							return;
-						}
-						if (data.length === 0) {
-							resultList.textContent = monthlyPlaceNoResultsMessage;
-							return;
-						}
-
-						data.forEach(function(location) {
-							if (!location || !location.place || !location.timezone || !location.country) return;
-							var option = document.createElement('button');
-							option.type = 'button';
-							option.className = 'monthly-panchang-place-option';
-							option.setAttribute('role', 'option');
-							option.setAttribute('data-place', [
-								location.place,
-								location.timezone,
-								location.country
-							].join('|'));
-							option.setAttribute('data-label', location.place + ', ' + location.country);
-							option.textContent = location.place + ', ' + location.country;
-							resultList.appendChild(option);
-						});
-						if (!resultList.childElementCount) {
-							resultList.textContent = monthlyPlaceNoResultsMessage;
-						}
-					}).fail(function(xhr, status) {
-						if (status === 'abort' || placeInput.value.trim() !== searchTerm) return;
-						console.error('Monthly Panchang place search failed.', xhr.status);
-						resultList.textContent = monthlyPlaceSearchError;
-					});
-				}, 250);
-			});
-
-			$(document).on('click', '#monthlyPanchangPlaceResults .monthly-panchang-place-option', function() {
-				document.getElementById('monthlyPanchangPlaceValue').value = this.getAttribute('data-place');
-				document.getElementById('monthlyPanchangPlace').value = this.getAttribute('data-label');
-				document.getElementById('monthlyPanchangPlaceResults').innerHTML = '';
-				document.getElementById('monthlyPanchangPlace').focus();
 			});
 
 			$('#monthlyPanchangClose, #monthlyPanchangCancel').on('click', closeMonthlyPanchangOverlay);
@@ -2374,13 +2269,6 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			});
 		});
 		
-		function placeOnBlur() {
-			let place = document.getElementById("place").value;
-			
-			if(place==""){
-				document.getElementById('place').value = <?php echo $placeJs; ?>;
-			}
-		}
 		
 		function dropdownFormSubmit() {
 			document.getElementById('nDate').value = "";
@@ -2583,11 +2471,7 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 	}
 	
 	var monthlyPanchangOpener = null;
-	var monthlyPlaceSearchTimer = null;
-	var monthlyPlaceSearchRequest = null;
 	var monthlyPleaseFillMessage = <?php echo json_encode(__('please_fill_all_fields'), JSON_UNESCAPED_UNICODE); ?>;
-	var monthlyPlaceSearchError = <?php echo json_encode($language === 'english' ? 'Place search is unavailable. Please try again.' : 'இடத் தேடல் கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்.', JSON_UNESCAPED_UNICODE); ?>;
-	var monthlyPlaceNoResultsMessage = <?php echo json_encode($language === 'english' ? 'No matching places found.' : 'பொருந்தக்கூடிய இடங்கள் எதுவும் இல்லை.', JSON_UNESCAPED_UNICODE); ?>;
 
 	function genPanchang(place) {
 		var overlay = document.getElementById('monthlyPanchangOverlay');
@@ -2626,11 +2510,8 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		overlay.setAttribute('aria-hidden', 'true');
 		document.body.classList.remove('panchang-modal-open');
 		document.body.classList.remove('monthly-panchang-overlay-open');
-		window.clearTimeout(monthlyPlaceSearchTimer);
-		if (monthlyPlaceSearchRequest && monthlyPlaceSearchRequest.readyState !== 4) {
-			monthlyPlaceSearchRequest.abort();
-		}
-		document.getElementById('monthlyPanchangPlaceResults').innerHTML = '';
+		var monthlyPlace = document.getElementById('monthlyPanchangPlace');
+		if (monthlyPlace.appPlace) monthlyPlace.appPlace.close();
 		if (monthlyPanchangOpener && typeof monthlyPanchangOpener.focus === 'function') {
 			monthlyPanchangOpener.focus();
 		}
@@ -2640,7 +2521,7 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		var form = event.currentTarget;
 		if (!form.month.value || !form.year.value || !form.place.value.trim()) {
 			event.preventDefault();
-			alert(monthlyPleaseFillMessage);
+			showToast(monthlyPleaseFillMessage, { type: 'warning' });
 			return false;
 		}
 		form.action = form.report_type.value === 'detailed'
@@ -2663,7 +2544,7 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 	function submitMonthlyPanchangPdf() {
 		var form = document.getElementById('monthlyPanchangForm');
 		if (!form || !form.month.value || !form.year.value || !form.place.value.trim()) {
-			alert(monthlyPleaseFillMessage);
+			showToast(monthlyPleaseFillMessage, { type: 'warning' });
 			return false;
 		}
 		form.action = form.report_type.value === 'detailed'
@@ -2689,15 +2570,13 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		  p = document.getElementById("place").value;
 
 		  if (p == "") {
-		alert('<?php echo addslashes(__("place_not_given")); ?>');
+		AppUI.invalid('place', '<?php echo addslashes(__("place_not_given")); ?>');
 			//document.getElementById("error").innerHTML = "பிறந்த இடம் கொடுல்லவில்லை";
-			document.getElementById('place').style.borderColor = "red";
 			return false;
 		  }
 		  
 		  if (p.includes("|")==false || p.includes("/")==false || p.length<10){
-			  alert('<?php echo addslashes(__("place_not_selected")); ?>');
-			  document.getElementById('place').style.borderColor = "red";
+			  AppUI.invalid('place', '<?php echo addslashes(__("place_not_selected")); ?>');
 			  return false;
 		  }
 		  
@@ -2793,7 +2672,7 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 				if (currentNakshatraStart && currentNakshatraEnd && currentNakshatraName) {
 					displayNakshatraDivisions(currentNakshatraStart, currentNakshatraEnd, currentNakshatraName);
 				} else {
-					alert('<?php echo addslashes(__("please_load_panchang")); ?>');
+					showToast('<?php echo addslashes(__("please_load_panchang")); ?>', { type: 'info' });
 				}
 			});
 		} else {
@@ -2924,7 +2803,7 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 	}
 
 	if (startIndex === -1) {
-		alert("Invalid Nakshatra name.");
+		showToast(AppUI.text('error'), { type: 'error' });
 		return;
 	}
 
@@ -3168,7 +3047,7 @@ function closeTable() {
 
 function showPushkaraTimes() {
     if (!pushkaraDataLoaded) {
-		alert('<?php echo addslashes(__("pushkara_loading")); ?>');
+		showToast('<?php echo addslashes(__("pushkara_loading")); ?>', { type: 'info' });
         return;
     }
 	var existing = document.getElementById('pushkaraOverlay');
@@ -3339,16 +3218,10 @@ function closePushkaraTable() {
 	// Persistent status logging
 	function logStatus(message, isError = false) {
 		const statusDiv = document.getElementById('captureStatus');
+		/* the detail stays in the console; the screen only gets the plain message */
 		if (statusDiv && isError) {
-			const timestamp = new Date().toLocaleTimeString();
-			const color = isError ? 'red' : 'green';
 			statusDiv.style.display = 'block';
-			statusDiv.innerHTML += `<div style="color:${color}">[${timestamp}] ${message}</div>`;
-			// Keep last 20 messages
-			const lines = statusDiv.querySelectorAll('div');
-			if (lines.length > 20) {
-				lines[0].remove();
-			}
+			statusDiv.textContent = AppUI.text('error');
 		}
 		console.log(message);
 	}
@@ -3668,7 +3541,7 @@ function closePushkaraTable() {
 			logStatus('Preparing Panchang PDF download...');
 		}).catch(error => {
 			logStatus(`ERROR: ${error}`, true);
-			alert('Error capturing images. Please try again.');
+			showToast(AppUI.text('pdfFailed'), { type: 'error' });
 		});
 	}
 	
@@ -3691,7 +3564,7 @@ function closePushkaraTable() {
 		if (!needed.every(key => (snap[key] || '').trim())) {
 			capturePanchangValues().then(() => setTimeout(displayOnePagePanchang, 200)).catch(error => {
 				console.error('Unable to prepare Panchang data:', error);
-				alert(PANCHANG_PDF_ERROR);
+				showToast(PANCHANG_PDF_ERROR, { type: 'error' });
 			});
 			return;
 		}
@@ -4206,7 +4079,7 @@ function closePushkaraTable() {
 			downloadPreparedPanchangPdf();
 		} catch (error) {
 			console.error('Unable to prepare Panchang report:', error);
-			alert(PANCHANG_PDF_ERROR);
+			showToast(PANCHANG_PDF_ERROR, { type: 'error' });
 		}
 	}
 
@@ -4341,7 +4214,7 @@ function closePushkaraTable() {
 		const progress = document.getElementById('panchangPdfProgress');
 		if (!container || !progress || typeof generateAppPdf !== 'function') {
 			console.error('Panchang PDF export is not ready.');
-			alert(PANCHANG_PDF_ERROR);
+			showToast(PANCHANG_PDF_ERROR, { type: 'error' });
 			return;
 		}
 
@@ -4370,7 +4243,7 @@ function closePushkaraTable() {
 			reportPanchangPdf(true);
 		} catch (error) {
 			console.error('Panchang PDF download failed:', error);
-			if (!reportPanchangPdf(false)) alert(PANCHANG_PDF_ERROR);
+			if (!reportPanchangPdf(false)) showToast(PANCHANG_PDF_ERROR, { type: 'error' });
 		} finally {
 			restoreSvgs();
 			container.classList.remove('panchang-pdf-exporting');
@@ -4422,7 +4295,7 @@ function closePushkaraTable() {
 	
 	</script>
 <script src="js/date-display.js?v=1"></script>
-<script src="js/pdf-loader.js?v=2"></script>
+<script src="js/pdf-loader.js?v=5"></script>
 </head>
 
 <body id='mybody1' class='theme-panchang-dark theme-landing'>
@@ -5241,6 +5114,13 @@ $formNavigationLabel = htmlspecialchars(__('date_navigation'), ENT_QUOTES, 'UTF-
 $formAdvancedOptionsLabel = htmlspecialchars(__('advanced_options'), ENT_QUOTES, 'UTF-8');
 $formNowLabel = htmlspecialchars(__('now'), ENT_QUOTES, 'UTF-8');
 $formTodayLabel = htmlspecialchars(__('today'), ENT_QUOTES, 'UTF-8');
+// Which shortcut the page is showing: the present moment, today at sunrise, or neither.
+$openedFresh = !isset($_POST['nDate']) && !isset($_POST['nTime']) && !isset($_POST['time_mode']);
+$showingNow = $openedFresh || (($_POST['panchang_view'] ?? '') === 'now');
+$showingToday = !$showingNow && ($_POST['time_mode'] ?? '') !== 'custom'
+	&& (($_POST['nDate'] ?? '') === '' || $_POST['nDate'] === date('Y-m-d'));
+$formNowPressed = $showingNow ? 'true' : 'false';
+$formTodayPressed = $showingToday ? 'true' : 'false';
 $panchangSummaryTitle = htmlspecialchars(__('panchang_summary'), ENT_QUOTES, 'UTF-8');
 $panchangSummaryElementsLabel = htmlspecialchars($language === 'english' ? 'Panchang elements' : 'பஞ்சாங்க அங்கங்கள்', ENT_QUOTES, 'UTF-8');
 $panchangSummaryThithiLabel = htmlspecialchars(__('thithi'), ENT_QUOTES, 'UTF-8');
@@ -5257,6 +5137,12 @@ $panchangSummaryHoraLabel = htmlspecialchars(__('current_horai'), ENT_QUOTES, 'U
 $panchangSummaryEmaLabel = htmlspecialchars(__('ema_kantam'), ENT_QUOTES, 'UTF-8');
 $panchangSummaryKuligaiLabel = htmlspecialchars(__('kuligai_time'), ENT_QUOTES, 'UTF-8');
 $panchangSummaryRahuLabel = htmlspecialchars(__('rahu_kaalam'), ENT_QUOTES, 'UTF-8');
+$panchangGowriTitle = $language === 'english' ? 'Gowri Panchangam' : 'கௌரி பஞ்சாங்கம்';
+$panchangGowriDayLabel = $language === 'english' ? 'Day' : 'பகல்';
+$panchangGowriNightLabel = $language === 'english' ? 'Night' : 'இரவு';
+$panchangGowriStatusJson = json_encode($language === 'english'
+	? array('good' => 'Good', 'bad' => 'Avoid', 'now' => 'Now')
+	: array('good' => 'நல்லது', 'bad' => 'தவிர்க்கவும்', 'now' => 'இப்போது'), JSON_UNESCAPED_UNICODE);
 $panchangExtensionTitle = htmlspecialchars(__('panchang_extension_title'), ENT_QUOTES, 'UTF-8');
 $panchangExtensionYearLabel = htmlspecialchars(__('panchang_extension_tamil_year'), ENT_QUOTES, 'UTF-8');
 $panchangExtensionMonthLabel = htmlspecialchars(__('panchang_extension_tamil_month'), ENT_QUOTES, 'UTF-8');
@@ -5451,6 +5337,7 @@ echo <<<EOL
 				<input type='hidden' id='nPlace' name='nPlace' value='$place'>
 				<input type='hidden' id='place_flag' name='place_flag' value=0>
 				<input type='hidden' id='time_mode' name='time_mode' value='$timeMode'>
+				<input type='hidden' id='panchangView' name='panchang_view' value=''>
 				<input type='hidden' id='panchangFormExpandedState' name='panchang_form_expanded' value='$panchangFormExpandedState'>
 				<details class='panchang-form-disclosure'$panchangFormExpanded id='panchangFormDisclosure'>
 					<summary class='panchang-form-summary'>
@@ -5489,13 +5376,7 @@ echo <<<EOL
 							<div class='panchang-form-field panchang-place-field'>
 								<label for='place'>$formPlaceLabel</label>
 								<div class='search-box panchang-place-search'>
-									<input type='text' name='place' id='place' autocomplete='off' placeholder='$formPlacePlaceholder' onfocus=this.value='' onBlur='placeOnBlur();'>
-									<span class='panchang-place-display' id='placeDisplay' aria-hidden='true'>
-										<span>$formPlaceDisplay</span>
-										<span class='panchang-place-timezone'>$formPlaceTimezone</span>
-									</span>
-									<i class='fa fa-angle-right panchang-place-chevron' aria-hidden='true'></i>
-									<div class='result'></div>
+									<input data-place-search type='text' name='place' id='place' autocomplete='off' placeholder='$formPlacePlaceholder'>
 								</div>
 							</div>
 						</div>
@@ -5514,8 +5395,8 @@ echo <<<EOL
 								<button type='button' class='panchang-period-button' aria-label='$timelineNextYearLabel' onclick="movePanchangPeriod(1, 'year')"><i class='fa fa-angle-double-right' aria-hidden='true'></i></button>
 							</div>
 							<div class='panchang-timeline-shortcuts'>
-								<button type='button' class='actionBtnSmall' id='now' onclick="updateNow();document.forms['updatePanchang'].submit();">$formNowLabel</button>
-								<button type='button' class='actionBtnSmall' id='todayBtn' onclick='updateToday();'>$formTodayLabel</button>
+								<button type='button' class='actionBtnSmall' id='now' aria-pressed='$formNowPressed' onclick="updateNow();document.forms['updatePanchang'].submit();">$formNowLabel</button>
+								<button type='button' class='actionBtnSmall' id='todayBtn' aria-pressed='$formTodayPressed' onclick='updateToday();'>$formTodayLabel</button>
 							</div>
 						</div>
 						<div class='panchang-timeline-track' id='panchangTimelineTrack' role='group' aria-label='$formNavigationLabel'>
@@ -5568,6 +5449,17 @@ echo <<<EOL
 						<div class='panchang-live-summary-period' data-period-key='ema_kantam'><strong>$panchangSummaryEmaLabel</strong><span data-panchang-value='ema_kantam'>...</span></div>
 						<div class='panchang-live-summary-period' data-period-key='kuligai_time'><strong>$panchangSummaryKuligaiLabel</strong><span data-panchang-value='kuligai_time'>...</span></div>
 						<div class='panchang-live-summary-period' data-period-key='rahu_kaalam'><strong>$panchangSummaryRahuLabel</strong><span data-panchang-value='rahu_kaalam'>...</span></div>
+					</div>
+				</details>
+				<details class='panchang-live-summary-periods panchang-live-summary-gowri' hidden>
+					<summary>
+						<strong>$panchangGowriTitle</strong>
+						<span class='panchang-gowri-now' aria-live='polite'></span>
+						<span class='panchang-live-summary-chevron' aria-hidden='true'></span>
+					</summary>
+					<div class='panchang-gowri-halves'>
+						<div><h4>$panchangGowriDayLabel</h4><ul data-gowri-half='day'></ul></div>
+						<div><h4>$panchangGowriNightLabel</h4><ul data-gowri-half='night'></ul></div>
 					</div>
 				</details>
 				<details class='panchang-live-summary-extension'>
@@ -5963,6 +5855,42 @@ echo <<<EOL
 										period.classList.add('is-' + data.period_status_type);
 									}
 								});
+
+								const gowriBox = summary.querySelector('.panchang-live-summary-gowri');
+								if (gowriBox) {
+									const gowriStatus = $panchangGowriStatusJson;
+									const rows = Array.isArray(data.gowri) ? data.gowri : [];
+									gowriBox.hidden = !rows.length;
+									// The closed card shows only the part running at the chosen time.
+									const gowriNow = gowriBox.querySelector('.panchang-gowri-now');
+									gowriNow.textContent = '';
+									if (data.gowri_now) {
+										[['b', '', data.gowri_now.name],
+											['em', 'is-' + data.gowri_now.quality, gowriStatus[data.gowri_now.quality]],
+											['time', '', data.gowri_now.time]].forEach(function(part) {
+											const child = document.createElement(part[0]);
+											child.className = part[1];
+											child.textContent = part[2];
+											gowriNow.appendChild(child);
+										});
+									}
+									gowriBox.querySelectorAll('[data-gowri-half]').forEach(function(list) {
+										list.textContent = '';
+										rows.filter(function(row) {
+											return row.half === list.getAttribute('data-gowri-half');
+										}).forEach(function(row) {
+											const item = document.createElement('li');
+											item.className = 'is-' + row.quality + (row.current ? ' is-current' : '');
+											[['time', row.time], ['strong', row.name],
+												['span', (row.current ? gowriStatus.now + ' · ' : '') + gowriStatus[row.quality]]].forEach(function(part) {
+												const child = document.createElement(part[0]);
+												child.textContent = part[1];
+												item.appendChild(child);
+											});
+											list.appendChild(item);
+										});
+									});
+								}
 
 								const extension = data.extension;
 								const extensionValues = summary.querySelectorAll('[data-extension-value]');
@@ -7215,8 +7143,7 @@ window.addEventListener('resize', fitTransitChartPlanetText);
 			</label>
 			<label for="monthlyPanchangPlace"><?php echo $monthlyPlaceLabel; ?>
 				<div class="monthly-panchang-place-search">
-					<input id="monthlyPanchangPlace" type="text" value="<?php echo $monthlyPlaceDisplayValue; ?>" placeholder="<?php echo $monthlyPlacePlaceholder; ?>" autocomplete="off" autocapitalize="words" aria-autocomplete="list" aria-controls="monthlyPanchangPlaceResults" required>
-					<div id="monthlyPanchangPlaceResults" role="listbox" aria-label="<?php echo $monthlyPlaceLabel; ?>" aria-live="polite"></div>
+					<input id="monthlyPanchangPlace" type="text" value="<?php echo $monthlyPlaceDisplayValue; ?>" placeholder="<?php echo $monthlyPlacePlaceholder; ?>" autocomplete="off" autocapitalize="words" required>
 				</div>
 			</label>
 			<div class="monthly-panchang-form-actions">

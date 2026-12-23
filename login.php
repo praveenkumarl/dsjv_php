@@ -45,7 +45,7 @@ function login()
 				}
 		} else{
 				header("HTTP/1.0 500");
-				echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+				app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 			
 			$_SESSION['logged'] = 0;
 		}

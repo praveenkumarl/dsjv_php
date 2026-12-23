@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/includes/error_guard.php';
 require "db_config.php";
 
 
@@ -15,16 +16,16 @@ function dbConnect($conn)
 	
 		// Check connection
 		if ($conn->connect_error) {
-			die("Connection failed: " . $conn->connect_error);
+			app_fail('database connection: ' . $conn->connect_error, 503);
 		}
 	
 		mysqli_set_charset($conn, 'utf8');
 	}
 	catch(Exception $e) {
-		echo $e->getMessage();
+		error_log('database connection: ' . $e->getMessage());
 	}
 	catch (InvalidArgumentException $e) {
-		echo $e->getMessage();
+		error_log('database connection: ' . $e->getMessage());
 	}
 	
 	return $conn;
@@ -55,7 +56,7 @@ function logActivity($conn,$phone,$activity)
 		$sql = "INSERT LOW_PRIORITY INTO activity_log VALUES (CONVERT_TZ(LOCALTIMESTAMP(),'+00:00','+05:30'),'$phone','$activity')";
 		//$sql = "INSERT LOW_PRIORITY INTO activity_log VALUES (LOCALTIMESTAMP(),'$phone','$activity')";
 		if(!mysqli_query($conn, $sql)){
-			echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+			app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 		}
 		
 		/* If code reaches this point without errors then commit the data in the database */

@@ -544,7 +544,10 @@ body.module-numerology .numerology-page-panel > .column-body {
 }
 
 body.module-numerology .numerology-chart-frame {
-	display: inline-block;
+	/* a definite width: the chart inside sizes itself from this box */
+	display: block;
+	width: min(100%, 564px);
+	margin: 0 auto;
 	border: 2px solid var(--theme-chart-box-border, var(--chart-border-color, #660000));
 	background: #fff;
 	box-sizing: border-box;

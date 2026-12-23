@@ -36,7 +36,7 @@ function getSetupDetail()
 			}
 		} else{
 				header("HTTP/1.0 500");
-				echo "ERROR: Could not able to execute $sql contact admin" . mysqli_error($conn);
+				app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 		}
 		
 		/* If code reaches this point without errors then commit the data in the database */
@@ -53,7 +53,7 @@ function getSetupDetail()
 
 function getSetupDetail_from_file()
 {
-	$myfile = fopen("initial_setup", "r") or die("Unable to open file!");
+	$myfile = fopen("initial_setup", "r") or app_fail('initial_setup file could not be opened');
 	echo fgets($myfile);
 	fclose($myfile);
 }

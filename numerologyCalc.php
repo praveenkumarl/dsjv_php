@@ -347,7 +347,7 @@ function printPyramid(numbers){
 		if (targetDiv) {
 			document.getElementById('divContent').innerHTML = targetDiv.innerHTML;
 		} else {
-			alert('Div not found!');
+			showToast(AppUI.text('error'), { type: 'error' });
 		}
 		
 		//fetching session data from generated birth chart

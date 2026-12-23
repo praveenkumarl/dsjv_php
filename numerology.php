@@ -894,6 +894,7 @@ function printPyramid(numbers){
 <link rel="stylesheet" href="css/chart-format.css?v=2">
 <script defer src="js/chart-format.js?v=1"></script>
 <script src="js/date-display.js?v=1"></script>
+<script src="js/pdf-loader.js?v=5"></script>
 </head>
 
 <body class="module-landing module-numerology" onLoad="init();">
@@ -913,7 +914,7 @@ function printPyramid(numbers){
 	</div>
 	<div class="numerology-page-panel">
 	<div class='column-body'>
-		<center><BR><p id='birthTitle' style="color:#660000;font-weight:bold; font-size:20px; text-align:center; margin:0px">DSJV எண் கணிதம்</p></center>
+		<center><p id='birthTitle' class='app-title-repeat' style="color:#660000;font-weight:bold; font-size:20px; text-align:center; margin:0px">DSJV எண் கணிதம்</p></center>
 		
 		<center><div class='name_number' id='name_number' style='text-align: -webkit-center;'></div></center>
 		<center><div class='numerology-pyramid-scroll'><div class='py' id='py'></div></div></center>

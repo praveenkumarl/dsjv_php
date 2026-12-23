@@ -55,31 +55,7 @@ if(isset($_SESSION["phone"])) {
     <script type="text/javascript">
 		
 		$(document).ready(function(){
-    $('.search-box input[type="text"]').on("keyup input", function(){
-        /* Get input value on change */
-        var inputVal = $(this).val();
-        var resultDropdown = $(this).siblings(".result");
-        //if(inputVal.length>2){
-		if(inputVal.length>2){
-            $.get("backend-search.php", {term: inputVal}).done(function(data){
-                // Display the returned data in browser
-               resultDropdown.html(data);
-            });
-        } else{
-            resultDropdown.empty();
-        }
-    });
     
-     // Set search input value on click of result item
-	//$(document).on("click", ".result p", function(){
-	$(document).on("click", ".result div", function(){
-    //$(document).on("change", ".result select", function(){
-        $(this).parents(".search-box").find('input[type="text"]').val($(this).text());	
-		//$(this).parents(".search-box").find('input[type="text"]').val($('option:selected', this).val());
-		
-        $(this).parent(".result").empty();
-		$(this).parent("#lplace").hide();
-    });
 });
 
 function init(){
@@ -99,26 +75,19 @@ function validateForm() {
   p = document.getElementById("place").value;
   if (p == "") {
     document.getElementById("error").innerHTML = "Place must be filled out";
-	document.getElementById('place').style.borderColor = "red";
+	AppUI.invalid('place');
     return false;
   }
   
   p = document.getElementById("place").value;
   if(p.includes("|")==false)
   {
-	  alert("தவறான இடம் கொடுத்துள்ளீர்கள், சரி பார்க்கவும்");,
+	  AppUI.invalid('place', AppUI.isEnglish() ? 'That place is not valid. Choose it from the list.' : 'தவறான இடம் கொடுத்துள்ளீர்கள், சரி பார்க்கவும்');
 	  return false;
   }
 
 }
 
-function placeOnBlur() {
-	let place = document.getElementById("place").value;
-	
-	if(place==""){
-		document.getElementById('place').value = '<?php echo $place; ?>';
-	}
-}
 
 function questionOnBlur() {
 	let ques = document.getElementById("question").value;
@@ -205,7 +174,7 @@ function updateNow() {
 						</tr>			
 						<tr style="background-color: #FFFFFF">
 							<td><H5 style="color:#660000; font-family: 'Source Sans Pro', Helvetica, sans-serif; font-weight:bold; font-size:20px">*Place :</H5></td>
-							<td><div class="search-box"><input type="text" name="place" id="place" autocomplete="off" style="background:#ffffff;font-weight:bold;font-size:10;width:250px" placeholder="Search place..." onfocus=this.value='' onblur="placeOnBlur();" /><div class="result"></div>
+							<td><div class="search-box"><input data-place-search type="text" name="place" id="place" autocomplete="off" style="background:#ffffff;font-weight:bold;font-size:10;width:250px" placeholder="Search place..." />
 							</td>
 						</tr>
 						<tr style="background-color: #FFFFFF">

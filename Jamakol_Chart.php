@@ -211,7 +211,6 @@ $dayofweek = date('w', strtotime($chart_date));
   
 		function post_data(imageURL) {  
             //console.log(imageURL);  
-			alert(imageURL);
             $.ajax({  
                 url: "save_data.php",  
                 type: "POST",  
@@ -220,7 +219,7 @@ $dayofweek = date('w', strtotime($chart_date));
                 },  
                 dataType: "html",  
                 success: function() {  
-                    alert('Success!!');  
+                    AppUI.toastNext(AppUI.isEnglish() ? 'Saved.' : 'சேமிக்கப்பட்டது.', { type: 'success' });
                     location.reload();  
                 }  
             });  
@@ -322,7 +321,6 @@ $dayofweek = date('w', strtotime($chart_date));
 		
 		$('nTime').on('change', function() {
 			var dataString = $(this).serialize();
-			alert("test");
 			$.ajax({
 			  type: "POST",
 			  url: "Jamakol_Chart.php",
@@ -337,7 +335,6 @@ $dayofweek = date('w', strtotime($chart_date));
 		
 		$('nDate').on('change', function() {
 			var dataString = $(this).serialize();
-			alert("test");
 			$.ajax({
 			  type: "POST",
 			  url: "Jamakol_Chart.php",
@@ -378,9 +375,7 @@ $dayofweek = date('w', strtotime($chart_date));
 			var time = document.getElementById("nTime").value;
 			
 			if(document.getElementById("analysis").value.length > 500){
-				alert("ஆய்வு பெரிதாக உள்ளது, சுருக்கவும்");
-				document.getElementById('analysis').style.borderColor = "red";
-				document.getElementById('analysis').focus();
+				AppUI.invalid('analysis', AppUI.isEnglish() ? 'The analysis is too long. Please shorten it.' : 'ஆய்வு பெரிதாக உள்ளது, சுருக்கவும்');
 				return false;
 			}
 			
@@ -397,15 +392,13 @@ $dayofweek = date('w', strtotime($chart_date));
 		function saveJamakolAnalysis(form)
 		{
 			if (<?php echo $canSaveAnalysis ? 'false' : 'true'; ?>) {
-				alert(<?php echo json_encode($lbl_analysis_requires_saved_chart); ?>);
+				showToast(<?php echo json_encode($lbl_analysis_requires_saved_chart); ?>, { type: 'warning' });
 				return false;
 			}
 
 			var analysis = document.getElementById("analysis");
 			if (analysis.value.length > 500) {
-				alert("ஆய்வு பெரிதாக உள்ளது, சுருக்கவும்");
-				analysis.style.borderColor = "red";
-				analysis.focus();
+				AppUI.invalid(analysis, AppUI.isEnglish() ? 'The analysis is too long. Please shorten it.' : 'ஆய்வு பெரிதாக உள்ளது, சுருக்கவும்');
 				return false;
 			}
 
@@ -425,9 +418,9 @@ $dayofweek = date('w', strtotime($chart_date));
 						response = null;
 					}
 				}
-				alert(response && response.success
+				showToast(response && response.success
 					? <?php echo json_encode($lbl_analysis_saved); ?>
-					: <?php echo json_encode($lbl_analysis_save_failed); ?>);
+					: <?php echo json_encode($lbl_analysis_save_failed); ?>, { type: response && response.success ? 'success' : 'error' });
 			};
 			request.send("analysis=" + encodeURIComponent(analysis.value)
 				+ "&csrf_token=" + encodeURIComponent(<?php echo json_encode($jamakolAnalysisToken); ?>));
@@ -477,18 +470,8 @@ $dayofweek = date('w', strtotime($chart_date));
 			});
 		});
 		//javascript
-		if(document.getElementById('chart')){
-			document.querySelector(
-			  "#loader").style.display = "none";
-			//document.querySelector(
-			//  "chart").style.visibility = "visible";
-		}
-		else{
-			//document.querySelector(
-			 // "chart").style.visibility = "hidden";
-			document.querySelector(
-			  "#loader").style.visibility = "visible";
-		}
+		// the page is fully read here, with or without a chart: stop the loader
+		document.querySelector("#loader").style.display = "none";
 		
 		date='<?php echo $chart_date; ?>';
 		time='<?php echo $chart_time; ?>';
@@ -597,7 +580,7 @@ $dayofweek = date('w', strtotime($chart_date));
 <link rel="stylesheet" href="css/chart-format.css?v=2">
 <script defer src="js/chart-format.js?v=1"></script>
 <script src="js/date-display.js?v=1"></script>
-<script src="js/pdf-loader.js?v=2"></script>
+<script src="js/pdf-loader.js?v=5"></script>
 </head>
 
 <body class="module-landing module-jamakol-chart" onLoad="init();" id="body">
@@ -1280,7 +1263,7 @@ if($DEBUG==0){
 		if($res=mysqli_query($conn, $sql)){
 			if($DEBUG==1){ echo "CREATE TEMPORARY TABLE executed"; }
 		} else{
-			echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+			app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 		}
 		
 		/* If code reaches this point without errors then commit the data in the database */
@@ -1304,7 +1287,7 @@ if($DEBUG==0){
 		if($res=mysqli_query($conn, $sql)){
 			if($DEBUG==1){ echo "CREATE TEMPORARY TABLE executed"; }
 		} else{
-			echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+			app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 		}
 		
 		/* If code reaches this point without errors then commit the data in the database */
@@ -1570,7 +1553,7 @@ try {
 	if(mysqli_query($conn, $sql)){
 		if($DEBUG==1){ echo "Records inserted successfully."; }
 	} else{
-		echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+		app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 	}
 	
 	/* If code reaches this point without errors then commit the data in the database */
@@ -1598,7 +1581,7 @@ try {
 			echo "<script>alert('Program failed due to debug mode, Please run prepareJamaChartData($sun_house,$sun_degree,$in_degree,$DEBUG) in PhpAdmmin');</script>";
 		}
 	} else{
-		echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+		app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 	}
 	
 	/* If code reaches this point without errors then commit the data in the database */
@@ -1616,12 +1599,12 @@ try {
 $stmt = $conn->prepare("SELECT inside,outside FROM temp_data ORDER BY house");
 
 if(!$stmt){
-       echo "Prepare failed: (". $conn->errno.") ".$conn->error."<br>";
+       app_fail('prepare failed (' . $conn->errno . '): ' . $conn->error);
     }
 
 $stmt->execute();
 $result = $stmt->get_result();
-if($result->num_rows === 0) exit('No rows');
+if($result->num_rows === 0) app_fail('chart query returned no rows', 404);
 while($row = $result->fetch_assoc()) {
   $outside[] = $row['outside'];
   $inside[] = $row['inside'];

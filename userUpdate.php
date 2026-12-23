@@ -29,7 +29,7 @@ function updateUser()
 		if(mysqli_query($conn, $sql)){
 			echo "<script>alert('Records updated successfully.');</script>";
 		} else{
-			echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+			app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 		}
 		
 		/* If code reaches this point without errors then commit the data in the database */
@@ -67,7 +67,7 @@ function updateExpiryDate()
 		if(mysqli_query($conn, $sql)){
 			echo "<script>alert('Records updated successfully.');</script>";
 		} else{
-			echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+			app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 		}
 		
 		/* If code reaches this point without errors then commit the data in the database */

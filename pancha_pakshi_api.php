@@ -29,6 +29,12 @@ function pp_saved_settings()
 }
 
 $action = isset($_GET['action']) ? trim((string)$_GET['action']) : '';
+if ($action === 'evaluate') {
+	// The Panchang's own functions; loaded at top level so its settings stay global.
+	ob_start();
+	require_once __DIR__ . '/lib.php';
+	ob_end_clean();
+}
 if ($action === '') {
 	$pathParts = explode('/', trim(parse_url(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '', PHP_URL_PATH), '/'));
 	$action = end($pathParts);
@@ -57,7 +63,8 @@ try {
 			'rulingBird' => $config['rulingBird'],
 			'dyingBird' => $config['dyingBird'],
 			'birthBirdByNakshatra' => $config['birthBirdByNakshatra'],
-			'relations' => $config['relations']
+			'relations' => $config['relations'],
+			'book' => json_decode((string)file_get_contents(__DIR__ . '/includes/pancha_pakshi_book.json'), true)
 		), 200);
 	}
 
@@ -71,7 +78,19 @@ try {
 			pp_send_json(array('error' => 'Send a valid JSON Pancha Pakshi request.'), 400);
 		}
 		$computed = pp_calculate_request($request, $savedSettings);
-		pp_send_json($computed['result'], 200);
+		// One response for the whole screen: the moment, both timetables and the daily extras.
+		$response = $computed['result'];
+		$response['dayPlan'] = array(
+			'vedicDate' => $computed['result']['vedicDate'],
+			'weekday' => $computed['result']['weekday'],
+			'paksha' => $computed['paksha'],
+			'day' => $computed['day'],
+			'night' => $computed['night']
+		);
+		$response['daily'] = pp_daily_extras($computed, pp_panchang_day(
+			$computed['result']['vedicDate'], $computed['coordinates'], $computed['result']['timezone']
+		));
+		pp_send_json($response, 200);
 	}
 
 	if ($action === 'settings') {
@@ -123,5 +142,5 @@ try {
 	pp_send_json(array('error' => $exception->getMessage()), 422);
 } catch (RuntimeException $exception) {
 	error_log('Pancha Pakshi API calculation failed: ' . $exception->getMessage());
-	pp_send_json(array('error' => $exception->getMessage()), 500);
+	pp_send_json(array('error' => 'Pancha Pakshi is temporarily unavailable.'), 500);
 }

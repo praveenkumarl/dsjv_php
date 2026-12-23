@@ -202,8 +202,9 @@ function displayHistory()
 	}
 
 	function deleteRecord(rownum) {
-		if (!window.confirm(birthHistoryMessages.deleteConfirm)) return;
-		window.location.assign('deleteChart.php?rowid=' + encodeURIComponent(rownum) + '&charttype=b');
+		AppUI.confirm(birthHistoryMessages.deleteConfirm, { danger: true, okLabel: AppUI.isEnglish() ? 'Delete' : 'நீக்கு' }).then(function(confirmed) {
+			if (confirmed) window.location.assign('deleteChart.php?rowid=' + encodeURIComponent(rownum) + '&charttype=b');
+		});
 	}
 
 	document.addEventListener('DOMContentLoaded', function() {
@@ -284,7 +285,7 @@ function displayHistory()
     </script>
 <script src="js/date-display.js?v=1"></script>
 <link rel="stylesheet" href="css/birth-history-pdf.css?v=1">
-<script src="js/pdf-loader.js?v=2" defer></script>
+<script src="js/pdf-loader.js?v=5" defer></script>
 <script src="js/birth-download-menu.js?v=2" defer></script>
 <script src="js/birth-history-pdf.js?v=1" defer></script>
 </head>

@@ -153,4 +153,39 @@ pp_service_test_assert(abs($firstBukthiYears - 17.5) < 0.01, 'Bukthi of the bala
 pp_service_test_assert($book['periods'][0]['bukthi'][0]['activity'] === 'THUYIL' && abs($book['periods'][0]['bukthi'][0]['years'] - 1.5) < 0.01, 'First bukthi should be the unexpired 1.5 years of THUYIL/THUYIL.');
 
 
+// Birth star and paksha, checked against the Swiss Ephemeris (Lahiri) used by the birth chart.
+$starCases = array(
+	array('2000-01-01 11:30:00', 15, 'WANING'),
+	array('1990-08-15 12:30:00', 4, 'WANING'),
+	array('2026-12-23 10:00:00', 5, 'WAXING'),
+	array('1975-12-31 17:30:00', 19, 'WANING')
+);
+foreach ($starCases as $case) {
+	$panchangNow = pp_panchang_at(new DateTimeImmutable($case[0], new DateTimeZone('Asia/Kolkata')));
+	pp_service_test_assert($panchangNow['nakshatraNumber'] === $case[1], 'Wrong birth star for ' . $case[0]);
+	pp_service_test_assert($panchangNow['paksha'] === $case[2], 'Wrong paksha for ' . $case[0]);
+}
+
+// Daily extras and the rule that a padu bird cannot hold authority.
+$daily = pp_daily_extras($autoComputed);
+pp_service_test_assert(count($daily['week']) === 7, 'The week view should cover seven days.');
+pp_service_test_assert($daily['week'][0]['date'] === $autoComputed['result']['vedicDate'], 'The week should start on the Vedic date.');
+pp_service_test_assert(count($daily['gowri']) === 16, 'Gowri should list eight day and eight night parts.');
+pp_service_test_assert($daily['periods'] === null, 'Rahu kalam, Yamagandam and Kuligai must come from the Panchang, never be worked out here.');
+pp_service_test_assert($daily['tara'] !== null && $daily['chandra'] !== null, 'Birth details should give tara and chandra balam.');
+foreach ($daily['windows'] as $window) {
+	pp_service_test_assert(in_array($window['sub'], array('ARASU', 'OON'), true) && !in_array($window['main'], array('THUYIL', 'SAAVU'), true), 'A best time must be a Ruling or Eating sub-period in a strong yama.');
+}
+foreach ($daily['week'] as $weekDay) {
+	pp_service_test_assert(!($weekDay['isPadu'] && ($weekDay['isRulingDay'] || $weekDay['isRulingNight'])), 'A padu day cannot also be an authority day.');
+}
+$manualDaily = pp_daily_extras($computed);
+pp_service_test_assert($manualDaily['tara'] === null && $manualDaily['chandra'] === null, 'A manually chosen bird has no tara or chandra balam.');
+
+list($ruleConfig) = pp_load_config();
+foreach (array('TUE' => 'VALLURU', 'FRI' => 'MAYIL', 'SAT' => 'KOZHI') as $weekday => $bird) {
+	pp_service_test_assert($ruleConfig['rulingBird']['WANING_NIGHT'][$weekday] === $ruleConfig['dyingBird']['WANING'][$weekday]
+		&& $ruleConfig['dyingBird']['WANING'][$weekday] === $bird, 'Waning-night ' . $weekday . ' should be the cancelled-authority case.');
+}
+
 echo "Pancha Pakshi service tests passed.\n";

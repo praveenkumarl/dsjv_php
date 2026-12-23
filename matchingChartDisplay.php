@@ -125,8 +125,9 @@ $languageValue = $isEnglish ? "English" : "Tamil";
 		}
 
 		function deleteMatchingChart(rowId) {
-			if (!window.confirm(matchingHistoryMessages.deleteConfirm)) return;
-			window.location.assign('deleteChart.php?rowid=' + encodeURIComponent(rowId) + '&charttype=m');
+			AppUI.confirm(matchingHistoryMessages.deleteConfirm, { danger: true, okLabel: AppUI.isEnglish() ? 'Delete' : 'நீக்கு' }).then(function(confirmed) {
+				if (confirmed) window.location.assign('deleteChart.php?rowid=' + encodeURIComponent(rowId) + '&charttype=m');
+			});
 		}
 
 		function exportMatchingCharts() {
@@ -194,6 +195,7 @@ $languageValue = $isEnglish ? "English" : "Tamil";
 		});
 	</script>
 <script src="js/date-display.js?v=1"></script>
+<script src="js/pdf-loader.js?v=5"></script>
 </head>
 <body class="module-landing module-history module-matching-history">
 <div id="loader" class="center" hidden></div>

@@ -453,13 +453,14 @@ function getGeoLocation(){
 
 		// Handle the error.
 		// ...
-		alert(error.message);
+		console.warn(error);
+		showToast(AppUI.isEnglish() ? 'Your location could not be read. Allow location access and try again.' : 'உங்கள் இருப்பிடத்தை அறிய முடியவில்லை. இருப்பிட அனுமதியை இயக்கி மீண்டும் முயற்சிக்கவும்.', { type: 'error' });
 	  });
 	} else {
 	  // The browser does not support the Geolocation API.
 	  // Handle the error.
 	  // ...
-	  alert('Browser does not support Geolocation API');
+	  showToast(AppUI.isEnglish() ? 'Your location could not be read. Allow location access and try again.' : 'உங்கள் இருப்பிடத்தை அறிய முடியவில்லை. இருப்பிட அனுமதியை இயக்கி மீண்டும் முயற்சிக்கவும்.', { type: 'error' });
 	}
 }
 
@@ -483,7 +484,7 @@ function openUserInfo(rowid){
 
 function getTamilDate(){
 	var temp = TC.getTamilYearName(2020,4,20);
-	alert(temp);
+	showToast(temp, { type: 'info' });
 }
 		
     </script>
@@ -519,9 +520,9 @@ function getTamilDate(){
 					<div class="admin-form-field admin-form-field-wide">
 						<label for="frmAppUrl">App URL</label>
 						<select name="frmAppUrl" id="frmAppUrl">
-							<option value="https://pkastro.com/" <?php echo $g_prod_url_selected; ?>>https://pkastro.com/</option>
-							<option value="http://preprod.pkastro.com/" <?php echo $g_preprod_url_selected; ?>>http://preprod.pkastro.com/</option>
-							<option value="http://test.pkastro.com/" <?php echo $g_test_url_selected; ?>>http://test.pkastro.com/</option>
+							<option value="https://pkastro.com/" <?php echo $g_prod_url_selected; ?>>Production</option>
+							<option value="http://preprod.pkastro.com/" <?php echo $g_preprod_url_selected; ?>>Pre-production</option>
+							<option value="http://test.pkastro.com/" <?php echo $g_test_url_selected; ?>>Test</option>
 							<option value="http://192.168.29.78/pkastro_test/" <?php echo $g_laptop_url_selected; ?>>http://192.168.29.78/pkastro_test/</option>
 							<option value="http://192.168.29.14/pkastro_test/" <?php echo $g_desktop_url_selected; ?>>http://192.168.29.14/pkastro_test/</option>
 						</select>

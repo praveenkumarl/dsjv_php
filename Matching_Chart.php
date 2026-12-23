@@ -18,7 +18,7 @@ elseif(isset($_COOKIE['language'])){
 	$language = $_COOKIE['language'];
 }
 else{
-	$language = 'english';
+	$language = 'tamil';
 }
 
 $_SESSION['language'] = $language;
@@ -319,7 +319,6 @@ $dayofweek = date('w', strtotime($chart_date));
   
 		function post_data(imageURL) {  
             //console.log(imageURL);  
-			alert(imageURL);
             $.ajax({  
                 url: "save_data.php",  
                 type: "POST",  
@@ -328,7 +327,7 @@ $dayofweek = date('w', strtotime($chart_date));
                 },  
                 dataType: "html",  
                 success: function() {  
-                    alert('Success!!');  
+                    AppUI.toastNext(AppUI.isEnglish() ? 'Saved.' : 'சேமிக்கப்பட்டது.', { type: 'success' });
                     location.reload();  
                 }  
             });  
@@ -590,7 +589,7 @@ $dayofweek = date('w', strtotime($chart_date));
 			var autoDownload = document.getElementById('matchingPdfAutoDownload');
 			if (!frm || !autoDownload) {
 				console.error('Matching PDF form data is unavailable.');
-				window.alert('Unable to download the matching PDF. Please try again.');
+				showToast(AppUI.text('pdfFailed'), { type: 'error' });
 				return false;
 			}
 
@@ -736,7 +735,7 @@ $dayofweek = date('w', strtotime($chart_date));
 <link rel="stylesheet" href="css/chart-format.css?v=2">
 <script defer src="js/chart-format.js?v=1"></script>
 <script src="js/date-display.js?v=1"></script>
-<script src="js/pdf-loader.js?v=2"></script>
+<script src="js/pdf-loader.js?v=5"></script>
 </head>
 
 <body class="module-landing module-matching-chart" onLoad="init();">
@@ -3951,7 +3950,7 @@ if($DEBUG==0){
 		if($res=mysqli_query($conn, $sql)){
 			if($DEBUG==1){ echo "CREATE TEMPORARY TABLE executed"; }
 		} else{
-			echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+			app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 		}
 		
 		/* If code reaches this point without errors then commit the data in the database */
@@ -3975,7 +3974,7 @@ if($DEBUG==0){
 		if($res=mysqli_query($conn, $sql)){
 			if($DEBUG==1){ echo "CREATE TEMPORARY TABLE executed"; }
 		} else{
-			echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+			app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 		}
 		
 		/* If code reaches this point without errors then commit the data in the database */

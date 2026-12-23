@@ -34,8 +34,13 @@ if(isMobile() and $key){
 		$_SESSION['userinfo']=$userInfo;
 	}
 	else{ // if no user exists in databse force the user to register first
-		echo "alert('INFO: Please register to access');";
-		header('Location: new_registration_mobile.php?key='.$key);
+		$registerUrl = 'new_registration_mobile.php?notice=register&key=' . rawurlencode($key);
+		if (!headers_sent()) {
+			header('Location: ' . $registerUrl);
+		} else {
+			echo '<script>window.location.replace(' . json_encode($registerUrl, JSON_HEX_TAG) . ');</script>';
+		}
+		exit;
 	}
 }
 elseif(isMobile() and isset($_COOKIE['key'])){
@@ -56,8 +61,13 @@ elseif(isset($_SERVER['HTTP_REFERER']) && strpos($_SERVER['HTTP_REFERER'],'admin
 		$_SESSION['userinfo']=$userInfo;
 	}
 	else{ // if no user exists in databse force the user to register first
-		echo "alert('INFO: Please register to access');";
-		header('Location: new_registration_mobile.php?key='.$key);
+		$registerUrl = 'new_registration_mobile.php?notice=register&key=' . rawurlencode($key);
+		if (!headers_sent()) {
+			header('Location: ' . $registerUrl);
+		} else {
+			echo '<script>window.location.replace(' . json_encode($registerUrl, JSON_HEX_TAG) . ');</script>';
+		}
+		exit;
 	}
 }
 else{
@@ -923,7 +933,7 @@ function initModuleFavorites() {
 			}
 		} else {
 			if (favorites.length >= maxFavorites) {
-				window.alert(messages.limit);
+				showToast(messages.limit, { type: 'warning' });
 				return;
 			}
 			favorites.push(id);

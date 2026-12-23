@@ -85,13 +85,14 @@ $helpInfo_arr = ["device-id" => $key,
 
 			// Handle the error.
 			// ...
-			alert(error.message);
+			console.warn(error);
+		showToast(AppUI.isEnglish() ? 'Your location could not be read. Allow location access and try again.' : 'உங்கள் இருப்பிடத்தை அறிய முடியவில்லை. இருப்பிட அனுமதியை இயக்கி மீண்டும் முயற்சிக்கவும்.', { type: 'error' });
 		  });
 		} else {
 		  // The browser does not support the Geolocation API.
 		  // Handle the error.
 		  // ...
-		  alert('Bwoser does not support Geolocation API');
+		  showToast(AppUI.isEnglish() ? 'Your location could not be read. Allow location access and try again.' : 'உங்கள் இருப்பிடத்தை அறிய முடியவில்லை. இருப்பிட அனுமதியை இயக்கி மீண்டும் முயற்சிக்கவும்.', { type: 'error' });
 		}
 	}
 			

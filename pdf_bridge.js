@@ -392,9 +392,9 @@ function _addBrowserPdfDownloadButton() {
         try {
             var generated = await generateAppPdf(typeof PDF_FILENAME !== 'undefined' ? PDF_FILENAME : 'document.pdf');
             if (!generated) {
-                window.alert(typeof PANCHANG_PDF_ERROR !== 'undefined'
+                showToast(typeof PANCHANG_PDF_ERROR !== 'undefined'
                     ? PANCHANG_PDF_ERROR
-                    : 'Unable to generate the PDF. Please try again.');
+                    : AppUI.text('pdfFailed'), { type: 'error' });
             }
         } finally {
             button.disabled = false;

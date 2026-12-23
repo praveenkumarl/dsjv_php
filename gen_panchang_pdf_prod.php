@@ -152,13 +152,13 @@ $officeContactEscaped = htmlspecialchars($officeContact, ENT_QUOTES, 'UTF-8');
 		window.addEventListener('load', async function() {
 			var reportReady = await window.monthlyPanchangReady;
 			if (!reportReady) {
-				if (AUTO_DOWNLOAD || window.FlutterPdfBridge) window.alert(L_MONTHLY_ERROR);
+				if (AUTO_DOWNLOAD || window.FlutterPdfBridge) showToast(L_MONTHLY_ERROR, { type: 'error' });
 				return;
 			}
 			if (!AUTO_DOWNLOAD && !window.FlutterPdfBridge) return;
 			var generated = await generatePDF();
 			if (!generated && AUTO_DOWNLOAD && !window.FlutterPdfBridge) {
-				window.alert('Unable to download the monthly Panchang PDF. Please try again.');
+				showToast(L_MONTHLY_ERROR, { type: 'error' });
 				return;
 			}
 			if (generated && AUTO_DOWNLOAD && !window.FlutterPdfBridge && AUTO_RETURN_URL) {

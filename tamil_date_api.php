@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/includes/error_guard.php';
 header('Content-Type: application/json; charset=utf-8');
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {

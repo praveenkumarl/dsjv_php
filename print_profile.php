@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/includes/error_guard.php';
 require('../fpdf/fpdf.php');
 require_once 'db_connection.php';
 

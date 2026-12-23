@@ -108,7 +108,7 @@ if (trim((string)$in_place) === '' || trim((string)$in_name) === '' || trim((str
 	}
 
 	http_response_code(400);
-	exit('Required birth details are missing. Please return to Birth Input and try again.');
+	app_fail('birth chart opened without the required details', 400, array('english' => 'Some birth details are missing. Fill them in and try again.', 'tamil' => 'சில பிறப்பு விவரங்கள் விடுபட்டுள்ளன. அவற்றை நிரப்பி மீண்டும் முயற்சிக்கவும்.'));
 }
 
 $default_save = isset($birth_chart_input["birthsave"]) ? $birth_chart_input["birthsave"] : 0; //should we save it by default?
@@ -272,6 +272,7 @@ if((isset($_SERVER['HTTP_REFERER']) && strstr($_SERVER['HTTP_REFERER'],'Birth_in
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 
+    <script src="js/app-ui.js?v=<?php echo max(filemtime(__DIR__ . '/js/app-ui.js'), filemtime(__DIR__ . '/css/app-ui.css')); ?>"></script>
     <script src="script.js?v=<?php echo asset_version('script.js'); ?>"></script>
 	<script src="panchang.js?v=<?php echo asset_version('panchang.js'); ?>"></script>
 	<script src="my_panchang.js?v=<?php echo asset_version('my_panchang.js'); ?>"></script>
@@ -457,7 +458,6 @@ document.addEventListener('DOMContentLoaded', function() {
   
 		function post_data(imageURL) {  
             //console.log(imageURL);  
-			alert(imageURL);
             $.ajax({  
                 url: "save_data.php",  
                 type: "POST",  
@@ -466,7 +466,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 },  
                 dataType: "html",  
                 success: function() {  
-                    alert('Success!!');  
+                    AppUI.toastNext(AppUI.isEnglish() ? 'Saved.' : 'சேமிக்கப்பட்டது.', { type: 'success' });
                     location.reload();  
                 }  
             });  
@@ -474,32 +474,7 @@ document.addEventListener('DOMContentLoaded', function() {
 ****** this code is to take screenshot of the chart ***************/
 
 		$(document).ready(function(){
-			$('.search-box input[type="text"]').on("keyup input", function(){
-				/* Get input value on change */
-				//var inputVal = $(this).val();
-				var inputVal = $(this).val().trim();
-				document.getElementById('chartPlace').value=inputVal;
-				var resultDropdown = $(this).siblings(".result");
-				if(inputVal.length>2){
-					$.get("backend-search.php", {term: inputVal}).done(function(data){
-						// Display the returned data in browser
-					   resultDropdown.html(data);
-					});
-				} else{
-					resultDropdown.empty();
-				}
-			});
 			
-		// Set search input value on click of result item
-			//$(document).on("click", ".result p", function(){
-			$(document).on("click", ".result div", function(){
-			//$(document).on("change", ".result select", function(){
-				$(this).parents(".search-box").find('input[type="text"]').val($(this).text());		
-				//$(this).parents(".search-box").find('input[type="text"]').val($('option:selected', this).val());
-				
-				$(this).parent(".result").empty();
-				$(this).parent("#lplace").hide();
-			});
 			
 			let head = $('#birthHead').clone();
 			let detail = $('#birthDetail').clone();
@@ -549,7 +524,7 @@ document.addEventListener('DOMContentLoaded', function() {
 		  p = document.getElementById("chartPlace").value;
 		  if (p == "") {
 			document.getElementById("error").innerHTML = "Place must be filled out";
-			document.getElementById('chartPlace').style.borderColor = "red";
+			AppUI.invalid('chartPlace');
 			return false;
 		  }
 		  
@@ -566,7 +541,7 @@ document.addEventListener('DOMContentLoaded', function() {
 			let tr_date = document.getElementById("nTrDate").value;
 			
 			if(compareDates(tr_date,ch_date)<0){
-				alert("கோ.தேதி பி.தேதிக்குப் பிறகு தேற்வு செய்யவும்");
+				AppUI.invalid('nTrDate', AppUI.isEnglish() ? 'Choose a transit date on or after the birth date.' : 'கோ.தேதி பி.தேதிக்குப் பிறகு தேர்வு செய்யவும்');
 				document.getElementById("nTrDate").value = ch_date;
 			}
 			
@@ -892,13 +867,6 @@ document.addEventListener('DOMContentLoaded', function() {
 		  }
 		};
 
-		function placeOnBlur() {
-			let place = document.getElementById("chartPlace").value;
-			
-			if(place==""){
-				document.getElementById('chartPlace').value = '<?php echo $place; ?>';
-			}
-		}
 
 		function nameOnBlur() {
 			let name = document.getElementById("name").value;
@@ -966,7 +934,6 @@ document.addEventListener('DOMContentLoaded', function() {
 		
 		$('nTime').on('change', function() {
 			var dataString = $(this).serialize();
-			alert("test");
 			$.ajax({
 			  type: "POST",
 			  url: "Jamakol_Chart.php",
@@ -981,7 +948,6 @@ document.addEventListener('DOMContentLoaded', function() {
 		
 		$('nDate').on('change', function() {
 			var dataString = $(this).serialize();
-			alert("test");
 			$.ajax({
 			  type: "POST",
 			  url: "Jamakol_Chart.php",
@@ -1927,9 +1893,9 @@ document.addEventListener('DOMContentLoaded', function() {
 			if (!generated) throw new Error('Wallpaper PDF generation failed.');
 		} catch (error) {
 			console.error('Wallpaper PDF generation failed:', error);
-			alert(isEnglish
+			showToast(isEnglish
 				? 'The wallpaper PDF could not be downloaded. Please try again.'
-				: 'வால்பேப்பர் PDF பதிவிறக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.');
+				: 'வால்பேப்பர் PDF பதிவிறக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.', { type: 'error' });
 		} finally {
 			window.PdfLoader && PdfLoader.hide();
 			unmountPdfPage(pdfPage);
@@ -3659,7 +3625,7 @@ async function downloadFullBirthChartPdf(button) {
 	const birthTime = document.getElementById('nTime');
 	const birthPlace = document.getElementById('chartPlace');
 	if (!birthDate || !birthDate.value || !birthTime || !birthTime.value || !birthPlace || !birthPlace.value.trim()) {
-		alert(fullBirthChartPdfCopy.missingBirthData);
+		showToast(fullBirthChartPdfCopy.missingBirthData, { type: 'warning' });
 		return;
 	}
 
@@ -3932,7 +3898,7 @@ async function downloadFullBirthChartPdf(button) {
 		if (!generated) throw new Error('Full birth chart PDF generation failed.');
 	} catch (error) {
 		console.error('Full birth chart PDF download failed:', error);
-		alert(fullBirthChartPdfCopy.error);
+		showToast(fullBirthChartPdfCopy.error, { type: 'error' });
 	} finally {
 		window.PdfLoader && PdfLoader.hide();
 		unmountPdfPage(pdfPage);
@@ -4016,7 +3982,7 @@ async function downloadAllParigaaramPdf(button) {
 		if (!generated) throw new Error('Parigaaram PDF generation failed.');
 	} catch (error) {
 		console.error('Parigaaram PDF download failed:', error);
-		alert(errorMessage);
+		showToast(errorMessage, { type: 'error' });
 	} finally {
 		window.PdfLoader && PdfLoader.hide();
 		unmountPdfPage(pdfPage);
@@ -4035,7 +4001,7 @@ async function generateOptimizedPDF() {
         await ensurePdfLibraries();
     } catch (error) {
         console.error("The PDF generation libraries failed to load.", error);
-        alert("The PDF generation library could not be loaded. Please try again.");
+        showToast(AppUI.text('pdfFailed'), { type: 'error' });
         return;
     }
 
@@ -4423,7 +4389,7 @@ async function generateOptimizedPDF() {
 				
 	</script>
 <script src="js/date-display.js?v=1"></script>
-<script src="js/pdf-loader.js?v=2"></script>
+<script src="js/pdf-loader.js?v=5"></script>
 <script src="js/birth-download-menu.js?v=2"></script>
 <link rel="stylesheet" href="css/shadbala.css?v=3">
 <script>
@@ -4467,7 +4433,7 @@ function downloadOnePageBirthChartPdf() {
 	var url = trigger && trigger.getAttribute('data-onepage-pdf-url');
 	if (!url) {
 		console.error('The one-page Birth Chart PDF URL is unavailable.');
-		window.alert('The PDF could not be generated. Please try again.');
+		showToast(AppUI.text('pdfFailed'), { type: 'error' });
 		return;
 	}
 
@@ -4482,7 +4448,7 @@ function downloadOnePageBirthChartPdf() {
 		if (!frame.isConnected) return;
 		frame.remove();
 		window.PdfLoader && PdfLoader.hide();
-		window.alert('The PDF could not be generated. Please try again.');
+		showToast(AppUI.text('pdfFailed'), { type: 'error' });
 	}, 90000);
 	document.body.appendChild(frame);
 	frame.src = url;
@@ -4550,7 +4516,7 @@ window.addEventListener('message', function(event) {
 	frame.remove();
 	window.PdfLoader && PdfLoader.hide();
 	if (!event.data.success) {
-		window.alert('The PDF could not be generated. Please try again.');
+		showToast(AppUI.text('pdfFailed'), { type: 'error' });
 	}
 });
 </script>
@@ -5462,7 +5428,7 @@ if($DEBUG==0){
 		if($res=mysqli_query($conn, $sql)){
 			if($DEBUG==1){ echo "CREATE TEMPORARY TABLE executed"; }
 		} else{
-			echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+			app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 		}
 		
 		/* If code reaches this point without errors then commit the data in the database */
@@ -5486,7 +5452,7 @@ if($DEBUG==0){
 		if($res=mysqli_query($conn, $sql)){
 			if($DEBUG==1){ echo "CREATE TEMPORARY TABLE executed"; }
 		} else{
-			echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+			app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 		}
 		
 		/* If code reaches this point without errors then commit the data in the database */
@@ -5506,12 +5472,12 @@ $result = $conn->query($sql);
 if ($result === false) {
 	error_log('Birth chart place lookup failed: ' . $conn->error);
 	http_response_code(500);
-	exit('Unable to load birth place details. Please try again later.');
+	app_fail('birth place lookup failed');
 }
 
 if ($result->num_rows === 0) {
 	http_response_code(422);
-	exit('The selected birth place and time zone could not be found. Please select a place from the suggestions and submit again.');
+	app_fail('birth place and time zone not found', 400, array('english' => 'Choose the birth place from the suggestions and submit again.', 'tamil' => 'பிறந்த இடத்தைப் பட்டியலிலிருந்து தேர்ந்தெடுத்து மீண்டும் சமர்ப்பிக்கவும்.'));
 }
 
 while($row = $result->fetch_assoc()) {
@@ -5526,7 +5492,7 @@ try {
 	new DateTimeZone($TZ);
 } catch (Exception $exception) {
 	http_response_code(422);
-	exit('The selected birth place has an invalid time zone. Please select a place from the suggestions and submit again.');
+	app_fail('birth place has an invalid time zone', 400, array('english' => 'Choose the birth place from the suggestions and submit again.', 'tamil' => 'பிறந்த இடத்தைப் பட்டியலிலிருந்து தேர்ந்தெடுத்து மீண்டும் சமர்ப்பிக்கவும்.'));
 }
 
 $_SESSION['birth_chart_input'] = [
@@ -6116,8 +6082,7 @@ echo <<<EOL
 					<div class="birth-edit-field birth-edit-place-field">
 						<label for="chartPlace">$lbl_req_birth_place</label>
 						<div class="search-box">
-							<input type="text" name="place" id="chartPlace" form="updateChart" autocomplete="off" placeholder="$placeholder_search_place" onfocus="this.value=''" onblur="placeOnBlur();" value="$in_place">
-							<div class="result"></div>
+							<input data-place-search type="text" name="place" id="chartPlace" form="updateChart" autocomplete="off" placeholder="$placeholder_search_place" value="$in_place">
 						</div>
 					</div>
 					<div class="birth-edit-save-row">

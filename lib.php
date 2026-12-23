@@ -226,7 +226,8 @@ $timestamp = date('ymdhis');
 
 $DEBUG= isset($_SESSION['debug']) ? $_SESSION['debug'] : 0;
 
-echo '<head><link rel="stylesheet" href="css/main.css?v=' . filemtime(__DIR__ . '/css/main.css') . '"></head>';
+echo '<head><link rel="stylesheet" href="css/main.css?v=' . filemtime(__DIR__ . '/css/main.css') . '">'
+	. '<script src="js/app-ui.js?v=' . max(filemtime(__DIR__ . '/js/app-ui.js'), filemtime(__DIR__ . '/css/app-ui.css')) . '"></script></head>';
 
 $nak_array = array("dummy","Aswini 1/அசுவினி 1","Aswini 2/அசுவினி 2","Aswini 3/அசுவினி 3","Aswini 4/அசுவினி 4",
 						"Bharani 1/பரணி 1","Bharani 2/பரணி 2","Bharani 3/பரணி 3","Bharani 4/பரணி 4",
@@ -907,7 +908,7 @@ function getUserInfo_mobile($key)
 
 function checkAdminKey($key)
 {
-	$keyfile = fopen("adminkey", "r") or die("Unable to open file!");
+	$keyfile = fopen("adminkey", "r") or app_fail('adminkey file could not be opened');
 	$adminkey = fgets($keyfile);
 	fclose($keyfile);
 	
@@ -1107,6 +1108,38 @@ HTML;
 }
 
 //To display user details
+/**
+ * The "you are here" nameplate hanging from the header: the screen's menu name and icon,
+ * or an empty string for a script that is not a screen of its own.
+ */
+function appScreenLabel($scriptName, $isEnglish)
+{
+	$screens = array(
+		array(array('index.php', 'homepage.php', 'freeuser.php'), 'home', 'Home', 'முகப்பு'),
+		array(array('new_panchang.php'), 'calendar', 'Panchangam', 'பஞ்சாங்கம்'),
+		array(array('gen_panchang_form.php'), 'calendar', 'Monthly Panchangam', 'மாத பஞ்சாங்கம்'),
+		array(array('pancha_pakshi.php'), 'twitter', 'Pancha Pakshi', 'பஞ்ச பட்சி'),
+		array(array('Jamakol_input.php', 'Jamakol_input_updated.php', 'Jamakol_Chart.php', 'current_jamakol_chart.php', 'jamaChartDisplay.php'), 'clock-o', 'Jamakol', 'ஜாமக்கோள்'),
+		array(array('numerology.php', 'numerologyCalc.php'), 'calculator', 'Numerology', 'எண் கணிதம்'),
+		array(array('Matching_input.php', 'Matching_Chart.php', 'matchBirthChart.php', 'matchingChartDisplay.php'), 'heart-o', 'Marriage Matching', 'திருமண பொருத்தம்'),
+		array(array('Birth_input.php', 'Birth_Chart.php', 'birthChartDisplay.php', 'onepage_form.php'), 'user-circle-o', 'Birth Horoscope', 'பிறப்பு ஜாதகம்'),
+		array(array('star_thaara_palan.php'), 'star-o', 'Thaara Palan', 'தாரா பலன்'),
+		array(array('hora.php'), 'hourglass-half', 'Hora', 'ஓரை'),
+		array(array('prasannam_home.php', 'prasannams.php'), 'comment-o', 'Prasannam', 'பிரசன்னம்'),
+		array(array('planet_kaaragam.php'), 'globe', 'Planet Characteristics', 'கிரக காரகம்'),
+		array(array('admin.php', 'maintenance.php', 'userInfo.php', 'addPlace.php', 'new_registration_mobile_admin.php'), 'cog', 'Settings', 'அமைப்புகள்'),
+		array(array('help.php'), 'question-circle-o', 'Help', 'உதவி'),
+	);
+	foreach ($screens as $screen) {
+		list($scripts, $icon, $english, $tamil) = $screen;
+		if (in_array($scriptName, $scripts, true)) {
+			return "<div class='app-screen-name' data-html2canvas-ignore='true'><i class='fa fa-$icon' aria-hidden='true'></i><span>"
+				. htmlspecialchars($isEnglish ? $english : $tamil, ENT_QUOTES, 'UTF-8') . '</span></div>';
+		}
+	}
+	return '';
+}
+
 function displayUserInfo($userinfo, $includePagePanel = true, $headerClass = 'envWeb app-topbar')
 {
 	$currentLanguage = isset($_COOKIE['language']) && strtolower($_COOKIE['language']) === 'english'
@@ -1219,7 +1252,8 @@ function displayUserInfo($userinfo, $includePagePanel = true, $headerClass = 'en
 	$safeHeaderClass = htmlspecialchars(trim((string)$headerClass), ENT_QUOTES, 'UTF-8');
 
 	echo "<link rel='stylesheet' href='css/app-header.css?v=" . filemtime(__DIR__ . '/css/app-header.css') . "'>";
-	echo "<header class='$safeHeaderClass'>";
+	$screenLabel = appScreenLabel($scriptName, $currentLanguage === 'english');
+	echo "<header class='$safeHeaderClass" . ($screenLabel !== '' ? ' has-screen-name' : '') . "'>";
 	echo "<div class='topbar-user'>";
 	echo "<div class='welcome-row'>";
 	echo "<button class='profile-trigger' id='profileTrigger' type='button' aria-controls='profilePanel' aria-expanded='" . ($profilePanelOpen ? 'true' : 'false') . "' aria-label='" . htmlspecialchars($profileActionLabel, ENT_QUOTES, 'UTF-8') . "'>";
@@ -1278,8 +1312,7 @@ function displayUserInfo($userinfo, $includePagePanel = true, $headerClass = 'en
 		echo "<label for='profileOfficePhone'>" . htmlspecialchars($officePhoneLabel, ENT_QUOTES, 'UTF-8') . "</label>";
 		echo "<input id='profileOfficePhone' name='office_contact' type='tel' maxlength='40' required pattern='.*\\S.*' value='$safeOfficeContactInput'>";
 		echo "<label for='profilePlace'>" . htmlspecialchars($searchCityLabel, ENT_QUOTES, 'UTF-8') . "</label>";
-		echo "<input id='profilePlace' name='place' type='text' autocomplete='off' required value='$safePlace' placeholder='" . htmlspecialchars($placePlaceholder, ENT_QUOTES, 'UTF-8') . "' aria-controls='profilePlaceResults'>";
-		echo "<div id='profilePlaceResults' class='profile-place-results' role='listbox' aria-live='polite'></div>";
+		echo "<input id='profilePlace' name='place' type='text' autocomplete='off' required value='$safePlace' placeholder='" . htmlspecialchars($placePlaceholder, ENT_QUOTES, 'UTF-8') . "'>";
 		echo "<label for='profileTimezone'>" . htmlspecialchars($timezoneLabel, ENT_QUOTES, 'UTF-8') . "</label>";
 		echo "<input id='profileTimezone' name='tz' type='text' readonly required value='$safeTimezone'>";
 		echo "<button type='submit' aria-label='" . htmlspecialchars($saveProfileLabel, ENT_QUOTES, 'UTF-8') . "' title='" . htmlspecialchars($saveProfileLabel, ENT_QUOTES, 'UTF-8') . "'><i class='fa fa-floppy-o' aria-hidden='true'></i><span>" . htmlspecialchars($saveProfileLabel, ENT_QUOTES, 'UTF-8') . "</span></button>";
@@ -1298,12 +1331,13 @@ function displayUserInfo($userinfo, $includePagePanel = true, $headerClass = 'en
 	echo "</div>";
 	echo "</div>";
 	renderLanguageSwitch($currentLanguage);
+	echo $screenLabel;
 	echo "</header>";
 	$profileNoPlaces = json_encode(($currentLanguage === 'english') ? 'No matching places found.' : 'பொருந்தும் இடங்கள் இல்லை.', JSON_UNESCAPED_UNICODE);
 	$profileSearchError = json_encode(($currentLanguage === 'english') ? 'Unable to search places. Please try again.' : 'இடங்களைத் தேட முடியவில்லை. மீண்டும் முயற்சிக்கவும்.', JSON_UNESCAPED_UNICODE);
 	$profileSelectPlaceError = json_encode(($currentLanguage === 'english') ? 'Select a city from the suggestions.' : 'பரிந்துரைகளிலிருந்து நகரத்தைத் தேர்ந்தெடுக்கவும்.', JSON_UNESCAPED_UNICODE);
 	echo str_replace(
-			array('__PROFILE_NO_PLACES__', '__PROFILE_SEARCH_ERROR__', '__PROFILE_SELECT_PLACE_ERROR__'),
+			array('__PROFILE_SELECT_PLACE_ERROR__'),
 			array($profileNoPlaces, $profileSearchError, $profileSelectPlaceError),
 			<<<'PROFILE_SCRIPT'
 <script>
@@ -1406,61 +1440,19 @@ window.copyAppProfileKey = function(button) {
 
 	var placeInput = document.getElementById('profilePlace');
 	var timezoneInput = document.getElementById('profileTimezone');
-	var results = document.getElementById('profilePlaceResults');
-	var searchTimer = null;
-	var latestSearch = 0;
-
-	placeInput.addEventListener('input', function() {
-		timezoneInput.value = '';
-		placeInput.setCustomValidity('');
-		results.textContent = '';
-		window.clearTimeout(searchTimer);
-		var searchId = ++latestSearch;
-		var term = placeInput.value.trim();
-		if (term.length < 3) return;
-
-		searchTimer = window.setTimeout(function() {
-			fetch('backend-search.php?format=json&term=' + encodeURIComponent(term), {
-				headers: { 'X-Requested-With': 'XMLHttpRequest' }
-			}).then(function(response) {
-				return response.json().then(function(places) {
-					if (!response.ok) throw new Error(places.error || 'Place search failed.');
-					return places;
-				});
-			}).then(function(places) {
-				if (searchId !== latestSearch) return;
-				if (!Array.isArray(places) || places.length === 0) {
-					results.textContent = __PROFILE_NO_PLACES__;
-					return;
-				}
-
-				places.forEach(function(place) {
-					var option = document.createElement('button');
-					option.type = 'button';
-					option.setAttribute('role', 'option');
-					option.textContent = place.place + ', ' + place.country + ' (' + place.timezone + ')';
-					option.addEventListener('click', function(event) {
-						event.stopPropagation();
-						placeInput.value = place.place;
-						timezoneInput.value = place.timezone;
-						placeInput.setCustomValidity('');
-						results.textContent = '';
-					});
-					results.appendChild(option);
-				});
-			}).catch(function(error) {
-				if (searchId !== latestSearch) return;
-				results.textContent = __PROFILE_SEARCH_ERROR__;
-				console.error(error);
-			});
-		}, 250);
+	AppUI.bindPlace(placeInput, {
+		display: function(place) { return place.place; },
+		onSelect: function(place) { timezoneInput.value = place.timezone; },
+		onInput: function() {
+			timezoneInput.value = '';
+			placeInput.setCustomValidity('');
+		}
 	});
 
 	form.addEventListener('submit', function(event) {
 		if (!timezoneInput.value) {
 			event.preventDefault();
-			placeInput.setCustomValidity(__PROFILE_SELECT_PLACE_ERROR__);
-			placeInput.reportValidity();
+			AppUI.invalid(placeInput, __PROFILE_SELECT_PLACE_ERROR__);
 			return;
 		}
 		placeInput.setCustomValidity('');
@@ -7978,7 +7970,7 @@ function updateOfficeDetails($conn,$in_phone,$in_office_name,$in_office_contact)
 		$sql = "UPDATE user SET office_name='$in_office_name',office_contact='$in_office_contact' WHERE phone='$in_phone'";
 		
 		if(!mysqli_query($conn, $sql)){
-			echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+			app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 		}
 		
 		/* If code reaches this point without errors then commit the data in the database */
@@ -8000,6 +7992,7 @@ function displayRegistrationMsg(){
 		<img src='images/dsjv_title.png?$timestamp' style='width:350px' />
 		<br>
 		<br>
+		<style>.regMessage { box-sizing: border-box; height: auto; min-height: 100%; } .regMessage h2 { color: inherit !important; } .regMessage img { max-width: 100%; height: auto; position: static !important; }</style>
 		<H2>Thanks for choosing DSJV App. Please contact DSJV Admin with your HELP menu screenshot, NAME and PHONE# for registration.</H2>
 		<H2>DSJV app சேவையில் இணைந்ததற்கு நன்றி. தங்கள் பெயர், கைபேசி எண் மற்றும் help மெனு screenshot உடன் DSJV அட்மினை தொடர்பு கொள்ளவும்.</H2>
 		<BR>
@@ -8839,7 +8832,7 @@ function updateMatchingMark($conn,$rowid,$mark)
 		$sql = "UPDATE matching_chart SET mark='$mark' WHERE rowid='$rowid'";
 		
 		if(!mysqli_query($conn, $sql)){
-			echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+			app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 		}
 		
 		/* If code reaches this point without errors then commit the data in the database */
@@ -8986,7 +8979,7 @@ function displayVivahaChakra_Manikantan($sun_nakshatra, $moon_nakshatra) {
 
    // Ensure valid indexes before calculation
 	if ($sun_index === false || $moon_index === false) {
-		die("Invalid Nakshatra name provided.");
+		app_fail('invalid nakshatra name');
 	}
 
 	// Circular counting from sun_nakshatra to moon_nakshatra

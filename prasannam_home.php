@@ -57,7 +57,7 @@ $key = isset($_COOKIE['key']) ? $_COOKIE['key'] : "";
 </div>
 <main class="column-body prasannam-home">
 	<header class="prasannam-intro">
-		<h1><?php echo htmlspecialchars(__('prasannam'), ENT_QUOTES, 'UTF-8'); ?></h1>
+		<h1 class="app-title-repeat"><?php echo htmlspecialchars(__('prasannam'), ENT_QUOTES, 'UTF-8'); ?></h1>
 		<p><?php echo htmlspecialchars(__('prasannam_choose_method'), ENT_QUOTES, 'UTF-8'); ?></p>
 	</header>
 	<nav class="prasannam-home-grid" aria-label="<?php echo htmlspecialchars(__('prasannam_choose_method'), ENT_QUOTES, 'UTF-8'); ?>">

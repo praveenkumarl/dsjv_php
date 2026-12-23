@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/pancha_pakshi_engine.php';
 require_once __DIR__ . '/../plib.php';
+require_once __DIR__ . '/tamil_panchang_part2.php';
 
 function pp_normalize_options($requestOptions, $savedSettings = array())
 {
@@ -239,11 +240,12 @@ function pp_panchang_at($dateTime)
 		+ ((int)$local->format('i') / 60)
 		+ ((int)$local->format('s') / 3600);
 	$timezoneOffsetHours = $local->getOffset() / 3600;
-	$dayNumber = (367 * $year - 7 * ($year + ($month + 9) / 12) / 4 + 275 * $month / 9 + $day - 730530);
+	// Whole-number divisions are part of this day-number formula. With fractional division the
+	// Moon drifts by up to 30 degrees, which gives the wrong birth star and paksha.
+	$dayNumber = 367 * $year - intdiv(7 * ($year + intdiv($month + 9, 12)), 4) + intdiv(275 * $month, 9) + $day - 730530;
 	$julianDays = $dayNumber + (($hours - $timezoneOffsetHours) / 24);
 
 	$panchang = new Panchang();
-	$data = $panchang->calcPanchanga($day, $month, $year, $hours, $timezoneOffsetHours);
 	$sunLongitude = $panchang->sunLongitude($julianDays);
 	$moonLongitude = $panchang->moonLongitude($julianDays);
 	$ayanamsa = $panchang->ayanamsa($dayNumber);
@@ -260,10 +262,11 @@ function pp_panchang_at($dateTime)
 		'tithiIndex' => $tithiIndex + 1,
 		'nakshatraNumber' => $nakshatraNumber,
 		'nakshatraName' => $panchang->nakshatra[$nakshatraNumber - 1],
+		'moonRasi' => (int)floor($siderealMoon / 30) + 1,
 		'nakshatraElapsedFraction' => $nakshatraSegmentPosition / (360 / 27),
 		'nakshatraBoundaryDistance' => min($nakshatraSegmentPosition, (360 / 27) - $nakshatraSegmentPosition),
 		'tithiBoundaryDistance' => min($tithiSegmentPosition, 12 - $tithiSegmentPosition),
-		'calculationSource' => 'Panchang::calcPanchanga (Lahiri sidereal model)'
+		'calculationSource' => 'Panchang moon and sun model (Lahiri sidereal)'
 	);
 }
 
@@ -275,8 +278,9 @@ function pp_resolve_birth_bird($birthDate, $birthTime, $birthTimezone, $config)
 	$birthBird = pp_birth_bird_from_number($config, $birthPanchang['nakshatraNumber'], $birthPanchang['paksha']);
 	$warnings = array();
 
-	if ($birthPanchang['nakshatraBoundaryDistance'] <= 0.05
-		|| $birthPanchang['tithiBoundaryDistance'] <= 0.05) {
+	// The model is accurate to about 0.1 degree of the Moon, so warn a little wider than that.
+	if ($birthPanchang['nakshatraBoundaryDistance'] <= 0.15
+		|| $birthPanchang['tithiBoundaryDistance'] <= 0.15) {
 		$warnings[] = 'Birth time is close to a nakshatra or tithi boundary. Verify its accuracy or choose the bird manually.';
 	}
 
@@ -285,6 +289,7 @@ function pp_resolve_birth_bird($birthDate, $birthTime, $birthTimezone, $config)
 		'birthPaksha' => $birthPanchang['paksha'],
 		'nakshatraNumber' => $birthPanchang['nakshatraNumber'],
 		'nakshatraName' => $birthPanchang['nakshatraName'],
+		'moonRasi' => $birthPanchang['moonRasi'],
 		'nakshatraElapsedFraction' => $birthPanchang['nakshatraElapsedFraction'],
 		'birthInstant' => $birthInstant,
 		'warnings' => $warnings
@@ -506,7 +511,8 @@ function pp_calculate_request($request, $savedSettings = array())
 		$result['birthNakshatra'] = array(
 			'number' => $birthBirdResolution['nakshatraNumber'],
 			'name' => $birthBirdResolution['nakshatraName'],
-			'birthPaksha' => $birthBirdResolution['birthPaksha']
+			'birthPaksha' => $birthBirdResolution['birthPaksha'],
+			'rasi' => $birthBirdResolution['moonRasi']
 		);
 		$result['warnings'] = array_merge($result['warnings'], $birthBirdResolution['warnings']);
 		if (isset($config['dasa'])) {
@@ -524,10 +530,12 @@ function pp_calculate_request($request, $savedSettings = array())
 	if ($durationProfile === 'NOTES_AND_EXCEL') {
 		$result['warnings'][] = 'The NOTES_AND_EXCEL duration profile changes the waxing-night sub-activity lengths.';
 	}
+	// Printed rule: on a day when the ruling bird is also the padu bird, its authority is cancelled.
+	$result['rulingBirdCancelled'] = $result['rulingBird'] === $result['dyingBird'];
 	$result['timeMode'] = $window['effectiveTimeMode'];
 	$result['pakshaAt'] = $options['pakshaAt'];
 	$result['timezone'] = $timezone->getName();
-	$result['warnings'] = array_values(array_unique($result['warnings']));
+	$result['warnings'] = pp_localize_warnings(array_values(array_unique($result['warnings'])), $options['locale']);
 
 	$dayEvents = ($window['effectiveTimeMode'] === 'FIXED_0600_1800')
 		? pp_get_fixed_events($window['vedicDate'], $timezone)
@@ -570,7 +578,192 @@ function pp_calculate_request($request, $savedSettings = array())
 		'day' => $dayPeriod,
 		'night' => $nightPeriod,
 		'paksha' => $paksha,
-		'options' => $options
+		'options' => $options,
+		'sun' => array(
+			'sunrise' => $dayEvents['sunrise'],
+			'sunset' => $dayEvents['sunset'],
+			'nextSunrise' => $nextSunrise
+		),
+		'at' => $at,
+		'coordinates' => array($latitude, $longitude),
+		'birthStar' => $birthBirdResolution === null ? null : $birthBirdResolution['nakshatraNumber'],
+		'birthRasi' => $birthBirdResolution === null ? null : $birthBirdResolution['moonRasi']
+	);
+}
+
+function pp_localize_warnings($warnings, $locale)
+{
+	if ($locale !== 'ta') {
+		return $warnings;
+	}
+	$tamil = array(
+		'Sunrise or sunset is unavailable at this location; fixed 06:00–18:00 timing is being used.' => 'இந்த இடத்தில் சூரிய உதயம் / மறைவு கிடைக்கவில்லை; நிலையான 06:00–18:00 நேரம் பயன்படுத்தப்படுகிறது.',
+		'Birth time is close to a nakshatra or tithi boundary. Verify its accuracy or choose the bird manually.' => 'பிறந்த நேரம் நட்சத்திரம் அல்லது திதி மாறும் நேரத்திற்கு அருகில் உள்ளது. நேரத்தைச் சரிபார்க்கவும்.',
+		'Paksha is based on the evaluation time, not the Vedic-day sunrise.' => 'பட்சம் சூரிய உதயத்தின்படி அல்லாமல், தேர்ந்தெடுத்த நேரத்தின்படி எடுக்கப்பட்டது.',
+		'The NOTES_AND_EXCEL duration profile changes the waxing-night sub-activity lengths.' => 'குறிப்புகள் / Excel அட்டவணை வளர்பிறை இரவின் உட்தொழில் நேரங்களை மாற்றுகிறது.'
+	);
+	return array_map(function($warning) use ($tamil) {
+		return isset($tamil[$warning]) ? $tamil[$warning] : $warning;
+	}, $warnings);
+}
+
+/** Paksha at the sunrise of a local date, the same reference the timetable uses by default. */
+function pp_paksha_for_sunrise($timestamp, $timezone)
+{
+	$instant = (new DateTimeImmutable('@' . (int)floor($timestamp)))->setTimezone($timezone);
+	return pp_panchang_at($instant)['paksha'];
+}
+
+/** Padu and ruling status of one bird on each of the next days, starting from a Vedic date. */
+function pp_build_week($config, $birthBird, $vedicDate, $timezone, $latitude, $longitude, $timeMode, $birthStar, $days = 7)
+{
+	$week = array();
+	$start = new DateTimeImmutable($vedicDate, $timezone);
+	for ($i = 0; $i < $days; $i++) {
+		$day = $start->modify('+' . $i . ' day');
+		$date = $day->format('Y-m-d');
+		$events = $timeMode === 'FIXED_0600_1800' ? null : pp_get_solar_events($date, $timezone, $latitude, $longitude);
+		if ($events === null) {
+			$events = pp_get_fixed_events($date, $timezone);
+		}
+		$paksha = pp_paksha_for_sunrise($events['sunrise'], $timezone);
+		$weekday = strtoupper($day->format('D'));
+		$padu = $config['dyingBird'][$paksha][$weekday] === $birthBird;
+		$sunrise = (new DateTimeImmutable('@' . (int)$events['sunrise']))->setTimezone($timezone);
+		$star = pp_panchang_at($sunrise)['nakshatraNumber'];
+		$week[] = array(
+			'date' => $date,
+			'weekday' => $weekday,
+			'paksha' => $paksha,
+			'isPadu' => $padu,
+			'isRulingDay' => !$padu && $config['rulingBird'][$paksha . '_DAY'][$weekday] === $birthBird,
+			'isRulingNight' => !$padu && $config['rulingBird'][$paksha . '_NIGHT'][$weekday] === $birthBird,
+			'tara' => $birthStar === null ? null : tpp_tara_balam($birthStar, $star)
+		);
+	}
+	return $week;
+}
+
+/**
+ * Rahu kalam, Yamagandam, Kuligai and the sunrise times exactly as the Panchang page has them:
+ * the same lib.php functions, fed the same values. The caller must have loaded lib.php.
+ * Nothing here works these periods out for itself.
+ */
+function pp_panchang_day($date, $coordinates, $timezoneName)
+{
+	global $today_sunrise, $today_sunset, $dayofweek, $g_agas;
+
+	$timezone = pp_get_timezone($timezoneName);
+	$previousTimezone = date_default_timezone_get();
+	date_default_timezone_set($timezone->getName());
+	list($latitude, $longitude) = array((float)$coordinates[0], (float)$coordinates[1]);
+	$nextDate = date('Y-m-d', strtotime($date . ' +1 day'));
+
+	$today_sunrise = $date . ' ' . getSunrise(strtotime($date), $latitude, $longitude);
+	$today_sunset = $date . ' ' . getSunset(strtotime($date), $latitude, $longitude);
+	$dayofweek = date('w', strtotime($date));
+	$g_agas = null;
+
+	$periods = array();
+	$ranges = array('rahu' => getRahuKaalam(), 'yamagandam' => getEmaKantam(), 'kuligai' => getKulikai());
+	foreach ($ranges as $name => $range) {
+		$parts = preg_split('/\s*-\s*/', $range, 2);
+		$periods[$name] = array(
+			'start' => (new DateTimeImmutable($date . ' ' . $parts[0], $timezone))->format('Y-m-d\TH:i:sP'),
+			'end' => (new DateTimeImmutable($date . ' ' . $parts[1], $timezone))->format('Y-m-d\TH:i:sP')
+		);
+	}
+	$day = array(
+		'periods' => $periods,
+		'sun' => array(
+			'sunrise' => strtotime($today_sunrise),
+			'sunset' => strtotime($today_sunset),
+			'nextSunrise' => strtotime($nextDate . ' ' . getSunrise(strtotime($nextDate), $latitude, $longitude))
+		)
+	);
+	date_default_timezone_set($previousTimezone);
+	return $day;
+}
+
+/**
+ * Everything on the daily screens besides the bird timetable itself: the best windows, Gowri,
+ * tara and chandra balam, and the coming week. Gowri, tara and chandra come from the Panchang
+ * helpers. Pass pp_panchang_day() to add Rahu kalam, Yamagandam and Kuligai and to use the
+ * Panchang's sunrise for Gowri.
+ */
+function pp_daily_extras($computed, $panchangDay = null)
+{
+	list($config) = pp_load_config();
+	$result = $computed['result'];
+	$timezone = pp_get_timezone($result['timezone']);
+	$sun = $panchangDay === null ? $computed['sun'] : $panchangDay['sun'];
+	$weekdayIndex = (int)(new DateTimeImmutable($result['vedicDate'], $timezone))->format('w');
+	$iso = function($timestamp) use ($timezone) {
+		return pp_iso_time($timestamp, $timezone);
+	};
+
+	$windows = array();
+	foreach (array('day', 'night') as $half) {
+		foreach ($computed[$half]['yamas'] as $yama) {
+			if ($yama['mainActivity'] === 'SAAVU' || $yama['mainActivity'] === 'THUYIL') {
+				continue;
+			}
+			foreach ($yama['subTimeline'] as $sub) {
+				if ($sub['activity'] !== 'ARASU' && $sub['activity'] !== 'OON') {
+					continue;
+				}
+				$windows[] = array(
+					'half' => strtoupper($half),
+					'start' => $sub['start'],
+					'end' => $sub['end'],
+					'main' => $yama['mainActivity'],
+					'sub' => $sub['activity'],
+					'grade' => $yama['mainActivity'] === 'NADAI' ? 'GOOD' : 'BEST'
+				);
+			}
+		}
+	}
+
+	$gowri = array();
+	foreach (tpp_gowri($weekdayIndex, $sun['sunrise'], $sun['sunset'], $sun['nextSunrise'], $timezone->getName()) as $segment) {
+		$gowri[] = array(
+			'half' => strtoupper($segment['period']),
+			'name' => $segment['name'],
+			'quality' => $segment['quality'],
+			// minutes cut off the same way the Panchang prints them, so both pages agree
+			'start' => $iso($segment['start'] - ($segment['start'] % 60)),
+			'end' => $iso($segment['end'] - ($segment['end'] % 60))
+		);
+	}
+
+	$moment = pp_panchang_at($computed['at']);
+	$tara = null;
+	$chandra = null;
+	if ($computed['birthStar'] !== null) {
+		$tara = tpp_tara_balam($computed['birthStar'], $moment['nakshatraNumber']);
+		$chandra = array(
+			'position' => (($moment['moonRasi'] - $computed['birthRasi'] + 12) % 12) + 1,
+			'quality' => tpp_chandra_balam($computed['birthRasi'], $moment['moonRasi'])
+		);
+	}
+
+	return array(
+		'periods' => $panchangDay === null ? null : $panchangDay['periods'],
+		'windows' => $windows,
+		'gowri' => $gowri,
+		'moonStar' => array('number' => $moment['nakshatraNumber'], 'name' => $moment['nakshatraName']),
+		'tara' => $tara,
+		'chandra' => $chandra,
+		'week' => pp_build_week(
+			$config,
+			$result['birthBird'],
+			$result['vedicDate'],
+			$timezone,
+			$computed['coordinates'][0],
+			$computed['coordinates'][1],
+			$result['timeMode'],
+			$computed['birthStar']
+		)
 	);
 }
 

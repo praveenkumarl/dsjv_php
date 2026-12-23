@@ -2,9 +2,9 @@
 require_once "lib.php";
 require_once "lang/lang.php";
 
-// Determine if language is set via session, cookie, or default to english
+// Determine if language is set via session, cookie, or default to Tamil, as the top bar does
 if(!isset($language)){
-	$language = isset($_SESSION['language']) ? $_SESSION['language'] : (isset($_COOKIE['language']) ? $_COOKIE['language'] : 'english');
+	$language = isset($_COOKIE['language']) && strtolower($_COOKIE['language']) === 'english' ? 'english' : 'tamil';
 }
 
 // Initialize the language system
@@ -57,26 +57,7 @@ $boytime = isset($_SESSION['boytime']) ? $_SESSION['boytime'] : "";
     <script type="text/javascript">
 		
 		$(document).ready(function(){
-    $('.search-box input[type="text"]').on("keyup input", function(){
-        /* Get input value on change */
-        var inputVal = $(this).val();
-        var resultDropdown = $(this).siblings(".result");
-        if(inputVal.length>2){
-            $.get("backend-search.php", {term: inputVal}).done(function(data){
-                // Display the returned data in browser
-               resultDropdown.html(data);
-            });
-        } else{
-            resultDropdown.empty();
-        }
-    });
     
-    // Set search input value on click of result item
-    //$(document).on("click", ".result div", function(){
-    $(document).on("click", ".result div", function(){    
-		$(this).parents(".search-box").find('input[type="text"]').val($(this).text());
-        $(this).parent(".result").empty();
-    });
 });
 
 function init(){
@@ -103,85 +84,63 @@ function validateForm() {
   pb = document.getElementById("place_boy").value;
   
   if (pb == "") {
-	alert('<?php echo addslashes(__('boy_birth_place_required')); ?>');
-	document.getElementById('place_boy').style.borderColor = "red";
+	AppUI.invalid('place_boy', '<?php echo addslashes(__('boy_birth_place_required')); ?>');
     return false;
   }
   
    if (pb.includes("|")==false || pb.includes("/")==false || pb.length<10){
-	  alert('<?php echo addslashes(__('boy_birth_place_select_from_list')); ?>');
-	  document.getElementById('place_boy').style.borderColor = "red";
+	  AppUI.invalid('place_boy', '<?php echo addslashes(__('boy_birth_place_select_from_list')); ?>');
 	  return false;
   }
   
   pg = document.getElementById("place_girl").value;
   
   if (pg == "") {
-    alert('<?php echo addslashes(__('girl_birth_place_required')); ?>');
-	document.getElementById('place_girl').style.borderColor = "red";
+    AppUI.invalid('place_girl', '<?php echo addslashes(__('girl_birth_place_required')); ?>');
     return false;
   }
   
   if (pg.includes("|")==false || pg.includes("/")==false || pg.length<10){
-	  alert('<?php echo addslashes(__('girl_birth_place_select_from_list')); ?>');
-	  document.getElementById('place_girl').style.borderColor = "red";
+	  AppUI.invalid('place_girl', '<?php echo addslashes(__('girl_birth_place_select_from_list')); ?>');
 	  return false;
   }
   
    if (gn == "") {
-    alert('<?php echo addslashes(__('girl_name_required')); ?>');
-	document.getElementById('girlname').style.borderColor = "red";
+    AppUI.invalid('girlname', '<?php echo addslashes(__('girl_name_required')); ?>');
     return false;
   }
 
   if (gd == "") {
-    alert('<?php echo addslashes(__('girl_birth_date_required')); ?>');
-	document.getElementById('in_date_girl').style.borderColor = "red";
+    AppUI.invalid('in_date_girl', '<?php echo addslashes(__('girl_birth_date_required')); ?>');
     return false;
   }
   
    if (gt == "") {
-    alert('<?php echo addslashes(__('girl_birth_time_required')); ?>');
-	document.getElementById('in_time_girl').style.borderColor = "red";
+    AppUI.invalid('in_time_girl', '<?php echo addslashes(__('girl_birth_time_required')); ?>');
     return false;
   }
   
   if (bn == "") {
     //document.getElementById("error").innerHTML = "Boy name must be filled out";
-	alert('<?php echo addslashes(__('boy_name_required')); ?>');
-	document.getElementById('boyname').style.borderColor = "red";
+	AppUI.invalid('boyname', '<?php echo addslashes(__('boy_name_required')); ?>');
     return false;
   }
   
   if (bd == "") {
     //document.getElementById("error").innerHTML = "Date must be filled out";
-	alert('<?php echo addslashes(__('boy_birth_date_required')); ?>');
-	document.getElementById('in_date_boy').style.borderColor = "red";
+	AppUI.invalid('in_date_boy', '<?php echo addslashes(__('boy_birth_date_required')); ?>');
     return false;
   }
   
   if (bt == "") {
     //document.getElementById("error").innerHTML = "Time must be filled out";
-	alert('<?php echo addslashes(__('boy_birth_time_required')); ?>');
-	document.getElementById('in_time_boy').style.borderColor = "red";
+	AppUI.invalid('in_time_boy', '<?php echo addslashes(__('boy_birth_time_required')); ?>');
     return false;
   } 
   
  
 }
 
-function placeOnBlur() {
-	let place_boy = document.getElementById("place_boy").value;
-	let place_girl = document.getElementById("place_girl").value;
-	
-	if(place_boy==""){
-		document.getElementById('place_boy').value = <?php echo $placeBoyJs; ?>;
-	}
-	
-	if(place_girl==""){
-		document.getElementById('place_girl').value = <?php echo $placeGirlJs; ?>;
-	}
-}
 
 
 function updateNow() {
@@ -237,6 +196,7 @@ function updateNow() {
 	  }
 		
     </script>
+<script src="js/pdf-loader.js?v=5"></script>
 </head>
 
 	<body class="module-landing module-form-page module-matching-chart" onLoad="init();">
@@ -269,7 +229,7 @@ function updateNow() {
 							<form name="chartInput" action="Matching_Chart.php" method="post" onsubmit="openLoader()">
 								<table>
 									<tr>
-									<td colspan=2><p><?php _e('matching_horoscope'); ?></p></td>
+									<td colspan=2><p class="app-title-repeat"><?php _e('matching_horoscope'); ?></p></td>
 								</tr>
 								<tr>
 									<td><div class="divBirthInputLable"><?php echo "*" . __('girl_name'); ?></div></td>
@@ -278,7 +238,7 @@ function updateNow() {
 								</tr>
 								<tr>
 									<td><div class="divBirthInputLable"><?php echo "*" . __('girl_birth_place'); ?></div></td>
-									<td><div class="search-box"><input type="text" name="place_girl" id="place_girl" autocomplete="off" placeholder="<?php _e('search_place_placeholder'); ?>" onfocus=this.value='' onBlur="placeOnBlur();" /><div class="result"></div>
+									<td><div class="search-box"><input data-place-search type="text" name="place_girl" id="place_girl" autocomplete="off" placeholder="<?php _e('search_place_placeholder'); ?>" />
 									</td>
 								</tr>
 								<tr>
@@ -296,7 +256,7 @@ function updateNow() {
 								</tr>
 								<tr>
 									<td><div class="divBirthInputLable"><?php echo "*" . __('boy_birth_place'); ?></div></td>
-									<td><div class="search-box"><input type="text" name="place_boy" id="place_boy" autocomplete="off" placeholder="<?php _e('search_place_placeholder'); ?>" onfocus=this.value='' onBlur="placeOnBlur();" /><div class="result"></div>
+									<td><div class="search-box"><input data-place-search type="text" name="place_boy" id="place_boy" autocomplete="off" placeholder="<?php _e('search_place_placeholder'); ?>" />
 									</td>
 								</tr>
 								<tr>

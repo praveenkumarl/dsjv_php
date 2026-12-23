@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/includes/error_guard.php';
 // ---------------- CONFIG ----------------
 $lagnaFile = './lagna.txt'; // path to lagna.txt
 $pushkara_padas = [7,9,12,14,24,26,28,30,43,45,48,50,60,62,64,66,79,81,84,86,96,98,100,102];
@@ -168,7 +169,7 @@ cleanupOldLagnaCache($date);
 // Generate Lagna data dynamically for the requested location and date
 $lagnaData = generateLagnaData($swetest_path, $sweph_path, $date, $useLon, $useLat, $timezone);
 if ($lagnaData === false || count($lagnaData) < 1000) {
-    die("Failed to generate lagna data for lon=$useLon lat=$useLat");
+    app_fail("lagna data failed for lon=$useLon lat=$useLat");
 }
 
 // Persist lagna data to disk for visibility and reuse

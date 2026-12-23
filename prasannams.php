@@ -460,7 +460,7 @@ function lagnaPrasannam(){
 				</tr>
 				<tr style="background-color: #FFFFFF">
 					<td><div class="divBirthInputLable">$placeLabel</div></td>
-					<td><div class="search-box"><input type="text" name="prasannam_place" id="prasannam_place" autocomplete="off" style="background:#ffffff;font-weight:bold" placeholder="$placePlaceholder" onfocus=this.value='' onBlur="placeOnBlur(this.form);" value='$place' /><div class="result"></div>
+					<td><div class="search-box"><input data-place-search type="text" name="prasannam_place" id="prasannam_place" autocomplete="off" style="background:#ffffff;font-weight:bold" placeholder="$placePlaceholder" value='$place' />
 					</td>
 				</tr>
 				<tr style="background-color: #FFFFFF">
@@ -509,7 +509,7 @@ function clockPrasannam(){
 				</tr>
 				<tr style="background-color: #FFFFFF">
 					<td><div class="divBirthInputLable">$placeLabel</div></td>
-					<td><div class="search-box"><input type="text" name="prasannam_place" id="prasannam_place" autocomplete="off" style="background:#ffffff;font-weight:bold" placeholder="$placePlaceholder" onfocus=this.value='' onBlur="placeOnBlur();" value='$place' /><div class="result"></div>
+					<td><div class="search-box"><input data-place-search type="text" name="prasannam_place" id="prasannam_place" autocomplete="off" style="background:#ffffff;font-weight:bold" placeholder="$placePlaceholder" value='$place' />
 					</td>
 				</tr>
 				<tr style="background-color: #FFFFFF">
@@ -593,7 +593,7 @@ function rasiPrasannam(){
 				</tr>
 				<tr style="background-color: #FFFFFF">
 					<td><div class="divBirthInputLable">$placeLabel</div></td>
-					<td><div class="search-box"><input type="text" name="prasannam_place" id="prasannam_place" autocomplete="off" style="background:#ffffff;font-weight:bold" placeholder="$placePlaceholder" onfocus=this.value='' onBlur="placeOnBlur();" value='$place' /><div class="result"></div>
+					<td><div class="search-box"><input data-place-search type="text" name="prasannam_place" id="prasannam_place" autocomplete="off" style="background:#ffffff;font-weight:bold" placeholder="$placePlaceholder" value='$place' />
 					</td>
 				</tr>
 				<tr style="background-color: #FFFFFF">
@@ -656,7 +656,7 @@ function paadhaPrasannam(){
 				</tr>
 				<tr style="background-color: #FFFFFF">
 					<td><div class="divBirthInputLable">$placeLabel</div></td>
-					<td><div class="search-box"><input type="text" name="prasannam_place" id="prasannam_place" autocomplete="off" style="background:#ffffff;font-weight:bold" placeholder="$placePlaceholder" onfocus=this.value='' onBlur="placeOnBlur();" value='$place' /><div class="result"></div>
+					<td><div class="search-box"><input data-place-search type="text" name="prasannam_place" id="prasannam_place" autocomplete="off" style="background:#ffffff;font-weight:bold" placeholder="$placePlaceholder" value='$place' />
 					</td>
 				</tr>
 				<tr style="background-color: #FFFFFF">
@@ -706,7 +706,7 @@ function horaiPrasannam(){
 				</tr>
 				<tr style="background-color: #FFFFFF">
 					<td><div class="divBirthInputLable">$placeLabel</div></td>
-					<td><div class="search-box"><input type="text" name="prasannam_place" id="prasannam_place" autocomplete="off" style="background:#ffffff;font-weight:bold" placeholder="$placePlaceholder" onfocus=this.value='' onBlur="placeOnBlur();" value='$place' /><div class="result"></div>
+					<td><div class="search-box"><input data-place-search type="text" name="prasannam_place" id="prasannam_place" autocomplete="off" style="background:#ffffff;font-weight:bold" placeholder="$placePlaceholder" value='$place' />
 					</td>
 				</tr>
 				<tr style="background-color: #FFFFFF">
@@ -759,30 +759,7 @@ EOL;
 	var g_horalord = "-";
 	
 		$(document).ready(function(){
-    $('.search-box input[type="text"]').on("keyup input", function(){
-        /* Get input value on change */
-        var inputVal = $(this).val();
-        var resultDropdown = $(this).siblings(".result");
-        if(inputVal.length>2){
-            $.get("backend-search.php", {term: inputVal}).done(function(data){
-                // Display the returned data in browser
-               resultDropdown.html(data);
-            });
-        } else{
-            resultDropdown.empty();
-        }
-    });
     
-// Set search input value on click of result item
-	//$(document).on("click", ".result p", function(){
-	$(document).on("click", ".result div", function(){
-    //$(document).on("change", ".result select", function(){
-        $(this).parents(".search-box").find('input[type="text"]').val($(this).text());		
-		//$(this).parents(".search-box").find('input[type="text"]').val($('option:selected', this).val());
-		
-        $(this).parent(".result").empty();
-		$(this).parent("#lplace").hide();
-    });
 });
 
 		
@@ -815,27 +792,18 @@ EOL;
 	  
 	  p = document.getElementById("prasannam_place").value;
 	  if (p == "") {
-		alert(<?php echo json_encode(__('prasannam_place_required')); ?>);
+		AppUI.invalid('prasannam_place', <?php echo json_encode(__('prasannam_place_required')); ?>);
 		document.getElementById("error").innerHTML = <?php echo json_encode(__('prasannam_place_required')); ?>;
-		document.getElementById('prasannam_place').style.borderColor = "red";
 		return false;
 	  }
 	  
 	  if (p.includes("|")==false || p.includes("/")==false || p.length<10){
-		  alert(<?php echo json_encode(__('prasannam_place_select_hint')); ?>);
+		  AppUI.invalid('prasannam_place', <?php echo json_encode(__('prasannam_place_select_hint')); ?>);
 		  document.getElementById("error").innerHTML = <?php echo json_encode(__('prasannam_place_select_hint')); ?>;
-		  document.getElementById('prasannam_place').style.borderColor = "red";
 		  return false;
 	  }
 	}
 
-	function placeOnBlur() {
-		let place = document.getElementById("prasannam_place").value;
-		
-		if(place==""){
-			document.getElementById('prasannam_place').value = '<?php echo $place; ?>';
-		}
-	}
 
 	
 
@@ -986,8 +954,7 @@ EOL;
 	function validateNumber(){
 		var value = parseInt(document.getElementById('paadhamNo').value);
 		if(value < 0 || value >108){
-			alert(<?php echo json_encode(__('prasannam_paadha_hint')); ?>);
-			document.getElementById('paadhamNo').style.borderColor = 'red';
+			AppUI.invalid('paadhamNo', <?php echo json_encode(__('prasannam_paadha_hint')); ?>);
 			//document.getElementById('paadhamNo').focus();
 			return false;
 		}

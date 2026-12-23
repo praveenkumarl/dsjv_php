@@ -3,7 +3,7 @@ require_once __DIR__ . '/webview_only.php';
 session_start();
 
 if($_GET['debug']==1)
-    ini_set('display_errors', 1);
+    ini_set('display_errors', 0);
 
 include "db.php"; 
 $_SESSION['error']="";
@@ -85,7 +85,7 @@ function saveKaaragaDetailsToDB()
 			header("refresh:2; url=planet_kaaragam.php"); 
 			//header("Location: planet_kaaragam.php");
 		} else{
-			echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+			app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 		}
 		
 		/* If code reaches this point without errors then commit the data in the database */

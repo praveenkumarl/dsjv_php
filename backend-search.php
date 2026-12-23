@@ -70,7 +70,7 @@ if ($jsonResponse) {
  
 // Check connection
 if($conn === false){
-    die("ERROR: Could not connect. " . mysqli_connect_error());
+    app_fail('search database connection: ' . mysqli_connect_error(), 503);
 }
  
 if(isset($_REQUEST["term"])){
@@ -106,7 +106,7 @@ if(isset($_REQUEST["term"])){
                 echo "<p id='search_err'>No matches found</p>";
             }
         } else{
-            echo "ERROR: Could not able to execute $sql. " . mysqli_error($link);
+            app_db_failure(mysqli_error($conn) . ' | ' . $sql);
         }
     }
      

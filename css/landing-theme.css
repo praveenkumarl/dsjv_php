@@ -1190,57 +1190,6 @@ body.theme-landing #panchangForm .panchang-place-field .search-box {
 	width: 100%;
 }
 
-body.theme-landing #panchangForm .panchang-place-search input {
-	color: transparent;
-	caret-color: transparent;
-	-webkit-text-fill-color: transparent;
-}
-
-body.theme-landing #panchangForm .panchang-place-search input::placeholder {
-	color: transparent;
-}
-
-body.theme-landing #panchangForm .panchang-place-search:focus-within input {
-	color: var(--theme-text-field,#2a1a00);
-	caret-color: auto;
-	-webkit-text-fill-color: var(--theme-text-field,#2a1a00);
-}
-
-body.theme-landing #panchangForm .panchang-place-display {
-	position: absolute;
-	inset: 0 42px 0 0;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	padding: 0 8px 0 9px;
-	color: var(--theme-text-field,#2a1a00);
-	font-size: .88rem;
-	font-weight: 600;
-	pointer-events: none;
-}
-
-body.theme-landing #panchangForm .panchang-place-search:focus-within .panchang-place-display {
-	display: none;
-}
-
-body.theme-landing #panchangForm .panchang-place-timezone {
-	padding: 3px 6px;
-	border-radius: 8px;
-	background: var(--theme-accent-soft,rgba(91,43,224,.1));
-	color: var(--theme-text-accent-strong,#402276);
-	font-size: .65rem;
-	font-weight: 700;
-}
-
-body.theme-landing #panchangForm .panchang-place-chevron {
-	position: absolute;
-	top: 50%;
-	right: 10px;
-	color: var(--theme-text-secondary,#604c70);
-	pointer-events: none;
-	transform: translateY(-50%);
-}
-
 body.theme-landing #panchangForm .panchang-place-field {
 	grid-column: 1/-1;
 }

@@ -1,12 +1,12 @@
 function submitPdfFormInHiddenFrame(form, frameId, completionType, errorMessage) {
     if (!form) {
         console.error('[pdf_download_frame] PDF form was not found');
-        window.alert(errorMessage);
+        showToast(errorMessage, { type: 'error' });
         return false;
     }
 
     if (document.getElementById(frameId)) {
-        window.alert('A PDF download is already in progress.');
+        showToast(AppUI.text('pdfBusy'), { type: 'info' });
         return false;
     }
 
@@ -36,7 +36,7 @@ function submitPdfFormInHiddenFrame(form, frameId, completionType, errorMessage)
         }
         frame.remove();
         window.PdfLoader && PdfLoader.hide();
-        if (!success) window.alert(errorMessage);
+        if (!success) showToast(errorMessage, { type: 'error' });
     }
 
     function handleMessage(event) {

@@ -34,6 +34,7 @@ if(isset($_COOKIE["place"])) {
      crossorigin="anonymous"></script>
 
 	<script type="text/javascript" src="scrolloverflow.js"></script>
+    <script src="js/app-ui.js?v=<?php echo max(filemtime(__DIR__ . '/js/app-ui.js'), filemtime(__DIR__ . '/css/app-ui.css')); ?>"></script>
     <script src="script.js"></script>
     <script type="text/javascript">
         $(document).ready(function() {
@@ -46,25 +47,7 @@ if(isset($_COOKIE["place"])) {
         });
 		
 		$(document).ready(function(){
-    $('.search-box input[type="text"]').on("keyup input", function(){
-        /* Get input value on change */
-        var inputVal = $(this).val();
-        var resultDropdown = $(this).siblings(".result");
-        if(inputVal.length>2){
-            $.get("backend-search.php", {term: inputVal}).done(function(data){
-                // Display the returned data in browser
-               resultDropdown.html(data);
-            });
-        } else{
-            resultDropdown.empty();
-        }
-    });
     
-    // Set search input value on click of result item
-    $(document).on("click", ".result p", function(){
-        $(this).parents(".search-box").find('input[type="text"]').val($(this).text());
-        $(this).parent(".result").empty();
-    });
 });
 
 function init(){
@@ -84,19 +67,12 @@ function validateForm() {
   p = document.getElementById("place").value;
   if (p == "") {
     document.getElementById("error").innerHTML = "Place must be filled out";
-	document.getElementById('place').style.borderColor = "red";
+	AppUI.invalid('place');
     return false;
   }
 
 }
 
-function placeOnBlur() {
-	let place = document.getElementById("place").value;
-	
-	if(place==""){
-		document.getElementById('place').value = '<?php echo $place; ?>';
-	}
-}
 
 function updateNow() {
   const date = new Date();
@@ -162,7 +138,7 @@ function updateNow() {
 								<td colspan=2><P style="color:#660000;font-weight:bold; font-size:20px; text-align:center">Brihu Nandhi Chart</P></td></tr>
 							<tr style="background-color: #FFFFFF">
 								<td><H5 style="color:#660000; font-family: 'Source Sans Pro', Helvetica, sans-serif; font-weight:bold; font-size:20px">*Birth place:</H5></td>
-								<td><div class="search-box"><input type="text" name="place" id="place" autocomplete="off" style="background:#ffffff" placeholder="Search place..." onfocus=this.value='' onBlur="placeOnBlur();" /><div class="result"></div>
+								<td><div class="search-box"><input data-place-search type="text" name="place" id="place" autocomplete="off" style="background:#ffffff" placeholder="Search place..." />
 								</td>
 							</tr>
 							<tr style="background-color: #FFFFFF">

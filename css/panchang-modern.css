@@ -599,3 +599,76 @@ body#mybody1 .panchang-month-festivals-card .panchang-festival-icon:not(#a):not(
 	box-shadow: none;
 	filter: saturate(1.2) brightness(.85);
 }
+
+/* Gowri Panchangam: day and night parts of the selected date */
+body#mybody1 .panchang-live-summary-gowri:not(#a) { margin: 0 0 12px; border: 0; }
+body#mybody1 .panchang-live-summary-gowri[hidden]:not(#a) { display: none !important; }
+body#mybody1 .panchang-live-summary-gowri .panchang-gowri-now {
+	grid-column: 1 / 3;
+	grid-row: 2;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 8px;
+	font-size: 13px;
+	text-align: left;
+}
+body#mybody1 .panchang-gowri-now b { color: inherit !important; font-weight: 800; }
+body#mybody1 .panchang-gowri-now time { font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+body#mybody1 .panchang-gowri-now em { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-style: normal; font-weight: 800; white-space: nowrap; }
+body#mybody1 .panchang-gowri-now em.is-good { background: #2e7d32; color: #fff !important; }
+body#mybody1 .panchang-gowri-now em.is-bad { background: #c62828; color: #fff !important; }
+body#mybody1 .panchang-live-summary-gowri .panchang-gowri-halves { padding-bottom: 5px; }
+body#mybody1 .panchang-live-summary-gowri h4 { margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-align: left; color: var(--ui-accent, #6b5210) !important; }
+body#mybody1 .panchang-gowri-halves { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+body#mybody1 .panchang-gowri-halves ul { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+body#mybody1 .panchang-gowri-halves li:not(#a) {
+	display: grid;
+	grid-template-columns: auto minmax(max-content, 1fr) minmax(0, auto);
+	gap: 8px;
+	align-items: center;
+	margin: 0;
+	padding: 7px 10px;
+	border: 1px solid color-mix(in srgb, currentColor 14%, transparent) !important;
+	border-left: 4px solid #b3372b !important;
+	border-radius: 10px;
+	font-size: 13px;
+	text-align: left;
+}
+body#mybody1 .panchang-gowri-halves li.is-good:not(#a) { border-left-color: #3f8f3a !important; }
+body#mybody1 .panchang-gowri-halves li.is-current:not(#a) {
+	border-color: var(--ui-accent, currentColor) !important;
+	background: color-mix(in srgb, var(--ui-accent, #6b5210) 18%, transparent) !important;
+}
+body#mybody1 .panchang-gowri-halves li time { white-space: nowrap; font-size: 12px; }
+body#mybody1 .panchang-gowri-halves li strong { color: inherit !important; font-size: 13px; }
+body#mybody1 .panchang-gowri-halves li span { font-size: 11px; font-weight: 700; text-align: right; }
+@media (min-width: 700px) {
+	body#mybody1 .panchang-gowri-halves { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Now / Today: the one being shown is filled and ticked, the other is only outlined */
+body #panchangForm .panchang-timeline-shortcuts button.actionBtnSmall[aria-pressed="false"] {
+	background: transparent !important;
+	color: inherit !important;
+	border: 1px solid var(--ui-accent, #71320f) !important;
+}
+body #panchangForm .panchang-timeline-shortcuts button.actionBtnSmall[aria-pressed="true"] {
+	background: #ffb300 !important;
+	color: #231600 !important;
+	border: 1px solid #ffb300 !important;
+	box-shadow: 0 0 0 3px rgba(255, 179, 0, 0.35) !important;
+	font-weight: 800 !important;
+}
+body #panchangForm .panchang-timeline-shortcuts button.actionBtnSmall[aria-pressed="true"]::before {
+	content: '\2713\00a0';
+}
+
+/* the three dock items look alike: none of them is the current screen */
+body#mybody1 .panchang-bottom-nav :is(a:not(.is-active), button):not(#a) {
+	border: 0 !important;
+	color: var(--client-text, var(--ui-text-on-card)) !important;
+	font-family: inherit;
+	letter-spacing: normal;
+	text-indent: 0;
+}

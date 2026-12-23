@@ -1,6 +1,6 @@
 <?php
 // Enable error reporting
-ini_set('display_errors', 1);
+ini_set('display_errors', 0);
 ini_set('display_startup_errors', 1);
 
 // Report all types of errors and warnings
@@ -1312,7 +1312,7 @@ if($DEBUG==0){
 		if($res=mysqli_query($conn, $sql)){
 			if($DEBUG==1){ echo "CREATE TEMPORARY TABLE executed"; }
 		} else{
-			echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+			app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 		}
 		
 		/* If code reaches this point without errors then commit the data in the database */
@@ -1336,7 +1336,7 @@ if($DEBUG==0){
 		if($res=mysqli_query($conn, $sql)){
 			if($DEBUG==1){ echo "CREATE TEMPORARY TABLE executed"; }
 		} else{
-			echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+			app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 		}
 		
 		/* If code reaches this point without errors then commit the data in the database */

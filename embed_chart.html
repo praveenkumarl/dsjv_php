@@ -127,7 +127,7 @@ body { font-family: "Arial Unicode MS", "Noto Sans Tamil", sans-serif; backgroun
     document.getElementById('chart-root').innerHTML = headerHtml + infoHtml + chartsHtml + tablesHtml + footerHtml;
 
   } catch (err) {
-    document.getElementById('chart-root').textContent = 'Failed to load chart: ' + err.message;
+    document.getElementById('chart-root').textContent = 'The chart could not be loaded. Check your internet connection and try again.';
     console.error(err);
   }
 })();

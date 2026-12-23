@@ -36,7 +36,7 @@ function setDefaultHome(){
 		showCustomDialog('பஞ்சாங்கம் முகப்பாக மாற்றம் செய்யப்பட்டுள்ளது');
 		console.log("Selected 'panchang'. Route to Panchang.");
 	} else {
-		alert('விருப்பத்தை தேர்வு செய்யவும்');
+		showToast(AppUI.isEnglish() ? 'Choose an option.' : 'விருப்பத்தை தேர்வு செய்யவும்', { type: 'warning' });
 		console.log("Please select an option.");
 	}
 }

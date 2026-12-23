@@ -44,8 +44,8 @@ function setLanguage(lang) {
 	}
 }
 
-// Simple toast utility
-function showToast(message, duration) {
+// js/app-ui.js supplies showToast; this stands in on a page that does not load it.
+if (!window.showToast) window.showToast = function(message, duration) {
 	duration = duration || 1500;
 	var existing = document.getElementById('siteToast');
 	if (existing) existing.remove();
@@ -62,7 +62,7 @@ function showToast(message, duration) {
 		t.classList.remove('visible');
 		setTimeout(function(){ if(t.parentNode) t.parentNode.removeChild(t); }, 300);
 	}, duration);
-}
+};
 
 function getCookie(name){
 	var m = document.cookie.match('(^|;)\\s*'+name+'\\s*=\\s*([^;]+)');
@@ -78,6 +78,7 @@ function getAppTextSize() {
 function applyAppTextSize(size, persist) {
 	if (appTextSizeSteps.indexOf(size) === -1) return;
 	document.documentElement.style.setProperty('--app-text-size-adjust', size + '%');
+	document.documentElement.style.setProperty('--app-text-scale', size / 100);
 	if (persist) {
 		document.cookie = 'appTextSize=' + size + ';path=/;max-age=' + (60*60*24*365) + ';SameSite=Lax';
 	}

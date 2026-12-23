@@ -71,6 +71,13 @@ function tpp_gowri_sequences()
 	return $sequences;
 }
 
+function tpp_gowri_names($isEnglish)
+{
+	return $isEnglish
+		? array('Uthi' => 'Uthi', 'Amirdha' => 'Amirtham', 'Rogam' => 'Rogam', 'Laabam' => 'Laabam', 'Dhanam' => 'Dhanam', 'Sugam' => 'Sugam', 'Soram' => 'Soram', 'Visham' => 'Visham')
+		: array('Uthi' => 'உத்தி', 'Amirdha' => 'அமிர்தம்', 'Rogam' => 'ரோகம்', 'Laabam' => 'லாபம்', 'Dhanam' => 'தனம்', 'Sugam' => 'சுகம்', 'Soram' => 'சோரம்', 'Visham' => 'விஷம்');
+}
+
 function tpp_gowri($weekday, $sunrise, $sunset, $nextSunrise, $timezone = 'UTC')
 {
 	$sequences = tpp_gowri_sequences();

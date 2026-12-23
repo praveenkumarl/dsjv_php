@@ -22,7 +22,7 @@
 	function fail(current) {
 		if (current !== job) return;
 		discard();
-		alert(english() ? 'The PDF could not be generated. Please try again.' : 'PDF உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.');
+		showToast(AppUI.text('pdfFailed'), { type: 'error' });
 	}
 
 	function discard() {

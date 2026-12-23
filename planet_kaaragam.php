@@ -793,8 +793,8 @@ init_language($language);
 </div>
 
 <div class="pk-container">
-    <div class="pk-header">
-        <h1 id="pk-page-title">கிரக காரகம் / Planet Karagas</h1>
+    <div class="pk-header" style="padding-top:4px">
+        <h1 id="pk-page-title" class="app-title-repeat">கிரக காரகம் / Planet Karagas</h1>
         <p id="pk-page-subtitle">9 கிரகங்களின் முழுமையான காரகத்துவ தரவுத் தொகுப்பு • நேரடித் தேடல் & விவரங்கள்</p>
     </div>
 
@@ -1306,7 +1306,8 @@ function performAISearch() {
         success: function(response) {
             $('#ai-loader').hide();
             if (response.error) {
-                $('#ai-error').text(response.message || 'An error occurred.').show();
+                console.error(response.message);
+                $('#ai-error').text(AppUI.text('error')).show();
             } else {
                 var emoji = AI_EMOJIS[response.planet_english] || AI_EMOJIS[response.planet_tamil] || '🪐';
                 $('#ai-planet-icon').text(emoji);
@@ -1318,7 +1319,7 @@ function performAISearch() {
         },
         error: function() {
             $('#ai-loader').hide();
-            $('#ai-error').text('Unable to reach the Vedic AI Router engine. Please check your configuration.').show();
+            $('#ai-error').text(AppUI.text('error')).show();
         }
     });
 }

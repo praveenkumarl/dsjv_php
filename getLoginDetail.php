@@ -20,7 +20,7 @@ function updateLoginTimestamp($phone)
 		if(mysqli_query($conn, $sql)){
 			debug("Records inserted successfully.");
 		} else{
-			echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+			app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 		}
 		
 		/* If code reaches this point without errors then commit the data in the database */
@@ -82,7 +82,7 @@ function login()
 		}
 		else{
 				header("HTTP/1.0 500");
-				echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+				app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 			
 			$_SESSION['logged'] = 0;
 		}

@@ -1,0 +1,188 @@
+{
+  "source": {
+    "ta": "“அதிர்ஷ்ட பட்சியும் - நேரமும்” (கோட்டையூர் என். சிவசுப்பிரமணியம்) நூலின் அட்டவணைகளின் அடிப்படையில்.",
+    "en": "Based on the tables in “Adhirshta Patchiyum - Neramum” by Kottaiyur N. Sivasubramaniam."
+  },
+  "profiles": {
+    "VALLURU": {
+      "deity": {"ta": "பிரம்மா, சரஸ்வதி, ஸ்ரீ வாராஹி", "en": "Brahma, Saraswathi, Sri Varahi"},
+      "element": {"ta": "நிலம்", "en": "Earth"},
+      "direction": {"ta": "கிழக்கு", "en": "East"},
+      "colour": {"ta": "மஞ்சள், சில்வர் கிரே", "en": "Yellow, silver grey"},
+      "metal": {"ta": "பொன்", "en": "Gold"},
+      "tree": {"ta": "மா", "en": "Mango"},
+      "taste": {"ta": "காரம்", "en": "Spicy"},
+      "months": {"ta": "சித்திரை, வைகாசி, ஆனி, ஆவணி, ஐப்பசி, கார்த்திகை, மார்கழி, பங்குனி", "en": "Chithirai, Vaikasi, Aani, Aavani, Aippasi, Karthigai, Margazhi, Panguni"},
+      "tithis": {"ta": "பிரதமை, சஷ்டி, ஏகாதசி", "en": "Prathama, Sashti, Ekadasi"},
+      "lagna": {"ta": "மேஷம், சிம்மம், விருச்சிகம்", "en": "Aries, Leo, Scorpio"},
+      "body": {"ta": "முகம், கழுத்து", "en": "Face, neck"},
+      "chakra": {"ta": "சுவாதிஷ்டானம் (நாபிக்குக் கீழ்)", "en": "Swadhisthana (below the navel)"},
+      "gender": {"ta": "ஆண்", "en": "Male"},
+      "shape": {"ta": "நீண்ட வட்டம், தாமரை, யானை, அன்னம்", "en": "Oval, lotus, elephant, swan"},
+      "landscape": {"ta": "பாலை", "en": "Arid land (Paalai)"},
+      "temple": {"ta": "காஞ்சிபுரம் (நில ஸ்தலம்), திருவாரூர், திருக்கருகாவூர்", "en": "Kanchipuram (earth shrine), Thiruvarur, Thirukkarukavur"},
+      "waxing": {"herb": {"ta": "அரைக்கீரை", "en": "Arai keerai"}, "deity": {"ta": "பிரம்மா", "en": "Brahma"}, "yantra": {"ta": "பிரம்ம கணபதி எந்திரம்", "en": "Brahma Ganapathi yantra"}, "curseHerb": {"ta": "விஷ்ணு கரந்தை", "en": "Vishnu karanthai"}},
+      "waning": {"herb": {"ta": "தைரேகை", "en": "Thairegai"}, "deity": {"ta": "மனோன்மணி", "en": "Manonmani"}, "yantra": {"ta": "சிதம்பர சக்கரம்", "en": "Chidambara chakram"}, "curseHerb": {"ta": "தகரை", "en": "Thagarai"}}
+    },
+    "ANDHAI": {
+      "deity": {"ta": "விஷ்ணு, லட்சுமி, ஜலகண்டேஸ்வரர்", "en": "Vishnu, Lakshmi, Jalakandeswarar"},
+      "element": {"ta": "நீர்", "en": "Water"},
+      "direction": {"ta": "தெற்கு", "en": "South"},
+      "colour": {"ta": "வெண்மை, ஊதா", "en": "White, violet"},
+      "metal": {"ta": "வெள்ளி", "en": "Silver"},
+      "tree": {"ta": "இலுப்பை", "en": "Iluppai"},
+      "taste": {"ta": "இனிப்பு", "en": "Sweet"},
+      "months": {"ta": "சித்திரை, ஆனி, ஆடி, ஆவணி, புரட்டாசி, கார்த்திகை, தை, மாசி", "en": "Chithirai, Aani, Aadi, Aavani, Purattasi, Karthigai, Thai, Maasi"},
+      "tithis": {"ta": "துவிதியை, சப்தமி, துவாதசி", "en": "Dwitiya, Saptami, Dwadasi"},
+      "lagna": {"ta": "மிதுனம், கடகம், கன்னி", "en": "Gemini, Cancer, Virgo"},
+      "body": {"ta": "உதடு, மர்ம ஸ்தானம்", "en": "Lips, private parts"},
+      "chakra": {"ta": "மணிபூரகம் (நாபி)", "en": "Manipuraka (navel)"},
+      "gender": {"ta": "பெண்", "en": "Female"},
+      "shape": {"ta": "ஐங்கோணம், பிறைநிலா, முதலை, பூரண கும்பம்", "en": "Pentagon, crescent, crocodile, full pot"},
+      "landscape": {"ta": "குறிஞ்சி", "en": "Hills (Kurinji)"},
+      "temple": {"ta": "திருவானைக்காவல் ஜம்புகேஸ்வரர் - அகிலாண்டேஸ்வரி (நீர் ஸ்தலம்), வேலூர் ஜலகண்டேஸ்வரர்", "en": "Thiruvanaikaval Jambukeswarar - Akilandeswari (water shrine), Vellore Jalakandeswarar"},
+      "waxing": {"herb": {"ta": "சிறுகீரை", "en": "Siru keerai"}, "deity": {"ta": "விஷ்ணு", "en": "Vishnu"}, "yantra": {"ta": "சுதர்சன எந்திரம்", "en": "Sudarsana yantra"}, "curseHerb": {"ta": "தொட்டால்சிணுங்கி", "en": "Thottal sinungi"}},
+      "waning": {"herb": {"ta": "குப்பைமேனி", "en": "Kuppaimeni"}, "deity": {"ta": "மகேஸ்வரி", "en": "Maheswari"}, "yantra": {"ta": "சக்தி எந்திரம்", "en": "Sakthi yantra"}, "curseHerb": {"ta": "ஜோதிப் புல்", "en": "Jothi pul"}}
+    },
+    "KAAGAM": {
+      "deity": {"ta": "ருத்திரர், காயத்ரி தேவி, கணபதி, சக்கரத்தாழ்வார்", "en": "Rudra, Gayathri, Ganapathi, Chakkarathazhwar"},
+      "element": {"ta": "நெருப்பு", "en": "Fire"},
+      "direction": {"ta": "மேற்கு", "en": "West"},
+      "colour": {"ta": "சிவப்பு, மஞ்சள்", "en": "Red, yellow"},
+      "metal": {"ta": "செம்பு", "en": "Copper"},
+      "tree": {"ta": "புங்கன்", "en": "Pungan"},
+      "taste": {"ta": "துவர்ப்பு", "en": "Astringent"},
+      "months": {"ta": "எல்லா மாதங்களும்", "en": "All months"},
+      "tithis": {"ta": "திரிதியை, அஷ்டமி, திரயோதசி", "en": "Tritiya, Ashtami, Trayodasi"},
+      "lagna": {"ta": "தனுசு, மீனம்", "en": "Sagittarius, Pisces"},
+      "body": {"ta": "கண், மூக்கு, காது, கழுத்து", "en": "Eyes, nose, ears, neck"},
+      "chakra": {"ta": "அனாஹதம் (இதயம்)", "en": "Anahata (heart)"},
+      "gender": {"ta": "ஆண்", "en": "Male"},
+      "shape": {"ta": "அறுகோணம், கோமாதா, சிங்கம், ஸ்வஸ்திக்", "en": "Hexagon, cow, lion, swastik"},
+      "landscape": {"ta": "மருதம்", "en": "Farmland (Marutham)"},
+      "temple": {"ta": "திருவண்ணாமலை அண்ணாமலையார் - உண்ணாமுலை அம்மன் (நெருப்பு ஸ்தலம்)", "en": "Thiruvannamalai Annamalaiyar - Unnamulai Amman (fire shrine)"},
+      "waxing": {"herb": {"ta": "சாரணை", "en": "Saranai"}, "deity": {"ta": "ருத்ரன்", "en": "Rudra"}, "yantra": {"ta": "ஏர் ஒளி சக்கரம்", "en": "Er-oli chakram"}, "curseHerb": {"ta": "கருந்துளசி, கருநொச்சி", "en": "Black tulsi, black nochi"}},
+      "waning": {"herb": {"ta": "அவுரி", "en": "Avuri"}, "deity": {"ta": "ருத்ரி", "en": "Rudri"}, "yantra": {"ta": "சிதம்பர சக்கரம்", "en": "Chidambara chakram"}, "curseHerb": {"ta": "குப்பைமேனி", "en": "Kuppaimeni"}}
+    },
+    "KOZHI": {
+      "deity": {"ta": "சிவசக்தி, ஆஞ்சநேயர், ஹயக்கிரீவர்", "en": "Siva-Sakthi, Anjaneyar, Hayagriva"},
+      "element": {"ta": "காற்று", "en": "Air"},
+      "direction": {"ta": "வடக்கு", "en": "North"},
+      "colour": {"ta": "வெண்மை, பச்சை", "en": "White, green"},
+      "metal": {"ta": "வெண்கலம்", "en": "Bronze"},
+      "tree": {"ta": "வேம்பு", "en": "Neem"},
+      "taste": {"ta": "புளிப்பு", "en": "Sour"},
+      "months": {"ta": "வைகாசி, ஆனி, ஆடி, ஆவணி, புரட்டாசி, மார்கழி, தை, மாசி, பங்குனி", "en": "Vaikasi, Aani, Aadi, Aavani, Purattasi, Margazhi, Thai, Maasi, Panguni"},
+      "tithis": {"ta": "சதுர்த்தி, நவமி, சதுர்த்தசி", "en": "Chaturthi, Navami, Chaturdasi"},
+      "lagna": {"ta": "ரிஷபம், துலாம்", "en": "Taurus, Libra"},
+      "body": {"ta": "நெற்றி, தொண்டை, கை, மார்பு", "en": "Forehead, throat, hands, chest"},
+      "chakra": {"ta": "விசுத்தி (கழுத்து)", "en": "Vishuddhi (throat)"},
+      "gender": {"ta": "பெண்", "en": "Female"},
+      "shape": {"ta": "நாற்கோணம், கருடன், மான், சேவற்கொடி", "en": "Square, Garuda, deer, rooster flag"},
+      "landscape": {"ta": "முல்லை", "en": "Forest (Mullai)"},
+      "temple": {"ta": "திருக்காளஹஸ்தி (காற்று ஸ்தலம்)", "en": "Sri Kalahasti (air shrine)"},
+      "waxing": {"herb": {"ta": "தகரை", "en": "Thagarai"}, "deity": {"ta": "மகேஸ்வரன்", "en": "Maheswara"}, "yantra": {"ta": "சரவணபவ ஷட்கோண எந்திரம்", "en": "Saravanabhava hexagon yantra"}, "curseHerb": {"ta": "பவளமல்லி, அழுகண்ணி", "en": "Pavalamalli, Azhukanni"}},
+      "waning": {"herb": {"ta": "அரைக்கீரை", "en": "Arai keerai"}, "deity": {"ta": "திருமகள்", "en": "Lakshmi"}, "yantra": {"ta": "லட்சுமி குபேர எந்திரம்", "en": "Lakshmi Kubera yantra"}, "curseHerb": {"ta": "கொடிவேலி", "en": "Kodiveli"}}
+    },
+    "MAYIL": {
+      "deity": {"ta": "முருகன், பைரவர், தட்சிணாமூர்த்தி", "en": "Murugan, Bhairavar, Dakshinamurthy"},
+      "element": {"ta": "ஆகாயம்", "en": "Space (sky)"},
+      "direction": {"ta": "மூலைத் திசைகள்", "en": "Corner directions"},
+      "colour": {"ta": "பச்சை, கறுப்பு", "en": "Green, black"},
+      "metal": {"ta": "இரும்பு, ஐம்பொன்", "en": "Iron, five-metal alloy"},
+      "tree": {"ta": "ஒதியன்", "en": "Othiyan"},
+      "taste": {"ta": "உவர்ப்பு", "en": "Salty"},
+      "months": {"ta": "வைகாசி, ஆனி, ஆடி, புரட்டாசி, தை, மாசி", "en": "Vaikasi, Aani, Aadi, Purattasi, Thai, Maasi"},
+      "tithis": {"ta": "பஞ்சமி, தசமி, அமாவாசை, பௌர்ணமி", "en": "Panchami, Dasami, Amavasai, Pournami"},
+      "lagna": {"ta": "மகரம், கும்பம்", "en": "Capricorn, Aquarius"},
+      "body": {"ta": "முதுகு, தலைப் பகுதிகள்", "en": "Back, head"},
+      "chakra": {"ta": "ஆக்ஞை (தலை உச்சி)", "en": "Agna (crown of the head)"},
+      "gender": {"ta": "ஆண் / அலி", "en": "Male / neuter"},
+      "shape": {"ta": "முக்கோணம், மயில், வேல், யாழி", "en": "Triangle, peacock, spear, yali"},
+      "landscape": {"ta": "நெய்தல்", "en": "Seashore (Neythal)"},
+      "temple": {"ta": "சிதம்பரம் (ஆகாய ஸ்தலம்) நடராஜர், தில்லை காளி, நான்முகி", "en": "Chidambaram (sky shrine) Nataraja, Thillai Kali, Nanmukhi"},
+      "waxing": {"herb": {"ta": "மங்குலியம்", "en": "Manguliyam"}, "deity": {"ta": "சதாசிவன்", "en": "Sadasiva"}, "yantra": {"ta": "மச்ச எந்திரம்", "en": "Matsya yantra"}, "curseHerb": {"ta": "பராமர வேர், வில்வ வேர்", "en": "Paramaram root, vilva root"}},
+      "waning": {"herb": {"ta": "நாய்க்கடுகு", "en": "Naikkadugu"}, "deity": {"ta": "சரஸ்வதி", "en": "Saraswathi"}, "yantra": {"ta": "வித்யா எந்திரம்", "en": "Vidya yantra"}, "curseHerb": {"ta": "நத்தைசூரி", "en": "Nathaichoori"}}
+    }
+  },
+  "directionLabels": {
+    "N": {"ta": "வடக்கு", "en": "North"},
+    "NE": {"ta": "வடகிழக்கு", "en": "North-east"},
+    "E": {"ta": "கிழக்கு", "en": "East"},
+    "SE": {"ta": "தென்கிழக்கு", "en": "South-east"},
+    "S": {"ta": "தெற்கு", "en": "South"},
+    "SW": {"ta": "தென்மேற்கு", "en": "South-west"},
+    "W": {"ta": "மேற்கு", "en": "West"},
+    "NW": {"ta": "வடமேற்கு", "en": "North-west"}
+  },
+  "directions": {
+    "WAXING": {
+      "VALLURU": {"OON": ["E"], "NADAI": ["S"], "ARASU": ["W"], "THUYIL": ["N"], "SAAVU": ["NE"]},
+      "ANDHAI": {"OON": ["S"], "NADAI": ["W"], "ARASU": ["N"], "THUYIL": ["E"], "SAAVU": ["SE"]},
+      "KAAGAM": {"OON": ["W"], "NADAI": ["N"], "ARASU": ["E"], "THUYIL": ["S"], "SAAVU": ["SW"]},
+      "KOZHI": {"OON": ["N"], "NADAI": ["E"], "ARASU": ["S"], "THUYIL": ["SW"], "SAAVU": ["NW"]},
+      "MAYIL": {"OON": ["N"], "NADAI": ["SE"], "ARASU": ["W"], "THUYIL": ["NW"], "SAAVU": ["E"]}
+    },
+    "WANING": {
+      "VALLURU": {"OON": ["N"], "NADAI": ["SE"], "ARASU": ["SW"], "THUYIL": ["NW"], "SAAVU": ["NE"]},
+      "ANDHAI": {"OON": ["NE"], "NADAI": ["SE"], "ARASU": ["SW"], "THUYIL": ["NW"], "SAAVU": ["N"]},
+      "KAAGAM": {"OON": ["E"], "NADAI": ["S"], "ARASU": ["W", "N"], "THUYIL": ["N", "E"], "SAAVU": ["SE"]},
+      "KOZHI": {"OON": ["S"], "NADAI": ["SW"], "ARASU": ["N"], "THUYIL": ["E"], "SAAVU": ["SE"]},
+      "MAYIL": {"OON": ["W"], "NADAI": ["N"], "ARASU": ["E"], "THUYIL": ["S"], "SAAVU": ["SW"]}
+    }
+  },
+  "mantras": {
+    "WAXING_DAY": "நமசிவாய, யநமசிவ",
+    "WAXING_NIGHT": "வயநமசி",
+    "WANING_DAY": "மசிவயந",
+    "WANING_NIGHT": "சிவயநம"
+  },
+  "temples": [
+    {
+      "title": {"ta": "பஞ்சமுக கணபதி", "en": "Five-faced Ganapathi"},
+      "places": {
+        "ta": ["சிவகாசி - பத்ரகாளியம்மன் கோயில்", "மதுரை - குமார ஈஸ்வரர் கோயில்", "திருச்சி - பிச்சாண்டவர் கோயில்", "திருவானைக்காவல் - அகிலாண்டேஸ்வரி கோயில்", "வானப்பட்டரை - மாரியம்மன் கோயில்", "சமயபுரம் - கற்பக விநாயகர் கோயில்", "புதுக்கோட்டை - புவனேஸ்வரி கோயில்", "மின்னல், அரக்கோணம், பரமத்தி, வேலூர் - ஹேரம்ப கணபதி", "காஞ்சிபுரம் - ஏகாம்பரேஸ்வரர் கோயில்", "சேந்தமங்கலம் - தந்தகிரி கோயில்", "சேலம் - கந்தாஸ்ரமம்"],
+        "en": ["Sivakasi - Bathrakaliamman temple", "Madurai - Kumara Eswarar temple", "Trichy - Pichandavar temple", "Thiruvanaikaval - Akilandeswari temple", "Vanapattarai - Mariamman temple", "Samayapuram - Karpaga Vinayagar temple", "Pudukkottai - Bhuvaneswari temple", "Minnal, Arakkonam, Paramathi, Vellore - Heramba Ganapathi", "Kanchipuram - Ekambareswarar temple", "Senthamangalam - Thanthagiri temple", "Salem - Kanda Ashramam"]
+      }
+    },
+    {
+      "title": {"ta": "பஞ்ச ரங்க (பெருமாள்) ஸ்தலங்கள்", "en": "Five Ranganatha (Perumal) shrines"},
+      "places": {
+        "ta": ["ஸ்ரீரங்கம் - காவேரி ரங்கன்", "திருக்குடந்தை - கஸ்தூரி ரங்கன்", "திருஇந்தளூர் - பரிமள ரங்கன்", "திருநாங்கூர் - ஹோம ரங்கன்", "திருநகரி - கல்யாண ரங்கன்"],
+        "en": ["Srirangam - Kaveri Rangan", "Thirukkudanthai - Kasthuri Rangan", "Thiruindalur - Parimala Rangan", "Thirunangur - Homa Rangan", "Thirunagari - Kalyana Rangan"]
+      }
+    },
+    {
+      "title": {"ta": "பஞ்சமுக ஆஞ்சநேயர்", "en": "Five-faced Anjaneyar"},
+      "places": {
+        "ta": ["புதுக்கோட்டை - புவனேஸ்வரி அம்மன் ஆலயம்", "திருநள்ளாறு", "சேலம்", "சென்னை", "ஓம் கந்தாசிரமம்"],
+        "en": ["Pudukkottai - Bhuvaneswari Amman temple", "Thirunallar", "Salem", "Chennai", "Om Kandasramam"]
+      }
+    },
+    {
+      "title": {"ta": "பைரவர்", "en": "Bhairavar"},
+      "places": {
+        "ta": ["தாத்தையங்கார்பேட்டை (மணச்சநல்லூர் - முசிறி அருகே) - பஞ்சமுக பைரவர்", "திருப்பத்தூர் - யோக பைரவர்", "காசி - கால பைரவர்", "தபசு மலை - சொர்ண ஆகர்ஷண பைரவர்", "திருக்கடையூர் - கால சம்ஹார பைரவர்", "சிதம்பரம் - கால பைரவர்"],
+        "en": ["Thathaiyangarpettai (near Manachanallur - Musiri) - five-faced Bhairavar", "Thirupathur - Yoga Bhairavar", "Kasi - Kala Bhairavar", "Thapasu Malai - Swarna Akarshana Bhairavar", "Thirukkadaiyur - Kala Samhara Bhairavar", "Chidambaram - Kala Bhairavar"]
+      }
+    }
+  ],
+  "rules": [
+    {"ta": "முதலில் உங்கள் பிறந்த நட்சத்திரத்தின்படி உங்கள் பட்சியை அறியுங்கள். அதுவே வாழ்நாள் முழுவதும் உங்கள் அதிர்ஷ்டப் பட்சி.", "en": "First find your bird from your birth star. It stays your lucky bird for life."},
+    {"ta": "உங்கள் பட்சி அரசு அல்லது ஊண் செய்யும் நேரமே சிறந்தது. நல்ல காரியங்களுக்கு அதைப் பயன்படுத்துங்கள். நடை நேரம் நடுத்தரம்; பயணத்திற்கும் செய்தி அனுப்புவதற்கும் நல்லது.", "en": "The best times are when your bird is Ruling or Eating. Walking is average, but good for travel and sending messages."},
+    {"ta": "உங்கள் பட்சி அதிகாரப் பட்சியாக இருக்கும் 12 மணி நேரம் பலம் அதிகம். அப்போது துயில், சாவு கூட பெரிய பாதிப்பு தராது; ஆனாலும் முக்கிய வேலைகளுக்கு அவற்றைத் தவிர்க்கவும்.", "en": "When your bird holds authority, that 12-hour half is strong. Even Sleeping and Dying times do little harm then, but still avoid them for important work."},
+    {"ta": "அன்றைய நட்சத்திரம் உங்களுக்கு நல்ல தாரையாக இருப்பது இன்னும் சிறப்பு.", "en": "It is even better when the day's star is a favourable one for you (Tara balam)."},
+    {"ta": "அன்று சந்திரன் உங்கள் ஜென்ம ராசியிலிருந்து 1, 3, 6, 7, 10, 11-ல் இருந்தால் நல்லது.", "en": "It helps when the Moon is in the 1st, 3rd, 6th, 7th, 10th or 11th sign from your birth sign."},
+    {"ta": "பட்சி சாதகமாக இல்லாத நேரத்தில், சுப ஹோரைகளைப் பார்த்துச் செயல்படலாம்.", "en": "When your bird is not favourable, choose a good hora instead."},
+    {"ta": "பட்சி நேரத்தைப் பார்க்கும் முன் ராகு காலம், எமகண்டம் ஆகியவற்றைத் தவிர்க்கவும்.", "en": "Before using a bird time, keep clear of Rahu kalam and Yamagandam."},
+    {"ta": "பட்சி வலிமையாக இருந்தால் சந்திராஷ்டமம், கரிநாள், திதி, கௌரி போன்ற சிறு தோஷங்கள் பெரிதாகப் பாதிப்பதில்லை.", "en": "When your bird is strong, smaller faults such as Chandrashtamam, tithi or Gowri defects matter much less."},
+    {"ta": "படிப்பு, தேர்வு, விண்ணப்பம், தொழில், முதலீடு, திருமணம், பயணம், சொத்து வாங்குதல், வழக்கு ஆகிய அனைத்துக்கும் இதைப் பயன்படுத்தலாம்.", "en": "Use it for study, exams, applications, business, investment, marriage, travel, property and legal matters."}
+  ],
+  "marriageRules": [
+    {"ta": "பெண்ணின் பட்சிக்கு ஆணின் பட்சி பகையாக வரக்கூடாது.", "en": "The two birds should not be enemies."},
+    {"ta": "இருவருக்கும் ஒரே பட்சி வருவது மிக உத்தமம்.", "en": "The same bird for both is the best."},
+    {"ta": "முகூர்த்த நேரம் இருவருக்கும் அரசு அல்லது ஊண் காலமாக இருப்பது உத்தமம்.", "en": "The wedding time is best when both birds are Ruling or Eating."},
+    {"ta": "திருமண நாளும் சாந்தி முகூர்த்த நாளும் படுபட்சி நாளாக இருக்கக் கூடாது.", "en": "The wedding and consummation days should not be a Padu day."},
+    {"ta": "திருமண நாளில் இருவருக்கோ ஒருவருக்கோ அதிகாரப் பட்சி அமைவது நல்லது.", "en": "It is favourable if either bird holds authority on the wedding day."}
+  ]
+}

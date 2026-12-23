@@ -5,9 +5,9 @@ require_once "lang/lang.php";
 
 $isNumerologyEmbed = isset($_GET['numerology_embed']) && $_GET['numerology_embed'] === '1';
 
-// Determine if language is set via session, cookie, or default to english
+// Determine if language is set via session, cookie, or default to Tamil, as the top bar does
 if(!isset($language)){
-	$language = isset($_SESSION['language']) ? $_SESSION['language'] : (isset($_COOKIE['language']) ? $_COOKIE['language'] : 'english');
+	$language = isset($_COOKIE['language']) && strtolower($_COOKIE['language']) === 'english' ? 'english' : 'tamil';
 }
 
 // Initialize the language system
@@ -106,34 +106,7 @@ function getChartDetails()
     <script type="text/javascript">
 		
 		$(document).ready(function(){
-    $('.search-box input[type="text"]').on("keyup input", function(){
-        /* Get input value on change */
-        //var inputVal = $(this).val();
-		var inputVal = $(this).val().trim();
-		document.getElementById('place').value=inputVal;
-        var resultDropdown = $(this).siblings(".result");
-        if(inputVal.length>2){
-            $.get("backend-search.php", {term: inputVal}).done(function(data){
-                // Display the returned data in browser
-               resultDropdown.html(data);
-            });
-        } else{
-            resultDropdown.empty();
-        }
-		
-		
-    });
 	    
-// Set search input value on click of result item
-	//$(document).on("click", ".result p", function(){
-	$(document).on("click", ".result div", function(){
-    //$(document).on("change", ".result select", function(){
-        $(this).parents(".search-box").find('input[type="text"]').val($(this).text());		
-		//$(this).parents(".search-box").find('input[type="text"]').val($('option:selected', this).val());
-		
-        $(this).parent(".result").empty();
-		$(this).parent("#lplace").hide();
-    });
 	
 	if (window.self !== window.top) {    //called from Numerology.php 
 		console.log("This page is inside an iframe.");
@@ -166,21 +139,18 @@ function validateForm(targetAction) {
   
   p = document.getElementById("place").value;
   if (p == "") {
-	alert('<?php echo addslashes(__("place_not_given")); ?>');
-	document.getElementById('place').style.borderColor = "red";
+	AppUI.invalid('place', '<?php echo addslashes(__("place_not_given")); ?>');
     return false;
   }
   
   if (p.includes("|")==false || p.includes("/")==false || p.length<10){
-	  alert('<?php echo addslashes(__("place_not_selected")); ?>');
-	  document.getElementById('place').style.borderColor = "red";
+	  AppUI.invalid('place', '<?php echo addslashes(__("place_not_selected")); ?>');
 	  return false;
   }
   
   n = document.getElementById("name").value;
   if (n == "") {
-	alert('<?php echo addslashes(__("place_not_given")); ?>');
-	document.getElementById('name').style.borderColor = "red";
+	AppUI.invalid('name', '<?php echo addslashes(__("name_required")); ?>');
     return false;
   }
   
@@ -190,13 +160,6 @@ function validateForm(targetAction) {
 }
 
 
-function placeOnBlur() {
-	let place = document.getElementById("place").value;
-	
-	if(place==""){
-		document.getElementById('place').value = <?php echo $placeJs; ?>;
-	}
-}
 
 function nameOnBlur() {
 	let name = document.getElementById("name").value;
@@ -255,6 +218,7 @@ function updateNow() {
 		
     </script>
 <script src="js/date-display.js?v=1"></script>
+<script src="js/pdf-loader.js?v=5"></script>
 </head>
 
 <body class="module-landing module-form-page<?php echo $isNumerologyEmbed ? ' module-numerology-embed' : ''; ?>" onLoad="init()">
@@ -278,7 +242,7 @@ function updateNow() {
 				<input type="hidden" name="num" id="num" value="0" />
 				<table style="width:100%; text-align: left">
 					<tr>
-						<td colspan=2><P style="color:#660000;font-weight:bold; font-size:20px; text-align:center"><?php _e('birth_horoscope'); ?></P></td>
+						<td colspan=2><P class="app-title-repeat" style="color:#660000;font-weight:bold; font-size:20px; text-align:center"><?php _e('birth_horoscope'); ?></P></td>
 					</tr>
 					<tr style="background-color: #FFFFFF">
 						<td><div class="divBirthInputLable"><?php echo "*" . __('name'); ?></div></td>
@@ -308,7 +272,7 @@ function updateNow() {
 					</tr>
 					<tr style="background-color: #FFFFFF">
 						<td><div class="divBirthInputLable"><?php echo "*" . __('birth_place'); ?></div></td>
-						<td><div class="search-box"><input type="text" name="place" id="place" autocomplete="off" style="background:#ffffff;font-weight:bold" placeholder="<?php _e('search_place_placeholder'); ?>" onfocus=this.value='' onBlur="placeOnBlur();" /><div class="result"></div>
+						<td><div class="search-box"><input data-place-search type="text" name="place" id="place" autocomplete="off" style="background:#ffffff;font-weight:bold" placeholder="<?php _e('search_place_placeholder'); ?>" />
 						</td>
 					</tr>
 					<tr style="background-color: #FFFFFF">

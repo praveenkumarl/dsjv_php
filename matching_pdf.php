@@ -197,7 +197,6 @@ $dayofweek = date('w', strtotime($chart_date));
   
 		function post_data(imageURL) {  
             //console.log(imageURL);  
-			alert(imageURL);
             $.ajax({  
                 url: "save_data.php",  
                 type: "POST",  
@@ -206,7 +205,7 @@ $dayofweek = date('w', strtotime($chart_date));
                 },  
                 dataType: "html",  
                 success: function() {  
-                    alert('Success!!');  
+                    AppUI.toastNext(AppUI.isEnglish() ? 'Saved.' : 'சேமிக்கப்பட்டது.', { type: 'success' });
                     location.reload();  
                 }  
             });  
@@ -367,7 +366,7 @@ $dayofweek = date('w', strtotime($chart_date));
 					success: success
 				}, window.location.origin);
 			} else if (!success) {
-				window.alert('Unable to download the matching PDF. Please try again.');
+				showToast(AppUI.text('pdfFailed'), { type: 'error' });
 			}
 		}
 
@@ -3509,7 +3508,7 @@ if($DEBUG==0){
 		if($res=mysqli_query($conn, $sql)){
 			if($DEBUG==1){ echo "CREATE TEMPORARY TABLE executed"; }
 		} else{
-			echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+			app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 		}
 		
 		/* If code reaches this point without errors then commit the data in the database */
@@ -3533,7 +3532,7 @@ if($DEBUG==0){
 		if($res=mysqli_query($conn, $sql)){
 			if($DEBUG==1){ echo "CREATE TEMPORARY TABLE executed"; }
 		} else{
-			echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+			app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 		}
 		
 		/* If code reaches this point without errors then commit the data in the database */

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/includes/error_guard.php';
 header('Content-Type: application/json');
 $appUiConfig = [
     'sync_server_theme'      => false,

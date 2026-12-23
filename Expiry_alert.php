@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/includes/error_guard.php';
 
 if (php_sapi_name() == 'cli') {   
    if (isset($_SERVER['TERM'])) {   
@@ -26,7 +27,7 @@ $conn = dbConnect($conn);
 
 // Check connection
 if ($conn->connect_error) {
-    die("Connection failed: " . $conn->connect_error);
+    app_fail('expiry report connection: ' . $conn->connect_error);
 }
 
 // Function to fetch expiry details for a given date range
@@ -63,7 +64,7 @@ function expireUser($conn, $key) {
     // Prepare the statement
     $stmt = $conn->prepare($sql);
     if (!$stmt) {
-        die("Prepare failed: " . $conn->error); // This will give the exact error
+        app_fail('expiry report Prepare failed: ' . $conn->error);
     }
 
     // Bind the parameter
@@ -72,7 +73,7 @@ function expireUser($conn, $key) {
     // Execute the statement
     $success = $stmt->execute();
     if (!$success) {
-        die("Execution failed: " . $stmt->error); // Provides the exact execution error
+        app_fail('expiry report Execution failed: ' . $stmt->error);
     }
 
     // Close the statement

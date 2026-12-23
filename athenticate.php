@@ -79,7 +79,8 @@ function athenticate_web()
 					header( "Refresh:0; url=new_registration.php", true, 303);
 				}
 		} else{
-				$msg = 'ERROR: Could not able to execute athenticate query - ' .  mysqli_error($conn);
+				error_log('athenticate query: ' . mysqli_error($conn));
+				$msg = app_error_text()['short'];
 				echo "<script>alert('$msg')</script>";
 				header("HTTP/1.0 500");
 		}

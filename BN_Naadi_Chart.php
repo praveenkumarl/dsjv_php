@@ -49,7 +49,6 @@ include "lib.php";
   
 		function post_data(imageURL) {  
             //console.log(imageURL);  
-			alert(imageURL);
             $.ajax({  
                 url: "save_data.php",  
                 type: "POST",  
@@ -58,7 +57,7 @@ include "lib.php";
                 },  
                 dataType: "html",  
                 success: function() {  
-                    alert('Success!!');  
+                    AppUI.toastNext(AppUI.isEnglish() ? 'Saved.' : 'சேமிக்கப்பட்டது.', { type: 'success' });
                     location.reload();  
                 }  
             });  
@@ -115,7 +114,6 @@ include "lib.php";
 		
 		$('nTime').on('change', function() {
 			var dataString = $(this).serialize();
-			alert("test");
 			$.ajax({
 			  type: "POST",
 			  url: "Jamakol_Chart.php",
@@ -130,7 +128,6 @@ include "lib.php";
 		
 		$('nDate').on('change', function() {
 			var dataString = $(this).serialize();
-			alert("test");
 			$.ajax({
 			  type: "POST",
 			  url: "Jamakol_Chart.php",
@@ -770,7 +767,7 @@ if($DEBUG==0){
 		if($res=mysqli_query($conn, $sql)){
 			if($DEBUG==1){ echo "prepareChartData() executed"; }
 		} else{
-			echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+			app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 		}
 		
 		/* If code reaches this point without errors then commit the data in the database */
@@ -794,7 +791,7 @@ if($DEBUG==0){
 		if($res=mysqli_query($conn, $sql)){
 			if($DEBUG==1){ echo "prepareChartData() executed"; }
 		} else{
-			echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+			app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 		}
 		
 		/* If code reaches this point without errors then commit the data in the database */

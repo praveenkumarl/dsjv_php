@@ -26,3 +26,13 @@ html body .app-topbar.app-topbar:not(#_) .app-text-size-symbol-small { font-size
 html body .app-topbar.app-topbar.app-topbar:not(#_) { width: min(1068px, calc(100vw - 12px)) !important; margin-left: calc(50% - min(534px, 50vw - 6px)) !important; margin-right: 0 !important; }
 /* the home page scrolls inside its column; a visible scrollbar there would narrow and shift the header */
 body.theme-index-preview main.wrap { scrollbar-width: none; }
+
+/* which screen the user is on: an engraved nameplate hanging from the header, so it stays put
+   with it while the page scrolls */
+html body .app-topbar.app-topbar.has-screen-name:not(#_) { margin-bottom: calc(14px + 17px * var(--app-text-scale, 1)) !important; }
+html body .app-topbar.app-topbar:not(#_) .app-screen-name { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); z-index: 1; box-sizing: border-box; display: flex; align-items: center; gap: 6px; width: max-content; max-width: calc(100% - 40px); margin: 0; padding: 5px 20px 4px; border: 1px solid color-mix(in srgb, var(--ui-accent, #71320f) 45%, transparent); border-top: 0; border-radius: 0 0 16px 16px; background: color-mix(in srgb, var(--ui-bg-panel, #fffdf8), var(--app-engrave-tint, #000) var(--app-engrave-tint-strength, 18%)); box-shadow: inset 0 2px 4px var(--app-engrave-shadow, rgba(0,0,0,.3)), inset 0 -1px 0 rgba(255,255,255,.2), 0 2px 6px rgba(0,0,0,.16); color: var(--ui-accent, #71320f); font-family: 'Noto Sans Tamil', 'Noto Sans', Latha, 'Nirmala UI', sans-serif; font-size: 13px; font-weight: 800; line-height: 1.3; letter-spacing: .02em; text-shadow: var(--app-engrave-text-shadow, none); white-space: nowrap; }
+html body .app-topbar.app-topbar:not(#_) .app-screen-name :is(i, span) { color: inherit; }
+html body .app-topbar.app-topbar:not(#_) .app-screen-name span { font-family: inherit; }
+
+/* a page title that only repeats the nameplate: kept for screen readers */
+html body .app-title-repeat.app-title-repeat:not(#_) { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

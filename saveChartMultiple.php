@@ -152,6 +152,7 @@ if (isset($_GET["analysis_only"]) && $_GET["analysis_only"] === "1") {
 	}
 		
     </script>
+<script src="js/pdf-loader.js?v=5"></script>
 </head>
 
 <body>
@@ -221,7 +222,7 @@ function saveBirthChartToDB($in_savemode)
 				echo "<script>alert('$msg');showSavedBirthCharts();</script>";
 			}
 		} else{
-			echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+			app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 		}
 		
 		/* If code reaches this point without errors then commit the data in the database */
@@ -233,7 +234,7 @@ function saveBirthChartToDB($in_savemode)
 			echo "<script>alert('ERROR: Chart already exits');showSavedBirthCharts();</script>";
 		}
 		else{
-			echo $exception->getMessage();
+			app_db_failure($exception->getMessage());
 		}
 		
 		mysqli_rollback($conn);
@@ -261,7 +262,7 @@ function saveMatchingChartToDB()
 		if(mysqli_query($conn, $sql)){
 			echo "<script>alert('Records inserted successfully.');showSavedMatchingCharts();</script>";
 		} else{
-			echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+			app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 		}
 		
 		/* If code reaches this point without errors then commit the data in the database */
@@ -302,7 +303,7 @@ function saveJamaChartToDB($in_savemode)
 		if(mysqli_query($conn, $sql)){
 			echo "<script>alert('Records inserted/updated successfully.');showSavedJamaCharts();</script>";
 		} else{
-			echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+			app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 		}
 		
 		/* If code reaches this point without errors then commit the data in the database */

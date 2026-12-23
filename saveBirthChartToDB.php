@@ -77,7 +77,7 @@ function saveChartDetailsToDB()
 			debug("Records inserted successfully.");
 			echo "<script>alert('Records inserted successfully.');window.close();</script>";
 		} else{
-			echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+			app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 		}
 		
 		/* If code reaches this point without errors then commit the data in the database */

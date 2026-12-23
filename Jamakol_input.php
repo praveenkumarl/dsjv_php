@@ -122,39 +122,7 @@ function fillTZDropdown()
     <script type="text/javascript">
 		
 		$(document).ready(function(){
-    $('.search-box input[type="text"]').on("keyup input", function(){
-        /* Get input value on change */
-        var inputVal = $(this).val();
-        var resultDropdown = $(this).siblings(".result");
-        //if(inputVal.length>2){
-		if(inputVal.length>2){
-            $.get("backend-search.php", {term: inputVal}).done(function(data){
-                // Display the returned data in browser
-               resultDropdown.html(data);
-            });
-        } else{
-            resultDropdown.empty();
-        }
-    });
     
-     // Set search input value on click of result item
-	//$(document).on("click", ".result p", function(){
-	$(document).on("click", ".result div", function(){
-    //$(document).on("change", ".result select", function(){
-        $(this).parents(".search-box").find('input[type="text"]').val($(this).text());	
-		//$(this).parents(".search-box").find('input[type="text"]').val($('option:selected', this).val());
-		
-        $(this).parent(".result").empty();
-		$(this).parent("#lplace").hide();
-		
-		var place = document.getElementById('place').value;
-		
-		if(place.includes("|")==true){
-			document.getElementById('lat_input').setAttribute("hidden","hidden");
-			document.getElementById('long_input').setAttribute("hidden","hidden");
-			document.getElementById('tz_input').setAttribute("hidden","hidden");
-		}
-    });
 });
 
 function init(){
@@ -194,22 +162,19 @@ function validateForm() {
   p = document.getElementById("place").value;
   if (p == "") {
     document.getElementById("error").innerHTML = <?php echo json_encode($err_place); ?>;
-	document.getElementById('place').style.borderColor = "red";
+	AppUI.invalid('place', <?php echo json_encode($err_place); ?>);
     return false;
   }
   
   if (p.includes("|")==false || p.includes("/")==false || p.length<10){
-	  alert(<?php echo json_encode($err_select_place); ?>);
-	  document.getElementById('place').style.borderColor = "red";
+	  AppUI.invalid('place', <?php echo json_encode($err_select_place); ?>);
 	  return false;
   }
   
 /*  p = document.getElementById("place").value;
   if(p.includes("|")==false && document.getElementById('lat_input').getAttribute("hidden")!=null)
   {
-	alert("நீங்கள் இடத்தை கீழ் வரும் பட்டியலில் தேர்ந்தெடுக்கவில்லை. உங்கள் இடத்திற்கான அட்சரேகை மற்றும் தீர்க்கரேகை கொடுக்கவும்");
-	document.getElementById('place').style.borderColor = "red";
-	document.getElementById('place').style.bgColor = "yellow";
+	AppUI.invalid('place', "நீங்கள் இடத்தை கீழ் வரும் பட்டியலில் தேர்ந்தெடுக்கவில்லை. உங்கள் இடத்திற்கான அட்சரேகை மற்றும் தீர்க்கரேகை கொடுக்கவும்");
 	document.getElementById('lat_input').removeAttribute("hidden");
 	document.getElementById('long_input').removeAttribute("hidden");
 	document.getElementById('tz_input').removeAttribute("hidden");
@@ -220,27 +185,6 @@ function validateForm() {
 
 }
 
-function placeOnBlur() {
-	let place = document.getElementById("place").value;
-	
-	if(place==""){
-		document.getElementById('place').value = <?php echo $placeJs; ?>;
-	}
-	
-/*	if(place.includes("|")==true){
-		document.getElementById('lat_input').setAttribute("hidden")="hidden";
-		document.getElementById('long_input').setAttribute("hidden")="hidden";
-		document.getElementById('tz_input').setAttribute("hidden")="hidden";
-	}
-	else{
-		document.getElementById('lat_input').removeAttribute("hidden");
-		document.getElementById('long_input').removeAttribute("hidden");
-		document.getElementById('tz_input').removeAttribute("hidden");
-		
-		document.getElementById('lat_input').focus();
-	}
-*/
-}
 
 function questionOnBlur() {
 	let ques = document.getElementById("question").value;
@@ -314,7 +258,7 @@ function updateNow() {
 				<form name="chartInput" action="Jamakol_Chart.php" method="post">
 					<table style="width:100%; text-align: left">
 						<tr>
-							<td colspan=2><P style="color:#660000;font-weight:bold; font-size:20px; text-align:center"><?php echo $lbl_heading; ?></P></td>
+							<td colspan=2><P class="app-title-repeat" style="color:#660000;font-weight:bold; font-size:20px; text-align:center"><?php echo $lbl_heading; ?></P></td>
 						</tr>
 						
 						<tr style="background-color: #FFFFFF">
@@ -326,7 +270,7 @@ function updateNow() {
 						</tr>			
 						<tr style="background-color: #FFFFFF">
 							<td><div class="divBirthInputLable"><?php echo $lbl_place; ?></div></td>
-							<td><div class="search-box"><input type="text" name="place" id="place" autocomplete="off" style="background:#ffffff;font-weight:bold" placeholder="Search place..." onfocus=this.value='' onblur="placeOnBlur();" /><div class="result"></div>
+							<td><div class="search-box"><input data-place-search type="text" name="place" id="place" autocomplete="off" style="background:#ffffff;font-weight:bold" placeholder="Search place..." />
 							</td>
 						</tr>
 						<tr style="background-color: #FFFFFF;" id="lat_input" hidden="hidden">

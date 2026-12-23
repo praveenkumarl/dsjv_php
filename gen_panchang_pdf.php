@@ -159,7 +159,7 @@ $officeContactEscaped = htmlspecialchars($officeContact, ENT_QUOTES, 'UTF-8');
 		window.addEventListener('load', async function() {
 			var reportReady = await window.monthlyPanchangReady;
 			if (!reportReady) {
-				if ((AUTO_DOWNLOAD || window.FlutterPdfBridge) && window.parent === window) window.alert(L_MONTHLY_ERROR);
+				if ((AUTO_DOWNLOAD || window.FlutterPdfBridge) && window.parent === window) showToast(L_MONTHLY_ERROR, { type: 'error' });
 				reportMonthlyPanchangPdfCompletion(false);
 				return;
 			}
@@ -167,7 +167,7 @@ $officeContactEscaped = htmlspecialchars($officeContact, ENT_QUOTES, 'UTF-8');
 			var generated = await generatePDF();
 			reportMonthlyPanchangPdfCompletion(generated);
 			if (!generated && AUTO_DOWNLOAD && !window.FlutterPdfBridge && window.parent === window) {
-				window.alert('Unable to download the monthly Panchang PDF. Please try again.');
+				showToast(L_MONTHLY_ERROR, { type: 'error' });
 				return;
 			}
 			if (generated && AUTO_DOWNLOAD && !window.FlutterPdfBridge && AUTO_RETURN_URL) {
@@ -177,7 +177,7 @@ $officeContactEscaped = htmlspecialchars($officeContact, ENT_QUOTES, 'UTF-8');
 		}, { once: true });
 	</script>
 <script src="js/date-display.js?v=1"></script>
-<script src="js/pdf-loader.js?v=2"></script>
+<script src="js/pdf-loader.js?v=5"></script>
 </head>
 <body class="astro-pdf-report astro-pdf-report--monthly-panchang<?php echo $isDetailedMonthlyPanchang ? ' astro-pdf-report--detailed-monthly-panchang' : ''; ?> theme-panchang-light">
 

@@ -50,7 +50,6 @@ setcookie($cookie_name, $cookie_value, time() + (86400 * 30), "/"); // 86400 = 1
   
 		function post_data(imageURL) {  
             //console.log(imageURL);  
-			alert(imageURL);
             $.ajax({  
                 url: "save_data.php",  
                 type: "POST",  
@@ -59,7 +58,7 @@ setcookie($cookie_name, $cookie_value, time() + (86400 * 30), "/"); // 86400 = 1
                 },  
                 dataType: "html",  
                 success: function() {  
-                    alert('Success!!');  
+                    AppUI.toastNext(AppUI.isEnglish() ? 'Saved.' : 'சேமிக்கப்பட்டது.', { type: 'success' });
                     location.reload();  
                 }  
             });  
@@ -116,7 +115,6 @@ setcookie($cookie_name, $cookie_value, time() + (86400 * 30), "/"); // 86400 = 1
 		
 		$('nTime').on('change', function() {
 			var dataString = $(this).serialize();
-			alert("test");
 			$.ajax({
 			  type: "POST",
 			  url: "pmr_Jamakol_Chart.php",
@@ -131,7 +129,6 @@ setcookie($cookie_name, $cookie_value, time() + (86400 * 30), "/"); // 86400 = 1
 		
 		$('nDate').on('change', function() {
 			var dataString = $(this).serialize();
-			alert("test");
 			$.ajax({
 			  type: "POST",
 			  url: "pmr_Jamakol_Chart.php",
@@ -1177,7 +1174,7 @@ if($DEBUG==0){
 		if($res=mysqli_query($conn, $sql)){
 			if($DEBUG==1){ echo "CREATE TEMPORARY TABLE executed"; }
 		} else{
-			echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+			app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 		}
 		
 		/* If code reaches this point without errors then commit the data in the database */
@@ -1201,7 +1198,7 @@ if($DEBUG==0){
 		if($res=mysqli_query($conn, $sql)){
 			if($DEBUG==1){ echo "prepareChartData() executed"; }
 		} else{
-			echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+			app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 		}
 		
 		/* If code reaches this point without errors then commit the data in the database */
@@ -1426,7 +1423,7 @@ try {
 	if(mysqli_query($conn, $sql)){
 		if($DEBUG==1){ echo "Records inserted successfully."; }
 	} else{
-		echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+		app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 	}
 	
 	/* If code reaches this point without errors then commit the data in the database */
@@ -1449,7 +1446,7 @@ try {
 	if($res=mysqli_query($conn, $sql)){
 		if($DEBUG==1){ echo "prepareJamaChartData() executed"; }
 	} else{
-		echo "ERROR: Could not able to execute $sql. " . mysqli_error($conn);
+		app_db_failure(mysqli_error($conn) . ' | ' . $sql);
 	}
 	
 	/* If code reaches this point without errors then commit the data in the database */
@@ -1467,12 +1464,12 @@ try {
 $stmt = $conn->prepare("SELECT inside,outside FROM temp_data ORDER BY house");
 
 if(!$stmt){
-       echo "Prepare failed: (". $conn->errno.") ".$conn->error."<br>";
+       app_fail('prepare failed (' . $conn->errno . '): ' . $conn->error);
     }
 
 $stmt->execute();
 $result = $stmt->get_result();
-if($result->num_rows === 0) exit('No rows');
+if($result->num_rows === 0) app_fail('chart query returned no rows', 404);
 while($row = $result->fetch_assoc()) {
   $outside[] = $row['outside'];
   $inside[] = $row['inside'];

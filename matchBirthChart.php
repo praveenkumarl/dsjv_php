@@ -701,6 +701,7 @@ function getBoyChartDetails1()
 	}
 			
     </script>
+<script src="js/pdf-loader.js?v=5"></script>
 </head>
 
 <body>

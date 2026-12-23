@@ -43,15 +43,11 @@ function getDeepSeekResponse($userInput, $language = 'en') {
         // Get the response body
         $body = json_decode($response->getBody(), true);
 
-        // Debugging: Print full response
-        echo "<pre>";
-        print_r($body);
-        echo "</pre>";
-
         // Return the chatbot's reply
         return $body['choices'][0]['message']['content'] ?? 'No response received.';
     } catch (Exception $e) {
-        return "Error: " . $e->getMessage();
+        error_log('chatbot: ' . $e->getMessage());
+        return 'Something went wrong. Please try again.';
     }
 }
 

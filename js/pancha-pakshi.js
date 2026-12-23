@@ -13,6 +13,11 @@
 	var currentScreen = boot.initialScreen || 'now';
 	var pendingBird = null;
 	var birdPaksha = 'WAXING';
+	var sections = boot.sections || {};
+	var lastScreenOfSection = {};
+	var nameSound = null;
+	var WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+	var PAKSHAS = ['WAXING', 'WANING'];
 
 	function element(id) {
 		return document.getElementById(id);
@@ -93,7 +98,10 @@
 		setText(error, message || '');
 		if (message) {
 			var configPanel = element('pp-config-panel');
-			if (configPanel) configPanel.open = true;
+			if (configPanel) {
+				configPanel.open = true;
+				syncConfigPanel();
+			}
 			error.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
 		}
 	}
@@ -127,9 +135,12 @@
 		box.hidden = !sub;
 		if (!sub) return;
 		var chip = element('pp-now-verdict-chip');
-		chip.className = 'pp-verdict pp-verdict-' + sub.level;
-		chip.textContent = labels.nowVerdictLabel + ': ' + sub.verdict;
-		setText(element('pp-now-advice'), sub.advice);
+		chip.className = 'pp-verdict pp-verdict-' + (result.isBirthBirdDying ? 1 : sub.level);
+		chip.textContent = labels.nowVerdictLabel + ': ' + (result.isBirthBirdDying ? labels.paduVerdict : sub.verdict);
+		// Never show "start important work" on a padu day, however strong the activity is.
+		setText(element('pp-now-advice'), result.isBirthBirdDying
+			? labels.paduAdvice + ' ' + activityName(result.current.subActivity) + '.'
+			: sub.advice);
 		setText(element('pp-now-whole'), main ? labels.wholeYamaLabel + ': ' + main.verdict : '');
 	}
 
@@ -138,9 +149,427 @@
 		setText(element('pp-dying-bird'), birdName(result.dyingBird));
 		setText(element('pp-now-birth-bird'), birdName(result.birthBird));
 		setText(element('pp-bird-relation'), relationName(result.relationToRulingBird));
-		var warning = element('pp-dying-warning');
-		warning.hidden = !result.isBirthBirdDying;
-		setText(warning, result.isBirthBirdDying ? labels.warningDying : '');
+		if (result.rulingBirdCancelled) {
+			setText(element('pp-ruling-bird'), birdName(result.rulingBird) + ' · ' + labels.cancelledShort);
+		}
+		element('pp-cancelled-note').hidden = !result.rulingBirdCancelled;
+		element('pp-padu-banner').hidden = !result.isBirthBirdDying;
+		element('pp-authority-banner').hidden = result.rulingBird !== result.birthBird || result.rulingBirdCancelled;
+		element('pp-manual-notice').hidden = result.birthBirdSource !== 'MANUAL';
+		setText(element('pp-manual-notice-bird'), birdName(result.birthBird));
+		var direction = element('pp-now-direction');
+		var facing = directionText(result.birthBird, result.context.slice(0, result.context.indexOf('_')), result.current.subActivity);
+		direction.hidden = !facing;
+		setText(direction, facing ? labels.directionNow + ': ' + facing : '');
+	}
+
+	function book() {
+		return (reference && reference.book) || null;
+	}
+
+	function localText(value) {
+		return value ? value[boot.locale] || value.en || '' : '';
+	}
+
+	function make(tag, className, text) {
+		var node = document.createElement(tag);
+		if (className) node.className = className;
+		if (text != null) node.textContent = String(text);
+		return node;
+	}
+
+	function directionText(bird, paksha, activity) {
+		var data = book();
+		if (!data || !data.directions[paksha] || !data.directions[paksha][bird]) return '';
+		var codes = data.directions[paksha][bird][activity] || [];
+		var names = codes.map(function(code) { return localText(data.directionLabels[code]); });
+		if (names.length < 2) return names.join('');
+		return names.join(' ' + labels.or + ' ') + ' (' + labels.directionUnclear + ')';
+	}
+
+	function contains(range, moment) {
+		var at = new Date(moment).getTime();
+		return at >= new Date(range.start).getTime() && at < new Date(range.end).getTime();
+	}
+
+	function overlaps(first, second) {
+		return new Date(first.start) < new Date(second.end) && new Date(first.end) > new Date(second.start);
+	}
+
+	function checkRow(name, value, note, tone) {
+		var row = make('div', 'pp-check-row' + (tone ? ' is-' + tone : ''));
+		row.appendChild(make('span', '', name));
+		row.appendChild(make('strong', '', value));
+		if (note) row.appendChild(make('small', '', note));
+		return row;
+	}
+
+	function renderChecks(result) {
+		var list = element('pp-check-list');
+		clearNode(list);
+		var daily = result.daily;
+		if (!daily) return;
+		if (daily.periods) {
+			[['rahu', labels.avoidThen, 'bad'], ['yamagandam', labels.avoidThen, 'bad'], ['kuligai', labels.kuligaiNote, 'good']].forEach(function(item) {
+				var period = daily.periods[item[0]];
+				var running = contains(period, result.evaluatedAt);
+				list.appendChild(checkRow(labels[item[0]], timeRange(period.start, period.end),
+					(running ? labels.runningNow + ' · ' : '') + item[1], running ? item[2] : ''));
+			});
+		}
+		var gowri = daily.gowri.filter(function(segment) { return contains(segment, result.evaluatedAt); })[0];
+		if (gowri) {
+			list.appendChild(checkRow(labels.gowriNow, labels.gowriNames[gowri.name] || gowri.name,
+				timeRange(gowri.start, gowri.end) + ' · ' + (gowri.quality === 'good' ? labels.qualityGood : labels.qualityBad), gowri.quality));
+		}
+		list.appendChild(checkRow(labels.moonStar, starName(daily.moonStar.number), '', ''));
+		if (daily.tara) {
+			list.appendChild(checkRow(labels.tara, labels.taraNames[daily.tara.tara_no], taraQuality(daily.tara), daily.tara.tara_no === 1 ? '' : daily.tara.quality));
+		}
+		if (daily.chandra) {
+			var moonText = daily.chandra.quality === 'good' ? labels.chandraGood
+				: (daily.chandra.position === 8 ? labels.chandraAshtama
+					: (daily.chandra.quality === 'bad' ? labels.qualityBad : labels.chandraOrdinary));
+			list.appendChild(checkRow(labels.chandra, String(daily.chandra.position), moonText,
+				daily.chandra.quality === 'neutral' ? '' : daily.chandra.quality));
+		}
+	}
+
+	function taraQuality(tara) {
+		if (tara.tara_no === 1) return labels.qualityMixed;
+		return tara.quality === 'good' ? labels.qualityGood : labels.qualityBad;
+	}
+
+	function starRow(number) {
+		return (reference && reference.birthBirdByNakshatra || []).filter(function(row) { return row.number === number; })[0];
+	}
+
+	function starName(number) {
+		var row = starRow(number);
+		if (!row) return String(number);
+		if (boot.locale === 'ta') return row.ta;
+		return row.code.toLowerCase().split('_').map(function(word) { return word.charAt(0).toUpperCase() + word.slice(1); }).join(' ');
+	}
+
+	function renderBestTimes(result) {
+		var daily = result.daily;
+		var list = element('pp-best-list');
+		clearNode(list);
+		if (!daily) return;
+		setText(element('pp-best-date'), result.vedicDate + ' · ' + weekdayName(result.weekday) + ' · ' + birdName(result.birthBird));
+		element('pp-best-padu').hidden = !result.isBirthBirdDying;
+		var now = new Date(result.evaluatedAt).getTime();
+		var earlier = element('pp-best-earlier');
+		var earlierList = element('pp-best-earlier-list');
+		clearNode(earlierList);
+		var upcoming = 0;
+		daily.windows.forEach(function(windowTime) {
+			var past = new Date(windowTime.end).getTime() <= now;
+			var clashes = [['rahu', labels.clashRahu], ['yamagandam', labels.clashYama]].filter(function(pair) {
+				return daily.periods && overlaps(windowTime, daily.periods[pair[0]]);
+			}).map(function(pair) { return pair[1]; });
+			var item = make('li', 'pp-time ' + (clashes.length ? 'is-bad' : 'is-good')
+				+ (past ? ' is-past' : '') + (contains(windowTime, result.evaluatedAt) ? ' is-current' : ''));
+			item.appendChild(make('time', '', timeRange(windowTime.start, windowTime.end)));
+			item.appendChild(make('span', 'pp-time-what', (windowTime.half === 'DAY' ? labels.day : labels.night) + ' · '
+				+ activityName(windowTime.main) + ' / ' + activityName(windowTime.sub)));
+			item.appendChild(make('span', 'pp-tag ' + (clashes.length ? 'is-bad' : (windowTime.grade === 'BEST' ? 'is-best' : 'is-good')),
+				clashes.length ? labels.avoidTag : (windowTime.grade === 'BEST' ? labels.bestGrade : labels.goodGrade)));
+			var notes = contains(windowTime, result.evaluatedAt) ? [labels.runningNow].concat(clashes) : clashes;
+			if (notes.length) item.appendChild(make('small', clashes.length ? 'is-clash' : '', notes.join(' · ')));
+			if (past) {
+				earlierList.appendChild(item);
+			} else {
+				list.appendChild(item);
+				upcoming++;
+			}
+		});
+		// Times already over are folded away so the next usable one is on top.
+		earlier.hidden = !earlierList.children.length;
+		setText(element('pp-best-earlier-count'), labels.earlierTimes + ' (' + earlierList.children.length + ')');
+		if (!upcoming) list.appendChild(make('li', 'pp-time', daily.windows.length ? labels.noMoreBest : labels.noBest));
+		setText(element('pp-avoid-line'), daily.periods ? labels.avoidThen + ': '
+			+ labels.rahu + ' ' + timeRange(daily.periods.rahu.start, daily.periods.rahu.end) + ' · '
+			+ labels.yamagandam + ' ' + timeRange(daily.periods.yamagandam.start, daily.periods.yamagandam.end) : '');
+	}
+
+	function renderGowri(result) {
+		var box = element('pp-gowri');
+		clearNode(box);
+		if (!result.daily) return;
+		['DAY', 'NIGHT'].forEach(function(half) {
+			var group = make('div', 'pp-gowri-half');
+			group.appendChild(make('h3', '', half === 'DAY' ? labels.day : labels.night));
+			result.daily.gowri.filter(function(segment) { return segment.half === half; }).forEach(function(segment) {
+				var row = make('div', 'pp-gowri-row is-' + segment.quality + (contains(segment, result.evaluatedAt) ? ' is-current' : ''));
+				row.appendChild(make('time', '', timeRange(segment.start, segment.end)));
+				var gowriName = make('strong', '', labels.gowriNames[segment.name] || segment.name);
+				if (contains(segment, result.evaluatedAt)) {
+					gowriName.appendChild(make('span', 'pp-now-badge', labels.screenNow));
+					row.setAttribute('aria-current', 'time');
+				}
+				row.appendChild(gowriName);
+				row.appendChild(make('span', 'pp-tag ' + (segment.quality === 'good' ? 'is-best' : 'is-bad'),
+					segment.quality === 'good' ? labels.qualityGood : labels.qualityBad));
+				group.appendChild(row);
+			});
+			box.appendChild(group);
+		});
+	}
+
+	function renderWeek(result) {
+		var list = element('pp-week-list');
+		clearNode(list);
+		element('pp-week-empty').hidden = !!result.daily;
+		if (!result.daily) return;
+		result.daily.week.forEach(function(day) {
+			var tone = day.isPadu ? 'is-bad' : (day.isRulingDay || day.isRulingNight ? 'is-good' : '');
+			var item = make('li', 'pp-week-day ' + tone);
+			item.appendChild(make('strong', '', weekdayName(day.weekday)));
+			item.appendChild(make('time', '', day.date));
+			var verdict = day.isPadu ? labels.weekPadu
+				: (day.isRulingDay && day.isRulingNight ? labels.weekPowerBoth
+					: (day.isRulingDay ? labels.weekPowerDay : (day.isRulingNight ? labels.weekPowerNight : labels.weekNormal)));
+			item.appendChild(make('span', 'pp-week-verdict', verdict));
+			var detail = day.paksha === 'WAXING' ? labels.waxing : labels.waning;
+			if (day.tara) detail += ' · ' + labels.taraNames[day.tara.tara_no] + ' (' + taraQuality(day.tara) + ')';
+			item.appendChild(make('small', '', detail));
+			list.appendChild(item);
+		});
+	}
+
+	function weekdaysWhere(table, bird) {
+		return WEEKDAYS.filter(function(day) { return table[day] === bird; });
+	}
+
+	function dayRow(title, names, tone) {
+		var row = make('div', 'pp-days-row' + (tone ? ' is-' + tone : ''));
+		row.appendChild(make('span', '', title));
+		row.appendChild(make('strong', '', names.length ? names.join(', ') : labels.noneDay));
+		return row;
+	}
+
+	function renderDays(bird) {
+		var box = element('pp-days');
+		clearNode(box);
+		PAKSHAS.forEach(function(paksha) {
+			var card = make('section', 'pp-card');
+			card.appendChild(make('h3', '', paksha === 'WAXING' ? labels.waxing : labels.waning));
+			var padu = weekdaysWhere(reference.dyingBird[paksha], bird);
+			card.appendChild(dayRow(labels.paduDays, padu.map(weekdayName), 'bad'));
+			[['DAY', labels.powerByDay], ['NIGHT', labels.powerByNight]].forEach(function(half) {
+				var names = weekdaysWhere(reference.rulingBird[paksha + '_' + half[0]], bird).map(function(day) {
+					return weekdayName(day) + (padu.indexOf(day) >= 0 ? ' – ' + labels.cancelledShort : '');
+				});
+				card.appendChild(dayRow(half[1], names, 'good'));
+			});
+			box.appendChild(card);
+		});
+	}
+
+	function factList(target, profile, keys) {
+		var list = element(target);
+		clearNode(list);
+		keys.forEach(function(key) {
+			list.appendChild(make('dt', '', labels.factLabels[key]));
+			list.appendChild(make('dd', '', localText(profile[key])));
+		});
+	}
+
+	function renderFacts(bird) {
+		var profile = book().profiles[bird];
+		factList('pp-bird-facts', profile, ['deity', 'colour', 'direction', 'element', 'metal', 'tree', 'taste', 'months']);
+		factList('pp-bird-facts-more', profile, ['tithis', 'lagna', 'body', 'chakra', 'gender', 'shape', 'landscape']);
+		var table = element('pp-directions-table');
+		clearNode(table);
+		var head = make('tr');
+		head.appendChild(make('th', '', labels.activityWord));
+		head.appendChild(make('th', '', labels.waxing));
+		head.appendChild(make('th', '', labels.waning));
+		table.appendChild(head);
+		['ARASU', 'OON', 'NADAI', 'THUYIL', 'SAAVU'].forEach(function(activity) {
+			var row = make('tr');
+			row.appendChild(make('th', '', activityName(activity)));
+			PAKSHAS.forEach(function(paksha) {
+				row.appendChild(make('td', '', directionText(bird, paksha, activity)));
+			});
+			table.appendChild(row);
+		});
+	}
+
+	function relationBetween(paksha, mine, theirs) {
+		if (mine === theirs) return 'SELF';
+		var relation = reference.relations[paksha][mine];
+		if (relation.friends.indexOf(theirs) >= 0) return 'FRIEND';
+		if (relation.enemies.indexOf(theirs) >= 0) return 'ENEMY';
+		return 'NEUTRAL';
+	}
+
+	function renderMatch() {
+		var box = element('pp-match-result');
+		if (!box || !reference) return;
+		clearNode(box);
+		var number = Number(element('pp-partner-star').value);
+		var row = number ? starRow(number) : null;
+		if (!row) return;
+		var mine = currentBird();
+		var theirs = row[element('pp-partner-paksha').value];
+		var relations = PAKSHAS.map(function(paksha) { return relationBetween(paksha, mine, theirs); });
+		var tone = 'good';
+		var verdict = labels.matchFriend;
+		if (mine === theirs) {
+			verdict = labels.matchSame;
+		} else if (relations[0] === 'ENEMY' && relations[1] === 'ENEMY') {
+			tone = 'bad';
+			verdict = labels.matchEnemy;
+		} else if (relations.indexOf('ENEMY') >= 0) {
+			tone = 'mixed';
+			verdict = labels.matchMixed;
+		} else if (relations.indexOf('FRIEND') < 0) {
+			verdict = labels.matchNeutral;
+		}
+		var pair = make('div', 'pp-match-pair');
+		pair.appendChild(checkRow(labels.yourBird, birdName(mine), '', ''));
+		pair.appendChild(checkRow(labels.partnerBird, birdName(theirs), '', ''));
+		PAKSHAS.forEach(function(paksha, index) {
+			pair.appendChild(checkRow(paksha === 'WAXING' ? labels.waxing : labels.waning, relationName(relations[index]), '',
+				relations[index] === 'ENEMY' ? 'bad' : (relations[index] === 'NEUTRAL' ? '' : 'good')));
+		});
+		box.appendChild(pair);
+		box.appendChild(make('p', 'pp-banner is-' + tone, verdict));
+	}
+
+	function renderWorship(bird) {
+		var box = element('pp-worship');
+		clearNode(box);
+		var data = book();
+		var profile = data.profiles[bird];
+
+		var temple = make('section', 'pp-card');
+		temple.appendChild(make('h3', '', labels.yourTemple));
+		temple.appendChild(make('p', 'pp-lead', localText(profile.temple)));
+		temple.appendChild(make('p', '', labels.factLabels.deity + ': ' + localText(profile.deity)));
+		temple.appendChild(make('p', '', labels.factLabels.colour + ': ' + localText(profile.colour)));
+		box.appendChild(temple);
+
+		var herbs = make('section', 'pp-card');
+		herbs.appendChild(make('h3', '', labels.herbsTitle));
+		var grid = make('div', 'pp-worship-grid');
+		PAKSHAS.forEach(function(paksha) {
+			var side = profile[paksha.toLowerCase()];
+			var group = make('div');
+			group.appendChild(make('h4', '', paksha === 'WAXING' ? labels.waxing : labels.waning));
+			var list = make('dl', 'pp-facts');
+			[[labels.factLabels.deity, side.deity], [labels.herb, side.herb], [labels.yantra, side.yantra], [labels.curseHerb, side.curseHerb]].forEach(function(fact) {
+				list.appendChild(make('dt', '', fact[0]));
+				list.appendChild(make('dd', '', localText(fact[1])));
+			});
+			group.appendChild(list);
+			grid.appendChild(group);
+		});
+		herbs.appendChild(grid);
+		box.appendChild(herbs);
+
+		var mantra = make('section', 'pp-card');
+		mantra.appendChild(make('h3', '', labels.mantraTitle));
+		var mantras = make('dl', 'pp-facts');
+		Object.keys(data.mantras).forEach(function(context) {
+			mantras.appendChild(make('dt', '', contextName(context)));
+			mantras.appendChild(make('dd', '', data.mantras[context]));
+		});
+		mantra.appendChild(mantras);
+		box.appendChild(mantra);
+	}
+
+	function renderStarTable() {
+		var table = element('pp-star-table');
+		if (!table || !reference) return;
+		clearNode(table);
+		var mine = lastResult && lastResult.birthNakshatra;
+		var head = make('tr');
+		head.appendChild(make('th', '', labels.starWord));
+		head.appendChild(make('th', '', labels.waxing));
+		head.appendChild(make('th', '', labels.waning));
+		table.appendChild(head);
+		reference.birthBirdByNakshatra.forEach(function(star) {
+			var row = make('tr', mine && mine.number === star.number ? 'is-current' : '');
+			row.appendChild(make('th', '', starName(star.number)));
+			PAKSHAS.forEach(function(paksha) {
+				var cell = make('td', mine && mine.number === star.number && mine.birthPaksha === paksha ? 'is-mine' : '', birdName(star[paksha]));
+				row.appendChild(cell);
+			});
+			table.appendChild(row);
+		});
+	}
+
+	/* The vowel sound of a Tamil name's first syllable, as one of the book's five groups. */
+	function firstSound(name) {
+		var text = String(name || '').trim().normalize('NFC');
+		var vowels = { 'அ': 'அ', 'ஆ': 'அ', 'இ': 'இ', 'ஈ': 'இ', 'உ': 'உ', 'ஊ': 'உ', 'எ': 'எ', 'ஏ': 'எ', 'ஒ': 'ஒ', 'ஓ': 'ஒ', 'ஐ': '', 'ஔ': '' };
+		var signs = { 'ா': 'அ', 'ி': 'இ', 'ீ': 'இ', 'ு': 'உ', 'ூ': 'உ', 'ெ': 'எ', 'ே': 'எ', 'ொ': 'ஒ', 'ோ': 'ஒ', 'ை': '', 'ௌ': '' };
+		for (var i = 0; i < text.length; i++) {
+			var letter = text.charAt(i);
+			if (vowels.hasOwnProperty(letter)) return vowels[letter];
+			if (letter >= 'க' && letter <= 'ஹ') {
+				var next = text.charAt(i + 1);
+				if (next === '்') { i++; continue; }
+				return signs.hasOwnProperty(next) ? signs[next] : 'அ';
+			}
+			return null;
+		}
+		return null;
+	}
+
+	function renderNameResult() {
+		var box = element('pp-name-result');
+		if (!box || !reference) return;
+		clearNode(box);
+		var typed = element('pp-name-input').value.trim();
+		var sound = nameSound || (typed ? firstSound(typed) : null);
+		Array.prototype.forEach.call(document.querySelectorAll('[data-pp-sound]'), function(button) {
+			button.setAttribute('aria-pressed', button.getAttribute('data-pp-sound') === sound ? 'true' : 'false');
+		});
+		if (sound === '') {
+			box.appendChild(make('p', 'pp-banner is-mixed', labels.soundNotListed));
+			return;
+		}
+		var birds = sound ? reference.letterBirds[sound] : null;
+		if (!birds) return;
+		var pair = make('div', 'pp-match-pair');
+		PAKSHAS.forEach(function(paksha) {
+			var row = checkRow(paksha === 'WAXING' ? labels.waxing : labels.waning, birdName(birds[paksha]), '', '');
+			var use = make('button', 'pp-link', paksha === 'WAXING' ? labels.useWaxing : labels.useWaning);
+			use.type = 'button';
+			use.addEventListener('click', function() {
+				pendingBird = birds[paksha];
+				renderBirdScreen();
+				setScreen('birds');
+			});
+			row.appendChild(use);
+			pair.appendChild(row);
+		});
+		box.appendChild(pair);
+	}
+
+	function renderBookStatic() {
+		var data = book();
+		if (!data) return;
+		[['pp-book-rules', data.rules], ['pp-marriage-rules', data.marriageRules]].forEach(function(group) {
+			var list = element(group[0]);
+			clearNode(list);
+			group[1].forEach(function(rule) { list.appendChild(make('li', '', localText(rule))); });
+		});
+		setText(element('pp-book-source'), localText(data.source));
+		var select = element('pp-partner-star');
+		if (select.options.length < 2) {
+			reference.birthBirdByNakshatra.forEach(function(star) {
+				var option = make('option', '', starName(star.number));
+				option.value = String(star.number);
+				select.appendChild(option);
+			});
+		}
+		renderStarTable();
+		renderNameResult();
 	}
 
 	function durationMinutes(start, end) {
@@ -208,6 +637,11 @@
 		var range = document.createElement('time');
 		range.textContent = timeRange(yama.start, yama.end);
 		heading.appendChild(index);
+		if (button.classList.contains('is-current')) {
+			heading.appendChild(make('span', 'pp-now-badge', labels.screenNow));
+			button.setAttribute('aria-current', 'time');
+			button.setAttribute('aria-label', button.getAttribute('aria-label') + ', ' + labels.screenNow);
+		}
 		heading.appendChild(range);
 		var activity = document.createElement('span');
 		activity.className = 'pp-yama-activity';
@@ -320,6 +754,7 @@
 
 	function renderResult(result, dayPayload) {
 		lastResult = result;
+		updateBirthCard();
 		birdPaksha = result.context.slice(0, result.context.indexOf('_'));
 		element('pp-now-empty').hidden = true;
 		element('pp-now-content').hidden = false;
@@ -344,11 +779,16 @@
 		renderCurrentSequence(result);
 		renderWarnings(result.warnings);
 		renderTimelines(dayPayload, result);
+		renderChecks(result);
+		renderBestTimes(result);
+		renderGowri(result);
+		renderWeek(result);
 		setText(element('pp-source-note'), result.timeMode === 'FIXED_0600_1800' ? labels.fixedSource : labels.sunriseSource);
 		var birdSelect = element('pp-birth-bird');
 		if (birdSelect && result.birthBird) birdSelect.value = result.birthBird;
 		if (result.birthBird) pendingBird = result.birthBird;
 		renderBirdScreen();
+		renderStarTable();
 		renderDasa(result);
 		var activeScreen = element('pp-screen-' + currentScreen);
 		if (activeScreen) activeScreen.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
@@ -402,7 +842,7 @@
 					var subLength = document.createElement('span');
 					subLength.textContent = yearsMonths(sub.years);
 					var subDates = document.createElement('small');
-					subDates.textContent = sub.start.split('-').reverse().join('-') + ' → ' + sub.end.split('-').reverse().join('-');
+					subDates.textContent = sub.start + ' → ' + sub.end;
 					row.appendChild(subName);
 					row.appendChild(subLength);
 					row.appendChild(subDates);
@@ -464,6 +904,7 @@
 			var button = document.createElement('button');
 			button.type = 'button';
 			button.className = 'pp-bird-option';
+			button.setAttribute('data-bird', bird);
 			button.setAttribute('aria-pressed', bird === pendingBird ? 'true' : 'false');
 			button.setAttribute('aria-label', birdName(bird));
 			var initial = document.createElement('span');
@@ -475,7 +916,6 @@
 			button.appendChild(name);
 			button.addEventListener('click', function() {
 				pendingBird = bird;
-				renderBirdOptions();
 				renderBirdScreen();
 			});
 			container.appendChild(button);
@@ -508,11 +948,25 @@
 		});
 	}
 
+	function currentBird() {
+		var birdSelect = element('pp-birth-bird');
+		return pendingBird || (lastResult && lastResult.birthBird) || (birdSelect && birdSelect.value) || reference.birds[0];
+	}
+
 	function renderBirdScreen() {
 		if (!reference) return;
-		var birdSelect = element('pp-birth-bird');
-		var bird = pendingBird || (lastResult && lastResult.birthBird) || (birdSelect && birdSelect.value) || reference.birds[0];
+		var bird = currentBird();
 		if (!reference.birdLabels[bird]) return;
+		var own = lastResult ? lastResult.birthBird : bird;
+		var viewingOther = bird !== own;
+		Array.prototype.forEach.call(document.querySelectorAll('.pp-bird-option'), function(button) {
+			var code = button.getAttribute('data-bird');
+			button.setAttribute('aria-pressed', code === bird ? 'true' : 'false');
+			button.classList.toggle('is-own', !!lastResult && code === own);
+		});
+		if (lastResult) {
+			setText(element('pp-bird-screen-title'), labels.yourBirdIs + ' ' + birdName(own));
+		}
 		setText(element('pp-bird-current-initial'), birdInitial(bird));
 		setText(element('pp-bird-current-name'), birdName(bird));
 		setText(element('pp-bird-current-en'), otherBirdName(bird));
@@ -521,11 +975,26 @@
 		var source = lastResult
 			? (lastResult.birthBirdSource === 'BIRTH_DETAILS' ? labels.calculatedBirthBird : labels.manualBirdSource)
 			: (element('pp-birth-source').value === 'details' ? labels.calculatedBirthBird : labels.manualBirdSource);
-		setText(element('pp-bird-source-note'), source);
-		setText(element('pp-header-bird-initial'), birdInitial(bird));
-		setText(element('pp-header-bird-name'), birdName(bird));
-		element('pp-header-bird-chip').setAttribute('aria-label', labels.selectedBird + ': ' + birdName(bird));
+		setText(element('pp-bird-source-note'), viewingOther ? labels.viewingOther : source);
+		// The header always names your own bird, not one you are only reading about.
+		setText(element('pp-header-bird-initial'), birdInitial(own));
+		setText(element('pp-header-bird-name'), birdName(own));
+		element('pp-header-bird-chip').setAttribute('aria-label', labels.selectedBird + ': ' + birdName(own));
 		renderBirdRelations(bird);
+		var star = lastResult && lastResult.birthNakshatra;
+		setText(element('pp-bird-star'), star && lastResult.birthBird === bird
+			? labels.birthStarLabel + ': ' + starName(star.number) + ' · ' + (star.birthPaksha === 'WAXING' ? labels.waxing : labels.waning)
+			: '');
+		Array.prototype.forEach.call(document.querySelectorAll('.pp-for-bird'), function(line) {
+			setText(line, labels.selectedBird + ': ' + birdName(bird)
+				+ (viewingOther ? ' · ' + labels.yourBirdIs + ' ' + birdName(own) : ''));
+		});
+		if (book()) {
+			renderFacts(bird);
+			renderDays(bird);
+			renderWorship(bird);
+			renderMatch();
+		}
 	}
 
 	function renderActivities() {
@@ -622,6 +1091,7 @@
 				renderBirdOptions();
 				renderBirdScreen();
 				renderActivities();
+				renderBookStatic();
 				return data;
 			}).catch(function(error) {
 				referencePromise = null;
@@ -631,13 +1101,69 @@
 		return referencePromise;
 	}
 
+	function sectionOf(screenName) {
+		return Object.keys(sections).filter(function(key) {
+			return sections[key].indexOf(screenName) >= 0;
+		})[0] || null;
+	}
+
+	// The form drops down under the card. Without a card (no result yet) it stays reachable by
+	// itself; the explanation screens need neither.
+	function syncConfigPanel() {
+		var panel = element('pp-config-panel');
+		var button = element('pp-birth-change');
+		panel.hidden = sectionOf(currentScreen) === 'learn' || (!element('pp-birth-card').hidden && !panel.open);
+		var open = panel.open && !panel.hidden;
+		button.setAttribute('aria-expanded', open ? 'true' : 'false');
+		setText(button, open ? labels.closeForm : (button.getAttribute('data-manual') === '1' ? labels.addBirth : labels.changeBirth));
+	}
+
+	// Shown once there is a result, and not on the explanation screens.
+	function updateBirthCard() {
+		element('pp-birth-card').hidden = !lastResult || sectionOf(currentScreen) === 'learn';
+		syncConfigPanel();
+		if (!lastResult) return;
+		var star = lastResult.birthNakshatra;
+		setText(element('pp-birth-card-star'), star
+			? starName(star.number) + ' · ' + (star.birthPaksha === 'WAXING' ? labels.waxing : labels.waning)
+			: '');
+	}
+
+	function toggleBirthDetails() {
+		var panel = element('pp-config-panel');
+		var open = !panel.open;
+		var source = element('pp-birth-source');
+		if (open && source.value === 'manual') {
+			source.value = 'details';
+			source.dispatchEvent(new Event('change'));
+		}
+		panel.open = open;
+		syncConfigPanel();
+		if (open) {
+			panel.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest' });
+			source.focus({ preventScroll: true });
+		}
+	}
+
 	function setScreen(screenName) {
-		if (['now', 'day', 'birds', 'activities'].indexOf(screenName) === -1) return;
+		var section = sectionOf(screenName);
+		if (!section) return;
 		currentScreen = screenName;
+		lastScreenOfSection[section] = screenName;
 		var screen = element('pp-active-screen');
 		if (screen) screen.value = screenName;
 		document.querySelectorAll('.pp-screen[data-pp-screen]').forEach(function(panel) {
 			panel.hidden = panel.getAttribute('data-pp-screen') !== screenName;
+		});
+		document.querySelectorAll('.pp-sections [data-pp-section]').forEach(function(button) {
+			if (button.getAttribute('data-pp-section') === section) {
+				button.setAttribute('aria-current', 'true');
+			} else {
+				button.removeAttribute('aria-current');
+			}
+		});
+		document.querySelectorAll('[data-pp-tabs]').forEach(function(row) {
+			row.hidden = row.getAttribute('data-pp-tabs') !== section;
 		});
 		document.querySelectorAll('.pp-tabs [data-pp-screen]').forEach(function(button) {
 			if (button.getAttribute('data-pp-screen') === screenName) {
@@ -646,6 +1172,7 @@
 				button.removeAttribute('aria-current');
 			}
 		});
+		updateBirthCard();
 		var contentPanel = document.querySelector('.column-body');
 		if (contentPanel) contentPanel.scrollTop = 0;
 	}
@@ -658,14 +1185,40 @@
 				if (screenName === 'now') refreshNow();
 			});
 		});
-		element('pp-refresh-now').addEventListener('click', refreshNow);
-		var birdChip = element('pp-header-bird-chip');
-		if (birdChip) {
-			birdChip.addEventListener('click', function() {
-				setScreen('birds');
+		document.querySelectorAll('.pp-sections [data-pp-section]').forEach(function(button) {
+			button.addEventListener('click', function() {
+				var section = button.getAttribute('data-pp-section');
+				setScreen(lastScreenOfSection[section] || sections[section][0]);
 			});
-		}
+		});
+		document.querySelectorAll('[data-pp-screen-target]').forEach(function(button) {
+			button.addEventListener('click', function() {
+				if (button.id === 'pp-header-bird-chip' && lastResult) {
+					pendingBird = lastResult.birthBird;
+					renderBirdScreen();
+				}
+				setScreen(button.getAttribute('data-pp-screen-target'));
+			});
+		});
+		element('pp-refresh-now').addEventListener('click', refreshNow);
+		element('pp-birth-change').addEventListener('click', toggleBirthDetails);
+		element('pp-config-panel').addEventListener('toggle', syncConfigPanel);
 		setScreen(currentScreen);
+	}
+
+	function setupBookInputs() {
+		element('pp-partner-star').addEventListener('change', renderMatch);
+		element('pp-partner-paksha').addEventListener('change', renderMatch);
+		element('pp-name-input').addEventListener('input', function() {
+			nameSound = null;
+			renderNameResult();
+		});
+		document.querySelectorAll('[data-pp-sound]').forEach(function(button) {
+			button.addEventListener('click', function() {
+				nameSound = button.getAttribute('data-pp-sound');
+				renderNameResult();
+			});
+		});
 	}
 
 	function setupPeriodNavigation() {
@@ -679,29 +1232,6 @@
 				birdPaksha = button.getAttribute('data-pp-paksha');
 				renderBirdScreen();
 			});
-		});
-	}
-
-	function loadDayTimeline(result, requestId) {
-		var params = new URLSearchParams({
-			date: result.vedicDate,
-			lat: String(result.latitude),
-			lon: String(result.longitude),
-			timezone: result.timezone,
-			bird: result.birthBird
-		});
-		var requestOptions = (element('pp-form') && element('pp-form').elements);
-		if (requestOptions) {
-			params.set('timeMode', requestOptions.timeMode.value);
-			params.set('pakshaAt', requestOptions.pakshaAt.value);
-			params.set('durationProfile', requestOptions.durationProfile.value);
-			params.set('locale', boot.locale);
-		}
-		return requestJson(boot.api + '?action=day&' + params.toString()).then(function(day) {
-			if (requestId !== latestRequest) return;
-			result.latitude = window.ppCurrentCoordinates.latitude;
-			result.longitude = window.ppCurrentCoordinates.longitude;
-			renderResult(result, day);
 		});
 	}
 
@@ -721,14 +1251,11 @@
 			});
 		}).then(function(result) {
 			if (requestId !== latestRequest) return;
-			result.latitude = request.latitude;
-			result.longitude = request.longitude;
-			window.ppCurrentCoordinates = { latitude: request.latitude, longitude: request.longitude };
-			return loadDayTimeline(result, requestId);
+			renderResult(result, result.dayPlan);
 		}).catch(function(error) {
 			if (requestId !== latestRequest) return;
 			element('pp-status').textContent = '';
-			showError(error.message);
+			showError(window.AppUI.text('error'));
 			console.error(error);
 		});
 	}
@@ -780,52 +1307,23 @@
 		element('pp-form').requestSubmit(element('pp-calculate'));
 	}
 
-	function setupPlaceSearch(inputId, hiddenPlaceId, hiddenTimezoneId, resultsId) {
+	function setupPlaceSearch(inputId, hiddenPlaceId, hiddenTimezoneId) {
 		var input = element(inputId);
 		var placeValue = element(hiddenPlaceId);
 		var timezoneValue = element(hiddenTimezoneId);
-		var results = element(resultsId);
-		var timer = null;
-		var searchId = 0;
-		if (!input || !placeValue || !timezoneValue || !results) return;
+		if (!input || !placeValue || !timezoneValue) return;
 
-		input.addEventListener('input', function() {
-			placeValue.value = '';
-			timezoneValue.value = '';
-			results.textContent = '';
-			window.clearTimeout(timer);
-			var currentSearch = ++searchId;
-			var term = input.value.trim();
-			if (term.length < 3) return;
-			timer = window.setTimeout(function() {
-				requestJson('backend-search.php?format=json&term=' + encodeURIComponent(term), {
-					headers: { 'X-Requested-With': 'XMLHttpRequest' }
-				}).then(function(places) {
-					if (currentSearch !== searchId) return;
-					clearNode(results);
-					if (!places.length) {
-						results.textContent = labels.noPlaces;
-						return;
-					}
-					places.forEach(function(place) {
-						var option = document.createElement('button');
-						option.type = 'button';
-						option.setAttribute('role', 'option');
-						option.textContent = place.place + ', ' + place.country + ' (' + place.timezone + ')';
-						option.addEventListener('click', function() {
-							input.value = place.place;
-							placeValue.value = place.place;
-							timezoneValue.value = place.timezone;
-							results.textContent = '';
-						});
-						results.appendChild(option);
-					});
-				}).catch(function(error) {
-					if (currentSearch !== searchId) return;
-					results.textContent = labels.placeSearchError;
-					console.error(error);
-				});
-			}, 250);
+		window.AppUI.bindPlace(input, {
+			display: function(place) { return place.place; },
+			onSelect: function(place) {
+				placeValue.value = place.place;
+				timezoneValue.value = place.timezone;
+				input.dispatchEvent(new Event('change', { bubbles: true }));
+			},
+			onInput: function() {
+				placeValue.value = '';
+				timezoneValue.value = '';
+			}
 		});
 	}
 
@@ -854,6 +1352,7 @@
 			element('pp-birth-date').value = option.dataset.birthDate || '';
 			element('pp-birth-time').value = option.dataset.birthTime || '';
 			element('pp-birth-place').value = option.dataset.birthPlace || '';
+			if (element('pp-birth-place').appPlace) element('pp-birth-place').appPlace.refresh();
 			element('pp-birth-place-value').value = option.dataset.birthPlace || '';
 			element('pp-birth-timezone').value = option.dataset.birthTimezone || '';
 			element('pp-birth-source').value = 'details';
@@ -906,27 +1405,30 @@
 			}).then(function() {
 				status.textContent = labels.settingsSaved;
 			}).catch(function(error) {
-				status.textContent = labels.settingsFailed + ' ' + error.message;
+				status.textContent = labels.settingsFailed;
 				console.error(error);
 			});
 		});
 	}
 
-	setupPlaceSearch('pp-evaluation-place', 'pp-evaluation-place-value', 'pp-evaluation-timezone', 'pp-evaluation-results');
-	setupPlaceSearch('pp-birth-place', 'pp-birth-place-value', 'pp-birth-timezone', 'pp-birth-results');
+	setupPlaceSearch('pp-evaluation-place', 'pp-evaluation-place-value', 'pp-evaluation-timezone');
+	setupPlaceSearch('pp-birth-place', 'pp-birth-place-value', 'pp-birth-timezone');
 	setupBirthMode();
 	setupSavedBirthChartPicker();
 	setupForm();
 	setupScreenNavigation();
 	setupPeriodNavigation();
+	setupBookInputs();
+	if (boot.notice && window.showToast) window.showToast(boot.notice, { type: 'success' });
 
 	if (boot.initialRequest) {
 		evaluate(boot.initialRequest);
 	} else if (boot.autoRefreshNow) {
 		refreshNow();
+		loadReference().catch(function(error) { console.error(error); });
 	} else {
 		loadReference().catch(function(error) {
-			showError(error.message);
+			showError(window.AppUI.text('error'));
 			console.error(error);
 		});
 	}

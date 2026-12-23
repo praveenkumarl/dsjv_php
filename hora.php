@@ -763,26 +763,7 @@ if (isset($place_from_post) && $place_from_post) {
     <script type="text/javascript">
 		
 	$(document).ready(function(){
-    $('.search-box input[type="text"]').on("keyup input", function(){
-        /* Get input value on change */
-        var inputVal = $(this).val();
-        var resultDropdown = $(this).siblings(".result");
-        if(inputVal.length>2){
-            $.get("backend-search.php", {term: inputVal}).done(function(data){
-                // Display the returned data in browser
-               resultDropdown.html(data);
-            });
-        } else{
-            resultDropdown.empty();
-        }
-    });
     
-    // Set search input value on click of result item
-    //$(document).on("click", ".result p", function(){
-		$(document).on("click", ".result div", function(){
-        $(this).parents(".search-box").find('input[type="text"]').val($(this).text());
-        $(this).parent(".result").empty();
-    });
 });
 
 function init(){
@@ -794,13 +775,6 @@ function initialize() {
 	let place = document.getElementById("place").value="";
 }
 
-function placeOnBlur() {
-	let place = document.getElementById("place").value;
-	
-	if(place==""){
-		document.getElementById('place').value = '<?php echo $city; ?>';
-	}
-}
 
 function dropdownFormSubmit() {
 	if(validateForm()==true){
@@ -834,15 +808,13 @@ function validateForm() {
 	  p = document.getElementById("place").value;
 
 	  if (p == "") {
-		alert(<?php echo json_encode(__('place_not_provided')); ?>);
-		//document.getElementById("error").innerHTML = "பிறந்த இடம் கொடுல்லவில்லை";
-		document.getElementById('place').style.borderColor = "red";
+		AppUI.invalid('place', <?php echo json_encode(__('place_not_provided')); ?>);
+		//document.getElementById("error").innerHTML = "பிறந்த இடம் கொடுல்லவில்லை";
 		return false;
 	  }
 	  
 	  if (p.includes("|")==false || p.includes("/")==false || p.length<10){
-		  alert(<?php echo json_encode(__('place_not_selected')); ?>);
-		  document.getElementById('place').style.borderColor = "red";
+		  AppUI.invalid('place', <?php echo json_encode(__('place_not_selected')); ?>);
 		  return false;
 	  }
 	  
@@ -908,13 +880,13 @@ $(document).ready(function(){
 	</div>
 	<div class='column-body'>			
 				<center><form name="horaForm" style="width:320px" action="hora.php?debug=<?php echo $DEBUG; ?>" method="post" id='horaForm'>
-				<CENTER><P style="color:#660000;font-weight:bold; font-size:16px; background-color:white;"><?php echo htmlspecialchars(__('horai'), ENT_QUOTES, 'UTF-8'); ?></P></CENTER>
+				<CENTER><P class="app-title-repeat" style="color:#660000;font-weight:bold; font-size:16px; background-color:white;"><?php echo htmlspecialchars(__('horai'), ENT_QUOTES, 'UTF-8'); ?></P></CENTER>
 					<table style="width:25%; text-align:left;">
 					
 						<tr>
 							<td><H5 style="color:#660000; font-family: 'Source Sans Pro', Helvetica, sans-serif; font-weight:bold; font-size:15px">*<?php echo htmlspecialchars(__('place'), ENT_QUOTES, 'UTF-8'); ?>:</H5></td>
 							<td style="width:150px">
-								<div class="search-box"><input type="text" name="place" id="place" autocomplete="off" style="color:#660000;width:auto;font-size:15px;background:#FDE966" placeholder="<?php echo htmlspecialchars(__('search_place_placeholder'), ENT_QUOTES, 'UTF-8'); ?>" onFocus="initialize();" onBlur="setTimeout(dropdownFormSubmit, 500)" /><div class="result" ></div>
+								<div class="search-box"><input data-place-search type="text" name="place" id="place" autocomplete="off" style="color:#660000;width:auto;font-size:15px;background:#FDE966" placeholder="<?php echo htmlspecialchars(__('search_place_placeholder'), ENT_QUOTES, 'UTF-8'); ?>" /><div class="result" ></div>
 							</td>
 						</tr>
 						<tr>

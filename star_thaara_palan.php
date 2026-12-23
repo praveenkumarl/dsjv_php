@@ -346,9 +346,7 @@ dbDisconnect($conn);
 	</div>
 	</div>
 	<div class='column-body'>
-				<BR>
-				<div class="heading">*<?php echo __('star_result', 'தாரா பலன்'); ?></div>
-				<BR>
+				<div class="heading app-title-repeat">*<?php echo __('star_result', 'தாரா பலன்'); ?></div>
 				<form name="thaaraForm" action="star_thaara_palan.php" method="post">
 				<table width="95%">
 				

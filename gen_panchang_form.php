@@ -71,22 +71,7 @@ for ($i = 1; $i <= 12; $i++) {
     }
 
     $(document).ready(function(){
-        $('.search-box input[type="text"]').on("keyup input", function(){
-            var inputVal = $(this).val();
-            var resultDropdown = $(this).siblings(".result");
-            if(inputVal.length>2){
-                $.get("backend-search.php", {term: inputVal}).done(function(data){
-                   resultDropdown.html(data);
-                });
-            } else{
-                resultDropdown.empty();
-            }
-        });
 
-        $(document).on("click", ".result div", function(){
-            $(this).parents(".search-box").find('input[type="text"]').val($(this).text());
-            $(this).parent(".result").empty();
-        });
     });
 
     function goBack(){
@@ -96,7 +81,7 @@ for ($i = 1; $i <= 12; $i++) {
     function submitMonthlyPanchangPdf() {
         var form = document.panchangForm;
         if (!form || !form.month.value || !form.year.value || !form.place.value.trim()) {
-            alert(MSG_PLEASE_FILL);
+            showToast(MSG_PLEASE_FILL, { type: 'warning' });
             return false;
         }
         form.action = form.report_type.value === 'detailed'
@@ -121,7 +106,7 @@ for ($i = 1; $i <= 12; $i++) {
         var form = event.currentTarget;
         if (!form.month.value || !form.year.value || !form.place.value.trim()) {
             event.preventDefault();
-            alert(MSG_PLEASE_FILL);
+            showToast(MSG_PLEASE_FILL, { type: 'warning' });
             return false;
         }
         form.action = form.report_type.value === 'detailed'
@@ -187,7 +172,7 @@ for ($i = 1; $i <= 12; $i++) {
                 <div class='divPanchang' style='border:none'>*<?php _e('place'); ?></div>
             </td>
             <td style="text-align:left">
-                <div class="search-box"><input type="text" name="place" id="place" value="<?php echo htmlspecialchars($place, ENT_QUOTES); ?>" onFocus="this.value=''" autocomplete="off" style="width:200px;height: 2.75em;font-size:12px;background:#FDE966;font-weight:bold; text-align:center" placeholder="<?php echo __('search_place_placeholder'); ?>"/><div class="result"></div>
+                <div class="search-box"><input data-place-search type="text" name="place" id="place" value="<?php echo htmlspecialchars($place, ENT_QUOTES); ?>" autocomplete="off" style="width:200px;height: 2.75em;font-size:12px;background:#FDE966;font-weight:bold; text-align:center" placeholder="<?php echo __('search_place_placeholder'); ?>"/>
             </td>
         </tr>
         <tr style="background:none;">

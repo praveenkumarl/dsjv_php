@@ -7,21 +7,6 @@ $bufferedResponse = $jsonResponse || $calendarExportRequest;
 $jsonBufferLevel = ob_get_level();
 if ($bufferedResponse) {
 	ob_start();
-	register_shutdown_function(function() use ($jsonBufferLevel) {
-		$error = error_get_last();
-		$fatalErrorTypes = array(E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR, E_RECOVERABLE_ERROR);
-		if (!$error || !in_array($error['type'], $fatalErrorTypes, true)) {
-			return;
-		}
-
-		while (ob_get_level() > $jsonBufferLevel) {
-			ob_end_clean();
-		}
-		error_log('new_panchang_api.php: fatal JSON request error: ' . $error['message']);
-		http_response_code(500);
-		header('Content-Type: application/json; charset=utf-8');
-		echo json_encode(array('error' => 'Panchang calculation failed.'), JSON_UNESCAPED_UNICODE);
-	});
 }
 
 function sendPanchangJsonResponse($payload, $statusCode) {
@@ -943,7 +928,30 @@ if ($jsonResponse) {
 		9 => 'செப்', 10 => 'அக்', 11 => 'நவ', 12 => 'டிச'
 	);
 
+	$gowriNames = tpp_gowri_names(is_english());
+	$gowriRow = function($segment) use ($gowriNames, $currentTimestamp) {
+		return array(
+			'half' => $segment['period'],
+			'name' => $gowriNames[$segment['name']] ?? $segment['name'],
+			'quality' => $segment['quality'],
+			'time' => date('g:i A', $segment['start']) . ' - ' . date('g:i A', $segment['end']),
+			'current' => $currentTimestamp >= $segment['start'] && $currentTimestamp < $segment['end']
+		);
+	};
+	$gowriRows = array_map($gowriRow, tpp_gowri((int)date('w', $sunriseTimestamp), $sunriseTimestamp, $sunsetTimestamp, $tomorrowSunrise, $TZ));
+	// The part running at the chosen time. Before sunrise it belongs to the previous day's night.
+	$gowriNow = current(array_filter($gowriRows, function($row) { return $row['current']; })) ?: null;
+	if ($gowriNow === null && $currentTimestamp < $sunriseTimestamp) {
+		$yesterdaySunrise = strtotime($yesterdayDate . ' ' . getSunrise(strtotime($yesterdayDate), floatval($lat), floatval($lon)));
+		foreach (tpp_gowri((int)date('w', $yesterdaySunrise), $yesterdaySunrise, $yesterdaySunset, $sunriseTimestamp, $TZ) as $segment) {
+			$row = $gowriRow($segment);
+			if ($row['current']) $gowriNow = $row;
+		}
+	}
+
 	$response = array(
+		'gowri' => $gowriRows,
+		'gowri_now' => $gowriNow,
 		'weekday' => panchang_display_part($panchang['vaaram']),
 		'thithi' => $thithiDisplay,
 		'nakshatra' => panchang_display_part($panchang['nak']),

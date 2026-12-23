@@ -131,8 +131,9 @@ $languageValue = $isEnglish ? "English" : "Tamil";
 		}
 
 		function deleteJamaChart(rowId) {
-			if (!window.confirm(jamaHistoryMessages.deleteConfirm)) return;
-			window.location.assign('deleteChart.php?rowid=' + encodeURIComponent(rowId) + '&charttype=j');
+			AppUI.confirm(jamaHistoryMessages.deleteConfirm, { danger: true, okLabel: AppUI.isEnglish() ? 'Delete' : 'நீக்கு' }).then(function(confirmed) {
+				if (confirmed) window.location.assign('deleteChart.php?rowid=' + encodeURIComponent(rowId) + '&charttype=j');
+			});
 		}
 
 		function exportJamaCharts() {
@@ -168,6 +169,7 @@ $languageValue = $isEnglish ? "English" : "Tamil";
 			});
 		});
 	</script>
+<script src="js/pdf-loader.js?v=5"></script>
 </head>
 <body class="module-landing module-history module-jama-history">
 <div id="loader" class="center" hidden></div>

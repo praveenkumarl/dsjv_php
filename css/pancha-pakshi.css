@@ -464,17 +464,6 @@ body.pp-page .pp-yama[aria-pressed="true"] {
 	background: var(--theme-surface-table-light, var(--ui-bg-card-alt, var(--pp-white))) !important;
 }
 
-.pp-yama.is-current::after {
-	position: absolute;
-	top: 8px;
-	right: 8px;
-	width: 7px;
-	height: 7px;
-	border-radius: 50%;
-	background: var(--pp-gold);
-	content: "";
-}
-
 .pp-yama[data-activity="ARASU"] { border-top-color: #b1852d; }
 .pp-yama[data-activity="OON"] { border-top-color: #4a8967; }
 .pp-yama[data-activity="NADAI"] { border-top-color: #427c9a; }
@@ -1867,3 +1856,655 @@ body.pp-page .pp-button-secondary {
 .pp-place-results button:hover, body.pp-page .pp-place-results button:hover { background: var(--theme-accent-medium, rgba(128,128,128,.2)) !important; color: var(--pp-ink) !important; }
 .pp-subtimeline { background: var(--theme-surface-field, var(--ui-bg-card-alt, #fff)); color: var(--pp-ink); }
 .pp-form-actions, .pp-actions-row { border-top-color: var(--ui-border-card, var(--pp-line)); }
+
+/* ---- Three groups: daily timing, birth bird, learn ---- */
+.pp-sections {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 8px;
+	margin: 0 0 10px;
+}
+
+body.pp-page .pp-sections button {
+	display: flex;
+	min-width: 0;
+	height: auto;
+	min-height: 70px;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 3px;
+	margin: 0;
+	padding: 8px 6px;
+	border: 1px solid var(--pp-line) !important;
+	border-radius: var(--radius-card, 16px);
+	background: var(--ui-bg-card, var(--pp-white)) !important;
+	color: var(--pp-ink) !important;
+	font: inherit;
+	letter-spacing: normal;
+	line-height: 1.25;
+	text-align: center;
+	text-indent: 0;
+	text-transform: none;
+	white-space: normal;
+	box-shadow: none !important;
+	cursor: pointer;
+}
+
+.pp-sections i {
+	color: var(--pp-gold);
+	font-size: 1.15rem;
+}
+
+.pp-sections strong {
+	font-size: 0.9rem;
+}
+
+.pp-sections small {
+	color: var(--pp-muted);
+	font-size: 0.7rem;
+	font-weight: 500;
+}
+
+body.pp-page .pp-sections button[aria-current="true"] {
+	border: 2px solid var(--pp-gold) !important;
+	background: var(--theme-surface-table-light, var(--ui-bg-card-alt, #f3efe6)) !important;
+}
+
+.pp-sections button:focus-visible,
+.pp-sounds button:focus-visible,
+.pp-link:focus-visible {
+	outline: 3px solid var(--theme-focus-ring, rgba(96, 75, 29, .28));
+	outline-offset: 2px;
+}
+
+/* Equal tabs where they fit; a tab with a long word takes the room it needs instead of
+   spilling into its neighbour. */
+body.pp-page .pp-tabs {
+	grid-template-columns: none;
+	grid-auto-columns: minmax(min-content, 1fr);
+	grid-auto-flow: column;
+	overflow-x: auto;
+}
+
+body.pp-page .pp-tabs[hidden],
+body.pp-page .pp-config-panel[hidden],
+body.pp-page .pp-banner[hidden],
+body.pp-page .pp-notice[hidden],
+body.pp-page .pp-cancelled-note[hidden],
+body.pp-page .pp-direction[hidden] {
+	display: none;
+}
+
+.pp-tabs button {
+	text-align: center;
+	white-space: normal;
+}
+
+.pp-form-step {
+	min-width: 0;
+	margin: 0 0 14px;
+	padding: 12px;
+	border: 1px solid var(--pp-line);
+	border-radius: var(--radius-card, 14px);
+}
+
+.pp-form-step legend {
+	padding: 0 6px;
+	color: var(--pp-ink);
+	font-weight: 700;
+}
+
+.pp-step-hint {
+	margin: 0 0 10px;
+	color: var(--pp-muted);
+	font-size: 0.82rem;
+}
+
+.pp-birth-method {
+	max-width: 420px;
+	margin-bottom: 10px;
+}
+
+.pp-card {
+	margin: 0 0 14px;
+	padding: 14px;
+	border: 1px solid var(--pp-line);
+	border-radius: var(--radius-card, 16px);
+	background: var(--ui-bg-card, var(--pp-white));
+	color: var(--pp-ink);
+}
+
+body.pp-page .pp-card h2,
+body.pp-page .pp-card h3,
+body.pp-page .pp-card h4,
+body.pp-page .pp-subheading {
+	margin: 0 0 8px;
+	color: var(--pp-ink);
+	font-size: 1.02rem;
+	line-height: 1.35;
+}
+
+body.pp-page .pp-card h4 {
+	font-size: 0.92rem;
+}
+
+.pp-card p {
+	margin: 0 0 6px;
+}
+
+.pp-lead {
+	font-size: 1.02rem;
+	font-weight: 700;
+}
+
+body.pp-page .pp-link {
+	display: inline-flex;
+	width: auto;
+	height: auto;
+	min-height: 36px;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	padding: 4px 0;
+	border: 0 !important;
+	background: transparent !important;
+	color: var(--pp-ink) !important;
+	font: inherit;
+	font-size: 0.86rem;
+	font-weight: 700;
+	letter-spacing: normal;
+	text-align: left;
+	text-decoration: underline;
+	text-indent: 0;
+	text-transform: none;
+	box-shadow: none !important;
+	cursor: pointer;
+}
+
+.pp-banner,
+.pp-notice {
+	margin: 0 0 12px;
+	padding: 10px 12px;
+	border: 1px solid var(--pp-line);
+	border-left: 6px solid var(--pp-gold);
+	border-radius: 10px;
+	background: var(--ui-bg-card, var(--pp-white));
+	color: var(--pp-ink);
+}
+
+.pp-banner p,
+.pp-notice p {
+	margin: 4px 0 0;
+}
+
+.pp-banner.is-good { border-left-color: var(--theme-text-success, #2f7d51); }
+.pp-banner.is-bad { border-left-color: var(--pp-red); }
+.pp-banner.is-mixed { border-left-color: var(--pp-gold); }
+
+.pp-direction,
+.pp-cancelled-note {
+	margin: 10px 0 0;
+	font-weight: 700;
+}
+
+.pp-cancelled-note {
+	margin: 0 0 12px;
+	font-size: 0.86rem;
+}
+
+.pp-check-list,
+.pp-match-pair {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	gap: 8px;
+	margin-bottom: 10px;
+}
+
+.pp-check-row,
+.pp-days-row {
+	display: flex;
+	min-width: 0;
+	flex-direction: column;
+	gap: 2px;
+	padding: 8px 10px;
+	border: 1px solid var(--pp-line);
+	border-left: 4px solid var(--pp-line);
+	border-radius: 10px;
+}
+
+.pp-check-row span,
+.pp-check-row small,
+.pp-days-row span {
+	color: var(--pp-muted);
+	font-size: 0.78rem;
+}
+
+.pp-check-row.is-good,
+.pp-days-row.is-good { border-left-color: var(--theme-text-success, #2f7d51); }
+.pp-check-row.is-bad,
+.pp-days-row.is-bad { border-left-color: var(--pp-red); }
+
+.pp-days-row {
+	margin-bottom: 8px;
+}
+
+.pp-time-list,
+.pp-week {
+	display: grid;
+	gap: 8px;
+	margin: 0 0 10px;
+	padding: 0;
+	list-style: none;
+}
+
+.pp-time {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 2px 10px;
+	padding: 9px 10px;
+	border: 1px solid var(--pp-line);
+	border-radius: 10px;
+}
+
+.pp-time time {
+	font-weight: 800;
+	white-space: nowrap;
+}
+
+.pp-time-what {
+	font-size: 0.84rem;
+}
+
+.pp-time small {
+	grid-column: 1 / -1;
+	color: var(--pp-muted);
+}
+
+.pp-time.is-past {
+	border-style: dashed;
+}
+
+.pp-time.is-past time {
+	color: var(--pp-muted);
+	font-weight: 500;
+}
+
+.pp-time.is-current,
+.pp-gowri-row.is-current,
+.pp-duration-table tr.is-current > * {
+	background: var(--theme-surface-table-light, var(--ui-bg-card-alt, #f3efe6));
+}
+
+.pp-tag {
+	padding: 2px 8px;
+	border: 1px solid currentColor;
+	border-radius: 999px;
+	font-size: 0.72rem;
+	font-weight: 800;
+	white-space: nowrap;
+}
+
+.pp-tag.is-best { border-width: 2px; }
+.pp-time small.is-clash { color: var(--pp-ink); font-weight: 700; }
+.pp-avoid-line,
+.pp-panchang-note { font-size: 0.86rem; font-weight: 700; }
+body.pp-page .pp-panchang-note a { color: var(--pp-ink); text-decoration: underline; }
+
+.pp-week-day {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 2px 10px;
+	padding: 10px 12px;
+	border: 1px solid var(--pp-line);
+	border-left: 6px solid var(--pp-line);
+	border-radius: 10px;
+	background: var(--ui-bg-card, var(--pp-white));
+}
+
+.pp-week-day.is-good { border-left-color: var(--theme-text-success, #2f7d51); }
+.pp-week-day.is-bad { border-left-color: var(--pp-red); }
+.pp-week-day time { justify-self: end; color: var(--pp-muted); font-size: 0.82rem; }
+.pp-week-verdict { grid-column: 1 / -1; font-weight: 700; }
+.pp-week-day small { grid-column: 1 / -1; color: var(--pp-muted); }
+
+.pp-fold summary {
+	min-height: 36px;
+	color: var(--pp-ink);
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.pp-gowri,
+.pp-worship-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	gap: 14px;
+}
+
+.pp-gowri-row {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	gap: 10px;
+	padding: 6px 8px;
+	border-bottom: 1px solid var(--pp-line);
+	font-size: 0.86rem;
+}
+
+.pp-gowri-row.is-bad span { font-weight: 800; }
+
+.pp-facts {
+	display: grid;
+	grid-template-columns: minmax(90px, 34%) minmax(0, 1fr);
+	gap: 6px 10px;
+	margin: 0 0 8px;
+}
+
+.pp-facts dt {
+	color: var(--pp-muted);
+	font-size: 0.82rem;
+}
+
+.pp-facts dd {
+	margin: 0;
+	font-weight: 600;
+}
+
+.pp-terms dt { font-weight: 800; }
+.pp-terms dd { margin: 0 0 8px; }
+
+.pp-rules {
+	margin: 0 0 8px;
+	padding-left: 20px;
+}
+
+.pp-rules li { margin-bottom: 6px; }
+
+.pp-match-inputs {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 12px;
+	margin-bottom: 12px;
+}
+
+.pp-sounds {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+	gap: 8px;
+	margin: 12px 0;
+}
+
+body.pp-page .pp-sounds button {
+	display: flex;
+	height: auto;
+	min-height: 56px;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 2px;
+	margin: 0;
+	padding: 6px;
+	border: 1px solid var(--pp-line) !important;
+	border-radius: 10px;
+	background: var(--ui-bg-card, var(--pp-white)) !important;
+	color: var(--pp-ink) !important;
+	font: inherit;
+	letter-spacing: normal;
+	text-indent: 0;
+	text-transform: none;
+	white-space: normal;
+	box-shadow: none !important;
+	cursor: pointer;
+}
+
+body.pp-page .pp-sounds button[aria-pressed="true"] {
+	border: 2px solid var(--pp-gold) !important;
+	background: var(--theme-surface-table-light, var(--ui-bg-card-alt, #f3efe6)) !important;
+}
+
+.pp-duration-table td.is-mine {
+	outline: 2px solid var(--pp-gold);
+	outline-offset: -2px;
+	font-weight: 800;
+}
+
+@media (max-width: 480px) {
+	.pp-sections small { display: none; }
+	.pp-sections strong { font-size: 0.82rem; }
+	body.pp-page .pp-tabs button { font-size: 0.74rem; }
+	.pp-time { grid-template-columns: minmax(0, 1fr) auto; }
+	.pp-time-what { grid-column: 1 / -1; grid-row: 2; }
+}
+
+
+/* theme files recolour bare <strong>; keep these readable on their own surfaces */
+body.pp-page .pp-sections button strong,
+body.pp-page .pp-check-row strong,
+body.pp-page .pp-days-row strong,
+body.pp-page .pp-week-day strong,
+body.pp-page .pp-banner strong,
+body.pp-page .pp-notice strong,
+body.pp-page .pp-gowri-row strong,
+body.pp-page .pp-sounds button strong {
+	color: var(--pp-ink) !important;
+	-webkit-text-fill-color: var(--pp-ink) !important;
+	background: none;
+}
+
+/* table headings stay readable on every theme */
+body.pp-page .pp-duration-table th,
+body.pp-page .pp-duration-table td {
+	color: var(--pp-ink) !important;
+	-webkit-text-fill-color: var(--pp-ink) !important;
+}
+
+/* headings are not hidden under the sticky tab row */
+.pp-screen,
+.pp-card {
+	scroll-margin-top: 64px;
+}
+
+/* long Tamil labels wrap instead of spilling off a phone screen */
+body.pp-page .pp-link {
+	max-width: 100%;
+	white-space: normal;
+	line-height: 1.35;
+}
+
+body.pp-page .pp-now-refresh {
+	height: auto;
+	max-width: 100%;
+	letter-spacing: normal;
+	line-height: 1.35;
+	text-indent: 0;
+	white-space: normal;
+}
+
+/* your own bird stays marked while you read about the others */
+.pp-bird-option.is-own .pp-bird-initial {
+	box-shadow: 0 0 0 3px var(--pp-gold);
+}
+
+/* whose birth details the page is using */
+.pp-birth-card {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	margin: 0 0 12px;
+	padding: 10px 12px;
+	border: 1px solid var(--ui-border-card, var(--pp-line));
+	border-radius: 14px;
+	background: var(--ui-bg-card, var(--pp-white));
+	scroll-margin-top: 64px;
+}
+.pp-birth-card[hidden] { display: none; }
+.pp-birth-card-text {
+	display: flex;
+	flex: 1 1 180px;
+	min-width: 0;
+	flex-direction: column;
+	gap: 2px;
+	text-align: left;
+}
+.pp-birth-card #pp-birth-change { margin-left: auto; }
+body.pp-page .pp-birth-card-text strong { color: var(--pp-ink) !important; font-size: 0.92rem; }
+.pp-birth-card-text span {
+	color: var(--pp-muted);
+	font-size: 0.8rem;
+	overflow-wrap: anywhere;
+}
+.pp-context-label {
+	align-self: center;
+	color: var(--pp-muted);
+	font-size: 0.78rem;
+	font-weight: 700;
+}
+
+/* good / bad indicators: solid badges and fixed greens and reds, readable on every theme */
+.pp-time.is-good,
+.pp-gowri-row.is-good { border-left: 6px solid #2e7d32; }
+.pp-time.is-bad,
+.pp-gowri-row.is-bad { border-left: 6px solid #c62828; }
+.pp-gowri-row { align-items: center; }
+body.pp-page .pp-tag.is-best,
+body.pp-page .pp-tag.is-good,
+body.pp-page .pp-tag.is-bad {
+	border: 1px solid transparent;
+	text-align: center;
+}
+body.pp-page .pp-tag.is-best { background: #2e7d32; color: #ffffff; }
+body.pp-page .pp-tag.is-good { background: #c8e6c9; border-color: #2e7d32; color: #14461a; }
+body.pp-page .pp-tag.is-bad { background: #c62828; color: #ffffff; }
+.pp-time.is-past .pp-tag { opacity: 0.75; }
+.pp-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 16px;
+	margin: 0 0 10px;
+	font-size: 0.8rem;
+	font-weight: 700;
+}
+.pp-legend span::before {
+	content: '';
+	display: inline-block;
+	width: 11px;
+	height: 11px;
+	margin-right: 6px;
+	border-radius: 3px;
+}
+.pp-legend .is-good::before { background: #2e7d32; }
+.pp-legend .is-bad::before { background: #c62828; }
+
+/* the details form drops down under the birth card */
+.pp-config-panel[hidden] { display: none; }
+.pp-config-panel { scroll-margin-top: 64px; }
+.pp-birth-card #pp-birth-change::after { content: ' \25BE'; }
+.pp-birth-card #pp-birth-change[aria-expanded="true"]::after { content: ' \25B4'; }
+@media (prefers-reduced-motion: no-preference) {
+	.pp-config-panel[open] > form { animation: pp-drop 0.22s ease-out; }
+}
+@keyframes pp-drop {
+	from { opacity: 0; transform: translateY(-10px); }
+	to { opacity: 1; transform: none; }
+}
+
+/* long bird names wrap inside their own column; theme button rules keep them on one line */
+body.pp-page .pp-bird-option,
+body.pp-page .pp-bird-option > span:last-child {
+	white-space: normal;
+	overflow-wrap: break-word;
+	letter-spacing: normal;
+	line-height: 1.25;
+}
+
+/* the yama running now: thick amber frame and a "Now" badge, readable on every theme */
+body.pp-page .pp-yama.is-current {
+	border-width: 3px 3px 3px 6px !important;
+	border-top-color: #ffb300 !important;
+	border-right-color: #ffb300 !important;
+	border-bottom-color: #ffb300 !important;
+	box-shadow: 0 0 10px rgba(255, 179, 0, 0.55) !important;
+}
+.pp-now-badge {
+	align-self: center;
+	padding: 2px 10px;
+	border-radius: 999px;
+	background: #ffb300;
+	color: #231600;
+	font-size: 0.75rem;
+	font-weight: 800;
+	line-height: 1.4;
+	animation: pp-now-pulse 1.8s ease-out infinite;
+}
+@keyframes pp-now-pulse {
+	0% { box-shadow: 0 0 0 0 rgba(255, 179, 0, 0.8); }
+	70%, 100% { box-shadow: 0 0 0 8px rgba(255, 179, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+	.pp-now-badge { animation: none; }
+}
+
+/* the Gowri part running now, marked like the current yama */
+body.pp-page .pp-gowri-row.is-current {
+	border-top: 2px solid #ffb300;
+	border-right: 2px solid #ffb300;
+	border-bottom: 2px solid #ffb300;
+	border-radius: 8px;
+	box-shadow: 0 0 10px rgba(255, 179, 0, 0.55);
+}
+body.pp-page .pp-gowri-row strong .pp-now-badge {
+	display: inline-block;
+	margin-left: 8px;
+	color: #231600 !important;
+	-webkit-text-fill-color: #231600 !important;
+	background: #ffb300;
+	vertical-align: middle;
+}
+
+/* pin the birth details as the default chart */
+.pp-default-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 12px;
+}
+.pp-default-badge {
+	padding: 3px 10px;
+	border-radius: 999px;
+	background: #ffb300;
+	color: #231600;
+	font-size: 0.75rem;
+	font-weight: 800;
+}
+body.pp-page .pp-default-set {
+	width: auto;
+	height: auto;
+	min-height: 32px;
+	margin: 0;
+	padding: 4px 12px;
+	border: 2px solid #ffb300 !important;
+	border-radius: 999px;
+	background: transparent !important;
+	color: var(--pp-ink) !important;
+	font: inherit;
+	font-size: 0.8rem;
+	font-weight: 700;
+	letter-spacing: normal;
+	text-indent: 0;
+	text-transform: none;
+	white-space: normal;
+	box-shadow: none !important;
+	cursor: pointer;
+}
+
+/* very narrow phones: keep all the tabs on screen */
+@media (max-width: 360px) {
+	body.pp-page .pp-tabs { gap: 1px; padding: 3px; }
+	body.pp-page .pp-tabs button { padding-left: 1px; padding-right: 1px; font-size: 0.66rem; }
+}
+
+/* the screen name under the site header already titles this page; keep the heading for screen readers */
+body.pp-page .pp-heading { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+

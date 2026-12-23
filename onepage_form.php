@@ -94,6 +94,7 @@ setcookie("key", "", time() - 60);  // empty value and old timestamp
 	}
 		
     </script>
+<script src="js/pdf-loader.js?v=5"></script>
 </head>
 
 <body onLoad="init();">

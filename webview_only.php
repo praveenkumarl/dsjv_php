@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/includes/error_guard.php';
 /**
  * WebView Restriction Checker
  * Restricts hosted requests to the Android WebView application.
@@ -225,11 +226,11 @@ if (!$isLocalMachineRequest && !isAndroidWebView() && !isInternalServerRequest()
                 <h1>Access Restricted</h1>
                 
                 <p class="message-ta">
-                    அனுமதி மறுக்கப்பட்டது: இந்த இணையதளத்தை அதிகாரப்பூர்வ ஆண்ட்ராய்டு ஆப் மூலமாக மட்டுமே பயன்படுத்த முடியும்.
+                    இந்தச் சேவையை அதிகாரப்பூர்வ DSJV ஆண்ட்ராய்டு ஆப் மூலமாக மட்டுமே பயன்படுத்த முடியும்.
                 </p>
                 
                 <p class="message-en">
-                    Access Denied: This website is only allowed to be opened via the official Android WebView application. Please download and install the app using the link below.
+                    This service works only inside the official DSJV Android app. Please install the app using the link below and open it from there.
                 </p>
                 
                 <a href="https://drive.google.com/file/d/1pyzTmRByGcXLuEMJLzRki12b2JisWABK/view?usp=sharing" class="btn-download">
