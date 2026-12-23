@@ -272,7 +272,7 @@ if (!empty($g_paksham)) {
     $paksham_label = $paksham_map[$g_paksham] ?? only_tamil_segment($g_paksham);
 }
 $thithi_display = $header_thithi;
-if ($paksham_label) {
+if ($paksham_label && !preg_match('/Poornima|Pournami|Amavas|பௌர்ணமி|அமாவாசை/iu', $header_thithi)) {
     $thithi_display .= ' (' . $paksham_label . ')';
 }
 

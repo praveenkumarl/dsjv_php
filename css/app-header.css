@@ -27,6 +27,10 @@ html body .app-topbar.app-topbar.app-topbar:not(#_) { width: min(1068px, calc(10
 /* the home page scrolls inside its column; a visible scrollbar there would narrow and shift the header */
 body.theme-index-preview main.wrap { scrollbar-width: none; }
 
+/* The app and the browser already keep the page below the status bar. Adding the safe-area inset
+   again (Android WebView reports it) left a wide gap above the header. */
+html body .app-topbar.app-topbar:not(#_) { top: 8px !important; }
+
 /* which screen the user is on: an engraved nameplate hanging from the header, so it stays put
    with it while the page scrolls */
 html body .app-topbar.app-topbar.has-screen-name:not(#_) { margin-bottom: calc(14px + 17px * var(--app-text-scale, 1)) !important; }

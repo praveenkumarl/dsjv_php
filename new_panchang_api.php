@@ -745,7 +745,7 @@ if ($jsonResponse) {
 		$thithiName = $thithiParts[1] ?? $panchang['thithi'];
 	}
 	$thithiDisplay = trim(explode('[', $thithiName, 2)[0]);
-	if (preg_match('/\[([^\]]*)\]/u', $panchang['thithi'], $pakshaMatch)) {
+	if (!is_moon_day_thithi($panchang['thithi']) && preg_match('/\[([^\]]*)\]/u', $panchang['thithi'], $pakshaMatch)) {
 		$waxingLabel = is_english() ? 'Wax' : 'வளர்';
 		$waningLabel = is_english() ? 'Wan' : 'தேய்';
 		$pakshaLabels = array(

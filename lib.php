@@ -4427,6 +4427,15 @@ function displayPanchang($date=null,$time=null,$place=null){
 	echo "</div>";
 }
 
+// Full moon and new moon are complete names: they are shown without a paksham.
+function is_moon_day_thithi($text) {
+	return (bool)preg_match('/Poornima|Pournami|Amavas|\x{0BAA}\x{0BCC}\x{0BB0}\x{0BCD}\x{0BA3}\x{0BAE}\x{0BBF}|\x{0B85}\x{0BAE}\x{0BBE}\x{0BB5}\x{0BBE}\x{0B9A}\x{0BC8}/iu', (string)$text);
+}
+
+function thithi_for_display($text) {
+	return is_moon_day_thithi($text) ? trim(preg_replace('/\s*\[[^\]]*\]-?/u', '', $text)) : $text;
+}
+
 function panchang_display_part($value, $tamil_index = 1) {
 	$parts = explode('/', $value);
 	if (function_exists('is_english') && is_english()) {

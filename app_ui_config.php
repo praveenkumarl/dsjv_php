@@ -1,22 +1,59 @@
 <?php
 require_once __DIR__ . '/includes/error_guard.php';
 header('Content-Type: application/json');
+header('Cache-Control: no-store');
+require_once __DIR__ . '/client_theme_config.php';
+
+// The app's native colours follow the theme selected on the server.
+$themeConfig = clientThemeDefaultConfig();
+try {
+    $themeConn = clientThemeConnect();
+    $themeConfig = clientThemeLoadConfig($themeConn);
+    $themeConn->close();
+} catch (mysqli_sql_exception $exception) {
+    error_log('App UI config could not read the theme (MySQL error ' . (int)$exception->getCode() . ').');
+}
+$colors = $themeConfig['colors'];
+
+function appUiShade($hex, $keep) {
+    $rgb = sscanf($hex, '#%02x%02x%02x');
+    return sprintf('#%02x%02x%02x', (int)($rgb[0] * $keep), (int)($rgb[1] * $keep), (int)($rgb[2] * $keep));
+}
+
+// The app always draws white text on its own bars and dialogs, so a light theme
+// gives the app its deep accent colour as the background instead of its white cards.
+if (clientThemeContrastRatio($colors['page'], '#000000') > 8) {
+    $appTheme = [
+        'primary'     => $colors['primary'],
+        'accent'      => '#ffffff',
+        'secondary'   => '#ffffff',
+        'on_accent'   => '#ffffff',
+        'surface'     => $colors['accent'],
+        'surface_alt' => appUiShade($colors['accent'], 0.7),
+        'text'        => '#ffffff',
+        'muted'       => $colors['surface_alt'],
+    ];
+} else {
+    $appTheme = [
+        'primary'     => $colors['primary'],
+        'accent'      => $colors['accent'],
+        'secondary'   => $colors['accent'],
+        'on_accent'   => clientThemeContrastTextColor([$colors['primary']]),
+        'surface'     => $colors['surface'],
+        'surface_alt' => $colors['page'],
+        'text'        => $colors['text'],
+        'muted'       => $colors['muted'],
+    ];
+}
+
 $appUiConfig = [
+    // false: the colours below are final; reading the page's own colours would undo them
     'sync_server_theme'      => false,
     'show_native_appbar'     => true,
     'show_floating_menu'     => false,
-    'status_bar_color'       => '#0B1B3A',
+    'status_bar_color'       => $appTheme['surface'],
     'status_bar_light_icons' => true,
-    'theme' => [
-        'primary'     => '#FF4FA3',
-        'accent'      => '#FFD27A',
-        'secondary'   => '#4FC3F7',
-        'on_accent'   => '#FFFFFF',
-        'surface'     => '#0B1B3A',
-        'surface_alt' => '#050B1E',
-        'text'        => '#FFFFFF',
-        'muted'       => '#4FC3F7',
-    ],
+    'theme'                  => $appTheme,
     'voice_routes' => [
         'home' => 'index.php',
         'main page' => 'index.php',

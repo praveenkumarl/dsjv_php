@@ -3539,7 +3539,7 @@ body.theme-landing.theme-index-preview .blob {
 }
 
 body.theme-landing.theme-index-preview .wrap {
-	padding: env(safe-area-inset-top, 0px) 14px calc(90px + env(safe-area-inset-bottom));
+	padding: 0 14px calc(90px + env(safe-area-inset-bottom));
 }
 
 body.theme-landing.theme-index-preview .site-footer {

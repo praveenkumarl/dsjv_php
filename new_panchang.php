@@ -2092,6 +2092,8 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			return ' ';
 		}).replace(/\s+/g, ' ').trim();
 
+		if (/பௌர்ணமி|அமாவாசை|Poornima|Pournami|Amavas/i.test(normalized)) return normalized;
+
 		return pakshamLabel ? normalized + ' (' + pakshamLabel + ')' : translated;
 	}
 	

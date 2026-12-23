@@ -3456,7 +3456,7 @@ function calculateGirlPanchang(){
 		echo "</div>";
 		echo "<div class='divTableRow'>";
 			echo "<div class='divGirlPanchangHeading'>Thithi/திதி</div>";
-			echo "<div class='divGirlPanchang'>".$panchang['thithi']."</div>";
+			echo "<div class='divGirlPanchang'>".thithi_for_display($panchang['thithi'])."</div>";
 		echo "</div>";
 		echo "<div class='divTableRow'>";
 			echo "<div class='divGirlPanchangHeading'>Karanam/கரணம்</div>";
@@ -3762,7 +3762,7 @@ function calculateBoyPanchang(){
 		echo "</div>";
 		echo "<div class='divTableRow'>";
 			echo "<div class='divBoyPanchangHeading'>Thithi/திதி</div>";
-			echo "<div class='divBoyPanchang'>".$panchang['thithi']."</div>";
+			echo "<div class='divBoyPanchang'>".thithi_for_display($panchang['thithi'])."</div>";
 		echo "</div>";
 		echo "<div class='divTableRow'>";
 			echo "<div class='divBoyPanchangHeading'>Karanam/கரணம்</div>";
