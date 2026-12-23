@@ -26,4 +26,4 @@ COMMIT;
 -- ========== DOWN ==========
 -- To rollback, remove the column. Backup first.
 
-ALTER TABLE `user` DROP COLUMN IF EXISTS `lang`;
+-- ALTER TABLE `user` DROP COLUMN IF EXISTS `lang`;

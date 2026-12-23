@@ -384,6 +384,7 @@ JOIN JSON_TABLE(seq.names, '$[*]' COLUMNS (
   segment_no FOR ORDINALITY,
   gowri_name VARCHAR(20) PATH '$'
 )) AS cell
+WHERE TRUE -- without this, ON DUPLICATE is read as the JOIN's condition
 ON DUPLICATE KEY UPDATE
   gowri_name=VALUES(gowri_name),
   quality=VALUES(quality),

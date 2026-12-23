@@ -77,4 +77,10 @@ git reset --hard "origin/$BRANCH"
 restore_server_files
 trap - EXIT
 
+# 6. Report database changes that are waiting. This never changes the database.
+if [ -f scripts/migrate.php ]; then
+    echo "Checking for pending database changes..."
+    php scripts/migrate.php || echo "WARNING: could not check the database; the code was still deployed."
+fi
+
 echo "Deployment complete! Synced with $BRANCH (db_config.php, sweph, and vendor preserved)."
