@@ -153,11 +153,16 @@ $videos = array(
 	</div>
 
 	<div data-panel="videos" hidden>
-		<?php foreach ($videos as $video) { ?>
-		<section class="hp-card hp-video">
-			<h2><?php echo $e($video[0]); ?></h2>
-			<iframe data-src="<?php echo $e($video[1]); ?>" title="<?php echo $e($video[0]); ?>" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-		</section>
+		<?php // Embedded players do not play reliably inside the app, so each video opens in YouTube.
+		$inApp = strpos($_SERVER['HTTP_USER_AGENT'] ?? '', '; wv)') !== false;
+		foreach ($videos as $video) {
+			$videoId = basename(parse_url($video[1], PHP_URL_PATH));
+			// the app hands a vnd.youtube link to the YouTube app; a browser needs the web address
+			$watch = $inApp ? 'vnd.youtube:' . $videoId : 'https://www.youtube.com/watch?v=' . $videoId; ?>
+		<a class="hp-card hp-video" href="<?php echo $e($watch); ?>"<?php echo $inApp ? '' : ' target="_blank" rel="noopener"'; ?>>
+			<span class="hp-thumb"><img src="https://i.ytimg.com/vi/<?php echo $e($videoId); ?>/hqdefault.jpg" alt="" loading="lazy"><i class="fa fa-youtube-play" aria-hidden="true"></i></span>
+			<strong><?php echo $e($video[0]); ?></strong>
+		</a>
 		<?php } ?>
 	</div>
 </main>
@@ -169,8 +174,6 @@ $videos = array(
 	function show(name) {
 		tabs.forEach(function (tab) { tab.setAttribute('aria-selected', String(tab.dataset.tab === name)); });
 		document.querySelectorAll('[data-panel]').forEach(function (panel) { panel.hidden = panel.dataset.panel !== name; });
-		// videos load only when their tab is first opened
-		if (name === 'videos') document.querySelectorAll('iframe[data-src]').forEach(function (frame) { frame.loading = 'lazy'; frame.src = frame.dataset.src; frame.removeAttribute('data-src'); });
 	}
 	tabs.forEach(function (tab) { tab.addEventListener('click', function () { show(tab.dataset.tab); window.scrollTo(0, 0); }); });
 }());

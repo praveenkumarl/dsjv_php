@@ -22,5 +22,8 @@ body.help-page .hp-locked { color: var(--client-muted, #cbb); font-size: 12px !i
 body.help-page .hp-device { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; margin: 10px 0 0; font-size: 12px; }
 body.help-page .hp-device dt { font-weight: 700; }
 body.help-page .hp-device dd { min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--client-muted, #cbb); }
-body.help-page .hp-video h2 { font-size: 14px; line-height: 1.45; }
-body.help-page .hp-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; background: #000; }
+body.help-page a.hp-video { display: block; color: var(--client-text, #fff) !important; text-decoration: none; }
+body.help-page .hp-thumb { position: relative; display: block; overflow: hidden; border-radius: 10px; background: #000; aspect-ratio: 16 / 9; }
+body.help-page .hp-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+body.help-page .hp-thumb i { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #f00; font-size: 54px; text-shadow: 0 0 14px #fff; }
+body.help-page .hp-video strong { display: block; margin-top: 8px; font-size: 14px; line-height: 1.45; }
