@@ -6,6 +6,9 @@ if($_GET['debug']==1)
     ini_set('display_errors', 0);
 
 include "db.php"; 
+require_once __DIR__ . '/includes/admin_pin.php';
+admin_require();
+admin_require_csrf();
 $_SESSION['error']="";
 ?>
 

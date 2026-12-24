@@ -1,6 +1,9 @@
 <?php session_start();
 include "db.php";
 include "lib.php";
+require_once __DIR__ . '/includes/admin_pin.php';
+admin_require();
+admin_require_csrf();
 
 $conn="";
 

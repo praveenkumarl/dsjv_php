@@ -4,3 +4,7 @@ db_config.php
 dsjv.sql
 
 scripts/deploy.local.ps1
+
+# admin PIN hash and lockout records, per server
+config/admin_pin.secret.php
+config/admin_pin.attempts.php

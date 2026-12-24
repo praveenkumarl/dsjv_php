@@ -1,8 +1,11 @@
 <?php  
 include "lib.php";
+require_once __DIR__ . '/includes/admin_pin.php';
+admin_require(array('ADMIN', 'SUPER'));
+admin_require_csrf();
 
 $conn="";
-$rowid=isset($_GET['rowid']) ? $_GET['rowid'] : -1;
+$rowid=isset($_POST['rowid']) ? $_POST['rowid'] : -1;
 
 $userInfo=array();
 

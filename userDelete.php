@@ -1,9 +1,12 @@
 <?php session_start();
 include "lib.php";
+require_once __DIR__ . '/includes/admin_pin.php';
+admin_require(array('ADMIN', 'SUPER'));
+admin_require_csrf();
 
 $conn="";
 
-$phone = $_GET['phone'];
+$phone = $_POST['phone'] ?? '';
 
 function deleteUser()
 {

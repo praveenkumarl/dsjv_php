@@ -1,5 +1,7 @@
 <?php  
 include "lib.php";
+require_once __DIR__ . '/includes/admin_pin.php';
+admin_require(array('ADMIN', 'SUPER'));
 
 $conn="";
 $sql="";
@@ -147,7 +149,19 @@ function goBack(){
 }
 
 function deleteUser(in_phone){
-	window.location = "./userDelete.php?phone="+in_phone;
+	var form = document.createElement('form');
+	form.method = 'post';
+	form.action = 'userDelete.php';
+	var fields = {phone: in_phone, admin_csrf: <?php echo json_encode(admin_csrf_token()); ?>};
+	Object.keys(fields).forEach(function(name){
+		var input = document.createElement('input');
+		input.type = 'hidden';
+		input.name = name;
+		input.value = fields[name];
+		form.appendChild(input);
+	});
+	document.body.appendChild(form);
+	form.submit();
 }
 		
     </script>
@@ -174,6 +188,7 @@ function deleteUser(in_phone){
 	echo "<P style='color:#660000;font-weight:bold; font-size:20px; text-align:center'>User update</P>";
 	echo "<div class='divTable blueTable' style='height:40px;width:360px;margin-left:10px'>";
 	echo "<form name='userUpdate' id='userUpdate' action='userUpdate.php' method='post'>";
+	echo admin_csrf_field();
 		for($i=0; $i<sizeof($userInfo['Name']); $i++){
 			$id = $userInfo['rowid'][$i];
 				echo "<div class='divTableRow'>";

@@ -1,5 +1,7 @@
 <?php session_start();
 include "lib.php";
+require_once __DIR__ . '/includes/admin_pin.php';
+admin_require();
 
 $conn="";
 

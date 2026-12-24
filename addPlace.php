@@ -1,5 +1,8 @@
 <?php  
 include "lib.php";
+require_once __DIR__ . '/includes/admin_pin.php';
+admin_require(array('ADMIN', 'SUPER'));
+if ($_SERVER['REQUEST_METHOD'] === 'POST') admin_require_csrf();
 
 $conn="";
 $sql="";
@@ -191,6 +194,7 @@ function updatePostValues(){
 		if(!isset($_POST['Place'])){
 			echo "<div class='divTable blueTable' style='height:40px;width:360px;margin-left:10px'>";
 			echo "<form name='addPlace' id='addPlace' action='addPlace.php' method='post'>";
+			echo admin_csrf_field();
 			echo "<div class='divTableRow'>";
 				echo "<div class='divPanchangHeading'>Place*</div>";
 				echo "<div class='divPanchang' style='color:black;font-size:10px;font-weight:bold;width:40px;'><input type='text' name='Place' autofocus style='width:220px'></div>";
