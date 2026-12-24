@@ -365,12 +365,12 @@ function handleSwipe(){
 
 			var formatted_expiry_date = expiry_date_parts[0] + '-' + expiry_date_parts[1] + '-' + expiry_date_parts[2];
 			if(daysLeft > 0){
-				var message_tam = 'இன்னும் ' + daysLeft + ' நாட்களே உள்ளன!!!.<BR>DSJV App ன் உங்கள் சந்தா ' + formatted_expiry_date + ' அன்று முடிகிறது. நீட்டிக்க நிர்வாகியைத் தொடர்பு கொள்ளவும்.<BR> &#128241; திருமதி. சௌம்யா<BR>(+91 7305731547)';
-				var message = 'Only ' + daysLeft + ' days left!!!.<BR>Your DSJV App subscription is going to expire on ' + formatted_expiry_date + '. Please contact admin to extend. <BR>&#128241; Mrs. Sowmya<BR>(+91 7305731547)';
+				var message_tam = 'இன்னும் ' + daysLeft + ' நாட்களே உள்ளன!!!.<BR>DSJV App ன் உங்கள் சந்தா ' + formatted_expiry_date + ' அன்று முடிகிறது. நீட்டிக்க நிர்வாகியைத் தொடர்பு கொள்ளவும்.<BR> &#128241; திருமதி. சௌம்யா<BR>(<?php echo getAdminPhone()['shown']; ?>)';
+				var message = 'Only ' + daysLeft + ' days left!!!.<BR>Your DSJV App subscription is going to expire on ' + formatted_expiry_date + '. Please contact admin to extend. <BR>&#128241; Mrs. Sowmya<BR>(<?php echo getAdminPhone()['shown']; ?>)';
 			}
 			else{
-				var message_tam = 'உங்கள் DSJV App ன் சந்தா ' + formatted_expiry_date + ' அன்று முடிந்துவிட்டது. புதுப்பிக்க நிர்வாகியைத் தொடர்பு கொள்ளவும்.<BR> &#128241; திருமதி. சௌம்யா (+91 7305731547>';
-				var message = 'Your DSJV App subscription expired on <BR>' + formatted_expiry_date + '. Please contact admin to renew. <BR> &#128241; Mrs. Sowmya<BR>(+91 7305731547)';
+				var message_tam = 'உங்கள் DSJV App ன் சந்தா ' + formatted_expiry_date + ' அன்று முடிந்துவிட்டது. புதுப்பிக்க நிர்வாகியைத் தொடர்பு கொள்ளவும்.<BR> &#128241; திருமதி. சௌம்யா (<?php echo getAdminPhone()['shown']; ?>)';
+				var message = 'Your DSJV App subscription expired on <BR>' + formatted_expiry_date + '. Please contact admin to renew. <BR> &#128241; Mrs. Sowmya<BR>(<?php echo getAdminPhone()['shown']; ?>)';
 			}
 
 			var html_str = '<div class="expiry-box">';
@@ -632,13 +632,15 @@ function handleSwipe(){
 		<div class="daybar-personal daybar-personal-chart">
 			<span class="daybar-personal-icon"><i class="fa fa-star-o" aria-hidden="true"></i></span>
 			<div class="daybar-personal-copy">
-				<small><?php echo ($currentLanguage === 'english') ? 'For your star today' : 'உங்கள் நட்சத்திரத்திற்கு இன்று'; ?></small>
+				<small><?php echo ($currentLanguage === 'english') ? 'How is your time today?' : 'உங்கள் நேரம் எப்படி? · இன்று'; ?></small>
 				<label for="landingBirthChartSelect"><?php echo ($currentLanguage === 'english') ? 'Select a saved birth chart' : 'சேமித்த ஜாதகத்தைத் தேர்ந்தெடுக்கவும்'; ?></label>
-				<select id="landingBirthChartSelect">
-					<option value=""><?php echo ($currentLanguage === 'english') ? 'Choose a chart' : 'ஜாதகத்தைத் தேர்வு செய்யவும்'; ?></option>
+				<link rel="stylesheet" href="css/chart-picker.css?v=<?php echo filemtime(__DIR__ . '/css/chart-picker.css'); ?>">
+				<select id="landingBirthChartSelect" data-lang="<?php echo htmlspecialchars($currentLanguage, ENT_QUOTES, 'UTF-8'); ?>">
+					<option value="" data-placeholder><?php echo ($currentLanguage === 'english') ? 'Choose a chart' : 'ஜாதகத்தைத் தேர்வு செய்யவும்'; ?></option>
 					<?php foreach ($landingSavedBirthCharts as $savedChart) { ?>
 					<option value="<?php echo (int)$savedChart['rowid']; ?>"
-						data-name="<?php echo htmlspecialchars($savedChart['name'], ENT_QUOTES, 'UTF-8'); ?>"
+						data-sub="<?php echo htmlspecialchars(implode(' · ', array_filter(array($savedChart['birth_date'] === '' ? '' : date('d-M-Y', strtotime($savedChart['birth_date'])), $savedChart['birth_time'] === '' ? '' : date('g:i A', strtotime($savedChart['birth_time'])), explode('|', $savedChart['place'])[0]))), ENT_QUOTES, 'UTF-8'); ?>"
+					data-name="<?php echo htmlspecialchars($savedChart['name'], ENT_QUOTES, 'UTF-8'); ?>"
 						data-place="<?php echo htmlspecialchars($savedChart['place'], ENT_QUOTES, 'UTF-8'); ?>"
 						data-date="<?php echo htmlspecialchars($savedChart['birth_date'], ENT_QUOTES, 'UTF-8'); ?>"
 						data-time="<?php echo htmlspecialchars($savedChart['birth_time'], ENT_QUOTES, 'UTF-8'); ?>">
@@ -647,6 +649,7 @@ function handleSwipe(){
 					<?php } ?>
 				</select>
 				<div class="daybar-personal-result" data-birth-chart-result aria-live="polite" hidden></div>
+				<a class="daybar-personal-more" href="personal_guide.php"><?php echo ($currentLanguage === 'english') ? 'Open Muhurtham Guide' : 'முகூர்த்த வழிகாட்டியைத் திறக்க'; ?> <i class="fa fa-chevron-right" aria-hidden="true"></i></a>
 			</div>
 		</div>
 		<?php } ?>
@@ -657,19 +660,19 @@ function handleSwipe(){
 		<i class="fa fa-info-circle" aria-hidden="true"></i>
 		<p>
 			<?php if ($currentLanguage === 'english') { ?>
-			Thanks for choosing DSJV App. For registration, contact DSJV Admin at <a href="tel:+917305731547">+91 7305731547</a> with your HELP menu screenshot, NAME and PHONE#.
+			Thanks for choosing DSJV App. For registration, contact DSJV Admin at <a href="tel:<?php echo htmlspecialchars(getAdminPhone()['dial'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(getAdminPhone()['shown'], ENT_QUOTES, 'UTF-8'); ?></a> with your HELP menu screenshot, NAME and PHONE#.
 			<?php } else { ?>
-			DSJV app சேவையில் இணைந்ததற்கு நன்றி. பதிவு செய்ய, தங்கள் பெயர், கைபேசி எண் மற்றும் help மெனு screenshot உடன் DSJV அட்மினை <a href="tel:+917305731547">+91 7305731547</a> என்ற எண்ணில் தொடர்பு கொள்ளவும்.
+			DSJV app சேவையில் இணைந்ததற்கு நன்றி. பதிவு செய்ய, தங்கள் பெயர், கைபேசி எண் மற்றும் help மெனு screenshot உடன் DSJV அட்மினை <a href="tel:<?php echo htmlspecialchars(getAdminPhone()['dial'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(getAdminPhone()['shown'], ENT_QUOTES, 'UTF-8'); ?></a> என்ற எண்ணில் தொடர்பு கொள்ளவும்.
 			<?php } ?>
 		</p>
 	</section>
 	<?php } else { ?>
 	<?php if (count($landingSavedBirthCharts) === 0) { ?>
-	<a class="daybar-personal" href="star_thaara_palan.php">
+	<a class="daybar-personal" href="personal_guide.php">
 		<span class="daybar-personal-icon"><i class="fa fa-star-o" aria-hidden="true"></i></span>
 		<span class="daybar-personal-copy">
-			<small><?php echo ($currentLanguage === 'english') ? 'For your star today' : 'உங்கள் நட்சத்திரத்திற்கு இன்று'; ?></small>
-			<strong><?php echo ($currentLanguage === 'english') ? 'View Tara Balam and Chandrashtama' : 'தாராபலம், சந்திராஷ்டமம் பார்க்க'; ?></strong>
+			<small><?php echo ($currentLanguage === 'english') ? 'How is your time today?' : 'உங்கள் நேரம் எப்படி? · இன்று'; ?></small>
+			<strong><?php echo ($currentLanguage === 'english') ? 'See today’s rating and good times' : 'இன்றைய பலனும் நல்ல நேரமும் பார்க்க'; ?></strong>
 		</span>
 		<i class="fa fa-chevron-right daybar-personal-chevron" aria-hidden="true"></i>
 	</a>
@@ -680,6 +683,9 @@ function handleSwipe(){
 	</nav>
 
 	<div class="deck">
+		<?php if (in_array('guide', $landingVisibleModules, true)) { ?>
+		<a class="card" data-favorite-module="guide" href="personal_guide.php"><img class="card-image" src="images/personal_guide.jpg" alt="" loading="lazy" decoding="async"><span class="card-content"><span class="card-label"><?php echo ($currentLanguage === 'english') ? 'How is your time?' : 'உங்கள் நேரம் எப்படி?'; ?></span><span class="card-sub"><?php echo ($currentLanguage === 'english') ? 'Muhurtham Guide' : 'முகூர்த்த வழிகாட்டி'; ?></span></span></a>
+		<?php } ?>
 		<?php if (in_array('jamakol', $landingVisibleModules, true)) { ?>
 		<a class="card" data-favorite-module="jamakol" href="Jamakol_input.php"><img class="card-image" src="images/jamakol.jpg" alt="" loading="lazy" decoding="async"><span class="card-content"><span class="card-label"><?php echo htmlspecialchars(__('jamakol'), ENT_QUOTES, 'UTF-8'); ?></span><span class="card-sub"><?php echo htmlspecialchars($landingToolDescriptions[0], ENT_QUOTES, 'UTF-8'); ?></span></span></a>
 		<?php } ?>
@@ -720,6 +726,7 @@ function handleSwipe(){
 <div class="profile-toast" id="profileToast" role="status" aria-live="polite"><?php echo ($currentLanguage === 'english') ? 'Your profile has been saved.' : 'உங்கள் சுயவிவரம் சேமிக்கப்பட்டது.'; ?></div>
 <?php } ?>
 
+<script src="js/chart-picker.js?v=<?php echo filemtime(__DIR__ . '/js/chart-picker.js'); ?>"></script>
 <script>
 function saveLandingBirthChartSelection(chartId) {
 	var secureAttribute = window.location.protocol === 'https:' ? '; Secure' : '';
@@ -753,6 +760,8 @@ document.addEventListener('DOMContentLoaded', function() {
 			updateLandingBirthChartResult();
 		});
 		updateLandingBirthChartResult();
+		// after the remembered chart is restored, so the button shows it
+		if (window.ChartPicker) window.ChartPicker(birthChartSelect);
 	}
 	loadLandingPanchang();
 	initModuleFavorites();
@@ -934,22 +943,7 @@ function readJsonResponse(response) {
 		return data;
 	});
 }
-var landingTransitPanchang = null;
 var landingChartRequestId = 0;
-
-function fetchLandingBirthDetails(place, date, time) {
-	var params = new URLSearchParams({
-		format: 'json',
-		monthly_details: '1',
-		place: place,
-		date: date,
-		time: time,
-		lang: <?php echo json_encode($currentLanguage); ?>
-	});
-	return fetch('new_panchang_api.php?' + params.toString(), {
-		headers: { 'X-Requested-With': 'XMLHttpRequest' }
-	}).then(readJsonResponse);
-}
 
 function updateLandingBirthChartResult() {
 	var chartSelect = document.getElementById('landingBirthChartSelect');
@@ -957,8 +951,7 @@ function updateLandingBirthChartResult() {
 	if (!chartSelect || !result) return;
 
 	var requestId = ++landingChartRequestId;
-	var option = chartSelect.options[chartSelect.selectedIndex];
-	if (!option || !option.value) {
+	if (!chartSelect.value) {
 		result.hidden = true;
 		result.textContent = '';
 		return;
@@ -967,91 +960,24 @@ function updateLandingBirthChartResult() {
 	result.hidden = false;
 	result.className = 'daybar-personal-result is-loading';
 	result.textContent = <?php echo json_encode($currentLanguage === 'english' ? 'Calculating today’s result…' : 'இன்றைய பலன் கணக்கிடப்படுகிறது…', JSON_UNESCAPED_UNICODE); ?>;
-	if (!landingTransitPanchang) return;
 
-	var birthPlace = option.getAttribute('data-place') || '';
-	var birthDate = option.getAttribute('data-date') || '';
-	var birthTime = option.getAttribute('data-time') || '';
-	if (!birthPlace || !birthDate || !birthTime) {
-		result.className = 'daybar-personal-result is-error';
-		result.textContent = <?php echo json_encode($currentLanguage === 'english' ? 'This saved chart is missing birth details.' : 'இந்தச் சேமித்த ஜாதகத்தில் பிறப்பு விவரங்கள் இல்லை.', JSON_UNESCAPED_UNICODE); ?>;
-		return;
-	}
-
-	fetchLandingBirthDetails(birthPlace, birthDate, birthTime)
-		.then(function(birthData) {
+	// the same rating the Muhurtham Guide shows, so the two never disagree
+	fetch('personal_guide.php?summary=1&chart=' + encodeURIComponent(chartSelect.value), {
+		headers: { 'X-Requested-With': 'XMLHttpRequest' }
+	}).then(readJsonResponse)
+		.then(function(summary) {
 			if (requestId !== landingChartRequestId) return;
-			var transit = landingTransitPanchang;
-			if (!transit || !Number.isInteger(Number(birthData.nakshatra_index))
-				|| !Number.isInteger(Number(birthData.rasi_index))
-				|| !Number.isInteger(Number(transit.nakshatra_index))
-				|| !Number.isInteger(Number(transit.rasi_index))) {
-				throw new Error('Birth-chart or current Moon position data is incomplete.');
-			}
-
-			var birthStar = Number(birthData.nakshatra_index);
-			var todayStar = Number(transit.nakshatra_index);
-			var count = ((todayStar - birthStar + 27) % 27) + 1;
-			var labels = <?php echo json_encode(
-				$currentLanguage === 'english'
-					? array('Janma', 'Sampat', 'Vipat', 'Kshema', 'Pratyak', 'Sadhaka', 'Vadha', 'Mitra', 'Parama Mitra')
-					: array('ஜென்மம்', 'சம்பத்து', 'விபத்து', 'சேமம்', 'பிரத்யக்கு', 'சாதகம்', 'வதை', 'மைத்திரம்', 'பரம மைத்திரம்'),
-				JSON_UNESCAPED_UNICODE
-			); ?>;
-			var taraName = labels[(count - 1) % 9];
-			var isFavourable = count === 18
-				? false
-				: count === 11 || count === 22
-					? false
-					: count % 9 === 0 || count % 9 % 2 === 0;
-			var specialNames = {
-				11: <?php echo json_encode($currentLanguage === 'english' ? 'Community enemy' : 'சமுதாய பகை', JSON_UNESCAPED_UNICODE); ?>,
-				18: <?php echo json_encode($currentLanguage === 'english' ? 'Money enemy' : 'பணப்பகை', JSON_UNESCAPED_UNICODE); ?>,
-				22: <?php echo json_encode($currentLanguage === 'english' ? 'Vainasika' : 'வைநாசிகம்', JSON_UNESCAPED_UNICODE); ?>
-			};
-			if (specialNames[count]) taraName = specialNames[count];
-
-			var chandraHouse = (Number(transit.rasi_index) - Number(birthData.rasi_index) + 12) % 12 + 1;
-			var isChandrashtama = chandraHouse === 8;
-			var goodChandraHouses = [1, 3, 6, 7, 10, 11];
-			var badChandraHouses = [4, 8, 12];
-			var taraText = <?php echo json_encode($currentLanguage === 'english' ? 'Tara Bala' : 'தாராபலம்', JSON_UNESCAPED_UNICODE); ?>;
-			var favourableText = <?php echo json_encode($currentLanguage === 'english' ? 'Favourable' : 'சாதகம்', JSON_UNESCAPED_UNICODE); ?>;
-			var cautionText = <?php echo json_encode($currentLanguage === 'english' ? 'Caution' : 'கவனம்', JSON_UNESCAPED_UNICODE); ?>;
-			var neutralText = <?php echo json_encode($currentLanguage === 'english' ? 'Neutral' : 'சமம்', JSON_UNESCAPED_UNICODE); ?>;
-			var chandraText = <?php echo json_encode($currentLanguage === 'english' ? 'Chandrashtama' : 'சந்திராஷ்டமம்', JSON_UNESCAPED_UNICODE); ?>;
-			var yesText = <?php echo json_encode($currentLanguage === 'english' ? 'Yes' : 'உண்டு', JSON_UNESCAPED_UNICODE); ?>;
-			var noText = <?php echo json_encode($currentLanguage === 'english' ? 'No' : 'இல்லை', JSON_UNESCAPED_UNICODE); ?>;
-			var chandraBalamText = <?php echo json_encode($currentLanguage === 'english' ? 'Chandra Balam' : 'சந்திர பலம்', JSON_UNESCAPED_UNICODE); ?>;
-			var chandraQuality = goodChandraHouses.indexOf(chandraHouse) !== -1
-				? favourableText
-				: badChandraHouses.indexOf(chandraHouse) !== -1
-					? cautionText
-					: neutralText;
-			var chandraTone = goodChandraHouses.indexOf(chandraHouse) !== -1
-				? 'is-favourable'
-				: badChandraHouses.indexOf(chandraHouse) !== -1
-					? 'is-caution'
-					: '';
-			var chandraPosition = <?php echo json_encode(
-				$currentLanguage === 'english' ? 'Moon-sign house ' : 'சந்திர ராசியிலிருந்து ',
-				JSON_UNESCAPED_UNICODE
-			); ?> + chandraHouse + <?php echo json_encode(
-				$currentLanguage === 'english' ? '' : 'ஆம் இடம்',
-				JSON_UNESCAPED_UNICODE
-			); ?>;
-			var resultRows = [
-				{ label: taraText, value: taraName + ' · ' + (isFavourable ? favourableText : cautionText), tone: isFavourable ? 'is-favourable' : 'is-caution' },
-				{ label: chandraText, value: isChandrashtama ? yesText : noText, tone: isChandrashtama ? 'is-caution' : 'is-favourable' },
-				{ label: chandraBalamText, value: chandraQuality + ' · ' + chandraPosition, tone: chandraTone }
-			];
+			var tone = summary.grade === 'good' ? 'is-favourable' : summary.grade === 'care' ? 'is-caution' : '';
 			result.textContent = '';
 			result.className = 'daybar-personal-result';
-			resultRows.forEach(function(row) {
+			[
+				{ label: summary.verdict, value: summary.why, tone: tone },
+				{ label: summary.timeLabel + ': ', value: summary.time, tone: '' }
+			].forEach(function(row) {
 				var line = document.createElement('span');
 				var label = document.createElement('strong');
 				var value = document.createElement('span');
-				label.textContent = row.label + ': ';
+				label.textContent = row.label;
 				value.textContent = row.value;
 				line.className = row.tone;
 				line.appendChild(label);
@@ -1141,8 +1067,6 @@ function loadLandingPanchang() {
 	})
 		.then(readJsonResponse)
 		.then(function(data) {
-			landingTransitPanchang = data;
-			updateLandingBirthChartResult();
 			values.forEach(function(element) {
 				if (Object.prototype.hasOwnProperty.call(data, element.getAttribute('data-panchang-value'))) {
 					element.textContent = data[element.getAttribute('data-panchang-value')];
@@ -1183,7 +1107,6 @@ function loadLandingPanchang() {
 			});
 		})
 		.catch(function(error) {
-			landingTransitPanchang = null;
 			var unavailable = <?php echo json_encode(($currentLanguage === 'english') ? 'Unavailable' : 'கிடைக்கவில்லை', JSON_UNESCAPED_UNICODE); ?>;
 			values.forEach(function(element) {
 				element.textContent = unavailable;

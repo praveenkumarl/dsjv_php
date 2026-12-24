@@ -835,11 +835,12 @@ function getUserInfo_web($phone)
 	global $conn, $usertype, $row;
 	
 	$conn = dbConnect($conn);
+	$safePhone = mysqli_real_escape_string($conn, (string)$phone);
 
 	try {
 		
 		$sql = "SELECT user.name, user.phone, user.user_type, user.imei, user.last_login, user.registered_date, user.place, user.tz, user.GMT_offset, user.GMT_offset_dsl, user_trial.expiry_date,user.office_name,user.office_contact from user, user_trial
-		where user.phone=user_trial.phone and user.phone='$phone'";
+		where user.phone=user_trial.phone and user.phone='$safePhone'";
 	
 		if(($result = mysqli_query($conn, $sql))){
 			$count = mysqli_num_rows($result);
@@ -874,12 +875,14 @@ function getUserInfo_mobile($key)
 	debug("__FUNCTION__.$key");
 	
 	$conn = dbConnect($conn);
+	// the key comes from a cookie or the address, so it must not be able to change the query
+	$safeKey = mysqli_real_escape_string($conn, (string)$key);
 
 	try {
 		
 		//$sql = "SELECT name, phone, user_type, imei, last_login, registered_date from user where imei='$key'";
 		$sql = "SELECT user.name, user.phone, user.user_type, user.imei, user.last_login, user.registered_date, user.place, user.tz, user.GMT_offset, user.GMT_offset_dsl, user_trial.expiry_date,user.office_name,user.office_contact from user, user_trial
-		where user.phone=user_trial.phone and user.imei='$key'";
+		where user.phone=user_trial.phone and user.imei='$safeKey'";
 	
 		if(($result = mysqli_query($conn, $sql))){
 			$count = mysqli_num_rows($result);
@@ -1012,6 +1015,7 @@ function getApplicationOverlayConfig($scriptName, $currentLanguage)
 		'star_thaara_palan.php',
 		'start_thaara_palan.php',
 		'hora.php',
+		'personal_guide.php',
 		'prasannam_home.php',
 		'prasannams.php',
 		'planet_kaaragam.php'
@@ -1027,6 +1031,7 @@ function getApplicationFavoriteModules($currentLanguage)
 	$isEnglish = ($currentLanguage === 'english');
 	return array(
 		'panchang' => array('href' => 'new_panchang.php', 'icon' => 'fa-calendar', 'label' => $isEnglish ? 'Panchangam' : 'பஞ்சாங்கம்'),
+		'guide' => array('href' => 'personal_guide.php', 'icon' => 'fa-compass', 'label' => $isEnglish ? 'How is your time?' : 'உங்கள் நேரம் எப்படி?'),
 		'pancha_pakshi' => array('href' => 'pancha_pakshi.php', 'icon' => 'fa-leaf', 'label' => $isEnglish ? 'Pancha Pakshi' : 'பஞ்ச பட்சி'),
 		'birth' => array('href' => 'Birth_input.php', 'icon' => 'fa-user', 'label' => $isEnglish ? 'Birth Horoscope' : 'பிறப்பு ஜாதகம்'),
 		'jamakol' => array('href' => 'Jamakol_input.php', 'icon' => 'fa-th', 'label' => $isEnglish ? 'Jamakol' : 'ஜாமக்கோள்'),
@@ -1515,6 +1520,35 @@ function displayHelpInfo($devInfo)
 	echo "</div>";
 		
 	echo "</div>";
+}
+
+// The admin's contact number, as set on the admin page. 'dial' is for tel: links.
+function getAdminPhone()
+{
+	static $phone = null;
+	if ($phone !== null) return $phone;
+
+	$stored = '';
+	$connection = null;
+	ob_start(); // dbConnect prints its own message when it fails
+	try {
+		$connection = dbConnect('');
+		$result = mysqli_query($connection, 'SELECT admin_phone FROM app_info LIMIT 1');
+		$row = $result ? mysqli_fetch_row($result) : null;
+		$stored = trim((string)($row[0] ?? ''));
+		dbDisconnect($connection);
+	} catch (Throwable $exception) {
+		error_log('getAdminPhone: ' . $exception->getMessage());
+	}
+	ob_end_clean();
+
+	$digits = preg_replace('/\D/', '', $stored);
+	if (strlen($digits) < 8) $digits = '7305731547'; // nothing usable has been set
+	if (strlen($digits) === 10) $digits = '91' . $digits;
+	$shown = strlen($digits) === 12 && substr($digits, 0, 2) === '91' ? '+91 ' . substr($digits, 2) : '+' . $digits;
+	$phone = array('dial' => '+' . $digits, 'shown' => $shown);
+
+	return $phone;
 }
 
 function isFreeUser($user_type)

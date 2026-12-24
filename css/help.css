@@ -1,0 +1,26 @@
+/* Help page. Colours follow the client theme. */
+html body.help-page { display: block !important; height: auto !important; min-height: 100vh; overflow-y: visible !important; }
+body.help-page .hp { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 8px 12px 96px; color: var(--client-text, #fff); text-align: left; }
+body.help-page .hp h2 { margin: 0 0 8px; padding: 0; background: none; color: var(--client-text, #fff) !important; font-size: 16px; text-align: left; }
+body.help-page .hp h2.hp-heading { margin: 20px 2px 8px; }
+body.help-page .hp-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+body.help-page .hp .hp-tabs button { flex: 1 1 0; min-width: 0; height: 42px; margin: 0; padding: 0 6px; letter-spacing: 0 !important; white-space: nowrap; border: 1px solid color-mix(in srgb, var(--client-accent, #c9a86a) 45%, transparent) !important; border-radius: 10px; background: transparent !important; box-shadow: none !important; color: var(--client-muted, #cbb) !important; -webkit-text-fill-color: var(--client-muted, #cbb) !important; font-size: 14px; }
+body.help-page .hp .hp-tabs button[aria-selected="true"] { border: 2px solid var(--client-text, #fff) !important; background: var(--client-text, #fff) !important; color: var(--client-page, #171411) !important; -webkit-text-fill-color: var(--client-page, #171411) !important; font-weight: 800; }
+body.help-page .hp-card { box-sizing: border-box; margin: 0 0 10px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--client-accent, #c9a86a) 30%, transparent); border-radius: 14px; background: var(--client-surface, #2a1a16); }
+body.help-page .hp-card summary { cursor: pointer; font-weight: 700; font-size: 14px; }
+body.help-page .hp-card ol, body.help-page .hp-card ul { margin: 6px 0 0; padding-left: 20px; }
+body.help-page .hp-card li, body.help-page .hp-card p { margin: 4px 0; font-size: 14px; line-height: 1.5; text-align: left; }
+body.help-page .hp-module summary { display: flex; align-items: center; gap: 12px; list-style: none; }
+body.help-page .hp-module summary::-webkit-details-marker { display: none; }
+body.help-page .hp-module summary::after { content: "\25BE"; margin-left: auto; font-size: 16px; }
+body.help-page .hp-module[open] summary::after { content: "\25B4"; }
+body.help-page .hp-module img { flex: 0 0 54px; width: 54px; height: 54px; border-radius: 12px; object-fit: cover; }
+body.help-page .hp-module summary strong { display: block; font-size: 15px; line-height: 1.35; }
+body.help-page .hp-module summary small { display: block; margin-top: 2px; color: var(--client-muted, #cbb); font-size: 12px; font-weight: 500; line-height: 1.4; }
+body.help-page .hp-open { display: inline-block; margin-top: 8px; padding: 8px 16px; border-radius: 999px; background: var(--client-accent, #c9a86a); color: var(--client-on-accent, #171411) !important; font-size: 13px; font-weight: 800; text-decoration: none; }
+body.help-page .hp-locked { color: var(--client-muted, #cbb); font-size: 12px !important; }
+body.help-page .hp-device { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; margin: 10px 0 0; font-size: 12px; }
+body.help-page .hp-device dt { font-weight: 700; }
+body.help-page .hp-device dd { min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--client-muted, #cbb); }
+body.help-page .hp-video h2 { font-size: 14px; line-height: 1.45; }
+body.help-page .hp-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; background: #000; }

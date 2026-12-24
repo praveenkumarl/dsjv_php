@@ -1,0 +1,21 @@
+/* searchable chart list; colours follow the client theme */
+html body .chart-picker { position: relative; width: 100%; text-align: left; }
+html body .chart-picker button { display: block; width: 100%; min-width: 0; height: auto; margin: 0; box-shadow: none !important; text-align: left; text-transform: none; white-space: normal; cursor: pointer; }
+html body .chart-picker .chart-picker-button { position: relative; min-height: 42px; padding: 9px 30px 9px 12px; border: 1px solid color-mix(in srgb, var(--client-accent, #c9a86a) 55%, transparent) !important; border-radius: 10px; background: var(--client-surface, #2a1a16) !important; color: var(--client-text, #fff) !important; -webkit-text-fill-color: var(--client-text, #fff) !important; font-size: 15px; }
+html body .chart-picker .chart-picker-button::after { content: "▾"; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); }
+html body .chart-picker-panel { margin-top: 6px; padding: 8px; border: 1px solid var(--client-accent, #c9a86a); border-radius: 12px; background: var(--client-page, #171411); }
+html body .chart-picker-panel[hidden] { display: none !important; }
+html body .chart-picker-panel input { box-sizing: border-box; width: 100%; height: 42px; margin: 0 0 6px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--client-accent, #c9a86a) 55%, transparent); border-radius: 10px; background: var(--client-surface, #2a1a16) !important; color: var(--client-text, #fff) !important; font-size: 16px; }
+html body .chart-picker-panel ul { max-height: 264px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+html body .chart-picker-panel li { margin: 0; padding: 0; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--client-accent, #c9a86a) 25%, transparent); background: none; }
+html body .chart-picker .chart-picker-panel li button { padding: 8px 10px; border: 0 !important; border-radius: 8px; background: transparent !important; color: var(--client-text, #fff) !important; -webkit-text-fill-color: var(--client-text, #fff) !important; font-size: 15px; }
+html body .chart-picker .chart-picker-panel li button small { display: block; opacity: .75; font-size: 12px; }
+html body .chart-picker .chart-picker-panel li button[aria-current="true"], html body .chart-picker .chart-picker-panel li button:hover { background: color-mix(in srgb, var(--client-accent, #c9a86a) 25%, transparent) !important; }
+html body .chart-picker-panel > small { display: block; padding: 4px 2px 0; color: var(--client-muted, #cbb); }
+/* compact rows: card styles around the picker would otherwise space them out */
+html body .chart-picker .chart-picker-panel li button { min-height: 0 !important; padding: 6px 10px !important; line-height: 1.35 !important; letter-spacing: 0 !important; }
+html body .chart-picker .chart-picker-panel li button span, html body .chart-picker .chart-picker-panel li button small { display: block; margin: 0 !important; padding: 0 !important; line-height: 1.35 !important; letter-spacing: 0 !important; }
+html body .chart-picker .chart-picker-panel ul { gap: 0; }
+/* birth date, time and place under the chosen name */
+html body .chart-picker .chart-picker-button span, html body .chart-picker .chart-picker-button small { display: block; margin: 0 !important; padding: 0 !important; line-height: 1.35 !important; letter-spacing: 0 !important; }
+html body .chart-picker .chart-picker-button small { opacity: .75; font-size: 12px; }

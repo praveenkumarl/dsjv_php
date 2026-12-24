@@ -25,9 +25,11 @@ function appVisibleModules($userType)
 		NUMEROLOGY => array('numerology'),
 	);
 	$userType = strtoupper(trim((string)$userType));
+	// every paid package has the Personal Guide, as it has the home card it grew from
+	if ($userType === FREE) return array();
 	return isset($packages[$userType])
-		? $packages[$userType]
-		: array('jamakol', 'panchang', 'pancha_pakshi', 'numerology', 'matching', 'birth', 'tara', 'hora', 'prasannam', 'planet', 'rasi');
+		? array_merge(array('guide'), $packages[$userType])
+		: array('guide', 'jamakol', 'panchang', 'pancha_pakshi', 'numerology', 'matching', 'birth', 'tara', 'hora', 'prasannam', 'planet', 'rasi');
 }
 
 function renderApplicationNavigation($currentLanguage, $scriptName, $userType)
@@ -42,7 +44,7 @@ function renderApplicationNavigation($currentLanguage, $scriptName, $userType)
 	$userType = strtoupper(trim((string)$userType));
 	$visible = appVisibleModules($userType);
 	$modules = getApplicationFavoriteModules($currentLanguage);
-	$pictures = array('tara' => 'thaara_palan', 'planet' => 'planet_kaaragam');
+	$pictures = array('guide' => 'personal_guide', 'tara' => 'thaara_palan', 'planet' => 'planet_kaaragam');
 	$can = function ($id) use ($visible) { return in_array($id, $visible, true); };
 
 	$link = function ($href, $icon, $label) use ($e) {
@@ -59,7 +61,7 @@ function renderApplicationNavigation($currentLanguage, $scriptName, $userType)
 	}
 
 	$groups = array(
-		array($t('Today', 'இன்று'), array('panchang', 'hora', 'pancha_pakshi', 'tara')),
+		array($t('Today', 'இன்று'), array('guide', 'panchang', 'hora', 'pancha_pakshi', 'tara')),
 		array($t('Charts', 'ஜாதகங்கள்'), array('birth', 'matching', 'jamakol')),
 		array($t('Prediction', 'கணிப்பு'), array('prasannam', 'numerology')),
 		array($t('Reference', 'குறிப்பு'), array('planet')),
@@ -87,7 +89,7 @@ function renderApplicationNavigation($currentLanguage, $scriptName, $userType)
 	};
 
 	// which key is lit
-	$otherPages = array('pancha_pakshi.php' => 'pancha_pakshi', 'hora.php' => 'hora', 'star_thaara_palan.php' => 'tara', 'planet_kaaragam.php' => 'planet', 'numerology.php' => 'numerology', 'numerologyCalc.php' => 'numerology');
+	$otherPages = array('personal_guide.php' => 'guide', 'pancha_pakshi.php' => 'pancha_pakshi', 'hora.php' => 'hora', 'star_thaara_palan.php' => 'tara', 'planet_kaaragam.php' => 'planet', 'numerology.php' => 'numerology', 'numerologyCalc.php' => 'numerology');
 	$active = (in_array($scriptName, array('help.php', 'admin.php', 'maintenance.php', 'userInfo.php', 'addPlace.php', 'new_registration_mobile_admin.php'), true)
 		|| (isset($otherPages[$scriptName]) && $can($otherPages[$scriptName]))) ? 'more' : '';
 	if (in_array($scriptName, array('index.php', 'homepage.php', 'freeuser.php'), true)) $active = 'home';
