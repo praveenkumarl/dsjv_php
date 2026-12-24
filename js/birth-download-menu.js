@@ -32,7 +32,8 @@
 		return element;
 	}
 
-	window.openBirthDownloadMenu = function (onChoose) {
+	// choices: another page's own list, in the same shape as CHOICES
+	window.openBirthDownloadMenu = function (onChoose, choices) {
 		if (sheet) return;
 		var en = english();
 		lastFocus = document.activeElement;
@@ -51,7 +52,7 @@
 		head.appendChild(title);
 		head.appendChild(shut);
 		panel.appendChild(head);
-		CHOICES.forEach(function (choice) {
+		(choices || CHOICES).forEach(function (choice) {
 			var button = node('button', 'bc-sheet-option');
 			button.type = 'button';
 			button.setAttribute('data-download', choice[0]);

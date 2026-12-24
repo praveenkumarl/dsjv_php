@@ -185,7 +185,7 @@ document.addEventListener('DOMContentLoaded', function(){
 			downloadButton.innerHTML = '<span class="app-pdf-download-icon" aria-hidden="true"><i class="fa fa-file-pdf-o app-pdf-download-file"></i><i class="fa fa-download app-pdf-download-arrow"></i></span>';
 			var downloadText = document.createElement('span');
 			downloadText.className = 'app-panel-label';
-			downloadText.textContent = document.body.classList.contains('module-birth-chart') ? 'PDF' : downloadLabel;
+			downloadText.textContent = 'PDF';
 			downloadButton.appendChild(downloadText);
 			downloadButton.addEventListener('click', function(){
 				pdfTrigger.click();

@@ -921,32 +921,34 @@ function checkAdminKey($key)
 	}
 }
 
+require_once __DIR__ . '/app_nav.php';
+
 function getApplicationOverlayConfig($scriptName, $currentLanguage)
 {
 	$isEnglish = ($currentLanguage === 'english');
 	$actions = array(
 		'Jamakol_input.php' => array(
-			array('href' => 'jamaChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Saved Jamakol' : 'சேமித்த ஜாமக்கோள்')
+			array('href' => 'jamaChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Saved Jamakol' : 'சேமித்த ஜாமக்கோள்', 'shortLabel' => $isEnglish ? 'Saved' : 'சேமிப்பு')
 		),
 		'jamaChartDisplay.php' => array(
-			array('href' => 'Jamakol_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New Jamakol chart' : 'புதிய ஜாமக்கோள்')
+			array('href' => 'Jamakol_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New Jamakol chart' : 'புதிய ஜாமக்கோள்', 'shortLabel' => $isEnglish ? 'New' : 'புதிய')
 		),
 		'Jamakol_Chart.php' => array(
-			array('href' => 'Jamakol_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New Jamakol chart' : 'புதிய ஜாமக்கோள்'),
-			array('href' => 'jamaChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Saved Jamakol' : 'சேமித்த ஜாமக்கோள்')
+			array('href' => 'Jamakol_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New Jamakol chart' : 'புதிய ஜாமக்கோள்', 'shortLabel' => $isEnglish ? 'New' : 'புதிய'),
+			array('href' => 'jamaChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Saved Jamakol' : 'சேமித்த ஜாமக்கோள்', 'shortLabel' => $isEnglish ? 'Saved' : 'சேமிப்பு')
 		),
 		'current_jamakol_chart.php' => array(
-			array('href' => 'Jamakol_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New Jamakol chart' : 'புதிய ஜாமக்கோள்'),
-			array('href' => 'jamaChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Saved Jamakol' : 'சேமித்த ஜாமக்கோள்')
+			array('href' => 'Jamakol_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New Jamakol chart' : 'புதிய ஜாமக்கோள்', 'shortLabel' => $isEnglish ? 'New' : 'புதிய'),
+			array('href' => 'jamaChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Saved Jamakol' : 'சேமித்த ஜாமக்கோள்', 'shortLabel' => $isEnglish ? 'Saved' : 'சேமிப்பு')
 		),
 		'Matching_input.php' => array(
-			array('href' => 'matchingChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Saved matches' : 'சேமித்த பொருத்தங்கள்')
+			array('href' => 'matchingChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Saved matches' : 'சேமித்த பொருத்தங்கள்', 'shortLabel' => $isEnglish ? 'Saved' : 'சேமிப்பு')
 		),
 		'Birth_input.php' => array(
-			array('href' => 'birthChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Saved Chart' : 'சேமித்த ஜாதகம்')
+			array('href' => 'birthChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Saved Chart' : 'சேமித்த ஜாதகம்', 'shortLabel' => $isEnglish ? 'Saved' : 'சேமிப்பு')
 		),
 		'birthChartDisplay.php' => array(
-			array('href' => 'Birth_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New birth chart' : 'புதிய பிறப்பு ஜாதகம்')
+			array('href' => 'Birth_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New birth chart' : 'புதிய பிறப்பு ஜாதகம்', 'shortLabel' => $isEnglish ? 'New' : 'புதிய')
 		),
 		'Birth_Chart.php' => array(
 			array('href' => 'Birth_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New birth chart' : 'புதிய பிறப்பு ஜாதகம்', 'shortLabel' => $isEnglish ? 'New chart' : 'புதிய'),
@@ -955,28 +957,24 @@ function getApplicationOverlayConfig($scriptName, $currentLanguage)
 			array('href' => '#allParigaaramDiv', 'icon' => 'fa-leaf', 'label' => $isEnglish ? 'Parigaaram' : 'பரிகாரம்', 'shortLabel' => $isEnglish ? 'Remedies' : 'பரிகாரம்', 'onclick' => 'showAllParigaaramDiv(); return false;')
 		),
 		'matchingChartDisplay.php' => array(
-			array('href' => 'Matching_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New matching chart' : 'புதிய திருமணப் பொருத்தம்')
+			array('href' => 'Matching_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New matching chart' : 'புதிய திருமணப் பொருத்தம்', 'shortLabel' => $isEnglish ? 'New' : 'புதிய')
 		),
 		'matchBirthChart.php' => array(
-			array('href' => 'Matching_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New matching chart' : 'புதிய திருமணப் பொருத்தம்')
+			array('href' => 'Matching_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New matching chart' : 'புதிய திருமணப் பொருத்தம்', 'shortLabel' => $isEnglish ? 'New' : 'புதிய')
 		),
 		'numerologyCalc.php' => array(
-			array('href' => 'numerology.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'Birth Numerology' : 'புதிய எண் கணிதம்')
+			array('href' => 'numerology.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'Birth Numerology' : 'புதிய எண் கணிதம்', 'shortLabel' => $isEnglish ? 'New' : 'புதிய')
 		),
 		'numerology.php' => array(
-			array('href' => 'numerology.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'Birth Numerology' : 'புதிய எண் கணிதம்', 'id' => 'numerologyNewAction'),
-			array('href' => 'numerologyCalc.php', 'icon' => 'fa-calculator', 'label' => $isEnglish ? 'Numerology calculator' : 'எண் கணிதக் கணிப்பான்', 'id' => 'calculatorBtn')
+			array('href' => 'numerology.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'Birth Numerology' : 'புதிய எண் கணிதம்', 'id' => 'numerologyNewAction', 'shortLabel' => $isEnglish ? 'New' : 'புதிய'),
+			array('href' => 'numerologyCalc.php', 'icon' => 'fa-calculator', 'label' => $isEnglish ? 'Numerology calculator' : 'எண் கணிதக் கணிப்பான்', 'id' => 'calculatorBtn', 'shortLabel' => $isEnglish ? 'Calculator' : 'கணிப்பான்')
 		),
 		'Matching_Chart.php' => array(
-			array('href' => 'Matching_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New matching chart' : 'புதிய திருமணப் பொருத்தம்'),
-			array('href' => 'matchingChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Saved matches' : 'சேமித்த பொருத்தங்கள்')
-		),
-		'planet_kaaragam.php' => array(
-			array('href' => '#planets', 'icon' => 'fa-globe', 'label' => $isEnglish ? 'Planets' : 'கிரகங்கள்', 'onclick' => 'if (typeof closePlanetSheet === "function") { closePlanetSheet(); } switchTab("browse"); window.scrollTo(0, 0); return false;'),
-			array('href' => '#search', 'icon' => 'fa-search', 'label' => $isEnglish ? 'Search' : 'காரக தேடல்', 'shortLabel' => $isEnglish ? 'Search' : 'தேடல்', 'onclick' => 'if (typeof closePlanetSheet === "function") { closePlanetSheet(); } switchTab("search"); return false;')
+			array('href' => 'Matching_input.php', 'icon' => 'fa-plus', 'label' => $isEnglish ? 'New matching chart' : 'புதிய திருமணப் பொருத்தம்', 'shortLabel' => $isEnglish ? 'New' : 'புதிய'),
+			array('href' => 'matchingChartDisplay.php', 'icon' => 'fa-history', 'label' => $isEnglish ? 'Saved matches' : 'சேமித்த பொருத்தங்கள்', 'shortLabel' => $isEnglish ? 'Saved' : 'சேமிப்பு')
 		),
 		'gen_panchang_form.php' => array(
-			array('href' => 'new_panchang.php', 'icon' => 'fa-calendar', 'label' => $isEnglish ? 'Back to Panchangam' : 'பஞ்சாங்கத்திற்குத் திரும்பு')
+			array('href' => 'new_panchang.php', 'icon' => 'fa-calendar', 'label' => $isEnglish ? 'Back to Panchangam' : 'பஞ்சாங்கத்திற்குத் திரும்பு', 'shortLabel' => $isEnglish ? 'Panchangam' : 'பஞ்சாங்கம்')
 		),
 		'new_panchang.php' => array(
 			array('href' => 'pancha_pakshi.php', 'icon' => 'fa-leaf', 'label' => $isEnglish ? 'Pancha Pakshi' : 'பஞ்ச பட்சி')
@@ -1063,6 +1061,14 @@ function renderApplicationOverlayPanel($currentLanguage, $scriptName = '', $user
 
 	echo "<nav class='" . $panelClass . "' aria-label='" . htmlspecialchars($panelLabel, ENT_QUOTES, 'UTF-8') . "'>";
 	echo "<a class='app-panel-home' href='index.php' aria-label='" . htmlspecialchars($homeLabel, ENT_QUOTES, 'UTF-8') . "' title='" . htmlspecialchars($homeLabel, ENT_QUOTES, 'UTF-8') . "'><i class='fa fa-home' aria-hidden='true'></i><span class='app-panel-label'>" . htmlspecialchars($homeLabel, ENT_QUOTES, 'UTF-8') . "</span></a>";
+	// links the shared bottom bar already offers, when the user's package includes the module
+	$inBar = array(
+		'Birth_input.php' => 'birth', 'birthChartDisplay.php' => 'birth',
+		'Matching_input.php' => 'matching', 'matchingChartDisplay.php' => 'matching',
+		'Jamakol_input.php' => 'jamakol', 'jamaChartDisplay.php' => 'jamakol',
+		'new_panchang.php' => 'panchang',
+	);
+	$visibleModules = appVisibleModules(isset($_SESSION['user_type']) ? $_SESSION['user_type'] : (isset($userinfo['user_type']) ? $userinfo['user_type'] : 'FREE'));
 	foreach ($overlayConfig['actions'] as $action) {
 		$label = htmlspecialchars($action['label'], ENT_QUOTES, 'UTF-8');
 		$visibleLabel = htmlspecialchars(isset($action['shortLabel']) ? $action['shortLabel'] : $action['label'], ENT_QUOTES, 'UTF-8');
@@ -1070,7 +1076,8 @@ function renderApplicationOverlayPanel($currentLanguage, $scriptName = '', $user
 		$icon = htmlspecialchars($action['icon'], ENT_QUOTES, 'UTF-8');
 		$actionId = isset($action['id']) ? " id='" . htmlspecialchars($action['id'], ENT_QUOTES, 'UTF-8') . "'" : '';
 		$actionOnclick = isset($action['onclick']) ? " onclick='" . htmlspecialchars($action['onclick'], ENT_QUOTES, 'UTF-8') . "'" : '';
-		echo "<a class='app-panel-action'" . $actionId . " href='" . $href . "' aria-label='" . $label . "' title='" . $label . "'" . $actionOnclick . "><i class='fa " . $icon . "' aria-hidden='true'></i><span class='app-panel-label'>" . $visibleLabel . "</span></a>";
+		$inAppNav = isset($inBar[$action['href']]) && in_array($inBar[$action['href']], $visibleModules, true);
+		echo "<a class='app-panel-action" . ($inAppNav ? ' is-in-app-nav' : '') . "'" . $actionId . " href='" . $href . "' aria-label='" . $label . "' title='" . $label . "'" . $actionOnclick . "><i class='fa " . $icon . "' aria-hidden='true'></i><span class='app-panel-label'>" . $visibleLabel . "</span></a>";
 	}
 	echo "</nav>";
 	echo <<<'HTML'
@@ -1078,7 +1085,7 @@ function renderApplicationOverlayPanel($currentLanguage, $scriptName = '', $user
 (function() {
 	var syncOverlayBounds = function() {
 		var topbar = document.querySelector('.app-topbar');
-		var navigation = document.querySelector('.app-page-panel, .bottom-nav, .panchang-bottom-nav');
+		var navigation = document.querySelector('.app-nav') || document.querySelector('.app-page-panel, .bottom-nav, .panchang-bottom-nav');
 		if (!topbar || !navigation || !document.body) return;
 
 		document.body.style.setProperty(
@@ -1098,7 +1105,7 @@ function renderApplicationOverlayPanel($currentLanguage, $scriptName = '', $user
 	if (window.ResizeObserver) {
 		var observer = new ResizeObserver(syncOverlayBounds);
 		var topbar = document.querySelector('.app-topbar');
-		var navigation = document.querySelector('.app-page-panel, .bottom-nav, .panchang-bottom-nav');
+		var navigation = document.querySelector('.app-nav') || document.querySelector('.app-page-panel, .bottom-nav, .panchang-bottom-nav');
 		if (topbar) observer.observe(topbar);
 		if (navigation) observer.observe(navigation);
 	}
@@ -1465,6 +1472,7 @@ window.copyAppProfileKey = function(button) {
 </script>
 PROFILE_SCRIPT
 	);
+	renderApplicationNavigation($currentLanguage, $scriptName, isset($_SESSION['user_type']) ? $_SESSION['user_type'] : $userType);
 	if ($includePagePanel) {
 		renderApplicationOverlayPanel($currentLanguage, $scriptName, $userinfo);
 	}
@@ -7538,49 +7546,9 @@ function getSessionId()
 	return session_id();
 }
 
-function getTamilMonthDay($sun_house, $sun_degree) {
-    global $today_sunrise, $today_sunset;
-
-    $tamil_month_rasi_arr = [
-        array("dummy", "dummy", 0, 0),
-        array("மேஷம்", "சித்திரை", 1.030851852, 30),
-        array("ரிஷபம்", "வைகாசி", 1.013010753, 30),
-        array("மிதுனம்", "ஆனி", 1.019695341, 30),
-        array("கடகம்", "ஆடி", 1.01516129, 30),
-        array("சிம்மம்", "ஆவணி", 1.001164875, 30),
-        array("கன்னி", "புரட்டாசி", 1.015203704, 30),
-        array("துலாம்", "ஐப்பசி", 1.031101533, 30),
-        array("விருச்சிகம்", "கார்த்திகை", 1.017471264, 30),
-        array("தனுசு", "மார்கழி", 1.012001916, 20),
-        array("மகரம்", "தை", 1.015670498, 30),
-        array("கும்பம்", "மாசி", 1.027816092, 30),
-        array("மீனம்", "பங்குனி", 1.011305556, 30)
-    ];
-
-    $month = $tamil_month_rasi_arr[$sun_house][1];
-
-    if ($sun_degree == 0) {
-        $sun_degree = 0.001;
-    }
-
-    // Calculate the maximum days in the month based on the sun's rise and set times
-    $maxdays = ceil((strtotime($today_sunset) - strtotime($today_sunrise)) / 60 / 12 / 60 * 30);
-
-    // Calculate the day based on sun's degree in the house
-    $day = ceil($sun_degree * $maxdays / 30);
-
-    if ($day > $maxdays) {
-        $day = 1;
-        $month = $tamil_month_rasi_arr[$sun_house + 1][1];  // Move to next month
-    }
-
-    return array($month, $day);
-}
-
-//currently works only for current year
 function getTamilDate() {
-    global $chart_time, $chart_date, $sun_house, $sun_degree, $today_sunrise;
-    include_once "eng_tamil_year_map.php";
+    global $chart_time, $chart_date, $today_sunrise;
+    require_once __DIR__ . '/tamil_calendar_helper.php';
     
    // Parse the time from chart_time
     $chartHour = (int) date('H', strtotime($chart_time));
@@ -7597,32 +7565,10 @@ function getTamilDate() {
         $chart_date = date('Y-m-d', strtotime($chart_date . ' -1 day'));
     }
     
-    $year = date('Y', strtotime($chart_date));
-    $month = (int) date('m', strtotime($chart_date));
-    $day = date('d', strtotime($chart_date));
-    
-    if (isset($eng_tam_map[$year])) { // if array exists
-        if ($day < $eng_tam_map[$year][$month][1]) {
-            $tamil_month = $eng_tam_map[$year][$month-1][0];
-        } else {
-            $tamil_month = $eng_tam_map[$year][$month][0];
-        }
-        if ($day - $eng_tam_map[$year][$month][1] >= 0) {
-            $tamil_day = $day - $eng_tam_map[$year][$month][1] + 1;
-        } else {
-            if ($month == 1) {
-                $tamil_day = cal_days_in_month(CAL_GREGORIAN, 12, $year) - $eng_tam_map[$year][$month-1][1] + $day + 1;
-            } else {
-                $tamil_day = cal_days_in_month(CAL_GREGORIAN, $month-1, $year) - $eng_tam_map[$year][$month-1][1] + $day + 1;
-            }
-        }
-    } else {
-        $month_day_arr = getTamilMonthDay($sun_house, $sun_degree);
-        $tamil_month = $month_day_arr[0];
-        $tamil_day = $month_day_arr[1];
-    }
-    
-    $tamil_year = getTamilYear($year, $tamil_month, $month);
+    $tamil = (new PNKAstroCalendar())->getTamilDate($chart_date);
+    $tamil_month = $tamil['tamil_month']['ta'];
+    $tamil_day = $tamil['tamil_day'];
+    $tamil_year = getTamilYear($tamil['chithirai_year'], 'சித்திரை', 4);
     setKariNaal($tamil_month, $tamil_day);
     
     return $tamil_year . ',<BR>' . $tamil_month . ' ' . $tamil_day;
@@ -7694,48 +7640,6 @@ function translate_tamil_date($tamil_date_str) {
     }
     
     return $result;
-}
-
-function getTamilDate_old() {
-    global $chart_time, $chart_date, $sun_house, $sun_degree;
-    include_once "eng_tamil_year_map.php";
-
-    // Get the current year, month, and day
-    $year = date('Y', strtotime($chart_date));
-    $month = (int) date('m', strtotime($chart_date));
-    $day = date('d', strtotime($chart_date));
-
-    if (isset($eng_tam_map[$year])) { // If the map exists for the year
-        if ($day < $eng_tam_map[$year][$month][1]) {
-            $tamil_month = $eng_tam_map[$year][$month - 1][0];
-        } else {
-            $tamil_month = $eng_tam_map[$year][$month][0];
-        }
-
-        if ($day - $eng_tam_map[$year][$month][1] >= 0) {
-            $tamil_day = $day - $eng_tam_map[$year][$month][1] + 1;
-        } else {
-            // Calculate the Tamil day considering month-end transitions
-            if ($month == 1) {
-                $tamil_day = cal_days_in_month(CAL_GREGORIAN, 12, $year) - $eng_tam_map[$year][$month - 1][1] + $day + 1;
-            } else {
-                $tamil_day = cal_days_in_month(CAL_GREGORIAN, $month - 1, $year) - $eng_tam_map[$year][$month - 1][1] + $day + 1;
-            }
-        }
-    } else {
-        // Fallback method when the map is not available
-        $month_day_arr = getTamilMonthDay($sun_house, $sun_degree);
-        $tamil_month = $month_day_arr[0];
-        $tamil_day = $month_day_arr[1];
-    }
-
-    // Get the Tamil year based on the English year
-    $tamil_year = getTamilYear($year, $tamil_month);
-
-    // Set the Tamil "Kari Naal" (Auspicious Day)
-    setKariNaal($tamil_month, $tamil_day);
-
-    return $tamil_year . ', ' . $tamil_month . ' ' . $tamil_day;
 }
 
 // Pass the English month number (1 to 12) as the 3rd argument

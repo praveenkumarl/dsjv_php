@@ -796,22 +796,22 @@ page[size="A4"] {
 	line-height: 1.4;
 }
 
-#panchangContainer {
+:is(#panchangContainer, .monthly-sheet-table) {
 	width: 100%;
 	margin: 0 !important;
 	padding: 0;
 }
 
-#panchangContainer > br {
+:is(#panchangContainer, .monthly-sheet-table) > br {
 	display: none;
 }
 
-#panchangContainer > center {
+:is(#panchangContainer, .monthly-sheet-table) > center {
 	display: block;
 	width: 100%;
 }
 
-#panchangContainer .divTable.blueTable {
+:is(#panchangContainer, .monthly-sheet-table) .divTable.blueTable {
 	display: table;
 	width: 100% !important;
 	height: auto !important;
@@ -822,13 +822,13 @@ page[size="A4"] {
 	table-layout: fixed;
 }
 
-#panchangContainer .divTableRow {
+:is(#panchangContainer, .monthly-sheet-table) .divTableRow {
 	break-inside: avoid;
 	page-break-inside: avoid;
 }
 
-#panchangContainer .divTablePanchangHeading,
-#panchangContainer .divTablePanchangMedium {
+:is(#panchangContainer, .monthly-sheet-table) .divTablePanchangHeading,
+:is(#panchangContainer, .monthly-sheet-table) .divTablePanchangMedium {
 	box-sizing: border-box;
 	width: auto !important;
 	padding: 6px 5px;
@@ -841,7 +841,7 @@ page[size="A4"] {
 	vertical-align: middle;
 }
 
-#panchangContainer .divTablePanchangHeading {
+:is(#panchangContainer, .monthly-sheet-table) .divTablePanchangHeading {
 	background: var(--theme-menu-background, #24344d);
 	color: var(--theme-menu-text, #fff);
 	font-size: 8.5pt;
@@ -849,44 +849,44 @@ page[size="A4"] {
 	text-align: center;
 }
 
-#panchangContainer .divTablePanchangMedium {
+:is(#panchangContainer, .monthly-sheet-table) .divTablePanchangMedium {
 	background: #fff;
 	color: #344054;
 	font-size: 8pt;
 	text-align: left;
 }
 
-#panchangContainer .divTableRow:nth-child(even) .divTablePanchangMedium {
+:is(#panchangContainer, .monthly-sheet-table) .divTableRow:nth-child(even) .divTablePanchangMedium {
 	background: #f5f7fa;
 }
 
-#panchangContainer .divTablePanchangHeading:nth-child(1),
-#panchangContainer .divTablePanchangMedium:nth-child(1) {
+:is(#panchangContainer, .monthly-sheet-table) .divTablePanchangHeading:nth-child(1),
+:is(#panchangContainer, .monthly-sheet-table) .divTablePanchangMedium:nth-child(1) {
 	width: 10% !important;
 	text-align: center;
 }
 
-#panchangContainer .divTablePanchangHeading:nth-child(2),
-#panchangContainer .divTablePanchangMedium:nth-child(2) {
+:is(#panchangContainer, .monthly-sheet-table) .divTablePanchangHeading:nth-child(2),
+:is(#panchangContainer, .monthly-sheet-table) .divTablePanchangMedium:nth-child(2) {
 	width: 10% !important;
 	text-align: center;
 }
 
-#panchangContainer .divTablePanchangHeading:nth-child(3),
-#panchangContainer .divTablePanchangMedium:nth-child(3),
-#panchangContainer .divTablePanchangHeading:nth-child(4),
-#panchangContainer .divTablePanchangMedium:nth-child(4) {
+:is(#panchangContainer, .monthly-sheet-table) .divTablePanchangHeading:nth-child(3),
+:is(#panchangContainer, .monthly-sheet-table) .divTablePanchangMedium:nth-child(3),
+:is(#panchangContainer, .monthly-sheet-table) .divTablePanchangHeading:nth-child(4),
+:is(#panchangContainer, .monthly-sheet-table) .divTablePanchangMedium:nth-child(4) {
 	width: 18% !important;
 }
 
-#panchangContainer .divTablePanchangHeading:nth-child(5),
-#panchangContainer .divTablePanchangMedium:nth-child(5),
-#panchangContainer .divTablePanchangHeading:nth-child(6),
-#panchangContainer .divTablePanchangMedium:nth-child(6) {
+:is(#panchangContainer, .monthly-sheet-table) .divTablePanchangHeading:nth-child(5),
+:is(#panchangContainer, .monthly-sheet-table) .divTablePanchangMedium:nth-child(5),
+:is(#panchangContainer, .monthly-sheet-table) .divTablePanchangHeading:nth-child(6),
+:is(#panchangContainer, .monthly-sheet-table) .divTablePanchangMedium:nth-child(6) {
 	width: 22% !important;
 }
 
-#panchangContainer .divTablePanchangMedium:nth-child(1) {
+:is(#panchangContainer, .monthly-sheet-table) .divTablePanchangMedium:nth-child(1) {
 	color: #24344d;
 	font-weight: 700;
 }

@@ -1,0 +1,61 @@
+/*
+ * Shared bottom bar and its sheets (app_nav.php), and the small row of page actions above it.
+ * Pages style every link and button with ids and !important, so rules carry :not(#_) to outrank them.
+ */
+.app-nav-root { --app-nav-h: 60px; font-family: 'Noto Sans Tamil', 'Noto Sans', Latha, 'Nirmala UI', sans-serif; }
+html body .app-nav:not(#_):not(#__) { position: fixed; right: 0; bottom: 0; left: 0; z-index: 150; display: flex; box-sizing: border-box; width: 100%; max-width: none; height: calc(var(--app-nav-h) + env(safe-area-inset-bottom, 0px)); margin: 0; padding: 0 4px env(safe-area-inset-bottom, 0px); border: 0; border-top: 1px solid color-mix(in srgb, var(--client-accent, #c9a86a) 40%, transparent); background: var(--client-surface, #211d19); box-shadow: 0 -4px 18px rgba(0, 0, 0, .22); }
+html body .app-nav .app-nav-key:not(#_):not(#__):not(#___) { display: flex; flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; gap: 3px; box-sizing: border-box; width: auto; min-width: 0; height: var(--app-nav-h); min-height: 0; margin: 0; padding: 4px 2px; border: 0 !important; border-radius: 0; background: none !important; box-shadow: none !important; color: var(--client-text, #fff) !important; -webkit-text-fill-color: currentColor; font-family: inherit; font-size: 11px; font-weight: 600; line-height: 1.2; letter-spacing: 0; text-align: center; text-decoration: none; text-indent: 0; text-shadow: none; text-transform: none; cursor: pointer; }
+html body .app-nav .app-nav-key:not(#_):not(#__):not(#___)::before, html body .app-nav .app-nav-key:not(#_):not(#__):not(#___)::after { content: none; }
+html body .app-nav .app-nav-key > i:not(#_):not(#__) { display: flex; width: 46px; height: 28px; align-items: center; justify-content: center; border-radius: 14px; background: none; color: inherit; font-size: 19px; line-height: 1; }
+html body .app-nav .app-nav-key > span:not(#_):not(#__) { display: block; max-width: 100%; overflow: hidden; background: none; color: inherit; font-family: 'Noto Sans Tamil', 'Noto Sans', Latha, 'Nirmala UI', sans-serif; font-size: 11px; font-weight: inherit; letter-spacing: 0; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+html body .app-nav .app-nav-key:is(.is-active, [aria-expanded="true"]):not(#_):not(#__):not(#___) { font-weight: 800; }
+html body .app-nav .app-nav-key:is(.is-active, [aria-expanded="true"]) > i:not(#_):not(#__):not(#___) { background: var(--client-accent, #c9a86a); color: var(--client-on-accent, #1d1508); }
+/* only the open sheet's key stays lit */
+html body .app-nav:has([aria-expanded="true"]) .app-nav-key.is-active:not([aria-expanded="true"]) > i:not(#_):not(#__):not(#___):not(#____) { background: none; color: inherit; }
+html body .app-nav .app-nav-key-new > i:not(#_):not(#__) { outline: 1.5px solid var(--client-accent, #c9a86a); outline-offset: -1.5px; }
+html body .app-nav-root :is(a, button):focus-visible:not(#_):not(#__):not(#___) { outline: 2px solid var(--client-accent, #c9a86a) !important; outline-offset: -2px; }
+
+/* sheets */
+.app-sheet-backdrop { position: fixed; inset: 0; z-index: 148; background: rgba(8, 6, 14, .55); }
+.app-nav-root [hidden] { display: none !important; }
+html body .app-sheet:not(#_) { position: fixed; right: 0; bottom: calc(var(--app-nav-h) + env(safe-area-inset-bottom, 0px)); left: 0; z-index: 149; display: flex; flex-direction: column; box-sizing: border-box; width: min(100%, 560px); max-height: calc(100vh - 150px); max-height: calc(100dvh - 150px); margin: 0 auto; border: 1px solid color-mix(in srgb, var(--client-accent, #c9a86a) 40%, transparent); border-bottom: 0; border-radius: 20px 20px 0 0; outline: 0; background: var(--client-surface, #211d19); color: var(--client-text, #fff); box-shadow: 0 -12px 40px rgba(0, 0, 0, .35); animation: app-sheet-in .18s ease-out; }
+@keyframes app-sheet-in { from { transform: translateY(24px); } }
+@media (prefers-reduced-motion: reduce) { html body .app-sheet:not(#_) { animation: none; } }
+html body .app-sheet > header:not(#_) { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 10px 10px 4px 18px; background: none; }
+html body .app-sheet h2:not(#_):not(#__) { margin: 0; padding: 0; background: none; color: var(--client-text, #fff) !important; font-size: 17px; font-weight: 800; line-height: 1.4; text-align: left; }
+html body .app-sheet .app-sheet-close:not(#_):not(#__):not(#___) { display: flex; width: 44px; height: 44px; min-width: 0; min-height: 0; margin: 0; padding: 0; align-items: center; justify-content: center; border: 0 !important; border-radius: 50%; background: none !important; box-shadow: none !important; color: var(--client-text, #fff) !important; font-size: 17px; cursor: pointer; }
+.app-sheet-body { overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 16px; }
+html body .app-sheet h3:not(#_):not(#__) { margin: 12px 2px 8px; padding: 0; background: none; color: var(--client-muted, #cbb) !important; font-size: 13px; font-weight: 700; line-height: 1.4; text-align: left; }
+.app-nav-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+html body .app-sheet .app-nav-tile:not(#_):not(#__):not(#___) { display: block; width: auto; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 12px; background: none; box-shadow: none; color: var(--client-text, #fff) !important; font-size: 11px; font-weight: 600; line-height: 1.4; letter-spacing: -.01em; text-align: center; text-decoration: none; }
+html body .app-sheet .app-nav-tile img:not(#_) { display: block; width: 100%; height: auto; margin: 0 0 5px; padding: 0; aspect-ratio: 1; border: 1px solid color-mix(in srgb, var(--client-accent, #c9a86a) 45%, transparent); border-radius: 12px; box-sizing: border-box; object-fit: cover; }
+html body .app-sheet .app-nav-tile span:not(#_) { display: block; background: none; color: inherit; overflow-wrap: break-word; }
+.app-nav-rows { display: grid; gap: 8px; margin-top: 8px; }
+.app-nav-tiles + .app-nav-rows { margin-top: 16px; }
+html body .app-sheet .app-nav-row:not(#_):not(#__):not(#___) { display: flex; width: auto; min-height: 50px; box-sizing: border-box; align-items: center; gap: 12px; margin: 0; padding: 8px 14px; border: 1px solid color-mix(in srgb, var(--client-accent, #c9a86a) 35%, transparent); border-radius: 12px; background: var(--client-surface-alt, #2e2822); box-shadow: none; color: var(--client-text, #fff) !important; font-size: 15px; font-weight: 700; line-height: 1.4; text-align: left; text-decoration: none; }
+html body .app-sheet .app-nav-row > i:not(#_):not(#__) { flex: 0 0 24px; background: none; color: inherit; font-size: 18px; text-align: center; }
+html body .app-sheet .app-nav-row > span:not(#_):not(#__) { background: none; color: inherit; }
+
+/* page actions (PDF, notes, options...): a small pill above the bar */
+html.has-app-nav body nav:is(.app-page-panel, .panchang-bottom-nav):not(#_):not(#__):not(#___) { position: fixed; right: 10px !important; bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important; left: auto !important; z-index: 120; display: flex; box-sizing: border-box; width: auto !important; min-width: 0; max-width: calc(100vw - 20px) !important; height: auto !important; min-height: 0 !important; gap: 2px !important; margin: 0; padding: 3px !important; overflow: visible; transform: none !important; border: 1px solid color-mix(in srgb, var(--client-accent, #c9a86a) 55%, transparent) !important; border-radius: 24px !important; background: var(--client-surface-alt, #2e2822) !important; box-shadow: 0 6px 20px rgba(0, 0, 0, .35) !important; }
+html.has-app-nav body nav:is(.app-page-panel, .panchang-bottom-nav) > :is(a, button):not(#_):not(#__):not(#___):not(#____) { display: flex; flex: 0 0 auto !important; flex-direction: row; width: auto !important; min-width: 44px !important; height: 44px !important; min-height: 44px !important; align-items: center; justify-content: center; gap: 6px; margin: 0; padding: 0 12px !important; border: 0 !important; border-radius: 22px !important; background: none !important; box-shadow: none !important; color: var(--client-text, #fff) !important; font-size: 12px; font-weight: 700; line-height: 1.2; letter-spacing: 0; text-decoration: none; }
+html.has-app-nav body nav:is(.app-page-panel, .panchang-bottom-nav) > :is(a, button):not(#_):not(#__):not(#___):not(#____)::before { content: none; }
+html.has-app-nav body nav:is(.app-page-panel, .panchang-bottom-nav) :is(.app-panel-label, .bottom-nav-label):not(#_):not(#__):not(#___) { display: block; width: auto; max-width: 110px; overflow: hidden; color: inherit; font-size: 12px !important; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+html.has-app-nav body nav:is(.app-page-panel, .panchang-bottom-nav) > :is(a, button) > i:not(#_):not(#__):not(#___) { font-size: 16px !important; }
+/* the bar already has Home, New, Saved and Panchang */
+html.has-app-nav body nav:is(.app-page-panel, .panchang-bottom-nav) > :is(.app-panel-home, .is-in-app-nav, [href="index.php"]):not(#_):not(#__):not(#___):not(#____) { display: none !important; }
+html.has-app-nav body nav.app-page-panel:not(:has(> :not(.app-panel-home):not(.is-in-app-nav))):not(#_):not(#__):not(#___) { display: none !important; }
+/* let the last line scroll clear of the pill */
+html.has-app-nav body:has(nav.app-page-panel > :not(.app-panel-home):not(.is-in-app-nav), nav.panchang-bottom-nav) :is(.column-body, .numerology-page-panel)::after { content: ''; display: block; clear: both; height: 56px; }
+
+/* Home: favourites as a row above the thumbnails */
+html body #favoriteModules.home-favorites { display: flex; gap: 8px; margin: 14px 0; }
+html body #favoriteModules.home-favorites:not(:has(.bottom-nav-favorite)) { display: none; }
+html body #favoriteModules.home-favorites .bottom-nav-favorite { display: flex; min-width: 0; min-height: 44px; flex: 0 1 200px; box-sizing: border-box; align-items: center; justify-content: center; gap: 7px; padding: 5px 8px; border: 1px solid color-mix(in srgb, var(--client-accent, #c9a86a) 50%, transparent); border-radius: 14px; background: var(--client-surface, #211d19); color: var(--client-text, #fff); font-size: 12px; font-weight: 700; line-height: 1.35; text-decoration: none; }
+html body #favoriteModules.home-favorites .bottom-nav-favorite > i { flex: 0 0 auto; color: var(--client-accent, #c9a86a); }
+html body #favoriteModules.home-favorites .bottom-nav-status:empty { display: none; }
+
+@media (min-width: 768px) {
+	html body .app-nav:not(#_):not(#__) { right: auto; left: 50%; width: 560px; transform: translateX(-50%); border: 1px solid color-mix(in srgb, var(--client-accent, #c9a86a) 40%, transparent); border-bottom: 0; border-radius: 18px 18px 0 0; }
+}
+@media print { .app-nav-root, .home-favorites { display: none !important; } }

@@ -100,7 +100,6 @@ function displayHistory()
 	echo "<h1 id='birthHistoryTitle'>" . $escape($title) . "</h1>";
 	echo "<p>" . $escape($subtitle) . "</p></div>";
 	echo "<div class='birth-history-heading-actions'>";
-	echo "<a class='birth-history-button birth-history-button-primary' href='Birth_input.php'><i class='fa fa-plus' aria-hidden='true'></i><span>" . $escape($newChartLabel) . "</span></a>";
 	if ($totalRecs > 0) {
 		echo "<button class='birth-history-button birth-history-button-secondary' type='button' onclick='exportBirthCharts()'><i class='fa fa-download' aria-hidden='true'></i><span>" . $escape($downloadLabel) . "</span></button>";
 	}
@@ -284,9 +283,9 @@ function displayHistory()
 		
     </script>
 <script src="js/date-display.js?v=1"></script>
-<link rel="stylesheet" href="css/birth-history-pdf.css?v=1">
+<link rel="stylesheet" href="css/download-menu.css?v=<?php echo filemtime(__DIR__ . '/css/download-menu.css'); ?>">
 <script src="js/pdf-loader.js?v=5" defer></script>
-<script src="js/birth-download-menu.js?v=2" defer></script>
+<script src="js/birth-download-menu.js?v=3" defer></script>
 <script src="js/birth-history-pdf.js?v=1" defer></script>
 </head>
 

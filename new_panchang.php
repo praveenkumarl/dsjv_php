@@ -265,6 +265,8 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		var PANCHANG_PDF_ERROR = <?php echo json_encode($language === 'english' ? 'Unable to download the Panchang PDF. Please try again.' : 'பஞ்சாங்கம் PDF பதிவிறக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.'); ?>;
 	</script>
 	<script src="pdf_bridge.js?v=<?php echo filemtime(__DIR__ . '/pdf_bridge.js'); ?>" type="text/javascript"></script>
+	<link rel="stylesheet" href="css/download-menu.css?v=<?php echo filemtime(__DIR__ . '/css/download-menu.css'); ?>">
+	<script src="js/birth-download-menu.js?v=3"></script>
 	<script src="pdf_download_frame.js?v=<?php echo filemtime(__DIR__ . '/pdf_download_frame.js'); ?>" type="text/javascript"></script>
 	<style>
 		#mybody1 {
@@ -1466,6 +1468,62 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			font-size:15px;
 			font-weight:500;
 		}
+		#monthlyPanchangForm .monthly-panchang-months {
+			min-width:0;
+			margin:0;
+			padding:0;
+			border:0;
+		}
+		#monthlyPanchangForm .monthly-panchang-months legend {
+			margin-bottom:6px;
+			padding:0;
+			font-weight:700;
+		}
+		#monthlyPanchangForm .monthly-panchang-month-grid {
+			display:grid;
+			grid-template-columns:repeat(3,minmax(0,1fr));
+			gap:6px;
+			margin-top:6px;
+		}
+		#monthlyPanchangForm .monthly-panchang-months label {
+			position:relative;
+			display:flex;
+			flex-direction:row;
+			align-items:center;
+			justify-content:center;
+			box-sizing:border-box;
+			width:auto;
+			min-width:0;
+			min-height:40px;
+			margin:0;
+			padding:4px 2px;
+			border:1px solid var(--theme-border-accent);
+			border-radius:10px;
+			font-size:12px;
+			line-height:1.3;
+			text-align:center;
+			overflow-wrap:anywhere;
+			cursor:pointer;
+		}
+		#monthlyPanchangForm .monthly-panchang-months label:has(input:checked) {
+			background:var(--theme-button-gradient);
+			color:var(--theme-button-text);
+			font-weight:800;
+		}
+		#monthlyPanchangForm .monthly-panchang-months label:has(input:focus-visible) {
+			outline:2px solid var(--client-accent);
+			outline-offset:2px;
+		}
+		/* the box itself is the toggle; the checkbox stays for keyboard and screen readers */
+		#monthlyPanchangForm .monthly-panchang-months input {
+			position:absolute;
+			width:1px !important;
+			height:1px !important;
+			min-height:0 !important;
+			margin:0 !important;
+			padding:0 !important;
+			opacity:0;
+		}
 		#monthlyPanchangForm .monthly-panchang-form-actions {
 			display:flex;
 			justify-content:flex-end;
@@ -2485,6 +2543,7 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		}
 
 		monthlyPanchangOpener = document.activeElement;
+		resetMonthlyPanchangMonths();
 		var placeValue = typeof place === 'string' ? place : '';
 		var placeParts = placeValue.split('|');
 		placeValueInput.value = placeValue;
@@ -2519,6 +2578,38 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		}
 	}
 
+	function monthlyPanchangMonthBoxes() {
+		return Array.prototype.slice.call(document.querySelectorAll('#monthlyPanchangForm .monthly-panchang-month-grid input'));
+	}
+
+	// the form posts the ticked months as "1,2,3"; "month" stays the first of them
+	function syncMonthlyPanchangMonths() {
+		var boxes = monthlyPanchangMonthBoxes();
+		var chosen = boxes.filter(function(box) { return box.checked; }).map(function(box) { return box.value; });
+		var form = document.getElementById('monthlyPanchangForm');
+		form.months.value = chosen.join(',');
+		form.month.value = chosen[0] || '';
+		var all = document.getElementById('monthlyPanchangAllMonths');
+		all.checked = chosen.length === boxes.length;
+		all.indeterminate = chosen.length > 0 && !all.checked;
+	}
+
+	function resetMonthlyPanchangMonths() {
+		monthlyPanchangMonthBoxes().forEach(function(box) { box.checked = box.defaultChecked; });
+		syncMonthlyPanchangMonths();
+	}
+
+	document.addEventListener('change', function(event) {
+		if (event.target.id === 'monthlyPanchangAllMonths') {
+			var on = event.target.checked;
+			// switching "all" off goes back to the default month, so one is always ticked
+			monthlyPanchangMonthBoxes().forEach(function(box) { box.checked = on || box.defaultChecked; });
+			syncMonthlyPanchangMonths();
+		} else if (event.target.closest && event.target.closest('.monthly-panchang-month-grid')) {
+			syncMonthlyPanchangMonths();
+		}
+	});
+
 	function handleMonthlyPanchangSubmit(event) {
 		var form = event.currentTarget;
 		if (!form.month.value || !form.year.value || !form.place.value.trim()) {
@@ -2529,7 +2620,9 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 		form.action = form.report_type.value === 'detailed'
 			? 'gen_detailed_panchang_pdf.php'
 			: 'gen_panchang_pdf.php';
-		if (window.FlutterPdfBridge) {
+		// The app waits only 90 seconds after its Download button, so several months are built
+		// first and the finished file is then handed to the app (pdf_bridge.js).
+		if (window.FlutterPdfBridge && form.months.value.indexOf(',') === -1) {
 			event.preventDefault();
 			window.__dsjvPendingPdfAction = 'monthly_panchang';
 			window.FlutterPdfBridge.postMessage(JSON.stringify({
@@ -2557,15 +2650,42 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 			form,
 			'monthlyPanchangPdfFrame',
 			'monthly-panchang-pdf-complete',
-			'Unable to download the monthly Panchang PDF. Please try again.'
+			'Unable to download the monthly Panchang PDF. Please try again.',
+			Math.max(90, 30 * form.months.value.split(',').length) * 1000
 		);
 	}
 
-	document.addEventListener('click', function(event) {
+	var monthlyPanchangTitles = <?php echo json_encode(array('simple' => __('simple_monthly_panchang'), 'detailed' => __('detailed_monthly_panchang')), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE); ?>;
+
+	function openPanchangDownloadMenu() {
+		window.openBirthDownloadMenu(function(action) {
+			window.__dsjvPendingPdfAction = null;
+			if (action === 'simple' || action === 'detailed') {
+				document.getElementById('monthlyPanchangForm').report_type.value = action;
+				document.getElementById('monthlyPanchangTitle').textContent = monthlyPanchangTitles[action];
+				genPanchang(document.getElementById('place').value);
+			} else if (window.FlutterPdfBridge) {
+				_notifyFlutterShowPdfOptions();
+			} else {
+				displayOnePagePanchang();
+			}
+		}, [
+			['daily_panchang', 'fa-file-text-o', 'ஒரு நாள் பஞ்சாங்கம்', 'Daily Panchangam', 'திரையில் உள்ள நாளின் முழு விவரங்கள்', 'Full details for the day on screen'],
+			['simple', 'fa-calendar-o', monthlyPanchangTitles.simple, monthlyPanchangTitles.simple, 'மாதம் முழுவதும், சுருக்கமாக', 'The whole month in brief'],
+			['detailed', 'fa-calendar', monthlyPanchangTitles.detailed, monthlyPanchangTitles.detailed, 'மாதம் முழுவதும், அனைத்து விவரங்களுடன்', 'The whole month with all details']
+		]);
+	}
+
+	// Listens on window, so it runs before the Flutter app's own document listener, which
+	// would otherwise take the click and offer the daily PDF only.
+	window.addEventListener('click', function(event) {
 		var target = event.target && event.target.closest
 			? event.target.closest('.app-panel-download, #onePagePanchangDownload')
 			: null;
-		if (target) window.__dsjvPendingPdfAction = null;
+		if (!target) return;
+		event.preventDefault();
+		event.stopPropagation();
+		openPanchangDownloadMenu();
 	}, true);
 		
 	function validateForm() {
@@ -2737,24 +2857,6 @@ $previous_day=date("Y-m-d",strtotime($chart_date. ' - 1 days'));
 
 	function closePanchangActionsOverlay() {
 		closePanchangModal(document.getElementById('panchangActionsOverlay'));
-	}
-
-	function openPanchangFestivalIconLegend() {
-		var actionGrid = document.getElementById('panchangActionGrid');
-		var iconLegend = document.getElementById('panchangFestivalIconLegend');
-		if (!actionGrid || !iconLegend) return;
-		actionGrid.hidden = true;
-		iconLegend.hidden = false;
-		document.getElementById('panchangFestivalIconLegendBack').focus();
-	}
-
-	function closePanchangFestivalIconLegend() {
-		var actionGrid = document.getElementById('panchangActionGrid');
-		var iconLegend = document.getElementById('panchangFestivalIconLegend');
-		if (!actionGrid || !iconLegend) return;
-		iconLegend.hidden = true;
-		actionGrid.hidden = false;
-		document.getElementById('showFestivalIconLegendBtn').focus();
 	}
 
 	document.addEventListener('keydown', function(event) {
@@ -5308,11 +5410,11 @@ $monthlyPlaceDisplayValue = htmlspecialchars($placeDisplayValue, ENT_QUOTES, 'UT
 $monthlyPanchangTimestamp = strtotime($chart_date);
 $monthlyPanchangMonth = (int)date('n', $monthlyPanchangTimestamp);
 $monthlyPanchangYear = (int)date('Y', $monthlyPanchangTimestamp);
-$monthlyMonthOptions = '';
+$monthlyMonthChecks = '';
 for ($monthNumber = 1; $monthNumber <= 12; $monthNumber++) {
 	$monthLabel = htmlspecialchars(__('greg_month_' . $monthNumber), ENT_QUOTES, 'UTF-8');
-	$selectedMonth = ($monthNumber === $monthlyPanchangMonth) ? ' selected' : '';
-	$monthlyMonthOptions .= "<option value='$monthNumber'$selectedMonth>$monthLabel</option>";
+	$selectedMonth = ($monthNumber === $monthlyPanchangMonth) ? ' checked' : '';
+	$monthlyMonthChecks .= "<label><input type='checkbox' value='$monthNumber'$selectedMonth> <span>$monthLabel</span></label>";
 }
 $timelineDateItemsMarkup = '';
 $timelineSelectedTimestamp = strtotime($chart_date);
@@ -7069,8 +7171,8 @@ window.addEventListener('resize', fitTransitChartPlanetText);
 <?php if ($flag == 0 && $home !== "none") { ?>
 <nav class="bottom-nav panchang-bottom-nav" aria-label="<?php echo ($language === 'english') ? 'Main navigation' : 'முதன்மை வழிசெலுத்தல்'; ?>">
 	<a href="index.php" aria-label="<?php echo htmlspecialchars(__('home'), ENT_QUOTES, 'UTF-8'); ?>" title="<?php echo htmlspecialchars(__('home'), ENT_QUOTES, 'UTF-8'); ?>"><i class="fa fa-home" aria-hidden="true"></i><span class="bottom-nav-label"><?php echo htmlspecialchars(__('home'), ENT_QUOTES, 'UTF-8'); ?></span></a>
-	<button type="button" id="panchangActionsTrigger" aria-label="<?php echo $formAdvancedOptionsLabel; ?>" title="<?php echo $formAdvancedOptionsLabel; ?>" aria-haspopup="dialog" aria-controls="panchangActionsOverlay" onclick="openPanchangActionsOverlay()"><i class="fa fa-sliders" aria-hidden="true"></i><span class="bottom-nav-label"><?php echo htmlspecialchars(__('more'), ENT_QUOTES, 'UTF-8'); ?></span></button>
-	<button type="button" id="onePagePanchangDownload" aria-label="<?php echo htmlspecialchars($language === 'english' ? 'Download PDF' : 'PDF ' . __('download'), ENT_QUOTES, 'UTF-8'); ?>" title="<?php echo htmlspecialchars($language === 'english' ? 'Download PDF' : 'PDF ' . __('download'), ENT_QUOTES, 'UTF-8'); ?>" onclick="displayOnePagePanchang()"><span class="app-pdf-download-icon" aria-hidden="true"><i class="fa fa-file-pdf-o app-pdf-download-file"></i><i class="fa fa-download app-pdf-download-arrow"></i></span><span class="bottom-nav-label"><?php echo htmlspecialchars(__('download'), ENT_QUOTES, 'UTF-8'); ?></span></button>
+	<button type="button" id="panchangActionsTrigger" aria-label="<?php echo $formAdvancedOptionsLabel; ?>" title="<?php echo $formAdvancedOptionsLabel; ?>" aria-haspopup="dialog" aria-controls="panchangActionsOverlay" onclick="openPanchangActionsOverlay()"><i class="fa fa-sliders" aria-hidden="true"></i><span class="bottom-nav-label"><?php echo ($language === 'english') ? 'Options' : 'வசதிகள்'; ?></span></button>
+	<button type="button" id="onePagePanchangDownload" aria-label="<?php echo htmlspecialchars($language === 'english' ? 'Download PDF' : 'PDF ' . __('download'), ENT_QUOTES, 'UTF-8'); ?>" title="<?php echo htmlspecialchars($language === 'english' ? 'Download PDF' : 'PDF ' . __('download'), ENT_QUOTES, 'UTF-8'); ?>" aria-haspopup="dialog" onclick="openPanchangDownloadMenu()"><span class="app-pdf-download-icon" aria-hidden="true"><i class="fa fa-file-pdf-o app-pdf-download-file"></i><i class="fa fa-download app-pdf-download-arrow"></i></span><span class="bottom-nav-label"><?php echo htmlspecialchars(__('download'), ENT_QUOTES, 'UTF-8'); ?></span></button>
 </nav>
 <?php } ?>
 
@@ -7083,9 +7185,11 @@ window.addEventListener('resize', fitTransitChartPlanetText);
 			</button>
 		</header>
 		<div class="panchang-action-grid" id="panchangActionGrid">
-			<button type="button" id="monthlyPanchangAction" class="panchang-action-button" onclick="closePanchangActionsOverlay();genPanchang(document.getElementById('place').value);">
+			<?php if ($flag != 0 || $home === "none") { /* otherwise it is in the PDF button's list */ ?>
+			<button type="button" id="monthlyPanchangAction" class="panchang-action-button" onclick="closePanchangActionsOverlay();openPanchangDownloadMenu();">
 				<i class="fa fa-calendar" aria-hidden="true"></i><span><?php echo htmlspecialchars(__('monthly'), ENT_QUOTES, 'UTF-8'); ?></span>
 			</button>
+			<?php } ?>
 			<button type="button" class="panchang-action-button" id="showNakshatraBtn" onclick="closePanchangActionsOverlay()">
 				<i class="fa fa-star-o" aria-hidden="true"></i><span><?php echo htmlspecialchars(__('nakshatra_division'), ENT_QUOTES, 'UTF-8'); ?></span>
 			</button>
@@ -7095,31 +7199,7 @@ window.addEventListener('resize', fitTransitChartPlanetText);
 			<button type="button" class="panchang-action-button" id="showMuhurtamBtn" onclick="closePanchangActionsOverlay();generateMuhurtam_default()">
 				<i class="fa fa-clock-o" aria-hidden="true"></i><span><?php echo htmlspecialchars(__('muhurtham'), ENT_QUOTES, 'UTF-8'); ?></span>
 			</button>
-			<button type="button" class="panchang-action-button" id="showFestivalIconLegendBtn" onclick="openPanchangFestivalIconLegend()">
-				<svg class="panchang-festival-icon panchang-festival-icon--star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="images/festival-icons.v2.svg#star" xlink:href="images/festival-icons.v2.svg#star"></use></svg>
-				<span>Festival icons / திருவிழா சின்னங்கள்</span>
-			</button>
 		</div>
-		<section class="panchang-festival-icon-legend" id="panchangFestivalIconLegend" hidden aria-labelledby="panchangFestivalIconLegendTitle">
-			<button type="button" class="panchang-icon-legend-back" id="panchangFestivalIconLegendBack" onclick="closePanchangFestivalIconLegend()">Back / பின்செல்</button>
-			<h3 id="panchangFestivalIconLegendTitle">Festival icons / திருவிழா சின்னங்கள்</h3>
-			<ul>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--ganesha" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#ganesha" xlink:href="images/festival-icons.v2.svg#ganesha"></use></svg><span><strong>Ganesha</strong><small>விநாயகர் - Chaturthi / சதுர்த்தி</small></span></li>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--vel" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#vel" xlink:href="images/festival-icons.v2.svg#vel"></use></svg><span><strong>Vel</strong><small>வேல் - Murugan festivals / முருகன் விழாக்கள்</small></span></li>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--trishul" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#trishul" xlink:href="images/festival-icons.v2.svg#trishul"></use></svg><span><strong>Trishul</strong><small>திரிசூலம் - Shiva festivals / சிவ வழிபாடு</small></span></li>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--newmoon" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#newmoon" xlink:href="images/festival-icons.v2.svg#newmoon"></use></svg><span><strong>New moon</strong><small>அமாவாசை - Amavasai</small></span></li>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--fullmoon" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#fullmoon" xlink:href="images/festival-icons.v2.svg#fullmoon"></use></svg><span><strong>Full moon</strong><small>பௌர்ணமி - Pournami</small></span></li>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--lamp" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#lamp" xlink:href="images/festival-icons.v2.svg#lamp"></use></svg><span><strong>Lamp</strong><small>அகல் விளக்கு - Deepam / தீபம்</small></span></li>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--lotus" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#lotus" xlink:href="images/festival-icons.v2.svg#lotus"></use></svg><span><strong>Lotus</strong><small>தாமரை - Pooja days / பூஜை நாட்கள்</small></span></li>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--feather" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#feather" xlink:href="images/festival-icons.v2.svg#feather"></use></svg><span><strong>Peacock feather</strong><small>மயில் இறகு - Krishna festivals / கிருஷ்ணர் விழாக்கள்</small></span></li>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--sun" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#sun" xlink:href="images/festival-icons.v2.svg#sun"></use></svg><span><strong>Sun</strong><small>சூரியன் - New Year / புத்தாண்டு, Pirappu / பிறப்பு</small></span></li>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--pongal" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#pongal" xlink:href="images/festival-icons.v2.svg#pongal"></use></svg><span><strong>Pongal pot</strong><small>பொங்கல் பானை - Pongal festivals / பொங்கல் விழாக்கள்</small></span></li>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--bow" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#bow" xlink:href="images/festival-icons.v2.svg#bow"></use></svg><span><strong>Bow</strong><small>வில் - Rama Navami / ராம நவமி</small></span></li>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--gada" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#gada" xlink:href="images/festival-icons.v2.svg#gada"></use></svg><span><strong>Mace</strong><small>கதாயுதம் - Hanuman Jayanti / அனுமன் ஜெயந்தி</small></span></li>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--kalasam" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#kalasam" xlink:href="images/festival-icons.v2.svg#kalasam"></use></svg><span><strong>Kalasam</strong><small>கலசம் - Navaratri / நவராத்திரி</small></span></li>
-				<li><svg class="panchang-festival-icon panchang-festival-icon--star" viewBox="0 0 24 24" aria-hidden="true"><use href="images/festival-icons.v2.svg#star" xlink:href="images/festival-icons.v2.svg#star"></use></svg><span><strong>Other observances</strong><small>பிற வழிபாடுகள் - Default symbol / இயல்புச் சின்னம்</small></span></li>
-			</ul>
-		</section>
 	</section>
 </div>
 
@@ -7135,11 +7215,15 @@ window.addEventListener('resize', fitTransitChartPlanetText);
 			<input type="hidden" name="return_to" value="new_panchang.php">
 			<input type="hidden" name="report_type" value="simple">
 			<input type="hidden" id="monthlyPanchangPlaceValue" name="place" value="<?php echo $monthlyPlaceValue; ?>">
-			<label for="monthlyPanchangMonth"><?php echo $monthlyMonthLabel; ?>
-				<select id="monthlyPanchangMonth" name="month" required>
-					<?php echo $monthlyMonthOptions; ?>
-				</select>
-			</label>
+			<input type="hidden" name="month" value="<?php echo $monthlyPanchangMonth; ?>">
+			<input type="hidden" name="months" value="<?php echo $monthlyPanchangMonth; ?>">
+			<fieldset class="monthly-panchang-months">
+				<legend><?php echo $monthlyMonthLabel; ?></legend>
+				<label class="monthly-panchang-all"><input type="checkbox" id="monthlyPanchangAllMonths"> <span><?php echo $language === 'english' ? 'All months' : 'எல்லா மாதங்களும்'; ?></span></label>
+				<div class="monthly-panchang-month-grid">
+					<?php echo $monthlyMonthChecks; ?>
+				</div>
+			</fieldset>
 			<label for="monthlyPanchangYear"><?php echo $monthlyYearLabel; ?>
 				<input id="monthlyPanchangYear" type="number" name="year" min="1" max="9999" value="<?php echo $monthlyPanchangYear; ?>" required>
 			</label>
@@ -7149,9 +7233,8 @@ window.addEventListener('resize', fitTransitChartPlanetText);
 				</div>
 			</label>
 			<div class="monthly-panchang-form-actions">
-				<button type="button" class="monthly-panchang-cancel" id="monthlyPanchangCancel"><?php echo $monthlyCloseLabel; ?></button>
-				<button type="submit" class="monthly-panchang-submit" id="monthlyPanchangSubmit" onclick="this.form.report_type.value='simple'"><?php echo htmlspecialchars(__('simple_monthly_panchang'), ENT_QUOTES, 'UTF-8'); ?></button>
-				<button type="submit" class="monthly-panchang-submit" id="detailedMonthlyPanchangSubmit" onclick="this.form.report_type.value='detailed'"><?php echo htmlspecialchars(__('detailed_monthly_panchang'), ENT_QUOTES, 'UTF-8'); ?></button>
+				<?php /* not #monthlyPanchangSubmit: the Flutter app takes clicks on that id and would lose the chosen report type */ ?>
+				<button type="submit" class="monthly-panchang-submit" id="monthlyPanchangDownload"><i class="fa fa-download" aria-hidden="true"></i> <?php echo htmlspecialchars(__('download'), ENT_QUOTES, 'UTF-8'); ?></button>
 			</div>
 		</form>
 	</section>

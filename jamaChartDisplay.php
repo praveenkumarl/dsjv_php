@@ -195,9 +195,6 @@ $languageValue = $isEnglish ? "English" : "Tamil";
 				<p><?php echo $escape($subtitle); ?></p>
 			</div>
 			<div class="birth-history-heading-actions">
-				<a class="birth-history-button birth-history-button-primary" href="Jamakol_input.php">
-					<i class="fa fa-plus" aria-hidden="true"></i><span><?php echo $escape($newChartLabel); ?></span>
-				</a>
 				<?php if ($totalRecords > 0) { ?>
 					<button class="birth-history-button birth-history-button-secondary" type="button" onclick="exportJamaCharts()">
 						<i class="fa fa-download" aria-hidden="true"></i><span><?php echo $escape($downloadLabel); ?></span>

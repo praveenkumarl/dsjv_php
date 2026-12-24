@@ -1220,7 +1220,7 @@ function tpp_month_grid($year, $month, $location, $opts = array())
 	}
 	$lunarMonthIndices = tpe_lunar_month_indices($samples);
 	$tamilMonthStarts = tpe_expand_tamil_month_starts(
-		$samples,array(),(float)$location['latitude'],(float)$location['longitude'],$timezoneName
+		$samples,array()
 	);
 	$references = tpp_export_reference_names($opts['db'] ?? null);
 	$language = tpp_normalize_language($opts['lang'] ?? 'both');
@@ -1341,36 +1341,19 @@ function tpp_month_grid($year, $month, $location, $opts = array())
 		$sunrise = (int)$sunriseInfo['sunrise'];
 		$sunset = (int)$sunriseInfo['sunset'];
 		$nextSunrise = (int)$nextSunriseInfo['sunrise'];
-		$sunLongitude = null;
-		foreach ($samples as $sampleIndex=>$sample) {
-			$following = $samples[$sampleIndex+1] ?? null;
-			if ($sample['timestamp'] <= $sunrise && $following && $following['timestamp'] >= $sunrise) {
-				$fraction = ($sunrise-$sample['timestamp'])/($following['timestamp']-$sample['timestamp']);
-				$sunLongitude = fmod(
-					$sample['sun_unwrapped']+($following['sun_unwrapped']-$sample['sun_unwrapped'])*$fraction,
-					360.0
-				);
-				if ($sunLongitude < 0) $sunLongitude += 360.0;
-				break;
+		// the latest month to have started by this day
+		$tamilMonthIdx = null;
+		$tamilMonthStart = '';
+		foreach ($tamilMonthStarts as $monthIdx=>$monthStart) {
+			if ($monthStart <= $day->format('Y-m-d') && $monthStart > $tamilMonthStart) {
+				$tamilMonthIdx = (int)$monthIdx;
+				$tamilMonthStart = $monthStart;
 			}
 		}
-		if ($sunLongitude === null) throw new RuntimeException('Unable to classify the Tamil solar month at sunrise.');
-		$tamilMonthIdx = ((int)floor($sunLongitude/30.0)%12)+1;
-		$tamilMonthStart = $tamilMonthStarts[$tamilMonthIdx] ?? null;
-		if ($tamilMonthStart === null) throw new RuntimeException('Tamil solar month boundary is unavailable.');
+		if ($tamilMonthIdx === null) throw new RuntimeException('Tamil solar month boundary is unavailable.');
 		$tamilMonthStartDate = DateTimeImmutable::createFromFormat('!Y-m-d',$tamilMonthStart,$timezone);
-		if (!$tamilMonthStartDate || $tamilMonthStartDate > $day) {
-			$previousMonth = $tamilMonthIdx === 1 ? 12 : $tamilMonthIdx-1;
-			$tamilMonthStart = $tamilMonthStarts[$previousMonth] ?? null;
-			$tamilMonthStartDate = $tamilMonthStart
-				? DateTimeImmutable::createFromFormat('!Y-m-d',$tamilMonthStart,$timezone)
-				: false;
-		}
-		if (!$tamilMonthStartDate || $tamilMonthStartDate > $day) {
-			throw new RuntimeException('Unable to determine the Tamil day number.');
-		}
 		$tamilDay = (int)$tamilMonthStartDate->diff($day)->format('%a')+1;
-		$yearForTamil = in_array($tamilMonthIdx,array(10,11,12),true) ? (int)$day->format('Y')-1 : (int)$day->format('Y');
+		$yearForTamil = $tamilMonthIdx >= 10 || ($tamilMonthIdx === 9 && $day->format('n') === '1') ? (int)$day->format('Y')-1 : (int)$day->format('Y');
 		$tamilYearIdx = (($yearForTamil-1987)%60+60)%60+1;
 		$tamilMonth = $config['tamil_months'][$tamilMonthIdx-1] ?? array('idx'=>$tamilMonthIdx);
 		$tamilMonthEn = $tamilMonth['name_en'] ?? (string)$tamilMonthIdx;
@@ -2034,8 +2017,10 @@ function tpp_tamil_month_for_date($date, $timezone, $latitude, $longitude)
 	if ($longitudeAtSunrise === null) {
 		throw new RuntimeException('Unable to calculate sidereal solar longitude.');
 	}
+	require_once dirname(__DIR__).'/tamil_calendar_helper.php';
+	$tamil = (new PNKAstroCalendar())->getTamilDate($date);
 	return array(
-		'tamil_month_idx'=>((int)floor($longitudeAtSunrise/30)%12)+1,
+		'tamil_month_idx'=>$tamil['rasi_index']+1,
 		'sun_rasi_idx'=>((int)floor($longitudeAtSunrise/30)%12)+1,
 		'sunrise_timestamp'=>(int)$sun['sunrise'],
 		'reference_status'=>'unverified',

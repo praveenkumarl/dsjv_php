@@ -67,6 +67,20 @@ async function _renderFirstPageToPdf(element, opt) {
     return pdf.output('datauristring');
 }
 
+// Several months of the monthly Panchang: draw one, add it to the same file, then the next.
+async function _renderMonthsToPdf(element, opt, months) {
+    var worker = html2pdf().set(opt).from(element).toPdf();
+    await worker.then(function() {});
+    for (var i = 1; i < months.length; i++) {
+        await window.showMonthlyPanchangMonth(months[i]);
+        worker = worker.get('pdf').then(function(pdf) { pdf.addPage(); })
+            .from(element).toContainer().toCanvas().toPdf();
+        await worker.then(function() {});
+    }
+    var pdf = await worker.get('pdf');
+    return pdf.output('datauristring');
+}
+
 async function generateAppPdf(customFilename) {
     var loader = window.self === window.top ? window.PdfLoader : null;
     if (loader) loader.show();
@@ -202,7 +216,7 @@ async function buildAppPdf(customFilename) {
 
                     // Remove UI chrome that should not appear in PDF
                     var toHide = clonedDocument.querySelectorAll(
-                        '.app-topbar, .app-page-panel, .app-panel-download, .fab-lang, ' +
+                        '.app-topbar, .app-nav-root, .app-page-panel, .app-panel-download, .fab-lang, ' +
                         '#loader, #buttons, .actionBtn, .actionBtnDefault, .actionBtnBoy, .actionBtnGirl, ' +
                         'input[type="button"], input[type="submit"], input[type="reset"], ' +
                         '#menu, #column-menu, #lang-toggle, .hide-in-pdf, ' +
@@ -286,13 +300,18 @@ async function buildAppPdf(customFilename) {
             };
         }
 
-        var sheets = isFullBirthChartReport ? element.querySelectorAll(':scope > .fp-page') : [];
+        var sheets = isFullBirthChartReport ? element.querySelectorAll(':scope > .fp-page') : element.querySelectorAll('.monthly-sheet');
         // A one-page report is one sheet too: cutting it into pages by pixel height
         // can leave a blank second page holding a single row of pixels.
         if (!sheets.length && isBirthChartPage && element.offsetHeight <= element.offsetWidth * 297 / 210 + 2) {
             sheets = [element];
         }
-        var dataUri = sheets.length && typeof html2canvas === 'function'
+        var severalMonths = isMonthlyPanchangReport && window.MONTHLY_MONTHS && window.MONTHLY_MONTHS.length > 1;
+        // the simple report already holds every month as sheets; the detailed one is drawn month by month
+        var months = severalMonths && !sheets.length ? window.MONTHLY_MONTHS : null;
+        var dataUri = months
+            ? await _renderMonthsToPdf(element, opt, months)
+            : sheets.length && typeof html2canvas === 'function'
             ? await _renderSheetsToPdf(sheets, opt)
             : isMatchingReport
                 ? await _renderFirstPageToPdf(element, opt)
@@ -300,11 +319,11 @@ async function buildAppPdf(customFilename) {
 
         if (flutterPdfBridge) {
             // Send PDF back to Flutter for native Download/Share handling
-            flutterPdfBridge.postMessage(JSON.stringify({
-                status: 'success',
-                filename: filename,
-                base64: dataUri
-            }));
+            // several months were not asked for through the app, so this also opens its Download/Share bar
+            flutterPdfBridge.postMessage(JSON.stringify(Object.assign(
+                severalMonths ? { type: 'open_pdf_options' } : { status: 'success' },
+                { filename: filename, base64: dataUri }
+            )));
             return true;
         } else {
             // Browser fallback: direct download via Blob

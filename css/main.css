@@ -6917,7 +6917,7 @@ body:not(.theme-index-preview):not(.module-numerology-embed)::after {
 	text-align: center;
 }
 
-body:has(.bottom-nav)::after {
+body:has(.bottom-nav,.app-nav)::after {
 	padding-bottom: calc(90px + env(safe-area-inset-bottom));
 }
 
@@ -7221,7 +7221,7 @@ body {
 		box-sizing: border-box;
 	}
 
-	body.theme-landing.theme-index-preview:has(.bottom-nav) main.wrap {
+	body.theme-landing.theme-index-preview:has(.bottom-nav,.app-nav) main.wrap {
 		padding-bottom: calc(clamp(44px, 16vw, var(--nav-h)) + env(safe-area-inset-bottom, 0px) + var(--sp-4));
 	}
 
@@ -7391,12 +7391,12 @@ body {
 }
 
 @media screen {
-	body:has(.app-topbar):is(:has(.app-page-panel),:has(.bottom-nav)) {
+	body:has(.app-topbar):is(:has(.app-page-panel),:has(.bottom-nav,.app-nav)) {
 		--app-overlay-top: calc(var(--header-h,56px) + 8px);
 		--app-overlay-bottom: calc(var(--nav-h,64px) + env(safe-area-inset-bottom,0px) + 14px);
 	}
 
-	body:has(.app-topbar):is(:has(.app-page-panel),:has(.bottom-nav)) :is(
+	body:has(.app-topbar):is(:has(.app-page-panel),:has(.bottom-nav,.app-nav)) :is(
 		.panchang-modal-overlay,
 		#monthlyPanchangOverlay,
 		#thithiDetailsDiv,
@@ -7431,17 +7431,17 @@ body {
 		box-sizing: border-box !important;
 	}
 
-	body:has(.app-topbar):is(:has(.app-page-panel),:has(.bottom-nav)) #allParigaaramDiv {
+	body:has(.app-topbar):is(:has(.app-page-panel),:has(.bottom-nav,.app-nav)) #allParigaaramDiv {
 		top: var(--app-overlay-top) !important;
 		bottom: var(--app-overlay-bottom) !important;
 		margin: 0 !important;
 	}
 
-	body:has(.app-topbar):is(:has(.app-page-panel),:has(.bottom-nav)) .parigaaram-detail-dialog {
+	body:has(.app-topbar):is(:has(.app-page-panel),:has(.bottom-nav,.app-nav)) .parigaaram-detail-dialog {
 		max-height: calc(100dvh - var(--app-overlay-top) - var(--app-overlay-bottom) - 16px) !important;
 	}
 
-	body:has(.app-topbar):is(:has(.app-page-panel),:has(.bottom-nav)) :is(
+	body:has(.app-topbar):is(:has(.app-page-panel),:has(.bottom-nav,.app-nav)) :is(
 		.panchang-modal-overlay,
 		#monthlyPanchangOverlay,
 		.astro-modal,

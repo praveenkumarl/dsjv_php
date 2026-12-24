@@ -35,6 +35,8 @@ class PNKAstroCalendar {
         "ஐப்பசி", "கார்த்திகை", "மார்கழி", "தை", "மாசி", "பங்குனி"
     ];
 
+    private static $months = array();
+
     // Reference location for Sunrise/Sunset (Chennai, Tamil Nadu)
     private $lat = 13.0827;
     private $lon = 80.2707;
@@ -54,7 +56,7 @@ class PNKAstroCalendar {
             './' . $exe
         ];
         foreach ($paths as $path) {
-            if (file_exists($path)) {
+            if (file_exists($path) && is_executable($path)) {
                 return str_replace('\\', '/', $path);
             }
         }
@@ -70,7 +72,7 @@ class PNKAstroCalendar {
             './'
         ];
         foreach ($dirs as $dir) {
-            if (is_dir($dir) && file_exists($dir . 'sweph.dir')) {
+            if (is_dir($dir) && file_exists($dir . 'sepl_18.se1')) {
                 return str_replace('\\', '/', $dir);
             }
         }
@@ -81,142 +83,112 @@ class PNKAstroCalendar {
         return 2440587.5 + ($ts / 86400.0);
     }
 
-    private function jdToTs($jd) {
-        return ($jd - 2440587.5) * 86400.0;
+    // Lahiri longitude of the sun every six hours from $startTs, in one Swiss Ephemeris run.
+    private function sunLongitudes($startTs, $count) {
+        $output = array();
+        if (function_exists('exec')) {
+            // a Julian day avoids the old/new calendar switch of 1582
+            $command = implode(' ', array_map('escapeshellarg', array(
+                $this->getSwetestPath(),
+                '-edir' . $this->getLibPath(),
+                '-bj' . sprintf('%.6F', $this->tsToJD($startTs)),
+                '-ut', '-p0', '-n' . (int)$count, '-s0.25', '-sid1', '-eswe', '-fl', '-head'
+            )));
+            @exec($command, $output);
+        }
+        $longitudes = array();
+        foreach ($output as $line) {
+            if (is_numeric(trim($line))) $longitudes[] = (float)trim($line);
+        }
+        if (count($longitudes) === (int)$count) return $longitudes;
+
+        error_log('tamil_calendar_helper: Swiss Ephemeris gave no usable answer, using the approximate formula. ' . substr(implode(' | ', $output), 0, 200));
+        $longitudes = array();
+        for ($i = 0; $i < $count; $i++) {
+            $longitudes[] = $this->approximateLongitude($this->tsToJD($startTs + $i * 21600));
+        }
+        return $longitudes;
     }
 
-    private function getNirayanaLongitude($jd) {
-        $exe = $this->getSwetestPath();
-        $libPath = $this->getLibPath();
-        
-        $ts = (int)round($this->jdToTs($jd));
-        $date_str = gmdate('d.m.Y', $ts);
-        $time_str = gmdate('H:i:s', $ts);
-        
-        $output = [];
-        $cmd = "\"$exe\" -edir\"$libPath\" -b$date_str -ut$time_str -p0 -n1 -sid1 -eswe -fPl -g, -head";
-        exec($cmd, $output);
-        
-        if (!empty($output)) {
-            $row = explode(',', $output[0]);
-            if (isset($row[1])) {
-                return (float)$row[1];
-            }
-        }
-        
-        // Fallback to approximate Keplerian formula if swetest fails
+    private function approximateLongitude($jd) {
         $T = ($jd - 2451545.0) / 36525.0;
         $L0 = fmod(280.46646 + 36000.76983 * $T + 0.0003032 * pow($T, 2), 360);
         $M = fmod(357.52911 + 35999.05029 * $T - 0.0001537 * pow($T, 2), 360);
         $C = (1.914602 - 0.004817 * $T - 0.000014 * pow($T, 2)) * sin(deg2rad($M))
            + (0.019993 - 0.000101 * $T) * sin(deg2rad(2 * $M))
            + 0.000289 * sin(deg2rad(3 * $M));
-        $theta = $L0 + $C; 
         $omega = 125.04 - 1934.136 * $T;
-        $lambda = $theta - 0.00569 - 0.00478 * sin(deg2rad($omega)); 
-        $ayanamsa = 23.858833 + 1.3961666 * $T; 
-        return fmod($lambda - $ayanamsa + 360, 360);
+        $lambda = $L0 + $C - 0.00569 - 0.00478 * sin(deg2rad($omega));
+        $longitude = fmod($lambda - (23.858833 + 1.3961666 * $T), 360);
+        return $longitude < 0 ? $longitude + 360 : $longitude;
     }
 
-    private function findSankranti($targetRasi, $approxJD) {
-        $low = $approxJD - 3;
-        $high = $approxJD + 3;
-        $targetLon = $targetRasi * 30;
-
-        for ($i = 0; $i < 40; $i++) {
-            $mid = ($low + $high) / 2.0;
-            $lon = $this->getNirayanaLongitude($mid);
-
-            if ($targetRasi == 0 && $lon > 180) {
-                $lon -= 360;
-            }
-
-            if ($lon < $targetLon) {
-                $low = $mid;
-            } else {
-                $high = $mid;
-            }
+    /*
+     * The Tamil months in use from one civil date to another, oldest first. Every Tamil date
+     * in the app comes from here. The Tamil Nadu (Thirukanitha) rule: a month begins on the
+     * day the sun enters the sign if that is before sunset, else on the next day. Chennai is
+     * the reference for everyone, so one civil date has one Tamil date.
+     * Each entry: rasi (0 = Chithirai), start ('Y-m-d'), year (in which its Chithirai 1 fell).
+     */
+    public function getMonths($fromDate, $toDate) {
+        $from = strtotime($fromDate . ' 00:00:00 UTC');
+        $to = strtotime($toDate . ' 00:00:00 UTC');
+        if ($from === false || $to === false || $to < $from) {
+            throw new InvalidArgumentException('Enter a valid date range.');
         }
-        return $mid;
+        $key = $from . ':' . $to;
+        if (isset(self::$months[$key])) return self::$months[$key];
+
+        $first = $from - 34 * 86400; // the longest Tamil month has 32 days
+        $longitudes = $this->sunLongitudes($first, (int)(($to + 2 * 86400 - $first) / 21600) + 1);
+        $months = array();
+        for ($i = 1; $i < count($longitudes); $i++) {
+            $before = $longitudes[$i - 1];
+            $after = $longitudes[$i];
+            if ((int)floor($before / 30) === (int)floor($after / 30)) continue;
+            if ($after < $before) $after += 360;
+            $boundary = floor($after / 30) * 30;
+            $ingress = (int)round($first + ($i - 1 + ($boundary - $before) / ($after - $before)) * 21600);
+            $date = gmdate('Y-m-d', $ingress + 19800); // Indian time
+            $sun = date_sun_info(strtotime($date . ' 06:30:00 UTC'), $this->lat, $this->lon);
+            $start = strtotime($date . ' 00:00:00 UTC') + ($ingress < $sun['sunset'] ? 0 : 86400);
+            if ($start > $to) break;
+            // months already over when the range begins are not wanted
+            if ($start <= $from) $months = array();
+            $rasi = (int)($boundary / 30) % 12;
+            $months[] = array(
+                'rasi' => $rasi,
+                'start' => gmdate('Y-m-d', $start),
+                'year' => (int)gmdate('Y', $start - (int)($rasi * 30.4375 * 86400))
+            );
+        }
+        if (!$months || $months[0]['start'] > gmdate('Y-m-d', $from)) {
+            throw new RuntimeException('Unable to work out the Tamil month for ' . $fromDate . '.');
+        }
+        return self::$months[$key] = $months;
     }
 
+    // $conn is no longer needed; it stays so older callers keep working.
     public function getTamilDate($dateString, $conn = null) {
-        $targetTs = strtotime($dateString . ' 00:00:00 UTC'); 
-        $jd = $this->tsToJD($targetTs);
-        
-        $lon = $this->getNirayanaLongitude($jd);
-        $currentRasi = (int)floor($lon / 30);
-        
-        $daysIntoMonth = ($lon - ($currentRasi * 30)) / 0.9856; 
-        $approxSankrantiJD = $jd - $daysIntoMonth;
-        
-        $sankrantiJD = $this->findSankranti($currentRasi, $approxSankrantiJD);
-        $sankrantiTs = (int)round($this->jdToTs($sankrantiJD));
-        
-        $sankrantiDateStr = gmdate('Y-m-d', $sankrantiTs);
-        $sunInfo = date_sun_info(strtotime($sankrantiDateStr . " 00:00:00 UTC"), $this->lat, $this->lon);
-        // Traditional rule: Tamil calendar day runs sunrise-to-sunrise.
-        // If sankranti is before that day's sunrise, the new month starts on that same calendar day.
-        // If sankranti is at or after sunrise, the current day already "belongs" to the old month,
-        // so the new month starts on the next calendar day.
-        $sunriseTs = $sunInfo['sunrise'];
-        
-        $monthStartTs = ($sankrantiTs < $sunriseTs) 
-            ? strtotime($sankrantiDateStr . " 00:00:00 UTC") 
-            : strtotime($sankrantiDateStr . " +1 day 00:00:00 UTC");
+        $months = $this->getMonths($dateString, $dateString);
+        $month = $months[count($months) - 1];
+        $target = strtotime($dateString . ' 00:00:00 UTC');
+        $yearIndex = (($month['year'] - 1987) % 60 + 60) % 60;
 
-        if ($targetTs < $monthStartTs) {
-            $currentRasi = ($currentRasi - 1 + 12) % 12;
-            $approxSankrantiJD -= 30;
-            $sankrantiJD = $this->findSankranti($currentRasi, $approxSankrantiJD);
-            $sankrantiTs = (int)round($this->jdToTs($sankrantiJD));
-            
-            $sankrantiDateStr = gmdate('Y-m-d', $sankrantiTs);
-            $sunInfo = date_sun_info(strtotime($sankrantiDateStr . " 00:00:00 UTC"), $this->lat, $this->lon);
-            $monthStartTs = ($sankrantiTs < $sunInfo['sunrise']) 
-                ? strtotime($sankrantiDateStr . " 00:00:00 UTC") 
-                : strtotime($sankrantiDateStr . " +1 day 00:00:00 UTC");
-        }
-
-        $dayDiff = round(($targetTs - $monthStartTs) / 86400);
-        $tamilDay = $dayDiff + 1;
-
-        $sankrantiYear = (int)gmdate('Y', $monthStartTs);
-        $startYear = ($currentRasi >= 9) ? ($sankrantiYear - 1) : $sankrantiYear;
-        
-        $yearIndex = (($startYear - 1987) % 60 + 60) % 60;
-        
-        $result = [
-            'english_date' => gmdate('Y-m-d', $targetTs),
-            'tamil_day' => $tamilDay,
+        return [
+            'english_date' => gmdate('Y-m-d', $target),
+            'tamil_day' => (int)round(($target - strtotime($month['start'] . ' 00:00:00 UTC')) / 86400) + 1,
             'tamil_month' => [
-                'en' => $this->tamilMonthsEn[$currentRasi],
-                'ta' => $this->tamilMonthsTa[$currentRasi]
+                'en' => $this->tamilMonthsEn[$month['rasi']],
+                'ta' => $this->tamilMonthsTa[$month['rasi']]
             ],
             'tamil_year' => [
                 'en' => $this->tamilYearsEn[$yearIndex],
                 'ta' => $this->tamilYearsTa[$yearIndex]
             ],
-            'month_start_date' => gmdate('Y-m-d', $monthStartTs),
-            'rasi_index' => $currentRasi
+            'month_start_date' => $month['start'],
+            'rasi_index' => $month['rasi'],
+            'chithirai_year' => $month['year']
         ];
-
-        if ($conn) {
-            try {
-                $stmt = $conn->prepare("INSERT IGNORE INTO tamil_months_cache (gregorian_start_date, tamil_year_en, tamil_year_ta, tamil_month_en, tamil_month_ta, rasi_index, sankranti_timestamp) VALUES (?, ?, ?, ?, ?, ?, ?)");
-                $stmt->execute([
-                    $result['month_start_date'], 
-                    $result['tamil_year']['en'], 
-                    $result['tamil_year']['ta'],
-                    $result['tamil_month']['en'], 
-                    $result['tamil_month']['ta'],
-                    $currentRasi, 
-                    $sankrantiTs
-                ]);
-            } catch(Exception $e) {} 
-        }
-
-        return $result;
     }
 }
-?>

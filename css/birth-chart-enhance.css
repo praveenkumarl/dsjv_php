@@ -506,24 +506,7 @@ body.module-birth-chart .bc-transit-legend { margin: 2px 0 0; }
 
 /* one download entry: the PDF button in the bottom bar opens a sheet of choices */
 body.module-birth-chart :is(.birth-chart-full-pdf-button, .parigaaram-pdf-download) { display: none !important; }
-.bc-sheet-backdrop { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: flex-end; justify-content: center; background: rgba(15, 10, 30, .55); animation: bc-fade .2s ease-out; }
-.bc-sheet { box-sizing: border-box; width: min(520px, 100%); max-height: 85vh; overflow-y: auto; padding: 8px 14px calc(16px + env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; background: var(--ui-surface, #fffdf8); color: var(--ui-text, #1d1b4b); box-shadow: 0 -8px 30px rgba(0, 0, 0, .25); animation: bc-rise .25s ease-out; }
-.bc-sheet-head { display: flex; align-items: center; justify-content: space-between; }
-.bc-sheet-head h2 { margin: 8px 0; font-size: 1.1rem; color: inherit; }
-body.module-birth-chart .bc-sheet-close { width: 40px; height: 40px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 26px; line-height: 1; cursor: pointer; }
-body.module-birth-chart .bc-sheet-option { display: flex; align-items: center; gap: 14px; width: 100%; margin: 8px 0 0; padding: 12px 14px; border: 1px solid rgba(140, 100, 30, .35); border-radius: 12px; background: transparent; color: inherit; text-align: left; cursor: pointer; }
-body.module-birth-chart .bc-sheet-option:hover, body.module-birth-chart .bc-sheet-option:focus-visible { border-color: var(--ui-accent, #8a5a10); background: rgba(184, 121, 31, .12); }
-.bc-sheet-option > i { flex: 0 0 28px; font-size: 22px; text-align: center; color: var(--ui-accent, #8a5a10); }
-.bc-sheet-copy { display: flex; flex-direction: column; gap: 2px; }
-.bc-sheet-copy strong { font-size: .98rem; }
-.bc-sheet-copy small { font-size: .8rem; opacity: .85; }
-@keyframes bc-fade { from { opacity: 0; } }
-@keyframes bc-rise { from { transform: translateY(100%); } }
-/* the theme styles every button; keep the sheet's rows as list items */
-html body.module-birth-chart .bc-sheet button.bc-sheet-option:not(#a):not(#b) { display: flex !important; flex: 0 0 auto !important; width: 100% !important; height: auto !important; min-height: 60px !important; max-height: none !important; margin: 8px 0 0 !important; padding: 10px 14px !important; justify-content: flex-start !important; align-items: center !important; line-height: 1.35 !important; border: 1px solid rgba(140, 100, 30, .4) !important; border-radius: 12px !important; background: transparent !important; box-shadow: none !important; color: var(--ui-text, #1d1b4b) !important; white-space: normal !important; transform: none !important; }
-html body.module-birth-chart .bc-sheet button.bc-sheet-option:not(#a):not(#b):is(:hover, :focus-visible) { background: rgba(184, 121, 31, .14) !important; }
-html body.module-birth-chart .bc-sheet .bc-sheet-option :is(i, strong, small):not(#a) { color: inherit !important; white-space: normal !important; line-height: 1.35 !important; text-align: left; }
-html body.module-birth-chart .bc-sheet button.bc-sheet-close:not(#a):not(#b) { background: transparent !important; color: var(--ui-text, #1d1b4b) !important; box-shadow: none !important; min-height: 0 !important; width: 40px !important; }
+/* the sheet itself: css/download-menu.css */
 
 /* summary chart: the same solid 1px lines as the charts tab, not a faint theme border */
 html body.module-birth-chart .bc-summary-chart-frame .birth-report-chart.birth-report-chart:not(#a),

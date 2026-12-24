@@ -4570,7 +4570,7 @@ echo <<<EOL
 											<BR>
 											<input type='submit' class='actionBtnDefault' id='btnSubmit' value='$lbl_submit'>
 											<input type='button' class='actionBtnDefault' id='save' value='$lbl_save' onClick='saveChart();'>
-											<input type='button' class='actionBtnDefault' value='$lbl_download' onClick='generatePdf();'>
+											<input type='button' class='actionBtnDefault' value='$lbl_download' onClick='generatePdf();' hidden style='display:none !important'>
 
 										</form>
 									</div>

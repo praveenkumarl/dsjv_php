@@ -111,7 +111,6 @@ function getChartDetails()
 	if (window.self !== window.top) {    //called from Numerology.php 
 		console.log("This page is inside an iframe.");
 		document.getElementById('num').value = 1;
-		document.getElementById('historyBtn').style.display = 'none';
 		document.getElementById('nameNumerologyWarning').style.display = 'block';
 		// Perform actions specific to iframe here
 	} else {
@@ -304,7 +303,6 @@ function updateNow() {
 					<tr class="birth-input-actions-row">
 						<td colspan="2">
 							<div class="birth-input-actions">
-								<button type="button" id="historyBtn" class="birth-input-btn birth-input-btn-secondary" onclick="openBirthHistory()"><i class="fa fa-history" aria-hidden="true"></i><span><?php _e('history'); ?></span></button>
 								<button type="button" id="showChartBtn" class="birth-input-btn birth-input-btn-primary" onclick="return validateForm('Birth_Chart.php');"><i class="fa fa-star-o" aria-hidden="true"></i><span><?php echo $language === 'english' ? 'Birth chart' : 'ஜாதகம் காண்க'; ?></span></button>
 							</div>
 						</td>

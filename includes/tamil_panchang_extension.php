@@ -456,49 +456,17 @@ function tpe_get_month_ephemeris_samples($date, $timezoneName)
 	return tpe_add_unwrapped_angles(tpe_ephemeris_samples($sampleStart->getTimestamp(), $sampleCount));
 }
 
-function tpe_expand_tamil_month_starts($samples, $monthStarts, $latitude, $longitude, $timezoneName = 'UTC')
+// Adds the start date of every Tamil month the samples cover, from the app's one Tamil calendar.
+function tpe_expand_tamil_month_starts($samples, $monthStarts)
 {
-	$timezone = new DateTimeZone($timezoneName);
-	for ($index = 0; $index < count($samples) - 1; $index++) {
-		$left = $samples[$index];
-		$right = $samples[$index + 1];
-		$leftPeriod = (int)floor($left['sun_unwrapped'] / 30);
-		$rightPeriod = (int)floor($right['sun_unwrapped'] / 30);
-		$angleDelta = $right['sun_unwrapped'] - $left['sun_unwrapped'];
-		if ($angleDelta <= 0) {
-			continue;
-		}
-
-		for ($period = $leftPeriod + 1; $period <= $rightPeriod; $period++) {
-			$boundary = $period * 30;
-			$fraction = ($boundary - $left['sun_unwrapped']) / $angleDelta;
-			$transition = (int)round($left['timestamp'] + ($right['timestamp'] - $left['timestamp']) * $fraction);
-			$transitionDate = (new DateTimeImmutable('@'.$transition))->setTimezone($timezone)->format('Y-m-d');
-			$transitionDay = DateTimeImmutable::createFromFormat('!Y-m-d',$transitionDate,$timezone);
-			if (!$transitionDay) {
-				throw new RuntimeException('Unable to determine local date for a Tamil month transition.');
-			}
-			$previousTimezone = date_default_timezone_get();
-			if (!date_default_timezone_set($timezoneName)) {
-				throw new RuntimeException('Unable to apply the selected timezone for Tamil month transitions.');
-			}
-			try {
-				$sunInfo = date_sun_info($transitionDay->getTimestamp(),$latitude,$longitude);
-			} finally {
-				date_default_timezone_set($previousTimezone);
-			}
-			if (!isset($sunInfo['sunrise']) || !is_int($sunInfo['sunrise'])) {
-				throw new RuntimeException('Unable to calculate sunrise for a Tamil month transition.');
-			}
-
-			$monthStartDate = $transition < $sunInfo['sunrise']
-				? $transitionDate
-				: $transitionDay->modify('+1 day')->format('Y-m-d');
-			$monthIndex = (($period % 12) + 12) % 12 + 1;
-			if (!isset($monthStarts[$monthIndex])) {
-				$monthStarts[$monthIndex] = $monthStartDate;
-			}
-		}
+	require_once dirname(__DIR__) . '/tamil_calendar_helper.php';
+	$last = $samples[count($samples) - 1]['timestamp'];
+	$months = (new PNKAstroCalendar())->getMonths(
+		gmdate('Y-m-d', $samples[0]['timestamp'] + 19800),
+		gmdate('Y-m-d', $last + 19800)
+	);
+	foreach ($months as $month) {
+		if (!isset($monthStarts[$month['rasi'] + 1])) $monthStarts[$month['rasi'] + 1] = $month['start'];
 	}
 
 	return $monthStarts;
@@ -606,8 +574,8 @@ function tpe_localize_festival_note($note, $locale)
 	if (strpos($note, 'Tithi kshaya:') === 0) {
 		return 'திதி க்ஷயம்: திதி சூரிய உதயத்தில் இல்லாததால், மத்யான நேரத்தில் அதிகம் நீடித்த நாளைத் தேர்ந்தெடுத்தோம்.';
 	}
-	if (strpos($note, 'Tithi did not prevail at sunrise') === 0) {
-		return 'திதி சூரிய உதயத்தில் இல்லாததால், பகல் நேரத்தில் அதிகம் நீடித்த நாளைத் தேர்ந்தெடுத்தோம்.';
+	if (strpos($note, 'Tithi did not prevail at the configured kala') === 0) {
+		return 'திதி அபராஹ்ன நேரத்தில் இல்லாததால், பகல் நேரத்தில் அதிகம் நீடித்த நாளைத் தேர்ந்தெடுத்தோம்.';
 	}
 	if (strpos($note, 'Nakshatra did not prevail') === 0) {
 		return 'நட்சத்திரம் குறிப்பிட்ட காலத்தில் இல்லாததால், அது தொடங்கிய நாளைத் தேர்ந்தெடுத்தோம்.';
@@ -719,6 +687,40 @@ function tpe_get_month_day_windows($date, $timezone, $latitude, $longitude, $moo
 	return $windows;
 }
 
+// A tithi on the first days of a Tamil month can come round again before the month ends.
+function tpe_tithi_returns_in_tamil_month($date, $tithis, $timezone, $latitude, $longitude)
+{
+	require_once dirname(__DIR__) . '/tamil_calendar_helper.php';
+	$day = DateTimeImmutable::createFromFormat('!Y-m-d', $date, $timezone);
+	$months = (new PNKAstroCalendar())->getMonths($date, $day->modify('+34 days')->format('Y-m-d'));
+	if ($day->modify('+28 days')->format('Y-m-d') >= $months[1]['start']) {
+		return false;
+	}
+	$samples = tpe_get_month_ephemeris_samples($day->modify('+30 days')->format('Y-m-d'), $timezone->getName());
+	foreach (tpe_build_element_segments($samples, 'elongation_unwrapped', 30) as $segment) {
+		if (!in_array((int)$segment['index'], $tithis, true) || $segment['start'] < $day->getTimestamp() + 20 * 86400) {
+			continue;
+		}
+		// the same choice of day as for the first one: aparahna, else the most daylight
+		$best = array('date' => '', 'score' => array(0, 0));
+		for ($next = (new DateTimeImmutable('@' . $segment['start']))->setTimezone($timezone)->setTime(0, 0);
+			$next->getTimestamp() < $segment['end']; $next = $next->modify('+1 day')) {
+			$windows = tpe_get_month_day_windows($next->format('Y-m-d'), $timezone, $latitude, $longitude, array());
+			if ($windows === null) {
+				continue;
+			}
+			$aparahna = tpe_segment_overlap($segment, $windows['aparahna'][0], $windows['aparahna'][1]);
+			$score = array($aparahna, $aparahna > 0 ? 0 : tpe_segment_overlap($segment, $windows['full_day'][0], $windows['full_day'][1]));
+			if ($score > $best['score']) {
+				$best = array('date' => $next->format('Y-m-d'), 'score' => $score);
+			}
+		}
+		return $best['date'] !== '' && $best['date'] < $months[1]['start'];
+	}
+
+	return false;
+}
+
 function tpe_resolve_lunar_festivals($date, $config, $locale, $gregorianMonthNames, $tamilMonthStarts, $timezoneName, $latitude, $longitude, $samples = null)
 {
 	$timezone = new DateTimeZone($timezoneName);
@@ -755,7 +757,10 @@ function tpe_resolve_lunar_festivals($date, $config, $locale, $gregorianMonthNam
 	});
 
 	$days = array();
-	for ($day = $monthStart; $day < $monthEnd; $day = $day->modify('+1 day')) {
+	// One day either side as well: an observance touching two days belongs to one of them, and
+	// when that day is in the next or previous month it is left out below.
+	$lastDay = $monthEnd->modify('+1 day');
+	for ($day = $monthStart->modify('-1 day'); $day < $lastDay; $day = $day->modify('+1 day')) {
 		$dayDate = $day->format('Y-m-d');
 		$windows = tpe_get_month_day_windows($dayDate, $timezone, (float)$latitude, (float)$longitude, $moonrises);
 		if ($windows === null) {
@@ -850,8 +855,7 @@ function tpe_resolve_lunar_festivals($date, $config, $locale, $gregorianMonthNam
 			}
 		}
 
-		if (in_array($rule['selection'] ?? '', array('first_sunrise', 'sunrise_or_max_daylight'), true)
-			&& $rule['kala'] === 'sunrise') {
+		if (in_array($rule['selection'] ?? '', array('first_sunrise', 'max_daylight_fallback'), true)) {
 			foreach ($elementSegments as $segment) {
 				if (!in_array((int)$segment['index'], $rule['indices'], true)) {
 					continue;
@@ -887,7 +891,7 @@ function tpe_resolve_lunar_festivals($date, $config, $locale, $gregorianMonthNam
 							'lunar_segment' => $segment,
 							'note' => $useMadhyahnaFallback
 								? 'Tithi kshaya: no sunrise with the tithi; selected maximum madhyahna overlap.'
-								: 'Tithi did not prevail at sunrise; selected the day with greatest daylight overlap.'
+								: 'Tithi did not prevail at the configured kala; selected the day with greatest daylight overlap.'
 						);
 					}
 				}
@@ -1014,6 +1018,10 @@ function tpe_resolve_lunar_festivals($date, $config, $locale, $gregorianMonthNam
 			if ($selected['date'] < $monthStart->format('Y-m-d') || $selected['date'] >= $monthEnd->format('Y-m-d')) {
 				continue;
 			}
+			if (!empty($rule['last_in_tamil_month'])
+				&& tpe_tithi_returns_in_tamil_month($selected['date'], $rule['indices'], $timezone, (float)$latitude, (float)$longitude)) {
+				continue;
+			}
 			$selectedDate = DateTimeImmutable::createFromFormat('!Y-m-d', $selected['date'], $timezone);
 			$tamilMonthIndex = null;
 			$tamilDay = null;
@@ -1083,7 +1091,7 @@ function tpe_get_month_festivals($date, $config, $locale, $gregorianMonthNames, 
 	}
 	if (count($tamilMonthStarts) === 1) {
 		$tamilMonthStarts = tpe_expand_tamil_month_starts(
-			$samples,$tamilMonthStarts,$latitude,$longitude,$timezoneName
+			$samples,$tamilMonthStarts
 		);
 	}
 	$monthFestivals = tpe_get_month_solar_festivals($date, $config, $locale, $gregorianMonthNames, $tamilMonthStarts);

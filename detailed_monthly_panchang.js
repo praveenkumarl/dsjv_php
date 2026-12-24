@@ -206,7 +206,6 @@
 
 		for (var index = 0; index < totalDays; index++) {
 			var date = new Date(year, month - 1, index + 1, 6);
-			date = window.changeTimezone(date, window.timezone);
 			var key = dateKey(date);
 			var details = detailsByDate[key];
 			if (!details) throw new Error('Missing Panchang details for ' + key + '.');

@@ -711,21 +711,21 @@
 	flex-shrink: 0;
 }
 
-.astro-pdf-report #onepage #panchangContainer {
+.astro-pdf-report #onepage :is(#panchangContainer, .monthly-sheet-table) {
 	width: 100%;
 	margin: 0;
 }
 
-.astro-pdf-report #panchangContainer > br {
+.astro-pdf-report :is(#panchangContainer, .monthly-sheet-table) > br {
 	display: none;
 }
 
-.astro-pdf-report #panchangContainer > center {
+.astro-pdf-report :is(#panchangContainer, .monthly-sheet-table) > center {
 	display: block;
 	width: 100%;
 }
 
-.astro-pdf-report #panchangContainer .divTable.blueTable {
+.astro-pdf-report :is(#panchangContainer, .monthly-sheet-table) .divTable.blueTable {
 	display: table;
 	width: 100% !important;
 	height: auto !important;
@@ -741,13 +741,13 @@
 	overflow: hidden;
 }
 
-.astro-pdf-report #panchangContainer .divTableRow {
+.astro-pdf-report :is(#panchangContainer, .monthly-sheet-table) .divTableRow {
 	break-inside: avoid;
 	page-break-inside: avoid;
 }
 
-.astro-pdf-report #panchangContainer .divTablePanchangHeading,
-.astro-pdf-report #panchangContainer .divTablePanchangMedium {
+.astro-pdf-report :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangHeading,
+.astro-pdf-report :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangMedium {
 	width: auto !important;
 	padding: 1.4mm 1mm;
 	border: 0;
@@ -761,7 +761,7 @@
 	vertical-align: middle;
 }
 
-.astro-pdf-report #panchangContainer .divTablePanchangHeading {
+.astro-pdf-report :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangHeading {
 	background-color: #f5e8c8 !important;
 	background: linear-gradient(140deg, var(--theme-gold, #b8791f), var(--theme-gold-strong, #8a5a10)) !important;
 	color: #fff !important;
@@ -771,7 +771,7 @@
 	text-align: center;
 }
 
-.astro-pdf-report #panchangContainer .divTablePanchangMedium {
+.astro-pdf-report :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangMedium {
 	background-color: #fff;
 	background-color: var(--theme-card, rgba(255, 255, 255, .78));
 	color: #1d1b4b;
@@ -780,30 +780,30 @@
 	text-align: left;
 }
 
-.astro-pdf-report #panchangContainer .divTableRow:nth-child(even) .divTablePanchangMedium {
+.astro-pdf-report :is(#panchangContainer, .monthly-sheet-table) .divTableRow:nth-child(even) .divTablePanchangMedium {
 	background-color: #faf6ed;
 	background-color: var(--theme-row-alt, rgba(184, 121, 31, .06));
 }
 
-.astro-pdf-report #panchangContainer .divTablePanchangHeading:nth-child(1),
-.astro-pdf-report #panchangContainer .divTablePanchangMedium:nth-child(1),
-.astro-pdf-report #panchangContainer .divTablePanchangHeading:nth-child(2),
-.astro-pdf-report #panchangContainer .divTablePanchangMedium:nth-child(2) {
+.astro-pdf-report :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangHeading:nth-child(1),
+.astro-pdf-report :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangMedium:nth-child(1),
+.astro-pdf-report :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangHeading:nth-child(2),
+.astro-pdf-report :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangMedium:nth-child(2) {
 	width: 10% !important;
 	text-align: center;
 }
 
-.astro-pdf-report #panchangContainer .divTablePanchangHeading:nth-child(3),
-.astro-pdf-report #panchangContainer .divTablePanchangMedium:nth-child(3),
-.astro-pdf-report #panchangContainer .divTablePanchangHeading:nth-child(4),
-.astro-pdf-report #panchangContainer .divTablePanchangMedium:nth-child(4) {
+.astro-pdf-report :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangHeading:nth-child(3),
+.astro-pdf-report :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangMedium:nth-child(3),
+.astro-pdf-report :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangHeading:nth-child(4),
+.astro-pdf-report :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangMedium:nth-child(4) {
 	width: 18% !important;
 }
 
-.astro-pdf-report #panchangContainer .divTablePanchangHeading:nth-child(5),
-.astro-pdf-report #panchangContainer .divTablePanchangMedium:nth-child(5),
-.astro-pdf-report #panchangContainer .divTablePanchangHeading:nth-child(6),
-.astro-pdf-report #panchangContainer .divTablePanchangMedium:nth-child(6) {
+.astro-pdf-report :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangHeading:nth-child(5),
+.astro-pdf-report :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangMedium:nth-child(5),
+.astro-pdf-report :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangHeading:nth-child(6),
+.astro-pdf-report :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangMedium:nth-child(6) {
 	width: 22% !important;
 }
 
@@ -1057,51 +1057,51 @@
 	overflow-wrap: anywhere;
 }
 
-.astro-pdf-report--monthly-panchang #panchangContainer .divTablePanchangHeading {
+.astro-pdf-report--monthly-panchang :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangHeading {
 	background: #f2dfb6 !important;
 	background-image: linear-gradient(140deg, #f8ebcc, #e7cb8f) !important;
 	color: #272448 !important;
 	font-size: 7.2pt;
 }
 
-.astro-pdf-report--monthly-panchang #panchangContainer .divTablePanchangMedium {
+.astro-pdf-report--monthly-panchang :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangMedium {
 	font-size: 6.8pt;
 }
 
-.astro-pdf-report--monthly-panchang #panchangContainer .divTablePanchangHeading:nth-child(1),
-.astro-pdf-report--monthly-panchang #panchangContainer .divTablePanchangMedium:nth-child(1),
-.astro-pdf-report--monthly-panchang #panchangContainer .divTablePanchangHeading:nth-child(2),
-.astro-pdf-report--monthly-panchang #panchangContainer .divTablePanchangMedium:nth-child(2) {
+.astro-pdf-report--monthly-panchang :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangHeading:nth-child(1),
+.astro-pdf-report--monthly-panchang :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangMedium:nth-child(1),
+.astro-pdf-report--monthly-panchang :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangHeading:nth-child(2),
+.astro-pdf-report--monthly-panchang :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangMedium:nth-child(2) {
 	width: 7.5% !important;
 	text-align: center;
 }
 
-.astro-pdf-report--monthly-panchang #panchangContainer .divTablePanchangHeading:nth-child(3),
-.astro-pdf-report--monthly-panchang #panchangContainer .divTablePanchangMedium:nth-child(3) {
+.astro-pdf-report--monthly-panchang :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangHeading:nth-child(3),
+.astro-pdf-report--monthly-panchang :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangMedium:nth-child(3) {
 	width: 14% !important;
 }
 
-.astro-pdf-report--monthly-panchang #panchangContainer .divTablePanchangHeading:nth-child(4),
-.astro-pdf-report--monthly-panchang #panchangContainer .divTablePanchangMedium:nth-child(4) {
+.astro-pdf-report--monthly-panchang :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangHeading:nth-child(4),
+.astro-pdf-report--monthly-panchang :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangMedium:nth-child(4) {
 	width: 8% !important;
 	text-align: center;
 }
 
-.astro-pdf-report--monthly-panchang #panchangContainer .divTablePanchangHeading:nth-child(5),
-.astro-pdf-report--monthly-panchang #panchangContainer .divTablePanchangMedium:nth-child(5),
-.astro-pdf-report--monthly-panchang #panchangContainer .divTablePanchangHeading:nth-child(6),
-.astro-pdf-report--monthly-panchang #panchangContainer .divTablePanchangMedium:nth-child(6),
-.astro-pdf-report--monthly-panchang #panchangContainer .divTablePanchangHeading:nth-child(7),
-.astro-pdf-report--monthly-panchang #panchangContainer .divTablePanchangMedium:nth-child(7) {
+.astro-pdf-report--monthly-panchang :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangHeading:nth-child(5),
+.astro-pdf-report--monthly-panchang :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangMedium:nth-child(5),
+.astro-pdf-report--monthly-panchang :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangHeading:nth-child(6),
+.astro-pdf-report--monthly-panchang :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangMedium:nth-child(6),
+.astro-pdf-report--monthly-panchang :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangHeading:nth-child(7),
+.astro-pdf-report--monthly-panchang :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangMedium:nth-child(7) {
 	width: 14% !important;
 }
 
-.astro-pdf-report--monthly-panchang #panchangContainer .divTablePanchangHeading:nth-child(8),
-.astro-pdf-report--monthly-panchang #panchangContainer .divTablePanchangMedium:nth-child(8) {
+.astro-pdf-report--monthly-panchang :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangHeading:nth-child(8),
+.astro-pdf-report--monthly-panchang :is(#panchangContainer, .monthly-sheet-table) .divTablePanchangMedium:nth-child(8) {
 	width: 21% !important;
 }
 
-.astro-pdf-report--monthly-panchang #panchangContainer .monthly-panchang-timings {
+.astro-pdf-report--monthly-panchang :is(#panchangContainer, .monthly-sheet-table) .monthly-panchang-timings {
 	padding: 1mm !important;
 	vertical-align: top;
 }
@@ -1164,7 +1164,7 @@
 	display: none !important;
 }
 
-.astro-pdf-report--detailed-monthly-panchang #panchangContainer {
+.astro-pdf-report--detailed-monthly-panchang :is(#panchangContainer, .monthly-sheet-table) {
 	width: 100%;
 	margin: 0;
 	padding: 0;
@@ -1693,3 +1693,71 @@
 .astro-pdf-report--matching #onepage .divDisclaimer:not(#a), .astro-pdf-report--matching #onepage .divDisclaimer:not(#a) * { color: #9c0000 !important; }
 /* the score box is filled red, amber or green: a dark frame and white chip keep the figure legible in grey */
 .astro-pdf-report--matching #onepage .divMatchingPercent:not(#a) { border: 3px solid #1d1b4b !important; background-image: linear-gradient(#fff, #fff) !important; background-size: calc(100% - 14px) calc(100% - 14px) !important; background-position: center !important; background-repeat: no-repeat !important; color: #14122e !important; font-weight: 800 !important; }
+
+/* simple monthly Panchang: one fixed A4 sheet per page (monthly_panchang_pages.js) */
+.astro-pdf-report--monthly-panchang #onepage.is-paged {
+	width: 297mm !important;
+	min-width: 297mm !important;
+	max-width: 297mm !important;
+	min-height: 0;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+.astro-pdf-report--monthly-panchang .monthly-sheet {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	width: 297mm;
+	height: 209.5mm;
+	padding: 7mm 8mm 6mm;
+	overflow: hidden;
+	background: #fffaf0;
+}
+
+.astro-pdf-report--monthly-panchang .monthly-sheet > * {
+	flex: 0 0 auto;
+}
+
+.astro-pdf-report--monthly-panchang .monthly-sheet-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 5mm;
+	margin: 0 0 3mm;
+	padding: 2mm 4mm;
+	border: 1px solid #d8c49b;
+	border-top: 1mm solid #b8791f;
+	border-radius: 2mm;
+	background: #fff;
+	color: #1d1b4b;
+	font-size: 8.5pt;
+}
+
+.astro-pdf-report--monthly-panchang .monthly-sheet-header span {
+	color: #4a4e7a;
+	font-size: 7.5pt;
+}
+
+.astro-pdf-report--monthly-panchang .monthly-sheet .monthly-panchang-footer {
+	display: grid !important;
+	grid-template-columns: 1fr auto 1fr;
+	gap: 5mm;
+	margin: auto 0 0 !important;
+}
+
+.astro-pdf-report--monthly-panchang .monthly-sheet .monthly-panchang-footer span:first-child {
+	text-align: left;
+}
+
+.astro-pdf-report--monthly-panchang .monthly-sheet .monthly-panchang-footer span:last-child {
+	text-align: right;
+}
+
+.astro-pdf-report--monthly-panchang #onepage .monthly-tamil-date {
+	display: block;
+	margin-top: 1mm;
+	color: #8a5a10;
+	font-size: 6.8pt;
+	font-weight: 700;
+}

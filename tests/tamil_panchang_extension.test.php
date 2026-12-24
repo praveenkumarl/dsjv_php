@@ -59,19 +59,15 @@ $timezone = 'Asia/Kolkata';
 $decemberMonthSamples = tpe_get_month_ephemeris_samples('2026-12-12', $timezone);
 $decemberMonthStarts = tpe_expand_tamil_month_starts(
 	$decemberMonthSamples,
-	array(8 => '2026-11-17'),
-	13.0827,
-	80.2707
+	array(8 => '2026-11-16')
 );
 tpe_test_assert(
-	isset($decemberMonthStarts[9]) && $decemberMonthStarts[9] === '2026-12-17',
-	'Sampled solar transitions should resolve the next Tamil month start without repeated ephemeris calls.'
+	isset($decemberMonthStarts[9]) && $decemberMonthStarts[9] === '2026-12-16',
+	'A Tamil month should start on the day the sun enters the sign when that is before sunset.'
 );
 $decemberAnchoredMonthStarts = tpe_expand_tamil_month_starts(
 	$decemberMonthSamples,
-	array(9 => '2026-12-16'),
-	13.0827,
-	80.2707
+	array(9 => '2026-12-16')
 );
 tpe_test_assert(
 	$decemberAnchoredMonthStarts[9] === '2026-12-16',
@@ -94,6 +90,39 @@ tpe_test_assert(
 	!in_array('Margazhi Pirappu', tpe_get_solar_festivals(9, 2, $config, 'en'), true),
 	'Margazhi Pirappu must not be returned as a daily festival on Margazhi 2.'
 );
+$observanceDates = function($name, $date) use ($config, $timezone) {
+	$samples = tpe_get_month_ephemeris_samples($date, $timezone);
+	$festivals = tpe_get_month_festivals($date, $config, 'en', array(), tpe_expand_tamil_month_starts($samples, array()), $timezone, 13.0827, 80.2707, $samples);
+	return array_values(array_map(function($festival) {
+		return $festival['date'];
+	}, array_filter($festivals, function($festival) use ($name) {
+		return $festival['name'] === $name;
+	})));
+};
+tpe_test_assert(
+	$observanceDates('Chitra Pournami', '2026-04-01') === array() && $observanceDates('Chitra Pournami', '2026-05-01') === array('2026-05-01'),
+	'Chitra Pournami should be the full moon of the Tamil month of Chithirai.'
+);
+tpe_test_assert(
+	$observanceDates('Chitra Pournami', '2014-04-01') === array() && $observanceDates('Chitra Pournami', '2014-05-01') === array('2014-05-14'),
+	'Chitra Pournami should be the later full moon when Chithirai has two.'
+);
+tpe_test_assert(
+	array_merge($observanceDates('Chitra Pournami', '2045-04-01'), $observanceDates('Chitra Pournami', '2045-05-01')) === array('2045-04-30'),
+	'An observance touching the last day of one month and the first of the next should have one date.'
+);
+foreach (array(
+	array('Pournami', '2026-12-01', '2026-12-23'), // over by 6:58 on the 24th
+	array('Pournami', '2025-08-01', '2025-08-08'),
+	array('Pournami', '2024-12-01', '2024-12-15'),
+	array('Amavasai', '2026-11-01', '2026-11-08'),
+	array('Amavasai', '2026-02-01', '2026-02-17')
+) as $published) {
+	tpe_test_assert(
+		$observanceDates($published[0], $published[1]) === array($published[2]),
+		$published[0] . ' should match the published Tamil Nadu date ' . $published[2] . '.'
+	);
+}
 $daily = tpe_build_daily_data(
 	'2026-12-13',
 	$timezone,
@@ -240,10 +269,10 @@ tpe_test_assert(
 		return $found || (
 			($festival['code'] ?? '') === 'POURNAMI'
 			&& $festival['date'] === '2027-02-20'
-			&& strpos($festival['note'], 'பகல் நேரத்தில்') !== false
+			&& $festival['note'] === ''
 		);
 	}, false),
-	'Pournami should use its max-daylight fallback when it misses sunrise.'
+	'Pournami should be the day it prevails at aparahna, even when it misses sunrise.'
 );
 tpe_test_assert(
 	array_reduce($february2027['month_festivals'], function($found, $festival) {

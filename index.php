@@ -181,57 +181,10 @@ $landingInauspiciousPeriods = array(
 );
 $landingUserType = isset($_SESSION['user_type']) ? $_SESSION['user_type'] : 'FREE';
 $landingUserType = strtoupper(trim((string)$landingUserType));
-$landingIsAdmin = in_array($landingUserType, array('ADMIN', 'SUPER'), true);
 $landingFavoriteHelpText = ($currentLanguage === 'english')
 	? "Tap a module's star to add it to Favorites (up to 3)."
 	: 'ஒரு தொகுதியை விருப்பமாகச் சேர்க்க, அதன் நட்சத்திரக் குறியைத் தேர்ந்தெடுக்கவும் (அதிகபட்சம் 3).';
-$landingVisibleModules = array('jamakol', 'panchang', 'pancha_pakshi', 'numerology', 'matching', 'birth', 'tara', 'hora', 'prasannam', 'planet', 'rasi');
-switch ($landingUserType) {
-	case FREE:
-	$landingVisibleModules = array();
-		break;
-	case BIRTH:
-		$landingVisibleModules = array('birth');
-		break;
-	case MATCHING:
-		$landingVisibleModules = array('matching', 'planet');
-		break;
-	case BIRTHMATCH:
-		$landingVisibleModules = array('birth', 'matching', 'pancha_pakshi');
-		break;
-	case BIRTHPANCH:
-		$landingVisibleModules = array('birth', 'panchang', 'pancha_pakshi', 'tara', 'hora');
-		break;
-	case BIRTHPANCHMATCH:
-		$landingVisibleModules = array('birth', 'matching', 'panchang', 'pancha_pakshi', 'tara', 'hora', 'planet');
-		break;
-	case BIRTHTHARA:
-		$landingVisibleModules = array('birth', 'pancha_pakshi', 'tara', 'planet');
-		break;
-	case PANCHANG:
-		$landingVisibleModules = array('panchang', 'pancha_pakshi', 'tara', 'hora', 'planet');
-		break;
-	case JAMAKOL:
-		$landingVisibleModules = array('jamakol', 'planet');
-		break;
-	case JAMA_MATCH:
-		$landingVisibleModules = array('jamakol', 'matching', 'planet');
-		break;
-	case JAMA_BIRTH:
-		$landingVisibleModules = array('jamakol', 'birth', 'pancha_pakshi', 'planet');
-		break;
-	case PRASANNAM:
-		$landingVisibleModules = array('prasannam');
-		break;
-	case NUMEROLOGY:
-		$landingVisibleModules = array('numerology');
-		break;
-	case PAID:
-	case SUPER:
-	case ADMIN:
-		break;
-}
-$landingSettingsHref = ($landingUserType === 'SUPER') ? 'maintenance.php' : 'admin.php';
+$landingVisibleModules = appVisibleModules($landingUserType);
 $landingToolDescriptions = ($currentLanguage === 'english')
 	? array(
 		'Answers for the question you ask',
@@ -722,6 +675,10 @@ function handleSwipe(){
 	</a>
 	<?php } ?>
 
+	<nav class="home-favorites" id="favoriteModules" aria-label="<?php echo ($currentLanguage === 'english') ? 'Favorites' : 'விருப்பங்கள்'; ?>" data-favorites-storage-key="<?php echo htmlspecialchars($landingFavoritesStorageKey, ENT_QUOTES, 'UTF-8'); ?>" data-favorite-modules="<?php echo $landingFavoriteModulesJson; ?>">
+		<span class="bottom-nav-status" id="favoriteStatus" role="status" aria-live="polite"></span>
+	</nav>
+
 	<div class="deck">
 		<?php if (in_array('jamakol', $landingVisibleModules, true)) { ?>
 		<a class="card" data-favorite-module="jamakol" href="Jamakol_input.php"><img class="card-image" src="images/jamakol.jpg" alt="" loading="lazy" decoding="async"><span class="card-content"><span class="card-label"><?php echo htmlspecialchars(__('jamakol'), ENT_QUOTES, 'UTF-8'); ?></span><span class="card-sub"><?php echo htmlspecialchars($landingToolDescriptions[0], ENT_QUOTES, 'UTF-8'); ?></span></span></a>
@@ -757,13 +714,6 @@ function handleSwipe(){
 	<p class="module-favorites-hint"><i class="fa fa-star-o" aria-hidden="true"></i><span><?php echo htmlspecialchars($landingFavoriteHelpText, ENT_QUOTES, 'UTF-8'); ?></span></p>
 	<footer class="site-footer">Developed &amp; Maintained by PNK Astro Labs</footer>
 	<?php } ?>
-	<nav class="bottom-nav" id="favoriteModules" aria-label="<?php echo ($currentLanguage === 'english') ? 'Main navigation and favorites' : 'முதன்மை வழிசெலுத்தல் மற்றும் விருப்பங்கள்'; ?>" data-favorites-storage-key="<?php echo htmlspecialchars($landingFavoritesStorageKey, ENT_QUOTES, 'UTF-8'); ?>" data-favorite-modules="<?php echo $landingFavoriteModulesJson; ?>">
-		<a class="bottom-nav-home is-active" href="index.php" aria-label="<?php echo ($currentLanguage === 'english') ? 'Home' : 'முகப்பு'; ?>" title="<?php echo ($currentLanguage === 'english') ? 'Home' : 'முகப்பு'; ?>" aria-current="page"><i class="fa fa-home" aria-hidden="true"></i><span class="bottom-nav-label"><?php echo ($currentLanguage === 'english') ? 'Home' : 'முகப்பு'; ?></span></a>
-		<?php if ($landingIsAdmin) { ?>
-		<a class="bottom-nav-settings" href="<?php echo $landingSettingsHref; ?>" aria-label="<?php echo ($currentLanguage === 'english') ? 'Settings' : 'அமைப்புகள்'; ?>" title="<?php echo ($currentLanguage === 'english') ? 'Settings' : 'அமைப்புகள்'; ?>"><i class="fa fa-cog" aria-hidden="true"></i><span class="bottom-nav-label"><?php echo ($currentLanguage === 'english') ? 'Settings' : 'அமைப்புகள்'; ?></span></a>
-		<?php } ?>
-		<span class="bottom-nav-status" id="favoriteStatus" role="status" aria-live="polite"></span>
-	</nav>
 </main>
 
 <?php if (!isFreeUser($_SESSION['user_type']) && isset($_GET['profile_saved'])) { ?>

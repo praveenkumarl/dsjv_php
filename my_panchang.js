@@ -188,7 +188,6 @@ function generatePDF() {
 	}
 	
 	function formatDate(date) {
-	  date = changeTimezone(date,timezone);	
 	  const year = date.getFullYear();
 	  //const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
 	  const month = date.toLocaleString('default', { month: 'short' }); // Get full month name
@@ -265,7 +264,6 @@ function generatePDF() {
 		const firstDay = getFirstDayOfMonth(month, year);
 		for (let i = 0; i < daysInMonth(month, year); i++) {
 			let date = new Date(firstDay.getFullYear(), firstDay.getMonth(), firstDay.getDate() + i, firstDay.getHours() + 6);
-			date = changeTimezone(date, timezone);
 			dates.push(getMonthlyPanchangDateKey(date));
 		}
 
@@ -335,6 +333,12 @@ function generatePDF() {
 		let monthlyDetailsByDate = {};
 		if (isDetailed) {
 			monthlyDetailsByDate = await fetchMonthlyPanchangDetails(month, year);
+			// the same Tamil dates as the simple report
+			if (typeof MONTHLY_TAMIL_DATES !== 'undefined') {
+				Object.keys(monthlyDetailsByDate).forEach(function(key) {
+					if (MONTHLY_TAMIL_DATES[key]) monthlyDetailsByDate[key].tamil_date = MONTHLY_TAMIL_DATES[key].full;
+				});
+			}
 			if (typeof window.renderDetailedMonthlyPanchang !== 'function') {
 				throw new Error('The detailed monthly Panchang renderer is unavailable.');
 			}
@@ -388,8 +392,8 @@ function generatePDF() {
 
 
 	for (let i = 0; i < total_days; i++) {
-		let newdate = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i, t.getHours() + 6);
-		newdate = changeTimezone(newdate, timezone);
+		// calculate() takes these fields as clock time at the place, so no timezone conversion
+		const newdate = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i, t.getHours() + 6);
 
 		panchang.calculate(newdate, function () {
 			// prepare tithi display: replace paksha text with localized/english abbreviation when needed
@@ -449,7 +453,7 @@ function generatePDF() {
 			html += `
 				${isDetailed ? '<div class="monthly-day-group">' : ''}
 				<div class="divTableRow">
-					<div class="divTablePanchangMedium">${formatDate(newdate)}${isDetailed ? '<small class="monthly-tamil-date">' + escapeMonthlyHtml(vTAMILDATE) + ': ' + escapeMonthlyHtml(dayDetails.tamil_date || '-') + '</small>' : ''}</div>
+					<div class="divTablePanchangMedium">${formatDate(newdate)}${typeof MONTHLY_TAMIL_DATES !== 'undefined' && MONTHLY_TAMIL_DATES[dateKey] ? '<small class="monthly-tamil-date">' + escapeMonthlyHtml(MONTHLY_TAMIL_DATES[dateKey].day) + '</small>' : ''}</div>
 					<div class="divTablePanchangMedium">${panchang.Day.name}</div>
 						    <div class="divTablePanchangMedium" style="width:160px">
 								${(typeof IS_ENGLISH !== 'undefined' && IS_ENGLISH) ? (panchang.Nakshatra.name + ' ' + vTO + ' ' + formatDateTime(panchang.Nakshatra.end) + (displayNextNak(newdate, panchang.Nakshatra) ? ' ' + vAFTER + ' ' + displayNextNak(newdate, panchang.Nakshatra) : '')) : (panchang.Nakshatra.name + ' ' + formatDateTime(panchang.Nakshatra.end) + ' ' + vTO + (displayNextNak(newdate, panchang.Nakshatra) ? ' ' + vAFTER + ' ' + displayNextNak(newdate, panchang.Nakshatra) : ''))}
@@ -471,6 +475,9 @@ function generatePDF() {
 	}
 
 	html += `</div></center>`;
+	// The PDF capture draws one line over the other when a date breaks at its hyphen,
+	// so every date (with its time) is kept on one line.
+	html = html.replace(/\d{2}-[^\s<>"-]+-\d{4}(?: \d{1,2}:\d{2} [AP]M)?/g, '<span style="white-space:nowrap">$&</span>');
 	container.innerHTML = html; // Insert the generated HTML into the container
 	if (isDetailed) {
 		const loadingOverlay = document.getElementById('monthlyPanchangLoadingOverlay');

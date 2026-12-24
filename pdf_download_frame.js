@@ -1,4 +1,4 @@
-function submitPdfFormInHiddenFrame(form, frameId, completionType, errorMessage) {
+function submitPdfFormInHiddenFrame(form, frameId, completionType, errorMessage, timeoutMs) {
     if (!form) {
         console.error('[pdf_download_frame] PDF form was not found');
         showToast(errorMessage, { type: 'error' });
@@ -21,7 +21,7 @@ function submitPdfFormInHiddenFrame(form, frameId, completionType, errorMessage)
     var previousTarget = form.getAttribute('target');
     var timeout = window.setTimeout(function() {
         finish(false);
-    }, 90000);
+    }, timeoutMs || 90000);
     var completed = false;
 
     function finish(success) {

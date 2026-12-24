@@ -6,7 +6,14 @@ require_once __DIR__ . '/lang/lang.php';
 $isDetailedMonthlyPanchang = !empty($isDetailedMonthlyPanchang);
 $month = isset($_POST['month']) ? (int)$_POST['month'] : (isset($_GET['month']) ? (int)$_GET['month'] : 1);
 $year = isset($_POST['year']) ? (int)$_POST['year'] : (isset($_GET['year']) ? (int)$_GET['year'] : date('Y'));
-$place = isset($_POST['place']) ? $_POST['place'] : (isset($_COOKIE['panchang_place']) ? $_COOKIE['panchang_place'] : '');
+// several months can be asked for at once, as "1,2,3"
+$requestedMonths = isset($_POST['months']) ? $_POST['months'] : (isset($_GET['months']) ? $_GET['months'] : '');
+$months = array_values(array_unique(array_filter(array_map('intval', explode(',', is_string($requestedMonths) ? $requestedMonths : '')), function ($m) { return $m >= 1 && $m <= 12; })));
+sort($months);
+if (!$months) $months = array($month);
+$month = $months[0];
+// the posted form is redirected to a GET address below, so the chosen place has to be read from both
+$place = isset($_POST['place']) ? $_POST['place'] : (isset($_GET['place']) ? $_GET['place'] : (isset($_COOKIE['panchang_place']) ? $_COOKIE['panchang_place'] : ''));
 $returnTo = '';
 $requestedReturnTo = $_SERVER['REQUEST_METHOD'] === 'POST'
 	? (isset($_POST['return_to']) ? $_POST['return_to'] : '')
@@ -46,6 +53,7 @@ init_language($detected_lang);
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['auto_download']) && $_POST['auto_download'] === '1') {
 	$redirectParams = array(
 		'month' => $month,
+		'months' => implode(',', $months),
 		'year' => $year,
 		'place' => is_string($place) ? $place : '',
 		'lang' => $detected_lang
@@ -84,9 +92,14 @@ if ($cityName !== '') {
 if (is_numeric($monthlyLatitude) && is_numeric($monthlyLongitude)) {
 	$DEBUG = 0;
 	$g_agas = null;
-	$daysInMonth = (int)date('t', strtotime(sprintf('%04d-%02d-01', $year, $month)));
-	for ($day = 1; $day <= $daysInMonth; $day++) {
-		$date = sprintf('%04d-%02d-%02d', $year, $month, $day);
+	$monthlyDates = array();
+	foreach ($months as $sunMonth) {
+		$daysInMonth = (int)date('t', strtotime(sprintf('%04d-%02d-01', $year, $sunMonth)));
+		for ($day = 1; $day <= $daysInMonth; $day++) {
+			$monthlyDates[] = sprintf('%04d-%02d-%02d', $year, $sunMonth, $day);
+		}
+	}
+	foreach ($monthlyDates as $date) {
 		$dateTimestamp = strtotime($date);
 		$sunrise = getSunrise($dateTimestamp, (float)$monthlyLatitude, (float)$monthlyLongitude);
 		$sunset = getSunset($dateTimestamp, (float)$monthlyLatitude, (float)$monthlyLongitude);
@@ -112,6 +125,49 @@ if (is_numeric($monthlyLatitude) && is_numeric($monthlyLongitude)) {
 $panchangTitle = htmlspecialchars($isDetailedMonthlyPanchang ? __('detailed_monthly_panchang') : __('panchangam'), ENT_QUOTES, 'UTF-8');
 $monthYearLabel = htmlspecialchars($monthName . ' ' . $year, ENT_QUOTES, 'UTF-8');
 $placeLabel = htmlspecialchars($cityName, ENT_QUOTES, 'UTF-8');
+// Tamil date of every day, and the Tamil month(s) and year each English month covers.
+require_once __DIR__ . '/tamil_calendar_helper.php';
+$tamilCalendar = new PNKAstroCalendar();
+$tamilNames = array('சித்திரை', 'வைகாசி', 'ஆனி', 'ஆடி', 'ஆவணி', 'புரட்டாசி', 'ஐப்பசி', 'கார்த்திகை', 'மார்கழி', 'தை', 'மாசி', 'பங்குனி');
+$language = is_english() ? 'english' : 'tamil'; // translate_tamil_date() reads this global
+$monthlyTamilDates = array();
+$monthList = array();
+$shortMonths = array();
+foreach ($months as $listMonth) {
+	$tamilMonthsSeen = array();
+	$tamilYearsSeen = array();
+	$daysInMonth = (int)date('t', mktime(0, 0, 0, $listMonth, 1, $year));
+	$tamilMonths = $tamilCalendar->getMonths(sprintf('%04d-%02d-01', $year, $listMonth), sprintf('%04d-%02d-%02d', $year, $listMonth, $daysInMonth));
+	for ($day = 1; $day <= $daysInMonth; $day++) {
+		$date = sprintf('%04d-%02d-%02d', $year, $listMonth, $day);
+		foreach ($tamilMonths as $candidate) {
+			if ($candidate['start'] <= $date) $tamilStart = $candidate;
+		}
+		$tamilDay = (int)round((strtotime($date . ' UTC') - strtotime($tamilStart['start'] . ' UTC')) / 86400) + 1;
+		$tamilYear = getTamilYear($tamilStart['year'], 'சித்திரை', 4);
+		$tamilMonthName = translate_tamil_date($tamilNames[$tamilStart['rasi']]);
+		$tamilYearName = translate_tamil_date($tamilYear);
+		$monthlyTamilDates[$date] = array(
+			'day' => $tamilMonthName . ' ' . $tamilDay,
+			'full' => $tamilYearName . ', ' . $tamilMonthName . ' ' . $tamilDay
+		);
+		$tamilMonthsSeen[$tamilMonthName] = true;
+		$tamilYearsSeen[$tamilYearName] = true;
+	}
+	$monthList[] = array(
+		'month' => $listMonth,
+		'label' => __('greg_month_' . $listMonth) . ' ' . $year,
+		'tamil' => implode(' – ', array_keys($tamilMonthsSeen)) . ', ' . implode(' – ', array_keys($tamilYearsSeen)) . (is_english() ? ' year' : ' வருடம்')
+	);
+	$shortMonths[] = date('M', mktime(0, 0, 0, $listMonth, 1, 2000));
+}
+if (count($months) === 1) {
+	$fileMonths = $shortMonths[0] . '-' . $year;
+} elseif (count($months) === 12) {
+	$fileMonths = 'Full-Year-' . $year;
+} else {
+	$fileMonths = (count($months) <= 4 ? implode('-', $shortMonths) : count($months) . '-months') . '-' . $year;
+}
 $timezoneLabel = htmlspecialchars($TZ, ENT_QUOTES, 'UTF-8');
 $officeProfile = isset($_SESSION['userinfo']) && is_array($_SESSION['userinfo']) ? $_SESSION['userinfo'] : array();
 $officeName = isset($officeProfile['office_name']) ? trim((string)$officeProfile['office_name']) : '';
@@ -138,13 +194,16 @@ $officeContactEscaped = htmlspecialchars($officeContact, ENT_QUOTES, 'UTF-8');
    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
    <script src="html2pdf.bundle.min.js" type="text/javascript"></script>
 	<script>
-		var PDF_FILENAME = <?php echo json_encode(($isDetailedMonthlyPanchang ? 'Detailed-Panchang_' : 'Monthly-Panchang_') . date('M-Y', mktime(0, 0, 0, (int)$month, 1, (int)$year)) . '.pdf'); ?>;
+		var PDF_FILENAME = <?php echo json_encode(($isDetailedMonthlyPanchang ? 'Detailed-Panchang_' : 'Monthly-Panchang_') . $fileMonths . '.pdf'); ?>;
+		var MONTHLY_MONTHS = <?php echo json_encode($monthList, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT); ?>;
 		var AUTO_DOWNLOAD = <?php echo (isset($_POST['auto_download']) && $_POST['auto_download'] === '1') || (isset($_GET['auto_download']) && $_GET['auto_download'] === '1') ? 'true' : 'false'; ?>;
 		var AUTO_RETURN_URL = <?php echo json_encode($returnTo); ?>;
 	</script>
 	<script src="pdf_bridge.js?v=<?php echo filemtime(__DIR__ . '/pdf_bridge.js'); ?>" type="text/javascript"></script>
 	<script src="panchang.js?<?php echo date('ymdhis'); ?>"></script>
 	<script src="my_panchang.js?<?php echo date('ymdhis'); ?>"></script>
+	<script src="html2canvas.min.js?v=<?php echo filemtime(__DIR__ . '/html2canvas.min.js'); ?>"></script>
+	<script src="monthly_panchang_pages.js?v=<?php echo filemtime(__DIR__ . '/monthly_panchang_pages.js'); ?>"></script>
 	<script src="detailed_monthly_panchang.js?<?php echo filemtime(__DIR__ . '/detailed_monthly_panchang.js'); ?>"></script>
 	<script>
 		function reportMonthlyPanchangPdfCompletion(success) {
@@ -198,7 +257,8 @@ $officeContactEscaped = htmlspecialchars($officeContact, ENT_QUOTES, 'UTF-8');
 	</div>
 	<div class="monthly-panchang-title">
 		<h1><?php echo $panchangTitle; ?></h1>
-		<p><?php echo $monthYearLabel; ?></p>
+		<p><?php echo $monthYearLabel; ?><?php if ($isDetailedMonthlyPanchang) echo ' | ' . htmlspecialchars($monthList[0]['tamil'], ENT_QUOTES, 'UTF-8'); ?></p>
+		<?php if (!$isDetailedMonthlyPanchang): ?><p class="monthly-tamil-heading"><?php echo htmlspecialchars($monthList[0]['tamil'], ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?>
 	</div>
 	<div class="monthly-panchang-location">
 		<span><?php echo htmlspecialchars(__('place'), ENT_QUOTES, 'UTF-8'); ?></span>
@@ -262,12 +322,27 @@ yog = ["Vishkambham","Preethi","Aayushman","Saubhaghyam","Shobhanam","Adhikandam
 	var L_PAKSHA_SUK_ABBR = <?php echo json_encode(__('paksha_suk_abbr')); ?>;
 	var L_PAKSHA_KRI_ABBR = <?php echo json_encode(__('paksha_kri_abbr')); ?>;
 	var IS_ENGLISH = <?php echo is_english() ? 'true' : 'false'; ?>;
+	var MONTHLY_TAMIL_DATES = <?php echo json_encode($monthlyTamilDates, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT); ?>;
 
 </script>
 
 <div id="panchangContainer"></div>
 <script>
-	window.monthlyPanchangReady = generatePanchang(<?php echo $month; ?>, <?php echo $year; ?>).catch(function(error) {
+	// used by pdf_bridge.js to draw the second and later months
+	window.showMonthlyPanchangMonth = async function(entry) {
+		var title = document.querySelector('.monthly-panchang-title p');
+		if (title) title.textContent = entry.label + ' | ' + entry.tamil;
+		var footer = document.querySelector('.monthly-panchang-footer span:last-child');
+		if (footer) footer.textContent = <?php echo json_encode(html_entity_decode($panchangTitle, ENT_QUOTES, 'UTF-8'), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE); ?> + ' | ' + entry.label;
+		await generatePanchang(entry.month, <?php echo (int)$year; ?>);
+	};
+	// the simple report is laid out page by page; the detailed one pages itself
+	window.monthlyPanchangReady = (MONTHLY_DETAILED
+		? generatePanchang(<?php echo $month; ?>, <?php echo $year; ?>)
+		// the footer is further down the page, so wait until the page is read
+		: new Promise(function(resolve) { document.addEventListener('DOMContentLoaded', resolve, { once: true }); })
+			.then(function() { return buildMonthlyPanchangSheets(MONTHLY_MONTHS, <?php echo (int)$year; ?>); })
+	).catch(function(error) {
 		console.error('Monthly Panchang generation failed.', error);
 		var container = document.getElementById('panchangContainer');
 		if (container) {
