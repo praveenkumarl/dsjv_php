@@ -17,7 +17,7 @@ if($conn === false){
  
 if(isset($_REQUEST["term"])){
     // Prepare a select statement
-	$sql = "SELECT rowid, name,sex,place,birth_date,birth_time FROM birth_chart WHERE phone=$phone and ((name LIKE ?) or (birth_date LIKE ?))";
+	$sql = "SELECT rowid, name,sex,place,birth_date,birth_time FROM birth_chart WHERE phone=" . sql_number($phone) . " and ((name LIKE ?) or (birth_date LIKE ?))";
     
     if($stmt = mysqli_prepare($conn, $sql)){
         // Bind variables to the prepared statement as parameters

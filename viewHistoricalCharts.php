@@ -195,7 +195,7 @@ function getChartHistory()
 	$_SESSION['record'] = $rec_count;
 	
 	
-	$sql = "SELECT * FROM chart_history LIMIT ". $_SESSION['record']. "," . "1";
+	$sql = "SELECT * FROM chart_history LIMIT ". (int)$_SESSION['record']. "," . "1";
 	
 
 	debug($sql);

@@ -813,7 +813,7 @@ $cookie_name = "place";
 $cookie_value = $in_place;
 setcookie($cookie_name, $cookie_value, time() + (86400 * 30), "/"); // 86400 = 1 day
 
-$sql = "SELECT Latitude, Longitude, GMT_offset, GMT_offset_dsl FROM world_cities WHERE Place="."'".$place."'";
+$sql = "SELECT Latitude, Longitude, GMT_offset, GMT_offset_dsl FROM world_cities WHERE Place="."'".sql_escape($conn, $place)."'";
 $result = $conn->query($sql);
 
 if ($result->num_rows > 0) {

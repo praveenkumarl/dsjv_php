@@ -14,6 +14,11 @@ if (php_sapi_name() == 'cli') {
    require_once "lib.php";
 }
 
+if (PHP_SAPI !== 'cli') {
+	require_once __DIR__ . '/includes/admin_pin.php';
+	admin_require();
+}
+
 $conn="";
 $day_threshold = 30;
 $full_amount = 1000;

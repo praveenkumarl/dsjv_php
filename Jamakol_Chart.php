@@ -1299,7 +1299,7 @@ if($DEBUG==0){
 	}
 }
 
-$sql = "SELECT Latitude, Longitude, GMT_offset, GMT_offset_dsl FROM world_cities WHERE Place="."'".$place."'"." AND TZ="."'".$TZ."'";
+$sql = "SELECT Latitude, Longitude, GMT_offset, GMT_offset_dsl FROM world_cities WHERE Place="."'".sql_escape($conn, $place)."'"." AND TZ="."'".sql_escape($conn, $TZ)."'";
 
 debug($sql);
 
@@ -1549,7 +1549,7 @@ if(mysqli_query($conn, $sql)){
 startSqlTxn($conn);
 
 try {
-	$sql = "INSERT INTO input_data VALUES ('$today_sunrise','$today_sunset','$tomo_sunrise','$prev_sunset','$chart_date','$chart_datetime','$place','$tz_offset')";
+	$sql = "INSERT INTO input_data VALUES ('" . sql_escape($conn, $today_sunrise) . "','" . sql_escape($conn, $today_sunset) . "','" . sql_escape($conn, $tomo_sunrise) . "','" . sql_escape($conn, $prev_sunset) . "','" . sql_escape($conn, $chart_date) . "','" . sql_escape($conn, $chart_datetime) . "','" . sql_escape($conn, $place) . "','" . sql_escape($conn, $tz_offset) . "')";
 	if(mysqli_query($conn, $sql)){
 		if($DEBUG==1){ echo "Records inserted successfully."; }
 	} else{
@@ -1572,7 +1572,7 @@ startSqlTxn($conn);
 
 try {
 	//$sql = "CALL prepareChartData()";
-	$sql = "CALL prepareJamaChartData($sun_house,$sun_degree,$in_degree,$DEBUG)"; //in_degree is boolean flag to enable degree display
+	$sql = "CALL prepareJamaChartData($sun_house,$sun_degree," . sql_number($in_degree) . "," . sql_number($DEBUG) . ")"; //in_degree is boolean flag to enable degree display
 	
 	if($res=mysqli_query($conn, $sql)){
 		if($DEBUG==1){ 

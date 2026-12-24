@@ -197,18 +197,18 @@ function saveBirthChartToDB($in_savemode)
 
 	try {	
 		if($in_savemode==0){ //insert
-			$sql = "INSERT INTO birth_chart (phone,name,sex,place,birth_date,birth_time,notes) VALUES ('$phone','$name','$sex','$place','$date','$time','$g_notes')";
+			$sql = "INSERT INTO birth_chart (phone,name,sex,place,birth_date,birth_time,notes) VALUES ('" . sql_escape($conn, $phone) . "','" . sql_escape($conn, $name) . "','" . sql_escape($conn, $sex) . "','" . sql_escape($conn, $place) . "','" . sql_escape($conn, $date) . "','" . sql_escape($conn, $time) . "','" . sql_escape($conn, $g_notes) . "')";
 			$msg = 'Record inserted successfully...';
 		}
 		else{ //update existing record
-			$sql = "UPDATE birth_chart SET phone='$phone',name='$name',sex='$sex',place='$place',birth_date='$date',birth_time='$time',notes='$g_notes' where rowid='$g_rowid'";
+			$sql = "UPDATE birth_chart SET phone='" . sql_escape($conn, $phone) . "',name='" . sql_escape($conn, $name) . "',sex='" . sql_escape($conn, $sex) . "',place='" . sql_escape($conn, $place) . "',birth_date='" . sql_escape($conn, $date) . "',birth_time='" . sql_escape($conn, $time) . "',notes='" . sql_escape($conn, $g_notes) . "' where rowid='" . sql_escape($conn, $g_rowid) . "'";
 			$msg = 'Record updated successfully...';
 		}
 		
 		if(mysqli_query($conn, $sql)){
 			if($g_default_save){
 				if($in_savemode == 0){
-					$sql = "SELECT getMaxBirthRowId('$phone') AS rowid;";
+					$sql = "SELECT getMaxBirthRowId('" . sql_escape($conn, $phone) . "') AS rowid;";
 					if($result = mysqli_query($conn, $sql)){
 						$row = $result->fetch_assoc();
 						$g_rowid = $row["rowid"];
@@ -257,7 +257,7 @@ function saveMatchingChartToDB()
 	startSqlTxn($conn);
 
 	try {	
-		$sql = "INSERT INTO matching_chart (phone,g_name,g_place,g_birth_date,g_birth_time,b_name,b_place,b_birth_date,b_birth_time,mark) VALUES ('$phone','$girlname','$place_girl','$date_girl','$time_girl','$boyname','$place_boy','$date_boy','$time_boy','$mark')";
+		$sql = "INSERT INTO matching_chart (phone,g_name,g_place,g_birth_date,g_birth_time,b_name,b_place,b_birth_date,b_birth_time,mark) VALUES ('" . sql_escape($conn, $phone) . "','" . sql_escape($conn, $girlname) . "','" . sql_escape($conn, $place_girl) . "','" . sql_escape($conn, $date_girl) . "','" . sql_escape($conn, $time_girl) . "','" . sql_escape($conn, $boyname) . "','" . sql_escape($conn, $place_boy) . "','" . sql_escape($conn, $date_boy) . "','" . sql_escape($conn, $time_boy) . "','" . sql_escape($conn, $mark) . "')";
 		
 		if(mysqli_query($conn, $sql)){
 			echo "<script>alert('Records inserted successfully.');showSavedMatchingCharts();</script>";
@@ -294,10 +294,10 @@ function saveJamaChartToDB($in_savemode)
 
 	try {
 		if($in_savemode==0){ //insert
-			$sql = "INSERT INTO jama_chart (phone,question,analysis,place,birth_date,birth_time) VALUES ('$phone','$question','$analysis','$place','$date','$time')";
+			$sql = "INSERT INTO jama_chart (phone,question,analysis,place,birth_date,birth_time) VALUES ('" . sql_escape($conn, $phone) . "','" . sql_escape($conn, $question) . "','" . sql_escape($conn, $analysis) . "','" . sql_escape($conn, $place) . "','" . sql_escape($conn, $date) . "','" . sql_escape($conn, $time) . "')";
 		}
 		else{ //update existing record
-			$sql = "UPDATE jama_chart SET question='$question',analysis='$analysis' where rowid='$g_rowid'";
+			$sql = "UPDATE jama_chart SET question='" . sql_escape($conn, $question) . "',analysis='" . sql_escape($conn, $analysis) . "' where rowid='" . sql_escape($conn, $g_rowid) . "'";
 		}
 	
 		if(mysqli_query($conn, $sql)){

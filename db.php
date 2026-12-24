@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/error_guard.php';
 require "db_config.php";
+require_once __DIR__ . '/includes/sql_safe.php';
 
 
 function dbConnect($conn)
@@ -53,6 +54,9 @@ function logActivity($conn,$phone,$activity)
 	startSqlTxn($conn);
 
 	try {
+		// activity text carries whatever the user typed
+		$phone = sql_escape($conn, $phone);
+		$activity = sql_escape($conn, $activity);
 		$sql = "INSERT LOW_PRIORITY INTO activity_log VALUES (CONVERT_TZ(LOCALTIMESTAMP(),'+00:00','+05:30'),'$phone','$activity')";
 		//$sql = "INSERT LOW_PRIORITY INTO activity_log VALUES (LOCALTIMESTAMP(),'$phone','$activity')";
 		if(!mysqli_query($conn, $sql)){

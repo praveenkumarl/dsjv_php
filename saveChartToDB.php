@@ -101,7 +101,7 @@ function saveChartDetailsToDB()
 		
 		echo $phone;
 		
-		$sql = "INSERT INTO chart_history VALUES ('$db_date','$chart_time','$place','$chart_question','$chart_analysis'.'$phone')";
+		$sql = "INSERT INTO chart_history VALUES ('" . sql_escape($conn, $db_date) . "','" . sql_escape($conn, $chart_time) . "','" . sql_escape($conn, $place) . "','" . sql_escape($conn, $chart_question) . "','" . sql_escape($conn, $chart_analysis) . "'.'" . sql_escape($conn, $phone) . "')";
 		
 		echo $sql;
 	

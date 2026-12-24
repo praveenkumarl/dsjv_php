@@ -18,7 +18,7 @@ function deleteBirthChart()
 	startSqlTxn($conn);
 
 	try {	
-		$sql = "DELETE FROM birth_chart WHERE rowid=$rowid";
+		$sql = "DELETE FROM birth_chart WHERE rowid=" . sql_number($rowid) . "";
 	
 		if(mysqli_query($conn, $sql)){
 			//echo "<script>alert('Records deleted successfully.');</script>";
@@ -48,7 +48,7 @@ function deleteMatchingChart()
 	startSqlTxn($conn);
 
 	try {	
-		$sql = "DELETE FROM matching_chart WHERE rowid=$rowid";
+		$sql = "DELETE FROM matching_chart WHERE rowid=" . sql_number($rowid) . "";
 	
 		if(mysqli_query($conn, $sql)){
 			//echo "<script>alert('Records deleted successfully.');</script>";
@@ -78,7 +78,7 @@ function deleteJamaChart()
 	startSqlTxn($conn);
 
 	try {	
-		$sql = "DELETE FROM jama_chart WHERE rowid=$rowid";
+		$sql = "DELETE FROM jama_chart WHERE rowid=" . sql_number($rowid) . "";
 	
 		if(mysqli_query($conn, $sql)){
 			//echo "<script>alert('Records deleted successfully.');</script>";

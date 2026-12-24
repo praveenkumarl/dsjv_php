@@ -3,6 +3,8 @@ require_once __DIR__ . '/client_theme_config.php';
 
 function clientThemeRequireAdmin()
 {
+	require_once __DIR__ . '/includes/admin_pin.php';
+	admin_require();
 	$userType = isset($_SESSION['userinfo']['user_type']) && is_string($_SESSION['userinfo']['user_type'])
 		? strtoupper(trim($_SESSION['userinfo']['user_type']))
 		: '';

@@ -1,5 +1,8 @@
 <?php 
 include_once "lib.php";
+require_once __DIR__ . '/includes/admin_pin.php';
+admin_require(array('ADMIN', 'SUPER'));
+if ($_SERVER['REQUEST_METHOD'] === 'POST') admin_require_csrf();
 
 $key = isset($_GET['key']) ? $_GET['key'] : "-1";
 $_SESSION['menu_clicked'] = true;
@@ -141,6 +144,7 @@ if(!isset($_POST['insert_submitted'])){
 		<form name="register" action="new_registration_mobile_admin.php" method="post">
 			<input type="hidden" name="insert_submitted" value="1" />
 			<input type="hidden" name="db_operation" value="i" />
+			<?php echo admin_csrf_field(); ?>
 			<table style="width:90%; text-align: left">
 				<tr>
 					<td colspan=2><P style="color:#660000;font-weight:bold; font-size:20px; text-align:center">User Registration</P></td>
@@ -246,7 +250,7 @@ function register_mobile()
 	//$pin = $_POST['pin']; 
 
 	try {
-		$sql = "INSERT INTO user (name, phone, pass, imei, place, tz, GMT_offset, GMT_offset_dsl, last_login, user_type,registered_date) VALUES ('$name','$phone','$loginpass','$key','$place', '$tz', '$gmt_offset', '$gmt_offset_dsl', NULL,'$usertype',CONVERT_TZ(LOCALTIMESTAMP(),'+00:00','+05:30'))";
+		$sql = "INSERT INTO user (name, phone, pass, imei, place, tz, GMT_offset, GMT_offset_dsl, last_login, user_type,registered_date) VALUES ('" . sql_escape($conn, $name) . "','" . sql_escape($conn, $phone) . "','" . sql_escape($conn, $loginpass) . "','" . sql_escape($conn, $key) . "','" . sql_escape($conn, $place) . "', '" . sql_escape($conn, $tz) . "', '" . sql_escape($conn, $gmt_offset) . "', '" . sql_escape($conn, $gmt_offset_dsl) . "', NULL,'" . sql_escape($conn, $usertype) . "',CONVERT_TZ(LOCALTIMESTAMP(),'+00:00','+05:30'))";
 
 		//$sql = "INSERT INTO user VALUES ('a','9999999','9999999',0,null)";
 	

@@ -12,10 +12,8 @@ $userTotalPages = 1;
 
 $DEBUG= (int) isset($_SESSION['debug']) ? $_SESSION['debug'] : 0;
 
-if(!isset($_SESSION['userinfo']) or (!strcmp($_SESSION['userinfo']['user_type'],'SUPER')==0 and !strcmp($_SESSION['userinfo']['user_type'],'ADMIN')==0)){
-	echo "You are not athorized to access this page!!!";
-	return;
-}
+require_once __DIR__ . '/includes/admin_pin.php';
+admin_require(array('ADMIN', 'SUPER'));
 
 $maintenanceSection = isset($_GET['section']) && $_GET['section'] === 'theme' ? 'theme' : 'users';
 
@@ -208,10 +206,24 @@ function placeOnBlur() {
 	
 }
 
+function adminPost(url, fields){
+	var form = document.createElement('form');
+	form.method = 'post';
+	form.action = url;
+	fields.admin_csrf = <?php echo json_encode(admin_csrf_token()); ?>;
+	Object.keys(fields).forEach(function(name){
+		var input = document.createElement('input');
+		input.type = 'hidden';
+		input.name = name;
+		input.value = fields[name];
+		form.appendChild(input);
+	});
+	document.body.appendChild(form);
+	form.submit();
+}
+
 function actAs(num){
-	var url = 'actAs.php?rowid='+num;
-	//alert(url);
-	window.open(url,'_self');
+	adminPost('actAs.php', {rowid: num});
 }
 
 function openUserInfo(rowid){

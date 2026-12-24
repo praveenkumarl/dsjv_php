@@ -40,7 +40,7 @@ function athenticate_web()
 					
 					if(password_verify($loginpass,$db_password))
 					{  
-						$sql = "UPDATE user SET last_login=LOCALTIMESTAMP(), imei='$g_session_id' where phone='$phone'";
+						$sql = "UPDATE user SET last_login=LOCALTIMESTAMP(), imei='" . sql_escape($conn, $g_session_id) . "' where phone='$phone'";
 						
 						mysqli_query($conn, $sql);
 
@@ -106,7 +106,7 @@ function validUser($session_id){
 	startSqlTxn($conn);
 
 	try {
-		$sql = "SELECT imei from user where phone='$phone' AND imei='$session_id'";
+		$sql = "SELECT imei from user where phone='$phone' AND imei='" . sql_escape($conn, $session_id) . "'";
 	
 		if(($result = mysqli_query($conn, $sql))){
 				$count = mysqli_num_rows($result);

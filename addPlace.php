@@ -1,19 +1,13 @@
 <?php  
 include "lib.php";
+require_once __DIR__ . '/includes/admin_pin.php';
+admin_require(array('ADMIN', 'SUPER'));
+if ($_SERVER['REQUEST_METHOD'] === 'POST') admin_require_csrf();
 
 $conn="";
 $sql="";
 $tz_arr=array();
 $country_arr=array();
-
-if(isset($_POST['name'])){
-	$user_name=isset($_POST['name']) ? $_POST['name'] : $_GET['name'];
-	$sql = "SELECT name,phone,imei,last_login,user_type,registered_date from user where name='$user_name'";
-}
-elseif(isset($_GET['rowid'])){
-	$rowid=isset($_POST['rowid']) ? $_POST['rowid'] : $_GET['rowid'];
-	$sql = "SELECT name,phone,imei,last_login,user_type,registered_date from user where rowid='$rowid'";
-}
 
 $usertype=isset($_SESSION['usertype']) ? $_SESSION['usertype'] : "";
 
@@ -91,10 +85,15 @@ function updatePlace(){
 	$GMT_offset_dsl = $_POST['GMT_offset_dsl'];
 	
 	
+	// these two go into the query without quotes
+	if(sql_number($lat) === 'NULL' || sql_number($long) === 'NULL'){
+		app_fail('addPlace: latitude and longitude must be numbers', 400);
+	}
+
 	$conn = dbConnect($conn);
 
 	try {
-		$sql = "INSERT INTO world_cities (Place,other_names,country,Latitude,Longitude,TZ,GMT_offset,GMT_offset_dsl) values ('$place','$place','$country',$lat,$long,'$TZ','$GMT_offset','$GMT_offset_dsl')";
+		$sql = "INSERT INTO world_cities (Place,other_names,country,Latitude,Longitude,TZ,GMT_offset,GMT_offset_dsl) values ('" . sql_escape($conn, $place) . "','" . sql_escape($conn, $place) . "','" . sql_escape($conn, $country) . "'," . sql_number($lat) . "," . sql_number($long) . ",'" . sql_escape($conn, $TZ) . "','" . sql_escape($conn, $GMT_offset) . "','" . sql_escape($conn, $GMT_offset_dsl) . "')";
 		
 		if($result = mysqli_query($conn, $sql)){
 			echo "<script>alert('Place added successfully!!!')</script>";
@@ -195,6 +194,7 @@ function updatePostValues(){
 		if(!isset($_POST['Place'])){
 			echo "<div class='divTable blueTable' style='height:40px;width:360px;margin-left:10px'>";
 			echo "<form name='addPlace' id='addPlace' action='addPlace.php' method='post'>";
+			echo admin_csrf_field();
 			echo "<div class='divTableRow'>";
 				echo "<div class='divPanchangHeading'>Place*</div>";
 				echo "<div class='divPanchang' style='color:black;font-size:10px;font-weight:bold;width:40px;'><input type='text' name='Place' autofocus style='width:220px'></div>";

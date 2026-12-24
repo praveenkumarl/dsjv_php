@@ -21,7 +21,7 @@ function getChartDetails(&$page, $recordsPerPage)
 	}
 
 	try {
-		$countResult = mysqli_query($conn, "SELECT COUNT(*) AS total FROM jama_chart WHERE phone='$phone'");
+		$countResult = mysqli_query($conn, "SELECT COUNT(*) AS total FROM jama_chart WHERE phone='" . sql_escape($conn, $phone) . "'");
 		if ($countResult) {
 			$countRow = mysqli_fetch_assoc($countResult);
 			$totalRecords = (int)$countRow["total"];
@@ -35,7 +35,7 @@ function getChartDetails(&$page, $recordsPerPage)
 		$offset = ($page - 1) * $recordsPerPage;
 		$sql = "SELECT rowid, phone, question, analysis, place, birth_date, birth_time
 				FROM jama_chart
-				WHERE phone='$phone'
+				WHERE phone='" . sql_escape($conn, $phone) . "'
 				ORDER BY rowid DESC
 				LIMIT $offset, $recordsPerPage";
 

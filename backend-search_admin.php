@@ -1,3 +1,8 @@
+<?php
+require_once __DIR__ . '/webview_only.php';
+require_once __DIR__ . '/includes/admin_pin.php';
+admin_require(array('ADMIN', 'SUPER'));
+?>
 <link rel="stylesheet" href="css/chart_style.css?<?php echo date('ymdhis'); ?>">
 <?php
 include "db.php";

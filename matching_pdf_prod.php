@@ -3502,7 +3502,7 @@ if($DEBUG==0){
 	}
 }
 
-$sql = "SELECT Latitude, Longitude, GMT_offset, GMT_offset_dsl,country FROM world_cities WHERE Place="."'".$place_girl."'"." AND TZ="."'".$TZ_girl."'";
+$sql = "SELECT Latitude, Longitude, GMT_offset, GMT_offset_dsl,country FROM world_cities WHERE Place="."'".sql_escape($conn, $place_girl)."'"." AND TZ="."'".sql_escape($conn, $TZ_girl)."'";
 
 $result = $conn->query($sql);
 
@@ -3720,7 +3720,7 @@ $transit_date = isset($_POST['in_date_boy']) ? $_POST['in_date_boy'] : date('Y-m
 $transit_time = isset($_POST['in_time_boy']) ? $_POST['in_time_boy'] : date('H:i:s');
 
 //get boys lat/long
-$sql = "SELECT Latitude, Longitude, GMT_offset, GMT_offset_dsl,country FROM world_cities WHERE Place="."'".$place_boy."'"." AND TZ="."'".$TZ_boy."'";
+$sql = "SELECT Latitude, Longitude, GMT_offset, GMT_offset_dsl,country FROM world_cities WHERE Place="."'".sql_escape($conn, $place_boy)."'"." AND TZ="."'".sql_escape($conn, $TZ_boy)."'";
 $result = $conn->query($sql);
 
 if ($result->num_rows > 0) {

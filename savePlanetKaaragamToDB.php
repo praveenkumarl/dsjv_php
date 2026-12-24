@@ -6,6 +6,9 @@ if($_GET['debug']==1)
     ini_set('display_errors', 0);
 
 include "db.php"; 
+require_once __DIR__ . '/includes/admin_pin.php';
+admin_require();
+admin_require_csrf();
 $_SESSION['error']="";
 ?>
 
@@ -77,7 +80,7 @@ function saveKaaragaDetailsToDB()
 	startSqlTxn($conn);
 
 	try {
-		$sql = "INSERT INTO kaaragam (planet,kaaragam,date_updated) VALUES ('$planet','$kaaragam',CONVERT_TZ(LOCALTIMESTAMP(),'+00:00','+05:30'))";
+		$sql = "INSERT INTO kaaragam (planet,kaaragam,date_updated) VALUES ('" . sql_escape($conn, $planet) . "','" . sql_escape($conn, $kaaragam) . "',CONVERT_TZ(LOCALTIMESTAMP(),'+00:00','+05:30'))";
 	
 		if(mysqli_query($conn, $sql)){
 			debug("Records inserted successfully.");

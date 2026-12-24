@@ -26,10 +26,8 @@ $userTotalPages = 1;
 
 $DEBUG= (int) isset($_SESSION['debug']) ? $_SESSION['debug'] : 0;
 
-if(!isset($_SESSION['userinfo']) or !strcmp($_SESSION['userinfo']['user_type'],'ADMIN')==0){
-	echo "You are not athorized to access this page!!!";
-	return;
-}
+require_once __DIR__ . '/includes/admin_pin.php';
+admin_require();
 
 $adminSection = isset($_GET['section']) && $_GET['section'] === 'theme' ? 'theme' : 'dashboard';
 $migrationAdminOpen = false;
@@ -472,10 +470,24 @@ function placeOnBlur() {
 	}
 }
 
+function adminPost(url, fields){
+	var form = document.createElement('form');
+	form.method = 'post';
+	form.action = url;
+	fields.admin_csrf = <?php echo json_encode(admin_csrf_token()); ?>;
+	Object.keys(fields).forEach(function(name){
+		var input = document.createElement('input');
+		input.type = 'hidden';
+		input.name = name;
+		input.value = fields[name];
+		form.appendChild(input);
+	});
+	document.body.appendChild(form);
+	form.submit();
+}
+
 function actAs(num){
-	var url = 'actAs.php?rowid='+num;
-	//alert(url);
-	window.open(url,'_self');
+	adminPost('actAs.php', {rowid: num});
 }
 
 function openUserInfo(rowid){
@@ -509,6 +521,7 @@ function getTamilDate(){
 				</div>
 				<p class="admin-runtime-note">Request from <?php echo isMobileDevice() ? 'mobile or tablet' : 'desktop or laptop'; ?></p>
 				<form class="admin-settings-form" name="adminAppInfo" action="AppInfoUpdate.php" method="post">
+					<?php echo admin_csrf_field(); ?>
 					<div class="admin-form-field">
 						<label for="frmAppName">App name</label>
 						<input type="text" id="frmAppName" name="frmAppName" value="<?php echo htmlspecialchars(isset($appInfo['app_name']) ? (string)$appInfo['app_name'] : '', ENT_QUOTES, 'UTF-8'); ?>">

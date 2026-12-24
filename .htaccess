@@ -21,6 +21,11 @@ Options -Indexes
   Require all denied
 </FilesMatch>
 
+# The admin PIN hash and lockout records are read by PHP only.
+<FilesMatch "^admin_pin\.(secret|attempts)\.php$">
+  Require all denied
+</FilesMatch>
+
 # Database dumps and scripts are for the command line only.
 <FilesMatch "(?i)\.sql(\.(gz|zip|bak))?$">
   Require all denied

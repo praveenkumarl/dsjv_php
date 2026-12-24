@@ -49,7 +49,7 @@ function register()
 	//$pin = $_POST['pin']; 
 
 	try {
-		$sql = "INSERT INTO user (name, phone, pass, imei, last_login, user_type,registered_date) VALUES ('$name','$phone','$loginpass','$key',NULL,'FREE',CONVERT_TZ(LOCALTIMESTAMP(),'+00:00','+05:30'))";
+		$sql = "INSERT INTO user (name, phone, pass, imei, last_login, user_type,registered_date) VALUES ('" . sql_escape($conn, $name) . "','" . sql_escape($conn, $phone) . "','" . sql_escape($conn, $loginpass) . "','" . sql_escape($conn, $key) . "',NULL,'FREE',CONVERT_TZ(LOCALTIMESTAMP(),'+00:00','+05:30'))";
 
 		//$sql = "INSERT INTO user VALUES ('a','9999999','9999999',0,null)";
 	
@@ -93,7 +93,7 @@ function register_mobile()
 	//$pin = $_POST['pin']; 
 
 	try {
-		$sql = "INSERT INTO user (name, phone, pass, imei, place, tz, GMT_offset, GMT_offset_dsl, last_login, user_type,registered_date) VALUES ('$name','$phone','$loginpass','$key','$place', '$tz', '$gmt_offset', '$gmt_offset_dsl', NULL,'FREE',CONVERT_TZ(LOCALTIMESTAMP(),'+00:00','+05:30'))";
+		$sql = "INSERT INTO user (name, phone, pass, imei, place, tz, GMT_offset, GMT_offset_dsl, last_login, user_type,registered_date) VALUES ('" . sql_escape($conn, $name) . "','" . sql_escape($conn, $phone) . "','" . sql_escape($conn, $loginpass) . "','" . sql_escape($conn, $key) . "','" . sql_escape($conn, $place) . "', '" . sql_escape($conn, $tz) . "', '" . sql_escape($conn, $gmt_offset) . "', '" . sql_escape($conn, $gmt_offset_dsl) . "', NULL,'FREE',CONVERT_TZ(LOCALTIMESTAMP(),'+00:00','+05:30'))";
 
 		//$sql = "INSERT INTO user VALUES ('a','9999999','9999999',0,null)";
 	
@@ -143,7 +143,7 @@ function add_userExpiry_data($validity_days)
 	//$pin = $_POST['pin']; 
 
 	try {
-		$sql = "INSERT INTO user_trial (phone, imei, expiry_date) VALUES ('$phone','$key',CONVERT_TZ(DATE_ADD(LOCALTIMESTAMP(),INTERVAL $validity_days DAY),'+00:00','+05:30'))"; // one year expiry
+		$sql = "INSERT INTO user_trial (phone, imei, expiry_date) VALUES ('" . sql_escape($conn, $phone) . "','" . sql_escape($conn, $key) . "',CONVERT_TZ(DATE_ADD(LOCALTIMESTAMP(),INTERVAL $validity_days DAY),'+00:00','+05:30'))"; // one year expiry
 	
 		if(!($result = mysqli_query($conn, $sql))){
 			echo "<script>alert('Error: Server error');</script>";
