@@ -79,7 +79,7 @@ function displayChart($in,$out)
 echo <<<EOL
 <div class="container" id="container" style="horizontal-align:center">
 	<div class="divTable blueTable" id="chart">
-		<div class="overlay1"><br>பெரியநாயகி துணை</br></div>
+		<div class="overlay1"></div>
 		<div class="divTableBody">
 			<div class="divTableRow">
 					<div class="divTableOuterCell">$out[11]</div>

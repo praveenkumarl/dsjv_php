@@ -1,0 +1,75 @@
+/* one-page matching report: bride side pink, groom side blue */
+html body.astro-pdf-report--matching #onepage { background: linear-gradient(90deg, #ffe3f0 0%, #fff6fa 34%, #ffffff 50%, #f3f9ff 66%, #dcefff 100%) !important; }
+html body.astro-pdf-report--matching #onepage > .header-parent { align-items: center; justify-content: space-between; padding: 2mm 4mm !important; border: 0 !important; border-radius: 3mm !important; background: linear-gradient(90deg, #f9c4dd, #fdf0f6 45%, #eef6ff 55%, #bfdcfb) !important; }
+html body.astro-pdf-report--matching #onepage .matching-pdf-header-title { color: #3b1d4f; }
+html body.astro-pdf-report--matching #onepage .matching-pdf-hero-image { height: 20mm; }
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell { border: .35mm solid #d9c7e8 !important; border-radius: 3mm; padding: 1.5mm !important; }
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell:nth-child(1) { border-color: #f3a9cc !important; background: #fff0f7 !important; }
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell:nth-child(2) { background: #ffffff !important; }
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell:nth-child(3) { border-color: #9cc8f5 !important; background: #eef6ff !important; }
+html body.astro-pdf-report--matching #onepage .matching-pdf-chart-card { border: 0 !important; background: transparent !important; box-shadow: none !important; }
+html body.astro-pdf-report--matching #onepage .matching-pdf-chart-card .bc-chart-svg { width: 58mm; }
+html body.astro-pdf-report--matching #onepage .matching-pdf-chart-card .bc-card-title { font-size: 10pt; }
+html body.astro-pdf-report--matching #onepage .matching-pdf-chart-card--bride .bc-card-title { color: #a3155b; }
+html body.astro-pdf-report--matching #onepage .matching-pdf-chart-card--groom .bc-card-title { color: #12528f; }
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell .divPanchangHeading,
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell .divGirlPanchangHeading,
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell .divBoyPanchangHeading,
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell .divGirlPanchang,
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell .divBoyPanchang { padding: .9mm .8mm; font-size: 7.6pt !important; }
+html body.astro-pdf-report--matching #onepage .divGirlPanchang { background: #fffafd !important; }
+html body.astro-pdf-report--matching #onepage .divBoyPanchang { background: #f8fbff !important; }
+html body.astro-pdf-report--matching #onepage .divMatchingPercent { width: 24mm; height: 17mm; border-radius: 4mm; font-size: 16pt; font-weight: 800; }
+/* used only when a long report would run past the page */
+html body.astro-pdf-report--matching #onepage.mp-tight .matching-pdf-hero { display: none; }
+html body.astro-pdf-report--matching #onepage.mp-tight .matching-pdf-chart-card .bc-chart-svg { width: 50mm; }
+html body.astro-pdf-report--matching #onepage.mp-tight .divHoroDetailCell :is(.divPanchangHeading, .divGirlPanchangHeading, .divBoyPanchangHeading, .divGirlPanchang, .divBoyPanchang) { padding: .45mm .6mm; font-size: 6.6pt !important; }
+/* solid verdict colour with white figures, the same on screen and in the exported file */
+html body.astro-pdf-report--matching #onepage .divMatchingPercent#mark { background-image: none !important; box-shadow: none !important; color: #fff !important; border: 1mm solid #fff !important; outline: .4mm solid #d9c7e8; text-shadow: 0 .2mm .6mm rgba(0, 0, 0, .55); }
+
+/* score card: figure, then the three bands, then the note */
+html body.astro-pdf-report--matching #onepage .divMatchingPercent#mark { width: 30mm; height: 16mm; margin-bottom: 2mm; }
+html body.astro-pdf-report--matching #onepage .mp-legend { display: flex; justify-content: center; gap: 1.2mm; width: 100%; margin: 0 0 1.5mm; }
+html body.astro-pdf-report--matching #onepage .mp-band { display: block; flex: 1; padding: 1mm .5mm; border: .3mm solid #e3e0ec; border-radius: 2mm; background: #fff; color: #2a2540; font-size: 7.6pt; font-weight: 700; line-height: 1.35; text-align: center; }
+html body.astro-pdf-report--matching #onepage .mp-band i { display: block; height: 1.2mm; margin: 0 2.5mm .8mm; border-radius: 1mm; }
+html body.astro-pdf-report--matching #onepage .mp-band small { display: block; color: #6b6685; font-size: 6.6pt; font-weight: 400; }
+html body.astro-pdf-report--matching #onepage .mp-band[data-band="poor"] i { background: #e5484d; }
+html body.astro-pdf-report--matching #onepage .mp-band[data-band="average"] i { background: #f5a524; }
+html body.astro-pdf-report--matching #onepage .mp-band[data-band="good"] i { background: #30a46c; }
+html body.astro-pdf-report--matching #onepage .mp-band.is-current { border-color: #3b1d4f; background: #f5f1fb; }
+html body.astro-pdf-report--matching #onepage .mp-note { width: 100% !important; }
+html body.astro-pdf-report--matching #onepage .mp-note * { margin: 0; color: #9b1c1c !important; font-size: 7pt; font-weight: 600; line-height: 1.45; text-align: center; }
+html body.astro-pdf-report--matching #onepage .mp-note:not(:empty) { padding: 1mm 1.5mm; border: .3mm solid #f3c6c6; border-radius: 2mm; background: #fff5f5; }
+
+/* the three tables: hairline rules, tinted labels, a banded title */
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell .divTable { border-collapse: collapse; }
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell .divTableRow > div { border: .25mm solid #dcd6e8 !important; vertical-align: middle; color: #1f1b36 !important; }
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell:nth-child(1) .divTableRow > div { border-color: #f4c4dc !important; }
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell:nth-child(3) .divTableRow > div { border-color: #bcd6f5 !important; }
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell .divGirlPanchangHeading { background: #fde3ef !important; color: #7d1046 !important; text-align: left; font-weight: 700; }
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell .divBoyPanchangHeading { background: #e3f0ff !important; color: #0d3f75 !important; text-align: left; font-weight: 700; }
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell:is(:nth-child(1), :nth-child(3)) .divTableRow:nth-child(even) > div:last-child { background: #fff !important; }
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell:nth-child(2) .divTableRow > div:first-child { background: #f5f1fb !important; color: #3b1d4f !important; text-align: left; font-weight: 700; }
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell:nth-child(2) .divTableRow > div:last-child:not(:first-child) { background: #fff !important; }
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell .divMatchingTitle { border: 0 !important; background: linear-gradient(90deg, #a3155b, #3b1d4f 50%, #12528f) !important; color: #fff !important; font-size: 8.6pt; font-weight: 700; padding: 1.4mm; text-align: center; }
+
+/* rules table: name | details | mark */
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell:nth-child(2) .divTableRow.mp-rule { display: grid; grid-template-columns: 30% minmax(0, 1fr) 8mm; border-bottom: .25mm solid #e6e1f0; }
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell:nth-child(2) .mp-rule > div { display: flex; flex-direction: column; justify-content: center; border: 0 !important; padding: 1.1mm 1mm; font-size: 7.4pt !important; line-height: 1.35 !important; }
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell:nth-child(2) .mp-rule > .mp-status { align-items: center; padding: 0; background: transparent !important; }
+html body.astro-pdf-report--matching #onepage .mp-status b { display: block; width: 5mm; height: 5mm; border-radius: 50%; background: #30a46c; color: #fff; font-size: 8pt; line-height: 4.8mm; text-align: center; }
+html body.astro-pdf-report--matching #onepage .mp-status small { margin-top: .5mm; color: #3b1d4f; font-size: 6.6pt; font-weight: 700; }
+html body.astro-pdf-report--matching #onepage .mp-fail .mp-status b { background: #e5484d; }
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell:nth-child(2) .mp-rule.mp-fail > div:nth-child(2),
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell:nth-child(2) .mp-rule.mp-fail > .mp-status { background: #fff1f1 !important; }
+html body.astro-pdf-report--matching #onepage .mp-rule .divStarMatch { width: 100%; font-size: 7.4pt; line-height: 1.35; text-align: center; }
+html body.astro-pdf-report--matching #onepage .mp-split { display: grid; grid-template-columns: 1fr 1fr; gap: 1mm; margin-top: .8mm; }
+html body.astro-pdf-report--matching #onepage .mp-split em { color: #3b1d4f; font-style: normal; font-weight: 800; }
+html body.astro-pdf-report--matching #onepage .mp-checks { display: grid; grid-template-columns: 1fr 1fr; gap: .6mm 1.5mm; text-align: left; }
+html body.astro-pdf-report--matching #onepage .mp-checks span { display: block; }
+html body.astro-pdf-report--matching #onepage .mp-checks i { display: inline-block; width: 3mm; font-style: normal; font-weight: 800; color: #1f8a55; }
+html body.astro-pdf-report--matching #onepage .mp-checks .mp-no i { color: #d13438; }
+/* the same warning already sits under the score */
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell:nth-child(2) > .divDisclaimer { display: none; }
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell:nth-child(2) .mp-rule > div { width: auto !important; height: auto !important; min-width: 0; margin: 0; box-sizing: border-box; }
+html body.astro-pdf-report--matching #onepage .divHoroDetailCell:nth-child(2) .mp-rule > .divMatchingHeading { background: #f5f1fb !important; }

@@ -8012,7 +8012,7 @@ function displayRegistrationMsg(){
 		<br>
 		<BR>
 		<br>
-		<img src='images/periyanayaki_astro_solutions.png?$timestamp' style='width:250px;left:40%;bottom:20px;position:fixed' />
+		<p style='text-align:center;font-weight:700'>PNK Astro Labs</p>
 	</div>
 EOL;
 }

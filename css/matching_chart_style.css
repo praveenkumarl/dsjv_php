@@ -1,6 +1,6 @@
 :root {
     --girl-chart-background: var(--theme-surface-chart, #ffe6f2);
-	--boy-chart-background: var(--theme-surface-chart-center, #ccffff);
+	--boy-chart-background: var(--theme-surface-chart-center, #e3f0ff);
 	--girl-chart-font-size: 14px;
 	--chart-border-color: var(--theme-chart-border, var(--client-accent, #660000));
 	--chart-text-color: var(--theme-text-on-chart-cell, var(--theme-chart-text, var(--client-chart-text, #660000)));

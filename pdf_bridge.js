@@ -59,6 +59,14 @@ async function _renderSheetsToPdf(sheets, opt) {
     return pdf.output('datauristring');
 }
 
+// The matching report is laid out to one A4 sheet. Slicing it by pixel height can
+// add a second page holding a sliver of background, so only the first is kept.
+async function _renderFirstPageToPdf(element, opt) {
+    var pdf = await html2pdf().set(opt).from(element).toPdf().get('pdf');
+    while (pdf.internal.getNumberOfPages() > 1) pdf.deletePage(pdf.internal.getNumberOfPages());
+    return pdf.output('datauristring');
+}
+
 async function generateAppPdf(customFilename) {
     var loader = window.self === window.top ? window.PdfLoader : null;
     if (loader) loader.show();
@@ -286,7 +294,9 @@ async function buildAppPdf(customFilename) {
         }
         var dataUri = sheets.length && typeof html2canvas === 'function'
             ? await _renderSheetsToPdf(sheets, opt)
-            : await html2pdf().set(opt).from(element).outputPdf('datauristring');
+            : isMatchingReport
+                ? await _renderFirstPageToPdf(element, opt)
+                : await html2pdf().set(opt).from(element).outputPdf('datauristring');
 
         if (flutterPdfBridge) {
             // Send PDF back to Flutter for native Download/Share handling

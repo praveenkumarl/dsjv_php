@@ -368,6 +368,6 @@ date_default_timezone_set($TZ);
 </script>
 
 <BR><BR><BR>
-<div class="PageFooter" style="width:-webkit-fill-available">&#169; Periyanayaki Astro Solutions</div>  
+<div class="PageFooter" style="width:-webkit-fill-available">&#169; PNK Astro Labs</div>  
 </body>
 </html>

@@ -391,6 +391,28 @@ $dayofweek = date('w', strtotime($chart_date));
 
 				
 	</script>
+<link rel="stylesheet" href="css/matching-pdf-enhance.css?v=<?php echo filemtime(__DIR__ . '/css/matching-pdf-enhance.css'); ?>">
+<script>
+// tighten the report if its columns would reach the footer
+document.addEventListener('DOMContentLoaded', function () {
+	var page = document.getElementById('onepage');
+	// outline the band the score falls in
+	var mark = document.getElementById('mark');
+	var percent = mark ? parseInt(mark.textContent.replace(/[^0-9]/g, ''), 10) : NaN;
+	if (!isNaN(percent)) {
+		var band = page.querySelector('.mp-band[data-band="' + (percent >= 60 ? 'good' : (percent >= 40 ? 'average' : 'poor')) + '"]');
+		if (band) band.classList.add('is-current');
+	}
+	var footer = page && page.querySelector('.PageFooter');
+	if (!footer) return;
+	var cells = page.querySelectorAll('.divHoroDetailCell');
+	var overflows = Array.prototype.some.call(cells, function (cell) {
+		return cell.getBoundingClientRect().bottom > footer.getBoundingClientRect().top;
+	});
+	if (overflows) page.classList.add('mp-tight');
+});
+</script>
+<script src="js/matching-pdf-rules.js?v=<?php echo filemtime(__DIR__ . '/js/matching-pdf-rules.js'); ?>"></script>
 <script src="js/date-display.js?v=1"></script>
 <script src="js/pdf-loader.js?v=2"></script>
 </head>
@@ -4208,7 +4230,7 @@ function renderMatchingPdfChart($name, $chartCells, $planets, $lagnaHouse, $char
 		. '<tspan x="192" dy="24">and</tspan>'
 		. '<tspan x="192" dy="24">' . birthChartPdfEscape(birthChartPdfPlainText($groomName)) . '</tspan>';
 	$chartMarkup = str_replace('>Rasi</text>', '>' . $centerNames . '</text>', $chartMarkup);
-	$cellFill = $chartSide === 'bride' ? '#ffe6f2' : '#ccffff';
+	$cellFill = $chartSide === 'bride' ? '#ffe6f2' : '#e3f0ff';
 	$chartMarkup = str_replace(
 		array('<rect class="c-cell c-lag"', '<rect class="c-cell"'),
 		array(
@@ -4283,15 +4305,12 @@ function displayMark(){
 		<center><div name="mark" id="mark" class="divMatchingPercent">
 					Will be updated by Javascript end of page loading
 		</div>
-		<div style="text-align:left;width:120px">
-			<!-- <span id='boot-icon' class='bi bi-x-square-fill' style='color: #ff8080;'></span> தவிர்க்க (0-50)<BR>
-			<span id='boot-icon' class='bi bi-dash-square-fill' style='color: #FFBF00;'></span> சராசரி (50-69)<BR>
-			<span id='boot-icon' class='bi bi-check-square-fill' style='color: #00FF00;'></span> உத்தமம் (70-100) -->
-			<span id='boot-icon' class='bi bi-x-square-fill' style='color: #ff8080;'></span> தவிர்க்க (0-40)<BR>
-			<span id='boot-icon' class='bi bi-dash-square-fill' style='color: #FFBF00;'></span> சராசரி (40-60)<BR>
-			<span id='boot-icon' class='bi bi-check-square-fill' style='color: #00FF00;'></span> உத்தமம் (60-100)
+		<div class="mp-legend">
+			<span class="mp-band" data-band="poor"><i></i>தவிர்க்க<small>0-40</small></span>
+			<span class="mp-band" data-band="average"><i></i>சராசரி<small>40-60</small></span>
+			<span class="mp-band" data-band="good"><i></i>உத்தமம்<small>60-100</small></span>
 		</div>
-		<div id='disclaimer1' style='width:150px'></div>
+		<div id='disclaimer1' class='mp-note'></div>
 		</center>
 		
 EOL;
@@ -4376,7 +4395,7 @@ calculateAll();
 		document.getElementById('disclaimer1').innerHTML = document.getElementById('disclaimer').innerHTML;
 	</script>
 
-	<div class="PageFooter" style="width:-webkit-fill-available"><span>தர்ம சாஸ்தா ஜோதிட வித்யாலயா & Periyanayaki Astro Solutions</span>
+	<div class="PageFooter" style="width:-webkit-fill-available"><span>தர்ம சாஸ்தா ஜோதிட வித்யாலயா & PNK Astro Labs</span>
 		<span id="currentDateTime"></span>
 	</div>
 </div>

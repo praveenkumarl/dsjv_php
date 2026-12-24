@@ -736,6 +736,9 @@ $dayofweek = date('w', strtotime($chart_date));
 <script defer src="js/chart-format.js?v=1"></script>
 <link rel="stylesheet" href="css/matching-overlay.css?v=<?php echo filemtime(__DIR__ . '/css/matching-overlay.css'); ?>">
 <script defer src="js/matching-overlay.js?v=<?php echo filemtime(__DIR__ . '/js/matching-overlay.js'); ?>"></script>
+<link rel="stylesheet" href="css/matching-enhance.css?v=<?php echo filemtime(__DIR__ . '/css/matching-enhance.css'); ?>">
+<script src="js/matching-pdf-rules.js?v=<?php echo filemtime(__DIR__ . '/js/matching-pdf-rules.js'); ?>"></script>
+<script src="js/matching-enhance.js?v=<?php echo filemtime(__DIR__ . '/js/matching-enhance.js'); ?>"></script>
 <script src="js/date-display.js?v=1"></script>
 <script src="js/pdf-loader.js?v=5"></script>
 </head>
@@ -1482,6 +1485,11 @@ function matchingRule13(){
 
 function display_7thHouse_disclaimer(){
 	global $g_seventh_house_disclaimer;
+	
+	// the word-by-word translation garbles this sentence, so English has its own
+	if (($GLOBALS['language'] ?? '') === 'english') {
+		$g_seventh_house_disclaimer = 'Sun / Saturn / Rahu / Ketu / Mars in the 7th house: check the match very carefully before deciding';
+	}
 	
 	echo <<<EOL
 	<div class="divDisclaimer" colspan=3>
@@ -4431,6 +4439,9 @@ $lbl_matching_and = htmlspecialchars(__('matching_and', 'and'), ENT_QUOTES, 'UTF
 for ($i = 0; $i < 12; $i++) {
 	if (isset($sw_planet_disp[$i])) $sw_planet_disp[$i] = preg_replace('/(?:(?<=<\/span>)|(?<=[^\s<>]))-(?=\d)/u', "\u{2011}", $sw_planet_disp[$i]);
 }
+$lbl_score_good = ($language === 'english') ? 'Excellent match' : 'உத்தமம்';
+$lbl_score_average = ($language === 'english') ? 'Average match' : 'சராசரி';
+$lbl_score_poor = ($language === 'english') ? 'Better to avoid' : 'தவிர்க்க';
 // retrograde planets carry a written mark, (R) / (வ), instead of red text
 $moRetroMark = ($language === 'english') ? '(R)' : '(வ)';
 for ($i = 0; $i < 12; $i++) {
@@ -4566,6 +4577,10 @@ echo <<<EOL
 								</div>
 							</div>
 					
+					<div class="mo-score" hidden data-good="$lbl_score_good" data-average="$lbl_score_average" data-poor="$lbl_score_poor">
+						<div class="mo-score-ring"></div>
+						<div class="mo-score-text"><strong></strong>$lbl_matching_title<div class="mo-score-counts"><span class="mo-pass"></span><span class="mo-fail"></span></div></div>
+					</div>
 					<div class="mo-toggle" role="group" aria-label="$lbl_matching_title">
 						<button type="button" class="mo-view" data-view="both" aria-pressed="true">$lbl_view_both</button>
 						<button type="button" class="mo-view" data-view="bride" data-name="$matching_center_bride_name" aria-pressed="false">$lbl_view_bride</button>

@@ -4500,7 +4500,7 @@ body.module-history .birth-history-no-results {
 
 body.module-matching-chart:not(.module-form-page) .column-body {
 	--girl-chart-background: #ffe6f2;
-	--boy-chart-background: #ccffff;
+	--boy-chart-background: #e3f0ff;
 	--chart-border-color: var(--theme-chart-border, var(--theme-border, var(--module-border)));
 	--chart-text-color: var(--theme-text, var(--module-text));
 	--details-background: var(--theme-details-background, var(--theme-surface-table-light, var(--module-panel)));
@@ -5523,7 +5523,7 @@ body.module-matching-chart .dasa-close-btn:focus-visible {
 
 body.module-form-page.module-matching-chart .column-body {
 	--girl-chart-background: #ffe6f2;
-	--boy-chart-background: #ccffff;
+	--boy-chart-background: #e3f0ff;
 }
 
 body.module-form-page.module-matching-chart .column-body form[name="chartInput"] input::placeholder {

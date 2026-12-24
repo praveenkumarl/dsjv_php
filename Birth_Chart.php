@@ -6148,7 +6148,7 @@ echo <<<EOL
 			<div class="tableWrapper">		
 					<center id="pdf" hidden><div class="divTable blueTable">
 						<!-- <IMG SRC='images/ganpati2.jpg' width='10%' height='10%' />
-						<center><P style="color:#660000;font-weight:bold; font-size:10px; text-align:center; background-color:white;width:200px;line-height: 20px;">பெரியநாயகி துணை</P></center> -->
+						 -->
 								<div class="divTableRow" style="background-color:rgba(0,0,0,0)">
 									<div class="divTableDummyCell" colspan=3 style="border-radius: 20px 20px 0 0;">		
 										<form id='updateChart' name='updateChart' action='Birth_Chart.php' method='post'>

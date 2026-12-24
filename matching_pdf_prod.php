@@ -4378,7 +4378,7 @@ calculateAll();
 		document.getElementById('disclaimer1').innerHTML = document.getElementById('disclaimer').innerHTML;
 	</script>
 
-	<div class="PageFooter" style="width:-webkit-fill-available">தர்ம சாஸ்தா ஜோதிட வித்யாலயா & Periyanayaki Astro Solutions
+	<div class="PageFooter" style="width:-webkit-fill-available">தர்ம சாஸ்தா ஜோதிட வித்யாலயா & PNK Astro Labs
 		<span id="currentDateTime"></span>
 	</div>
 </div>

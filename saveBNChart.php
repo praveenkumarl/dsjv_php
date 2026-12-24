@@ -95,7 +95,7 @@ function displayChart($sw_planet,$tr_sw_planet)
 				<div class="container" id="container" style="horizontal-align:center">
 					
 					<div class="divTable blueTable" id="chart">
-						<div class="overlay2"><br>பெரியநாயகி துணை<br><br><br><br><br><br><br><br><br><br><br><br><br><br><P>Brihu Nandhi<P></div>
+						<div class="overlay2"><br><br><br><br><br><br><br><br><br><br><br><br><br><br><P>Brihu Nandhi<P></div>
 						<div class="divTableBody">
 							<div class="divTableRow">
 									<div class="divTableOuterCell">$tr_sw_planet[11]</div>

@@ -186,7 +186,7 @@ input, select, textarea {
 		}
 
 	strong, b {
-		color: #555;
+		color: inherit;
 		font-weight: 400;
 	}
 

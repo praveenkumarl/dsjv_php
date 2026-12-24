@@ -500,7 +500,7 @@
 }
 
 .astro-pdf-report--matching #onepage .matching-pdf-chart-card--groom {
-	--theme-chart-fill: #ccffff;
+	--theme-chart-fill: #e3f0ff;
 }
 
 .astro-pdf-report--matching #onepage {
@@ -644,7 +644,7 @@
 }
 
 .astro-pdf-report--matching #onepage .divBoyPanchangHeading {
-	background: #ccffff !important;
+	background: #e3f0ff !important;
 }
 
 .astro-pdf-report--matching #onepage .divHoroDetailCell:nth-child(2) > center {

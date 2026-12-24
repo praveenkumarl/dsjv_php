@@ -365,3 +365,14 @@
 		display: none !important;
 	}
 }
+
+/* ---- contrast fixes: text must stay readable on every theme ---- */
+/* Help: the panel follows the theme, so theme-coloured text is not left on white */
+html body:has(.help_heading) .column-body:not(#a) { background: var(--client-surface, #fff) !important; }
+/* month festivals card follows the theme too */
+html body .panchang-month-festivals-card.panchang-month-festivals-card:not(#a):not(#b) { background: var(--client-surface, #fff) !important; }
+/* good/green labels: the text leans to the theme's own text colour, dark on light and light on dark */
+html body :is(.legend-symbol-indhu, .divThaaraPalanGreen):not(#a):not(#b):not(#c) { color: color-mix(in srgb, #1f8a55 45%, var(--client-text, #172033)) !important; }
+/* this cell keeps its pale green fill on every theme, so its text stays dark */
+html body.module-matching-chart .divThaaraPalanGreen:not(#a):not(#b):not(#c) { color: #14532d !important; -webkit-text-fill-color: #14532d !important; }
+html body .help_video_heading:not(#a):not(#b) { background: var(--client-surface, #fff) !important; }
