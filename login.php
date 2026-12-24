@@ -26,7 +26,7 @@ function login()
 	startSqlTxn($conn);
 
 	try {
-		$sql = "SELECT phone from user where phone=$phone AND pin=$pin";
+		$sql = "SELECT phone from user where phone=" . sql_number($phone) . " AND pin=" . sql_number($pin) . "";
 		
 		echo $sql;
 	
@@ -34,7 +34,7 @@ function login()
 				$count = mysqli_num_rows($result);
 
 				if($count==1){
-					$sql = "UPDATE user SET logged=1, last_login=CURRENT_TIMESTAMP() where phone=$phone AND pin=$pin";
+					$sql = "UPDATE user SET logged=1, last_login=CURRENT_TIMESTAMP() where phone=" . sql_number($phone) . " AND pin=" . sql_number($pin) . "";
 					mysqli_query($conn, $sql);
 
 					header("HTTP/1.0 200");

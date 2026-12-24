@@ -25,7 +25,7 @@ function getChartDetails()
 
 	try {
 		
-		$sql = "SELECT rowid, phone, name, sex, place, birth_date, birth_time, notes FROM birth_chart WHERE phone='$phone' ORDER BY rowid DESC "; 
+		$sql = "SELECT rowid, phone, name, sex, place, birth_date, birth_time, notes FROM birth_chart WHERE phone='" . sql_escape($conn, $phone) . "' ORDER BY rowid DESC "; 
 	
 		if(($result = mysqli_query($conn, $sql))){
 			$count = mysqli_num_rows($result);

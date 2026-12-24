@@ -14,7 +14,7 @@ function deleteUser()
 	startSqlTxn($conn);
 
 	try {
-		$sql = "DELETE FROM user where phone='$phone'";
+		$sql = "DELETE FROM user where phone='" . sql_escape($conn, $phone) . "'";
 		
 		debug($sql);
 	

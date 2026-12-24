@@ -19,7 +19,7 @@ function updateAppInfo()
 	startSqlTxn($conn);
 
 	try {
-		$sql = "UPDATE app_info SET app_name = '$appname', app_version = '$appver', app_url='$appurl',app_download_url='$appdownloadurl',admin_phone='$adminphone'";
+		$sql = "UPDATE app_info SET app_name = '" . sql_escape($conn, $appname) . "', app_version = '" . sql_escape($conn, $appver) . "', app_url='" . sql_escape($conn, $appurl) . "',app_download_url='" . sql_escape($conn, $appdownloadurl) . "',admin_phone='" . sql_escape($conn, $adminphone) . "'";
 		
 		debug($sql);
 	

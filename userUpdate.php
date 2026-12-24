@@ -22,7 +22,7 @@ function updateUser()
 	startSqlTxn($conn);
 
 	try {
-		$sql = "UPDATE user SET name = '$user_name', phone = '$phone', imei='$imei', user_type='$usertype' where rowid='$id'";
+		$sql = "UPDATE user SET name = '" . sql_escape($conn, $user_name) . "', phone = '" . sql_escape($conn, $phone) . "', imei='" . sql_escape($conn, $imei) . "', user_type='" . sql_escape($conn, $usertype) . "' where rowid='" . sql_escape($conn, $id) . "'";
 		
 		debug($sql);
 	
@@ -60,7 +60,7 @@ function updateExpiryDate()
 	startSqlTxn($conn);
 
 	try {
-		$sql = "UPDATE user_trial SET expiry_date = '$expiry_date' where imei='$imei'";
+		$sql = "UPDATE user_trial SET expiry_date = '" . sql_escape($conn, $expiry_date) . "' where imei='" . sql_escape($conn, $imei) . "'";
 		
 		debug($sql);
 	

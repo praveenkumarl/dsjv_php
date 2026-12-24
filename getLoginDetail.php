@@ -13,7 +13,7 @@ function updateLoginTimestamp($phone)
 	startSqlTxn($conn);
 
 	try {
-		$sql = "UPDATE user SET last_login = CONVERT_TZ(LOCALTIMESTAMP(),'+00:00','+05:30') where phone='$phone'";
+		$sql = "UPDATE user SET last_login = CONVERT_TZ(LOCALTIMESTAMP(),'+00:00','+05:30') where phone='" . sql_escape($conn, $phone) . "'";
 		
 		//echo $sql;
 	
@@ -48,7 +48,7 @@ function login()
 
 	try {
 		
-		$sql = "SELECT phone,user_type,name,Active,Paid from user where imei='$device_id'";
+		$sql = "SELECT phone,user_type,name,Active,Paid from user where imei='" . sql_escape($conn, $device_id) . "'";
 		
 		//echo $sql;
 	

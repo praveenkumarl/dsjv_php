@@ -171,7 +171,7 @@ $chart_date = isset($_POST['nDate']) && $_POST['nDate'] !== ''
 	: date("Y-m-d");
 
 $conn = dbConnect($conn);
-$sql = "SELECT Latitude, Longitude, GMT_offset, GMT_offset_dsl,country FROM world_cities WHERE Place="."'".$city."'"." AND TZ="."'".$TZ."'";
+$sql = "SELECT Latitude, Longitude, GMT_offset, GMT_offset_dsl,country FROM world_cities WHERE Place="."'".sql_escape($conn, $city)."'"." AND TZ="."'".sql_escape($conn, $TZ)."'";
 $result = $conn->query($sql);
 
 if ($result->num_rows > 0) {

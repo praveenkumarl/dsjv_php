@@ -38,7 +38,7 @@ function getGirlChartDetails($girlpage)
         // Get the total number of records
         //$total_sql = "SELECT COUNT(*) FROM birth_chart WHERE phone='$phone' and sex='பெண்'";
 		$total_sql = "SELECT COUNT(*) FROM birth_chart 
-              WHERE phone='$phone' 
+              WHERE phone='" . sql_escape($conn, $phone) . "' 
               AND sex='பெண்' 
               AND DATEDIFF(CURDATE(), birth_date) / 365 > 15";
         $total_result = mysqli_query($conn, $total_sql);
@@ -48,12 +48,12 @@ function getGirlChartDetails($girlpage)
         // Fetch the records for the current page
         /*$sql = "SELECT rowid, name, place, birth_date, birth_time 
                 FROM birth_chart 
-                WHERE phone='$phone' and sex='பெண்' 
+                WHERE phone='" . sql_escape($conn, $phone) . "' and sex='பெண்' 
                 ORDER BY rowid DESC 
                 LIMIT $offset, $records_per_page";*/
 		$sql = "SELECT rowid, name, place, birth_date, birth_time 
 				FROM birth_chart 
-				WHERE phone='$phone' 
+				WHERE phone='" . sql_escape($conn, $phone) . "' 
 				AND sex='பெண்' 
 				AND DATEDIFF(CURDATE(), birth_date) / 365 > 15 
 				ORDER BY rowid DESC 
@@ -151,7 +151,7 @@ function getGirlChartDetails1()
 
     try {
         
-        $sql = "SELECT rowid,name, place, birth_date, birth_time FROM birth_chart WHERE phone='$phone' and sex='பெண்' ORDER BY rowid DESC";
+        $sql = "SELECT rowid,name, place, birth_date, birth_time FROM birth_chart WHERE phone='" . sql_escape($conn, $phone) . "' and sex='பெண்' ORDER BY rowid DESC";
     
         if (($result = mysqli_query($conn, $sql))) {
             $count = mysqli_num_rows($result);
@@ -222,7 +222,7 @@ function getBoyChartDetails($boypage)
         // Get the total number of records
         //$total_sql = "SELECT COUNT(*) FROM birth_chart WHERE phone='$phone' and sex='ஆண்'";
 		$total_sql = "SELECT COUNT(*) FROM birth_chart 
-					  WHERE phone='$phone' 
+					  WHERE phone='" . sql_escape($conn, $phone) . "' 
 					  AND sex='ஆண்' 
 					  AND DATEDIFF(CURDATE(), birth_date) / 365 > 15";
         $total_result = mysqli_query($conn, $total_sql);
@@ -232,12 +232,12 @@ function getBoyChartDetails($boypage)
         // Fetch the records for the current page
         /*$sql = "SELECT rowid, name, place, birth_date, birth_time 
                 FROM birth_chart 
-                WHERE phone='$phone' and sex='ஆண்' 
+                WHERE phone='" . sql_escape($conn, $phone) . "' and sex='ஆண்' 
                 ORDER BY rowid DESC 
                 LIMIT $offset, $records_per_page";*/
 		$sql = "SELECT rowid, name, place, birth_date, birth_time 
 				FROM birth_chart 
-				WHERE phone='$phone' 
+				WHERE phone='" . sql_escape($conn, $phone) . "' 
 				AND sex='ஆண்' 
 				AND DATEDIFF(CURDATE(), birth_date) / 365 > 15 
 				ORDER BY rowid DESC 
@@ -332,7 +332,7 @@ function getBoyChartDetails1()
 
     try {
         
-        $sql = "SELECT rowid,name, place, birth_date, birth_time FROM birth_chart WHERE phone='$phone' and sex='ஆண்' ORDER BY rowid DESC";
+        $sql = "SELECT rowid,name, place, birth_date, birth_time FROM birth_chart WHERE phone='" . sql_escape($conn, $phone) . "' and sex='ஆண்' ORDER BY rowid DESC";
     
         if (($result = mysqli_query($conn, $sql))) {
             $count = mysqli_num_rows($result);

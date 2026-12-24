@@ -41,7 +41,7 @@ function athenticate_mobile()
 						$user_lang = isset($row["lang"]) ? $row["lang"] : '';
 					}
 					
-					$sql = "UPDATE user SET last_login=CONVERT_TZ(LOCALTIMESTAMP(),'+00:00','+05:30') where phone=$phone";
+					$sql = "UPDATE user SET last_login=CONVERT_TZ(LOCALTIMESTAMP(),'+00:00','+05:30') where phone=" . sql_number($phone) . "";
 					mysqli_query($conn, $sql);
 					
 					$_SESSION['logged']=true;

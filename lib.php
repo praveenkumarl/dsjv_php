@@ -5950,7 +5950,7 @@ function updatePanchangToDB($in_arr){
 	$arr = serialize($in_arr);
 
 	try {
-		$sql = "UPDATE snapshot SET last_updated = LOCALTIMESTAMP(), panchang_data = '$arr'";
+		$sql = "UPDATE snapshot SET last_updated = LOCALTIMESTAMP(), panchang_data = '" . sql_escape($conn, $arr) . "'";
 		
 		if($result = mysqli_query($conn, $sql)){
 			//echo "<script>alert('panchang data updated successfully!!!')</script>";
@@ -5974,7 +5974,7 @@ function updateHoraToDB($in_arr){
 	$arr = serialize($in_arr);
 
 	try {
-		$sql = "UPDATE snapshot SET last_updated = LOCALTIMESTAMP(), hora_data = '$arr'";
+		$sql = "UPDATE snapshot SET last_updated = LOCALTIMESTAMP(), hora_data = '" . sql_escape($conn, $arr) . "'";
 		
 		if($result = mysqli_query($conn, $sql)){
 			//echo "<script>alert('panchang data updated successfully!!!')</script>";
@@ -7884,7 +7884,7 @@ function updateOfficeDetails($conn,$in_phone,$in_office_name,$in_office_contact)
 	startSqlTxn($conn);
 
 	try {
-		$sql = "UPDATE user SET office_name='$in_office_name',office_contact='$in_office_contact' WHERE phone='$in_phone'";
+		$sql = "UPDATE user SET office_name='" . sql_escape($conn, $in_office_name) . "',office_contact='" . sql_escape($conn, $in_office_contact) . "' WHERE phone='" . sql_escape($conn, $in_phone) . "'";
 		
 		if(!mysqli_query($conn, $sql)){
 			app_db_failure(mysqli_error($conn) . ' | ' . $sql);
@@ -8746,7 +8746,7 @@ function updateMatchingMark($conn,$rowid,$mark)
 	startSqlTxn($conn);
 
 	try {
-		$sql = "UPDATE matching_chart SET mark='$mark' WHERE rowid='$rowid'";
+		$sql = "UPDATE matching_chart SET mark='" . sql_escape($conn, $mark) . "' WHERE rowid='" . sql_escape($conn, $rowid) . "'";
 		
 		if(!mysqli_query($conn, $sql)){
 			app_db_failure(mysqli_error($conn) . ' | ' . $sql);

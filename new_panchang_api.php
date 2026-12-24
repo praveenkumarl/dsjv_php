@@ -199,7 +199,7 @@ if ($bufferedResponse && !($conn instanceof mysqli)) {
 	sendPanchangJsonResponse(array('error' => 'Panchang data is temporarily unavailable.'), 503);
 }
 
-$sql = "SELECT Latitude, Longitude, GMT_offset, GMT_offset_dsl FROM world_cities WHERE Place="."'".$city."'"." AND TZ="."'".$TZ."'";
+$sql = "SELECT Latitude, Longitude, GMT_offset, GMT_offset_dsl FROM world_cities WHERE Place="."'".sql_escape($conn, $city)."'"." AND TZ="."'".sql_escape($conn, $TZ)."'";
 
 debug($sql);
 

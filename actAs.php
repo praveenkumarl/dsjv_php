@@ -16,7 +16,7 @@ function getUserDetails()
 
 	try {
 		
-		$sql = "SELECT name,phone,imei,last_login,user_type,registered_date from user where rowid='$rowid'";
+		$sql = "SELECT name,phone,imei,last_login,user_type,registered_date from user where rowid='" . sql_escape($conn, $rowid) . "'";
 	
 		if(($result = mysqli_query($conn, $sql))){
 			$count = mysqli_num_rows($result);

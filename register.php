@@ -46,7 +46,7 @@ function register()
     echo $name."|".$phone."|".$imei."|";
 
 	try {
-		$sql = "INSERT INTO user (Name, phone, imei, Active, last_login, Active_trial,Paid,user_type,registered_date) VALUES ('$name','$phone','$imei',0,NULL,1,0,'FREE',CONVERT_TZ(LOCALTIMESTAMP(),'+00:00','+05:30'))";
+		$sql = "INSERT INTO user (Name, phone, imei, Active, last_login, Active_trial,Paid,user_type,registered_date) VALUES ('" . sql_escape($conn, $name) . "','" . sql_escape($conn, $phone) . "','" . sql_escape($conn, $imei) . "',0,NULL,1,0,'FREE',CONVERT_TZ(LOCALTIMESTAMP(),'+00:00','+05:30'))";
 
 		//$sql = "INSERT INTO user VALUES ('a','9999999','9999999',0,null)";
 	

@@ -77,7 +77,7 @@ function saveKaaragaDetailsToDB()
 	startSqlTxn($conn);
 
 	try {
-		$sql = "INSERT INTO kaaragam (planet,kaaragam,date_updated) VALUES ('$planet','$kaaragam',CONVERT_TZ(LOCALTIMESTAMP(),'+00:00','+05:30'))";
+		$sql = "INSERT INTO kaaragam (planet,kaaragam,date_updated) VALUES ('" . sql_escape($conn, $planet) . "','" . sql_escape($conn, $kaaragam) . "',CONVERT_TZ(LOCALTIMESTAMP(),'+00:00','+05:30'))";
 	
 		if(mysqli_query($conn, $sql)){
 			debug("Records inserted successfully.");

@@ -12,7 +12,7 @@ function exportJamaChart()
 	
 	$conn = dbConnect($conn);
 	
-	$sql = "SELECT rowid, phone, question, analysis, place, birth_date, birth_time FROM jama_chart WHERE phone='$g_phone' ORDER BY rowid DESC";
+	$sql = "SELECT rowid, phone, question, analysis, place, birth_date, birth_time FROM jama_chart WHERE phone='" . sql_escape($conn, $g_phone) . "' ORDER BY rowid DESC";
 	
 	// Fetch records from database 
 	$query = $conn->query($sql);
@@ -58,7 +58,7 @@ function exportBirthChart()
     
     $conn = dbConnect($conn);
     
-    $sql = "SELECT rowid, phone, name, place, birth_date, birth_time FROM birth_chart WHERE phone='$g_phone' ORDER BY rowid DESC";
+    $sql = "SELECT rowid, phone, name, place, birth_date, birth_time FROM birth_chart WHERE phone='" . sql_escape($conn, $g_phone) . "' ORDER BY rowid DESC";
     
     // Fetch records from database 
     $query = $conn->query($sql);
@@ -117,7 +117,7 @@ function exportMatchingChart()
 	
 	$conn = dbConnect($conn);
 	
-	$sql = "SELECT rowid, phone, g_name, g_place, g_birth_date , g_birth_time, b_name, b_place, b_birth_date, b_birth_time FROM matching_chart WHERE phone='$g_phone' ORDER BY rowid DESC";
+	$sql = "SELECT rowid, phone, g_name, g_place, g_birth_date , g_birth_time, b_name, b_place, b_birth_date, b_birth_time FROM matching_chart WHERE phone='" . sql_escape($conn, $g_phone) . "' ORDER BY rowid DESC";
 	
 	// Fetch records from database 
 	$query = $conn->query($sql);

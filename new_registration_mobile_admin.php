@@ -246,7 +246,7 @@ function register_mobile()
 	//$pin = $_POST['pin']; 
 
 	try {
-		$sql = "INSERT INTO user (name, phone, pass, imei, place, tz, GMT_offset, GMT_offset_dsl, last_login, user_type,registered_date) VALUES ('$name','$phone','$loginpass','$key','$place', '$tz', '$gmt_offset', '$gmt_offset_dsl', NULL,'$usertype',CONVERT_TZ(LOCALTIMESTAMP(),'+00:00','+05:30'))";
+		$sql = "INSERT INTO user (name, phone, pass, imei, place, tz, GMT_offset, GMT_offset_dsl, last_login, user_type,registered_date) VALUES ('" . sql_escape($conn, $name) . "','" . sql_escape($conn, $phone) . "','" . sql_escape($conn, $loginpass) . "','" . sql_escape($conn, $key) . "','" . sql_escape($conn, $place) . "', '" . sql_escape($conn, $tz) . "', '" . sql_escape($conn, $gmt_offset) . "', '" . sql_escape($conn, $gmt_offset_dsl) . "', NULL,'" . sql_escape($conn, $usertype) . "',CONVERT_TZ(LOCALTIMESTAMP(),'+00:00','+05:30'))";
 
 		//$sql = "INSERT INTO user VALUES ('a','9999999','9999999',0,null)";
 	

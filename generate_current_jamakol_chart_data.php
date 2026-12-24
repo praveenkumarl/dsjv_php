@@ -27,7 +27,7 @@ function storeJamakolData($in_inside, $in_outside)
 	}
 	
 	try {
-		$sql = "INSERT INTO current_jama_chart (inside, outside) values('$inside', '$outside')";
+		$sql = "INSERT INTO current_jama_chart (inside, outside) values('" . sql_escape($conn, $inside) . "', '" . sql_escape($conn, $outside) . "')";
 	
 		if(!($result = mysqli_query($conn, $sql))){
 				echo "Error in inserting jama chart data";

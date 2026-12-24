@@ -3996,7 +3996,7 @@ if($DEBUG==0){
 	}
 }
 
-$sql = "SELECT Latitude, Longitude, GMT_offset, GMT_offset_dsl,country FROM world_cities WHERE Place="."'".$place_girl."'"." AND TZ="."'".$TZ_girl."'";
+$sql = "SELECT Latitude, Longitude, GMT_offset, GMT_offset_dsl,country FROM world_cities WHERE Place="."'".sql_escape($conn, $place_girl)."'"." AND TZ="."'".sql_escape($conn, $TZ_girl)."'";
 
 $result = $conn->query($sql);
 
@@ -4223,7 +4223,7 @@ $_SESSION['boydate']=$transit_date;
 $_SESSION['boytime']=$transit_time;
 
 //get boys lat/long
-$sql = "SELECT Latitude, Longitude, GMT_offset, GMT_offset_dsl,country FROM world_cities WHERE Place="."'".$place_boy."'"." AND TZ="."'".$TZ_boy."'";
+$sql = "SELECT Latitude, Longitude, GMT_offset, GMT_offset_dsl,country FROM world_cities WHERE Place="."'".sql_escape($conn, $place_boy)."'"." AND TZ="."'".sql_escape($conn, $TZ_boy)."'";
 
 $result = $conn->query($sql);
 

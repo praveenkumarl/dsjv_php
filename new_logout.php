@@ -16,7 +16,7 @@ function clearSession($session_id){
 	startSqlTxn($conn);
 
 	try {
-		$sql = "UPDATE user set imei='$phone' where imei='$g_session_id'"; 
+		$sql = "UPDATE user set imei='" . sql_escape($conn, $phone) . "' where imei='" . sql_escape($conn, $g_session_id) . "'"; 
 		
 		if(($result = mysqli_query($conn, $sql))){
 				echo "<script>alert('Logged out');</script>";

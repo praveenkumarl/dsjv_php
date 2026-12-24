@@ -1350,7 +1350,7 @@ if($DEBUG==0){
 
 
 
-$sql = "SELECT Latitude, Longitude, GMT_offset, GMT_offset_dsl,country FROM world_cities WHERE Place="."'".$place."'"." AND TZ="."'".$TZ."'";
+$sql = "SELECT Latitude, Longitude, GMT_offset, GMT_offset_dsl,country FROM world_cities WHERE Place="."'".sql_escape($conn, $place)."'"." AND TZ="."'".sql_escape($conn, $TZ)."'";
 $result = $conn->query($sql);
 
 if ($result->num_rows > 0) {

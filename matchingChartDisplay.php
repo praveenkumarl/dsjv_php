@@ -21,7 +21,7 @@ function getChartDetails()
 		$sql = "SELECT rowid, phone, g_name, g_place, g_birth_date, g_birth_time,
 				b_name, b_place, b_birth_date, b_birth_time, mark
 				FROM matching_chart
-				WHERE phone='$phone'
+				WHERE phone='" . sql_escape($conn, $phone) . "'
 				ORDER BY rowid DESC";
 
 		if ($result = mysqli_query($conn, $sql)) {
