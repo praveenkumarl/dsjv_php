@@ -524,3 +524,9 @@ html body.module-birth-chart .bc-sheet button.bc-sheet-option:not(#a):not(#b) { 
 html body.module-birth-chart .bc-sheet button.bc-sheet-option:not(#a):not(#b):is(:hover, :focus-visible) { background: rgba(184, 121, 31, .14) !important; }
 html body.module-birth-chart .bc-sheet .bc-sheet-option :is(i, strong, small):not(#a) { color: inherit !important; white-space: normal !important; line-height: 1.35 !important; text-align: left; }
 html body.module-birth-chart .bc-sheet button.bc-sheet-close:not(#a):not(#b) { background: transparent !important; color: var(--ui-text, #1d1b4b) !important; box-shadow: none !important; min-height: 0 !important; width: 40px !important; }
+
+/* summary chart: the same solid 1px lines as the charts tab, not a faint theme border */
+html body.module-birth-chart .bc-summary-chart-frame .birth-report-chart.birth-report-chart:not(#a),
+html body.module-birth-chart .bc-summary-chart-frame .birth-report-chart :is(.divTableCell, [class*="divTableCenterCell"]):not(#a):not(#b) {
+	border: 1px solid var(--birth-chart-text, #1a0707) !important;
+}
