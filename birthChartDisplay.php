@@ -92,7 +92,7 @@ function displayHistory()
 	$deleteLabel = $isEnglish ? 'Delete chart' : 'ஜாதகத்தை நீக்கு';
 	$matchLabel = $isEnglish ? 'Match charts' : 'ஜாதகப் பொருத்தம்';
 	$numerologyLabel = $isEnglish ? 'Numerology' : 'எண் கணிதம்';
-	$allowedToMatch = in_array($usertype, array(PAID, MATCHING, BIRTHMATCH, BIRTHPANCHMATCH, SUPER, ADMIN), true);
+	$allowedToMatch = in_array('matching', appVisibleModules($usertype), true);
 	$allowedNumerology = in_array($usertype, array(PAID, ADMIN, SUPER), true);
 
 	echo "<section class='birth-history-page' aria-labelledby='birthHistoryTitle'>";

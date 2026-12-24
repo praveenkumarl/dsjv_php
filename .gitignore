@@ -8,3 +8,6 @@ scripts/deploy.local.ps1
 # admin PIN hash and lockout records, per server
 config/admin_pin.secret.php
 config/admin_pin.attempts.php
+
+# payment history with names and mobile numbers
+dsjv_history_import.sql

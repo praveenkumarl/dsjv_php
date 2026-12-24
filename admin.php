@@ -514,6 +514,12 @@ function getTamilDate(){
 			<div><span class="admin-page-eyebrow">ADMINISTRATION</span><h1>Control center</h1><p>Manage application settings, user accounts and recent activity.</p></div>
 			<span class="admin-page-badge">Admin workspace</span>
 		</header>
+		<div class="admin-report-links">
+			<a href="admin_dashboard.php"><i class="fa fa-bar-chart" aria-hidden="true"></i><span><strong>Dashboard</strong><small>Users, money, usage and renewals due</small></span><i class="fa fa-chevron-right" aria-hidden="true"></i></a>
+			<a href="admin_register.php"><i class="fa fa-user-plus" aria-hidden="true"></i><span><strong>Register and record payment</strong><small>New subscriptions and renewals</small></span><i class="fa fa-chevron-right" aria-hidden="true"></i></a>
+			<a href="admin_packages.php"><i class="fa fa-cubes" aria-hidden="true"></i><span><strong>Packages and prices</strong><small>Modules and price for each package</small></span><i class="fa fa-chevron-right" aria-hidden="true"></i></a>
+			<a href="admin_reports.php"><i class="fa fa-file-excel-o" aria-hidden="true"></i><span><strong>Yearly reports</strong><small>Subscriptions and renewals, Excel or PDF</small></span><i class="fa fa-chevron-right" aria-hidden="true"></i></a>
+		</div>
 		<div class="admin-dashboard-content">
 			<section class="admin-settings-panel" aria-labelledby="admin-settings-title">
 				<div class="admin-section-heading">

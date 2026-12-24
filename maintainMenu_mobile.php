@@ -21,10 +21,10 @@ if(strcmp($usertype,SUPER)==0){
 				  <a class='glow-button' href="star_thaara_palan.php">தாரா பலன்</a>
 				  <a class='glow-button' href="new_panchang.php">பஞ்சாங்கம்</a>
 				  <a class='glow-button' href="prasannam_home.php">பிரசன்னம்</a>
-				  <a class='glow-button' href="new_registration_mobile_admin.php">User Registration</a>
+				  <a class='glow-button' href="admin_register.php">User Registration</a>
 				</div>
 			</div> 
-			<a href="new_registration_mobile_admin.php"><i class="fa fa-plus-square fa-2x" aria-hidden="true"></i></a>
+			<a href="admin_register.php"><i class="fa fa-plus-square fa-2x" aria-hidden="true"></i></a>
 			<div class='menuHeading'>Manage</div>
         </div>
     </div>    
@@ -49,7 +49,7 @@ elseif(strcmp($usertype,ADMIN)==0){
 				  <a class='glow-button' href="new_panchang.php">பஞ்சாங்கம்</a>
 				  <a class='glow-button' href="prasannam_home.php">பிரசன்னம்</a>
 				  <a class='glow-button' href="admin.php">Admin</a>
-				  <a class='glow-button' href="new_registration_mobile_admin.php">User Registration</a>
+				  <a class='glow-button' href="admin_register.php">User Registration</a>
 				</div>
 			</div> 
 			<div class='menuHeading'>Manage</div>

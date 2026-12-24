@@ -246,6 +246,12 @@ function openUserInfo(rowid){
 				<div><span class="admin-page-eyebrow">MAINTENANCE</span><h1>User management</h1><p>Review accounts, search users and manage registration status.</p></div>
 				<span class="admin-page-badge">Management workspace</span>
 			</header>
+			<div class="admin-report-links">
+				<a href="admin_dashboard.php"><i class="fa fa-bar-chart" aria-hidden="true"></i><span><strong>Dashboard</strong><small>Users, money, usage and renewals due</small></span><i class="fa fa-chevron-right" aria-hidden="true"></i></a>
+				<a href="admin_register.php"><i class="fa fa-user-plus" aria-hidden="true"></i><span><strong>Register and record payment</strong><small>New subscriptions and renewals</small></span><i class="fa fa-chevron-right" aria-hidden="true"></i></a>
+				<a href="admin_packages.php"><i class="fa fa-cubes" aria-hidden="true"></i><span><strong>Packages and prices</strong><small>Modules and price for each package</small></span><i class="fa fa-chevron-right" aria-hidden="true"></i></a>
+				<a href="admin_reports.php"><i class="fa fa-file-excel-o" aria-hidden="true"></i><span><strong>Yearly reports</strong><small>Subscriptions and renewals, Excel or PDF</small></span><i class="fa fa-chevron-right" aria-hidden="true"></i></a>
+			</div>
 			<section class="admin-directory" aria-labelledby="admin-directory-title">
 				<div class="admin-directory-toolbar">
 					<div class="admin-directory-intro">

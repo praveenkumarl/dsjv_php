@@ -22,9 +22,13 @@ function updateUser()
 	
 	$conn = dbConnect($conn);
 	
+	require_once __DIR__ . '/includes/business.php';
+	$before = biz_q($conn, 'SELECT phone FROM user WHERE rowid=?', array((string)$id));
+	
 	startSqlTxn($conn);
 
 	try {
+		biz_rename_phone($conn, (string)($before[0]['phone'] ?? ''), (string)$phone);
 		$sql = "UPDATE user SET name = '" . sql_escape($conn, $user_name) . "', phone = '" . sql_escape($conn, $phone) . "', imei='" . sql_escape($conn, $imei) . "', user_type='" . sql_escape($conn, $usertype) . "' where rowid='" . sql_escape($conn, $id) . "'";
 		
 		debug($sql);

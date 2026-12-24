@@ -1198,8 +1198,20 @@ function displayUserInfo($userinfo, $includePagePanel = true, $headerClass = 'en
 		'PRASANNAM' => array('tamil' => 'பிரசன்னம்', 'english' => 'Prasannam'),
 		'NUMEROLOGY' => array('tamil' => 'எண் கணிதம்', 'english' => 'Numerology'),
 		'SUPER' => array('tamil' => 'நிர்வாக அதிகாரி', 'english' => 'Admin Officer'),
-		'ADMIN' => array('tamil' => 'தலைமை நிர்வாகி', 'english' => 'System Admin')
+		'ADMIN' => array('tamil' => 'தலைமை நிர்வாகி', 'english' => 'System Admin'),
+		'MUHURTHAM' => array('tamil' => 'முகூர்த்தம்', 'english' => 'Muhurtham')
 	);
+	// packages created in the app carry their own names
+	if (!isset($subscriptionNames[$userType])) {
+		try {
+			require_once __DIR__ . '/includes/business.php';
+			$db = biz_db();
+			$package = biz_ready($db) ? (biz_packages($db)[$userType] ?? null) : null;
+			if ($package) $subscriptionNames[$userType] = array('tamil' => $package['name_ta'], 'english' => $package['name_en']);
+		} catch (Throwable $error) {
+			error_log('database: package name unavailable: ' . $error->getMessage());
+		}
+	}
 	$subscriptionName = isset($subscriptionNames[$userType])
 		? $subscriptionNames[$userType][$currentLanguage]
 		: $userType;

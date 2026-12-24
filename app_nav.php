@@ -5,6 +5,26 @@
  * getApplicationFavoriteModules() (lib.php), appVisibleModules() and the groups below.
  */
 
+/** The package and add-ons saved in the database, or null when it has no answer. */
+function appPackageModules($userType)
+{
+	static $cache = array();
+	$info = $_SESSION['userinfo'] ?? array();
+	// add-ons belong to the signed-in user, not to whoever else has the same package
+	$phone = strtoupper((string)($info['user_type'] ?? '')) === $userType ? (string)($info['phone'] ?? '') : '';
+	$key = "$userType|$phone";
+	if (!array_key_exists($key, $cache)) {
+		try {
+			require_once __DIR__ . '/includes/business.php';
+			$cache[$key] = biz_modules_for(biz_db(), $userType, $phone);
+		} catch (Throwable $error) {
+			error_log('database: package modules unavailable: ' . $error->getMessage());
+			$cache[$key] = null;
+		}
+	}
+	return $cache[$key];
+}
+
 /** Modules a package includes. Home's thumbnails and the bottom bar both use this list. */
 function appVisibleModules($userType)
 {
@@ -25,8 +45,10 @@ function appVisibleModules($userType)
 		NUMEROLOGY => array('numerology'),
 	);
 	$userType = strtoupper(trim((string)$userType));
-	// every paid package has the Personal Guide, as it has the home card it grew from
 	if ($userType === FREE) return array();
+	$saved = appPackageModules($userType);
+	if ($saved !== null) return $saved;
+	// only until the package tables exist: every paid package then has the guide, as before
 	return isset($packages[$userType])
 		? array_merge(array('guide'), $packages[$userType])
 		: array('guide', 'jamakol', 'panchang', 'pancha_pakshi', 'numerology', 'matching', 'birth', 'tara', 'hora', 'prasannam', 'planet', 'rasi');
@@ -90,7 +112,7 @@ function renderApplicationNavigation($currentLanguage, $scriptName, $userType)
 
 	// which key is lit
 	$otherPages = array('personal_guide.php' => 'guide', 'pancha_pakshi.php' => 'pancha_pakshi', 'hora.php' => 'hora', 'star_thaara_palan.php' => 'tara', 'planet_kaaragam.php' => 'planet', 'numerology.php' => 'numerology', 'numerologyCalc.php' => 'numerology');
-	$active = (in_array($scriptName, array('help.php', 'admin.php', 'maintenance.php', 'userInfo.php', 'addPlace.php', 'new_registration_mobile_admin.php'), true)
+	$active = (in_array($scriptName, array('help.php', 'admin.php', 'maintenance.php', 'userInfo.php', 'addPlace.php', 'new_registration_mobile_admin.php', 'admin_dashboard.php', 'admin_register.php', 'admin_packages.php', 'admin_reports.php'), true)
 		|| (isset($otherPages[$scriptName]) && $can($otherPages[$scriptName]))) ? 'more' : '';
 	if (in_array($scriptName, array('index.php', 'homepage.php', 'freeuser.php'), true)) $active = 'home';
 	elseif (in_array($scriptName, array('new_panchang.php', 'gen_panchang_form.php'), true) && $can('panchang')) $active = 'panchang';

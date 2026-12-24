@@ -215,7 +215,8 @@ function deleteUser(in_phone){
 				echo "<div class='divTableRow'>";
 					echo "<div class='divPanchangHeading'>User Type</div>";
 					echo "<select name='usertype' id='usertype' style='background-color:white;border:solid 1px black;color:black;font-weight:bold;border-radius:0'>";
-						foreach($usertype_arr as $utype){
+						require_once __DIR__ . '/includes/business.php';
+						foreach(biz_type_list($usertype_arr, (string)($userInfo['user_type'][$i] ?? '')) as $utype){
 							if(strcmp($_SESSION['user_type'],SUPER)==0 && strcmp($utype,ADMIN)==0){
 								continue;
 							}

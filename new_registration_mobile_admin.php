@@ -169,7 +169,8 @@ if(!isset($_POST['insert_submitted'])){
 					<td>
 EOL;
 						echo "<select name='usertype' id='usertype' style='background-color:white;border:solid 1px black;color:black;font-weight:bold;border-radius:0'>";
-						foreach($usertype_arr as $utype){
+						require_once __DIR__ . '/includes/business.php';
+						foreach(biz_type_list($usertype_arr) as $utype){
 								if(strcmp($utype,SUPER)==0 or strcmp($utype,ADMIN)==0){
 									continue;
 								}

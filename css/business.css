@@ -1,0 +1,111 @@
+/* Packages, registration, dashboard and report pages. Colours follow the selected theme. */
+/* the app's base styles fix the body to the screen height and hide the rest; these pages are long */
+html body.biz-page { height: auto !important; min-height: 100%; overflow-x: hidden !important; overflow-y: visible !important; }
+body.biz-page { margin: 0; background: var(--client-page, #f6f2f7) !important; color: var(--client-text, #2a1f2d); }
+.biz { box-sizing: border-box; width: 100%; max-width: 1100px; margin: 0 auto; padding: 52px 12px 90px; text-align: left; font-size: 14px; }
+.biz h1 { font-size: 21px; margin: 14px 0 12px; color: var(--client-text, #2a1f2d) !important; }
+.biz h2 { font-size: 16px; margin: 18px 0 8px; color: var(--client-text, #2a1f2d) !important; }
+.biz h3 { font-size: 14px; margin: 14px 0 6px; color: var(--client-text, #2a1f2d) !important; }
+.biz a { color: var(--client-text, #5b2245); }
+.biz-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.biz-tabs a { flex: none; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--client-accent, #8a3b6b); background: var(--client-surface, #fff); text-decoration: none; }
+.biz .biz-tabs a.is-active, .biz .biz-primary { background: var(--client-accent, #8a3b6b) !important; color: var(--client-on-accent, #fff) !important; }
+.biz input, .biz select { width: 100%; box-sizing: border-box; min-height: 38px; padding: 6px 9px; border-radius: 8px; border: 1px solid rgba(128,128,128,.55); background: #fff; color: #1d1d1f; font-size: 14px; }
+.biz input[readonly] { background: #eceaee; }
+.biz button, .biz .biz-actions a { display: inline-block; width: auto; min-height: 38px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--client-accent, #8a3b6b); background: var(--client-surface, #fff); color: var(--client-text, #2a1f2d); font-weight: 600; cursor: pointer; text-decoration: none; line-height: 20px; }
+.biz button:disabled { opacity: .6; cursor: wait; }
+.biz .biz-danger { border-color: #b3261e; color: #b3261e; background: #fff; }
+.biz-actions { display: flex; gap: 8px; }
+.biz-card, .biz-form, .biz-search, .biz-kpi { background: var(--client-surface, #fff); border: 1px solid rgba(128,128,128,.25); border-radius: 12px; }
+.biz-card { padding: 10px 14px; margin: 8px 0; }
+.biz-card summary { cursor: pointer; }
+.biz-card summary small { display: block; color: var(--client-muted, #6d6270); margin-top: 2px; }
+.biz-card .biz-form { border: 0; padding: 0; margin-top: 10px; }
+.biz-form, .biz-search { padding: 14px; margin: 10px 0; }
+.biz-search div { display: flex; gap: 8px; margin-top: 4px; }
+.biz-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.biz label { display: block; margin: 0; font-weight: 600; font-size: 12.5px; color: var(--client-text, #2a1f2d); }
+.biz label input:not([type=checkbox]), .biz label select { margin-top: 3px; font-weight: 400; }
+.biz-fields .biz-wide { grid-column: 1 / -1; }
+.biz-filter { align-items: end; }
+.biz fieldset { border: 1px solid rgba(128,128,128,.3); border-radius: 8px; padding: 6px 10px 10px; margin: 0 0 10px; }
+.biz legend { float: none; width: auto; font-size: 12.5px; font-weight: 600; padding: 0 4px; margin: 0; color: var(--client-text, #2a1f2d); border: 0; }
+.biz label.biz-check { display: inline-flex; align-items: center; gap: 6px; margin: 4px 14px 4px 0; font-weight: 400; font-size: 13.5px; }
+.biz label.biz-check input { width: 18px; min-height: 18px; margin: 0; }
+.biz label.is-included { opacity: .5; }
+.biz-prices { margin: 0 0 10px; border-collapse: collapse; width: 100%; max-width: 520px; }
+.biz-prices th, .biz-prices td { padding: 3px 6px 3px 0; font-size: 13px; font-weight: 600; }
+.biz-code { font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid rgba(128,128,128,.5); }
+.biz-code.is-off { color: #b3261e; border-color: #b3261e; }
+.biz-hint { color: var(--client-muted, #6d6270); margin: 4px 0 8px; }
+.biz-summary { font-weight: 600; }
+.biz-alert { padding: 10px 14px; border-radius: 8px; background: #e4f4e8; color: #14532d; border: 1px solid #9fd2ad; }
+.biz-alert.is-error { background: #fdeceb; color: #8c1d18; border-color: #f1b3ae; }
+.biz-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.biz-kpi { padding: 10px 12px; }
+.biz-kpi span, .biz-kpi small { display: block; color: var(--client-muted, #6d6270); font-size: 12px; }
+.biz-kpi strong { display: block; font-size: 23px; }
+.biz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 0 10px; align-items: start; }
+.biz-grid > * { min-width: 0; }
+.biz-grid .biz-wide { grid-column: 1 / -1; }
+.biz-chart h2 { margin-top: 2px; }
+.biz-bar { display: grid; grid-template-columns: 118px 1fr auto; align-items: center; gap: 8px; margin: 5px 0; font-size: 12.5px; }
+.biz-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.biz-bar i { height: 10px; }
+.biz-bar b { display: block; height: 100%; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--client-accent, #8a3b6b); }
+.biz-bar em { font-style: normal; font-variant-numeric: tabular-nums; }
+.biz-columns { display: flex; align-items: flex-end; gap: 2px; height: 110px; border-bottom: 1px solid rgba(128,128,128,.4); }
+.biz-columns i { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.biz-columns b { width: 100%; border-radius: 4px 4px 0 0; background: var(--client-accent, #8a3b6b); }
+.biz-axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--client-muted, #6d6270); margin: 4px 0 0; }
+.biz-scroll { overflow-x: auto; }
+.biz-table { width: 100%; border-collapse: collapse; background: var(--client-surface, #fff); font-size: 13px; }
+.biz-table th, .biz-table td { border: 1px solid rgba(128,128,128,.3); padding: 6px 8px; text-align: left; vertical-align: middle; color: var(--client-text, #2a1f2d); }
+.biz-table th { font-size: 11.5px; }
+.biz-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.biz-table tr.is-cancelled td { opacity: .55; text-decoration: line-through; }
+.biz-table .biz-total td { font-weight: 700; }
+.biz-report.is-wide td, .biz-report.is-wide th { white-space: nowrap; }
+.biz-inline { display: flex; gap: 6px; margin: 0; min-width: 330px; }
+.biz-link { font-size: 12.5px; font-weight: 400; margin-left: 8px; }
+/* the PDF is a printed page: fixed colours, all columns visible */
+@media (max-width: 560px) { .biz-bar { grid-template-columns: 96px 1fr auto; } }
+
+.biz-renew { display: inline; margin: 0; }
+.biz .biz-renew button { white-space: nowrap; background: var(--client-accent, #8a3b6b); color: var(--client-on-accent, #fff); }
+.biz-undo { margin: 0 0 10px; }
+.biz-group > div { display: flex; gap: 6px; margin-top: 3px; }
+.biz .biz-group :is(select, input) { flex: 1 1 0; min-width: 0; margin: 0; }
+.biz .biz-group button { flex: none; }
+.biz .biz-group [hidden] { display: none; }
+.biz label.biz-pick { display: flex; align-items: center; gap: 8px; margin: 0; padding: 7px 0; font-weight: 400; font-size: 14px; border-bottom: 1px solid rgba(128,128,128,.18); }
+.biz label.biz-pick input { flex: none; width: 19px; min-height: 19px; margin: 0; }
+.biz label.biz-pick span { flex: 1; }
+.biz label.biz-pick em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.biz label.biz-pick.is-included { opacity: .5; }
+.biz-price { font-size: 12px; font-weight: 600; color: var(--client-muted, #6d6270); }
+/* the app's base styles strip the native tick box; put it back */
+body.biz-page .biz input[type=checkbox] { z-index: auto !important; float: none !important; -webkit-appearance: checkbox !important; -moz-appearance: checkbox !important; appearance: auto !important; position: static !important; display: inline-block !important; opacity: 1 !important; width: 19px !important; height: 19px !important; min-height: 0 !important; margin: 0 !important; padding: 0; accent-color: var(--client-accent, #8a3b6b); }
+
+/* PDF pages of a report: black on white, whatever the theme; the app's table styles are undone */
+.pdf-host { position: absolute; left: -12000px; top: 0; width: 1060px; }
+.pdf-page { position: relative; box-sizing: border-box; width: 1060px; height: 724px; overflow: hidden; background: #fff; color: #1a1a1a; font-size: 10px; line-height: 1.3; text-align: left; }
+.pdf-page * { box-sizing: border-box; letter-spacing: normal !important; text-transform: none !important; }
+.pdf-page .pdf-head { border-bottom: 2px solid #7a2f55; padding-bottom: 5px; margin: 0; }
+.pdf-page .pdf-title { font-size: 18px; font-weight: 700; color: #7a2f55; text-align: center; }
+.pdf-page .pdf-subtitle { font-size: 11.5px; font-weight: 700; color: #444; text-align: center; }
+.pdf-page h3 { margin: 10px 0 5px !important; padding: 0 !important; font-size: 12.5px !important; line-height: 1.3 !important; font-weight: 700 !important; color: #1a1a1a !important; border: 0 !important; }
+.pdf-page p { margin: 0 0 6px !important; color: #555 !important; }
+.pdf-page table { width: 100% !important; margin: 0 !important; border-collapse: collapse !important; border: 0 !important; background: #fff !important; font-size: 10.5px; }
+.pdf-page table.is-wide { font-size: 8.5px; }
+.pdf-page tr { background: #fff !important; border: 0 !important; }
+.pdf-page tbody tr:nth-child(even) { background: #f7f4ef !important; }
+.pdf-page th, .pdf-page td { border: 1px solid #c9c2b6 !important; padding: 2px 5px !important; color: #1a1a1a !important; background: transparent !important; font-size: inherit !important; line-height: 1.25 !important; vertical-align: middle !important; text-align: left; overflow-wrap: anywhere; }
+.pdf-page .is-wide th, .pdf-page .is-wide td { padding: 2px 3px !important; }
+.pdf-page th { background: #f1e3c4 !important; font-weight: 700 !important; }
+.pdf-page td.num { text-align: right !important; white-space: nowrap; }
+/* html2canvas draws "tabular-nums" text in a different, larger font that overflows its cell */
+.pdf-page, .pdf-page * { font-variant: normal !important; font-variant-numeric: normal !important; }
+.pdf-page td { font-weight: 400 !important; }
+.pdf-page tr.biz-total td { font-weight: 700 !important; background: #efe9dd !important; }
+.pdf-page .pdf-foot { position: absolute; left: 0; right: 0; bottom: 1px; display: flex; justify-content: space-between; gap: 12px; padding-top: 4px; border-top: 1px solid #d8c9a8; font-size: 9px; color: #666; white-space: pre; }
