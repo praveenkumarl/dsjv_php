@@ -11,8 +11,10 @@ const SHADBALA_REQUIRED = array(390, 360, 300, 420, 390, 330, 300);
 /* sidereal (Lahiri) longitude, declination and speed, plus Ascendant, MC and ayanamsa */
 function shadbalaPositions($utDate, $utTime, $lat, $lon)
 {
-	$swetest = strtoupper(substr(PHP_OS, 0, 3)) === 'WIN' ? 'swetest64' : 'swetest';
-	$when = ' -edir./sweph/ -b' . escapeshellarg($utDate) . ' -ut' . escapeshellarg($utTime) . ' -p0123456 -eswe -g, -head ';
+	// by full path: Linux does not look in the current folder, and not every caller adds it to PATH
+	$root = dirname(__DIR__);
+	$swetest = escapeshellarg($root . (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN' ? '/swetest64.exe' : '/swetest'));
+	$when = ' ' . escapeshellarg('-edir' . $root . '/sweph/') . ' -b' . escapeshellarg($utDate) . ' -ut' . escapeshellarg($utTime) . ' -p0123456 -eswe -g, -head ';
 	$sidereal = array();
 	$tropical = array();
 	exec($swetest . $when . '-sid1 -fPlds -house' . (float)$lon . ',' . (float)$lat . ',V', $sidereal);
