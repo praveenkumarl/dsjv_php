@@ -249,6 +249,7 @@ function openUserInfo(rowid){
 			<div class="admin-report-links">
 				<a href="admin_dashboard.php"><i class="fa fa-bar-chart" aria-hidden="true"></i><span><strong>Dashboard</strong><small>Users, money, usage and renewals due</small></span><i class="fa fa-chevron-right" aria-hidden="true"></i></a>
 				<a href="admin_register.php"><i class="fa fa-user-plus" aria-hidden="true"></i><span><strong>Register and record payment</strong><small>New subscriptions and renewals</small></span><i class="fa fa-chevron-right" aria-hidden="true"></i></a>
+				<a href="admin_approvals.php"><i class="fa fa-check-circle" aria-hidden="true"></i><span><strong>Payments to approve</strong><small>UPI renewals sent by members</small></span><i class="fa fa-chevron-right" aria-hidden="true"></i></a>
 				<a href="admin_packages.php"><i class="fa fa-cubes" aria-hidden="true"></i><span><strong>Packages and prices</strong><small>Modules and price for each package</small></span><i class="fa fa-chevron-right" aria-hidden="true"></i></a>
 				<a href="admin_reports.php"><i class="fa fa-file-excel-o" aria-hidden="true"></i><span><strong>Yearly reports</strong><small>Subscriptions and renewals, Excel or PDF</small></span><i class="fa fa-chevron-right" aria-hidden="true"></i></a>
 			</div>

@@ -112,7 +112,7 @@ function renderApplicationNavigation($currentLanguage, $scriptName, $userType)
 
 	// which key is lit
 	$otherPages = array('personal_guide.php' => 'guide', 'pancha_pakshi.php' => 'pancha_pakshi', 'hora.php' => 'hora', 'star_thaara_palan.php' => 'tara', 'planet_kaaragam.php' => 'planet', 'numerology.php' => 'numerology', 'numerologyCalc.php' => 'numerology');
-	$active = (in_array($scriptName, array('help.php', 'admin.php', 'maintenance.php', 'userInfo.php', 'addPlace.php', 'new_registration_mobile_admin.php', 'admin_dashboard.php', 'admin_register.php', 'admin_packages.php', 'admin_reports.php'), true)
+	$active = (in_array($scriptName, array('help.php', 'admin.php', 'maintenance.php', 'userInfo.php', 'addPlace.php', 'new_registration_mobile_admin.php', 'admin_dashboard.php', 'admin_register.php', 'admin_packages.php', 'admin_reports.php', 'admin_approvals.php'), true)
 		|| (isset($otherPages[$scriptName]) && $can($otherPages[$scriptName]))) ? 'more' : '';
 	if (in_array($scriptName, array('index.php', 'homepage.php', 'freeuser.php'), true)) $active = 'home';
 	elseif (in_array($scriptName, array('new_panchang.php', 'gen_panchang_form.php'), true) && $can('panchang')) $active = 'panchang';

@@ -11,6 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && biz_ready($store)) {
 	$action = (string)($_POST['action'] ?? '');
 	if ($action === 'undo') {
 		$done = biz_cancel_payment($store, (int)($_POST['id'] ?? 0), biz_actor_role());
+		if ($done) upi_payment_cancelled($store, (int)($_POST['id'] ?? 0));
 		if ($done) logActivity($store, biz_actor_phone(), 'Payment Cancel|' . (int)$_POST['id']);
 		header('Location: admin_register.php?undone=' . ($done ? 1 : 0), true, 303);
 		exit;
@@ -49,7 +50,7 @@ if ($term !== '') {
 	$found = biz_find_users($store, $term);
 	echo '<div class="biz-scroll"><table class="biz-table"><tr><th>Row ID</th><th>Name</th><th>Mobile</th><th>Package</th><th>Expires</th><th></th></tr>';
 	foreach ($found as $row) {
-		echo '<tr><td>' . (int)$row['rowid'] . '</td><td>' . h($row['name']) . '</td><td>' . h($row['phone']) . '</td><td>' . h($row['user_type']) . '</td><td>' . h($row['expiry_date']) . '</td><td><a href="admin_register.php?user=' . (int)$row['rowid'] . '">Select</a> ' . ($row['user_type'] === 'FREE' ? '' : biz_renew_button($store, $row['rowid'])) . '</td></tr>';
+		echo '<tr><td>' . (int)$row['rowid'] . '</td><td>' . h($row['name']) . '</td><td>' . h($row['phone']) . '</td><td>' . h($row['user_type']) . '</td><td>' . h($row['expiry_date']) . '</td><td><a href="admin_register.php?user=' . (int)$row['rowid'] . '">Select</a> ' . ($row['user_type'] === 'FREE' ? '' : biz_renew_button($store, $row['rowid'])) . biz_remind_button($store, $row['rowid']) . '</td></tr>';
 	}
 	if (!$found) echo '<tr><td colspan="6">No user found. Register them below.</td></tr>';
 	echo '</table></div>';
@@ -69,7 +70,7 @@ $ticked = $posted ? (array)$old('packages', array()) : $has['packages'];
 $addons = $posted ? (array)$old('addons', array()) : $has['addons'];
 
 if ($paying && biz_renewal_offer($store, $user['rowid'])) {
-	echo '<div class="biz-card"><strong>One-tap renewal</strong> for ' . h($user['name']) . ' ' . biz_renew_button($store, $user['rowid']) . '<small class="biz-hint"> Same package and add-ons, paid today.</small></div>';
+	echo '<div class="biz-card"><strong>One-tap renewal</strong> for ' . h($user['name']) . ' ' . biz_renew_button($store, $user['rowid']) . biz_remind_button($store, $user['rowid']) . '<small class="biz-hint"> Same package and add-ons, paid today.</small></div>';
 }
 
 echo '<form method="post" class="biz-form" id="payForm">' . admin_csrf_field() . '<input type="hidden" name="rowid" value="' . ($user ? (int)$user['rowid'] : 0) . '">';
@@ -114,7 +115,19 @@ echo '<label>SOW share (₹)<input type="number" name="sow" min="0" step="0.01" 
 echo '<label>Payment date<input type="date" name="paid_on" required value="' . h($old('paid_on', date('Y-m-d'))) . '"></label>';
 echo '<label>Valid until (blank = automatic)<input type="date" name="valid_until" value="' . h($old('valid_until')) . '"></label>';
 echo '<label class="biz-wide">Note<input name="note" maxlength="200" value="' . h($old('note')) . '"></label></div>';
-echo '<p class="biz-summary" id="summary" aria-live="polite"></p><button type="submit" class="biz-primary">Save payment and activate</button></form>';
+echo '<p class="biz-summary" id="summary" aria-live="polite"></p>';
+// collect the money first: a QR for the total, and the same request by WhatsApp
+$upiId = upi_ready($store) ? upi_setting($store, 'upi_id') : '';
+if ($upiId === '') {
+	echo '<p class="biz-hint">To show a GPay QR and send payment links here, <a href="admin_approvals.php">save the UPI ID</a> that receives the money.</p>';
+} else {
+	echo '<div class="biz-upi" id="upi" data-id="' . h($upiId) . '" data-name="' . h(upi_setting($store, 'upi_name')) . '" data-phone="' . h($user['phone'] ?? '') . '" hidden>';
+	echo '<strong>Collect by GPay: <span id="upiAmount"></span></strong><div id="upiQr"></div><p class="biz-hint">' . h($upiId) . '. Check the money has arrived before you save.</p>';
+	echo '<a class="biz-remind" id="upiSend" href="#"><i class="fa fa-whatsapp" aria-hidden="true"></i> Send amount and UPI ID</a>';
+	if ($user) echo biz_remind_button($store, $user['rowid']);
+	echo '</div><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" referrerpolicy="no-referrer"></script>';
+}
+echo '<button type="submit" class="biz-primary">Save payment and activate</button></form>';
 
 $data = array('prices' => biz_prices($store), 'modules' => array_map(function ($m) { return $m['name_en']; }, $modules),
 	'packages' => array_map(function ($p) { return array('name' => $p['name_en'], 'all' => (int)$p['all_modules'], 'modules' => $p['modules']); }, $packages),
@@ -133,6 +146,25 @@ $data = array('prices' => biz_prices($store), 'modules' => array_map(function ($
 		if (!list.length) return { text: 'no price', value: null };
 		var low = Math.min.apply(null, list), high = Math.max.apply(null, list);
 		return { text: '₹' + low + (high > low ? '–' + high : ''), value: category ? low : null };
+	}
+	// GPay QR and WhatsApp request for whatever amount the form shows
+	var upi = document.getElementById('upi'), qr, shown;
+	function collect(amount) {
+		if (!upi) return;
+		upi.hidden = !(amount > 0);
+		if (upi.hidden) return;
+		var id = upi.getAttribute('data-id'), name = upi.getAttribute('data-name');
+		var link = 'upi://pay?pa=' + id + '&pn=' + encodeURIComponent(name) + '&am=' + amount.toFixed(2) + '&cu=INR&tn=DSJV%20subscription';
+		document.getElementById('upiAmount').textContent = '₹' + amount;
+		if (window.QRCode && link !== shown) {
+			if (qr) qr.makeCode(link);
+			else qr = new QRCode(document.getElementById('upiQr'), { text: link, width: 180, height: 180 });
+			shown = link;
+		}
+		var phone = (upi.getAttribute('data-phone') || (field('phone') ? field('phone').value : '')).replace(/\D/g, '');
+		if (phone.length === 10) phone = '91' + phone;
+		var text = 'தர்ம சாஸ்தா ஜோதிட வித்யாலயா & PNK Astro Labs\nPlease pay ₹' + amount + ' by GPay / UPI to ' + id + ' (' + name + ') and send us the UPI transaction ID.';
+		document.getElementById('upiSend').href = 'https://wa.me/' + (phone.length >= 11 ? phone : '') + '?text=' + encodeURIComponent(text);
 	}
 	function update() {
 		var type = field('pay_type').value, category = field('category').value;
@@ -170,6 +202,7 @@ $data = array('prices' => biz_prices($store), 'modules' => array_map(function ($
 		var text = !items.length ? 'Tick at least one package.' : !category ? 'Choose a category to see the total.'
 			: missing.length ? 'No price set for ' + missing.join(', ') + ': type the amount. ' : 'Total ₹' + total + '. ';
 		document.getElementById('summary').textContent = text + (amount ? ' Shares: SOW ₹' + sow + ', Mani Sir ₹' + half + ', Praveen Sir ₹' + half + '.' : '');
+		collect(amount);
 	}
 	form.addEventListener('input', function (event) {
 		if (event.target.name === 'amount' || event.target.name === 'sow') typed[event.target.name] = event.target.value !== '';

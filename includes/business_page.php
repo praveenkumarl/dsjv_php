@@ -5,6 +5,7 @@
  */
 require_once __DIR__ . '/admin_pin.php';
 require_once __DIR__ . '/business.php';
+require_once __DIR__ . '/upi.php';
 admin_require(array('ADMIN', 'SUPER'));
 
 function h($value) { return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8'); }
@@ -28,7 +29,9 @@ function biz_page_start($title, $active)
 	displayUserInfo($_SESSION['userinfo']);
 	echo '<main class="biz"><nav class="biz-tabs" aria-label="Business pages">';
 	$home = biz_actor_role() === 'ADMIN' ? 'admin.php' : 'maintenance.php';
+	$waiting = upi_ready(biz_db()) ? count(upi_pending(biz_db())) : 0;
 	foreach (array('dashboard' => array('admin_dashboard.php', 'Dashboard', 'fa-bar-chart'), 'register' => array('admin_register.php', 'Register & pay', 'fa-user-plus'),
+		'approvals' => array('admin_approvals.php', 'Approvals' . ($waiting ? " ($waiting)" : ''), 'fa-check-circle'),
 		'packages' => array('admin_packages.php', 'Packages', 'fa-cubes'), 'reports' => array('admin_reports.php', 'Reports', 'fa-file-excel-o'),
 		'users' => array($home, 'Users', 'fa-users')) as $key => $tab) {
 		echo '<a href="' . $tab[0] . '"' . ($key === $active ? ' class="is-active" aria-current="page"' : '') . '><i class="fa ' . $tab[2] . '" aria-hidden="true"></i> ' . h($tab[1]) . '</a>';
@@ -53,6 +56,18 @@ function biz_renew_button($db, $rowid)
 	return '<form method="post" action="admin_register.php" class="biz-renew" onsubmit="this.querySelector(\'button\').disabled=true">' . admin_csrf_field()
 		. '<input type="hidden" name="action" value="renew"><input type="hidden" name="rowid" value="' . (int)$rowid . '">'
 		. '<button title="' . h($offer['name']) . '">Renew ' . rupees($offer['amount']) . '</button></form>';
+}
+
+// Opens WhatsApp with the member's own renewal link typed in. Empty until a UPI ID is saved.
+function biz_remind_button($db, $rowid)
+{
+	static $on = null;
+	if ($on === null) $on = upi_ready($db) && upi_setting($db, 'upi_id') !== '';
+	if (!$on) return '';
+	$folder = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/.');
+	$scheme = in_array($_SERVER['HTTP_HOST'] ?? '', array('localhost', '127.0.0.1'), true) ? 'http' : 'https';
+	$url = upi_remind_url($db, $rowid, $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . $folder . '/pay.php');
+	return $url ? ' <a class="biz-remind" href="' . h($url) . '"><i class="fa fa-whatsapp" aria-hidden="true"></i> Remind</a>' : '';
 }
 
 function biz_page_end()

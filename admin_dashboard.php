@@ -13,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && biz_ready($store)) {
 		$message = $failed ? 'The follow-up could not be saved.' : 'Follow-up saved.';
 	} elseif (($_POST['action'] ?? '') === 'cancel') {
 		$failed = !biz_cancel_payment($store, (int)($_POST['id'] ?? 0), biz_actor_role());
+		if (!$failed) upi_payment_cancelled($store, (int)($_POST['id'] ?? 0));
 		$message = $failed ? 'That payment could not be cancelled.' : 'Payment cancelled and left out of totals. If it was their latest, the package and expiry date are back as they were.';
 		if (!$failed) logActivity($store, biz_actor_phone(), 'Payment Cancel|' . (int)$_POST['id']);
 	}
@@ -63,7 +64,7 @@ echo '</div><p class="biz-axis"><span>' . h(date('d M', strtotime($first))) . '<
 $packageNames = biz_packages($store);
 echo '<h2>Renewals due in the next 30 days</h2><div class="biz-scroll"><table class="biz-table"><tr><th>Due</th><th>Name</th><th>Renew</th><th>Mobile</th><th>Package</th><th>Follow-up</th></tr>';
 foreach ($d['due'] as $row) {
-	echo '<tr><td>' . h(date('d-M', strtotime($row['expiry_date']))) . '</td><td>' . h($row['name']) . '</td><td>' . biz_renew_button($store, $row['rowid']) . '</td><td><a href="tel:' . h($row['phone']) . '">' . h($row['phone']) . '</a></td><td>' . h($packageNames[$row['user_type']]['name_en'] ?? $row['user_type']) . '</td><td>';
+	echo '<tr><td>' . h(date('d-M', strtotime($row['expiry_date']))) . '</td><td>' . h($row['name']) . '</td><td>' . biz_renew_button($store, $row['rowid']) . biz_remind_button($store, $row['rowid']) . '</td><td><a href="tel:' . h($row['phone']) . '">' . h($row['phone']) . '</a></td><td>' . h($packageNames[$row['user_type']]['name_en'] ?? $row['user_type']) . '</td><td>';
 	echo '<form method="post" class="biz-inline">' . admin_csrf_field() . '<input type="hidden" name="action" value="followup"><input type="hidden" name="rowid" value="' . (int)$row['rowid'] . '"><input type="hidden" name="due" value="' . h($row['expiry_date']) . '"><select name="status" aria-label="Follow-up status">';
 	foreach (BIZ_FOLLOWUP_STATUSES as $status) echo '<option' . ($status === $row['status'] ? ' selected' : '') . '>' . h($status) . '</option>';
 	echo '</select><input name="note" value="' . h($row['note']) . '" placeholder="note" maxlength="200" aria-label="Note"><button>Save</button></form>';

@@ -13,7 +13,7 @@ const ADMIN_PIN_GUARD = "<?php exit; ?>\n";
 
 // Where a visitor may be sent after entering the PIN.
 const ADMIN_PIN_PAGES = array('admin.php', 'maintenance.php', 'userInfo.php', 'addPlace.php',
-	'new_registration_mobile_admin.php', 'admin_dashboard.php', 'admin_register.php', 'admin_packages.php', 'admin_reports.php');
+	'new_registration_mobile_admin.php', 'admin_dashboard.php', 'admin_register.php', 'admin_packages.php', 'admin_reports.php', 'admin_approvals.php');
 
 function admin_pin_file() { return ADMIN_PIN_DIR . '/admin_pin.secret.php'; }
 function admin_pin_attempts_file() { return ADMIN_PIN_DIR . '/admin_pin.attempts.php'; }

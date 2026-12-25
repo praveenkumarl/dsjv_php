@@ -7,6 +7,7 @@ if (PHP_SAPI !== 'cli') exit;
 chdir(dirname(__DIR__));
 require 'db_config.php';
 require 'includes/business.php';
+require 'includes/upi.php';
 require 'includes/xlsx_writer.php';
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
@@ -158,6 +159,41 @@ try {
 	check('totals are formulas', strpos($parts['xl/worksheets/sheet3.xml'], '<f>SUM(K2:K2)</f>') !== false);
 	check('name stays text', strpos($parts['xl/worksheets/sheet3.xml'], '<t xml:space="preserve">=Test அ</t>') !== false);
 	if ($out = getenv('BIZ_XLSX_OUT')) file_put_contents($out, $file);
+
+	// renewal by UPI
+	check('UPI is off until its tables exist', !upi_ready($db));
+	$db->multi_query(file_get_contents('migrations/20261225_upi_requests.sql'));
+	do { if ($result = $db->store_result()) $result->free(); } while ($db->more_results() && $db->next_result());
+	check('UPI tables created', upi_ready($db));
+	$made = biz_record_payment($db, array('packages' => array('PAID'), 'pay_type' => 'new', 'category' => 'OUTSIDER', 'amount' => '4200', 'sow' => '',
+		'paid_on' => date('Y-m-d'), 'name' => 'Upi Member', 'phone' => '9000000009', 'device_key' => 'upi-key'), '900', 'ADMIN');
+	$id = (int)biz_q($db, "SELECT rowid FROM user WHERE phone='9000000009'")[0]['rowid'];
+	$member = biz_user($db, $id);
+	check('bad UPI ID refused', upi_save_account($db, 'not an id', 'X') !== '' && upi_setting($db, 'upi_id') === '');
+	check('UPI ID saved', upi_save_account($db, 'demo.shop@okbank', 'Demo Shop') === '');
+	check('pay link carries payee and amount', upi_pay_url($db, 1000, $id) === "upi://pay?pa=demo.shop@okbank&pn=Demo%20Shop&am=1000.00&cu=INR&tn=DSJV%20renewal%20$id");
+	parse_str(upi_link_query($db, $member), $q);
+	check('link opens for its member', upi_link_user($db, $q['r'], $q['e'], $q['s'])['rowid'] == $id);
+	check('link cannot be moved to another member', upi_link_user($db, $q['r'] + 1, $q['e'], $q['s']) === null && upi_link_user($db, $id - 1, $q['e'], $q['s']) === null);
+	check('link date cannot be stretched', upi_link_user($db, $id, '20991231', $q['s']) === null);
+	parse_str(upi_link_query($db, $member, '20200101'), $old);
+	check('old link expires', upi_link_user($db, $id, $old['e'], $old['s']) === null);
+	check('reminder opens WhatsApp with the link', strpos(upi_remind_url($db, $id, 'https://x.test/pay.php'), 'https://wa.me/919000000009?text=') === 0);
+	check('reference must be 12 digits', upi_submit($db, $id, '1234')['error'] === 'utr');
+	$sent = upi_submit($db, $id, '1234 5678 9012');
+	check('request taken', isset($sent['id']) && upi_last_request($db, $id)['amount'] == 1000);
+	check('nothing changes before approval', biz_user($db, $id)['expiry_date'] === $member['expiry_date']);
+	check('one request at a time', upi_submit($db, $id, '222222222222')['error'] === 'waiting');
+	check('it is listed for approval', count(upi_pending($db)) === 1);
+	check('rejected request can be sent again', upi_reject($db, $sent['id'], 'not found', '900') && isset(($sent = upi_submit($db, $id, '123456789012'))['id']));
+	$done = upi_approve($db, $sent['id'], '900', 'SUPER');
+	check('approval records the payment and adds a year', isset($done['id']) && biz_user($db, $id)['expiry_date'] === date('Y-m-d', strtotime($member['expiry_date'] . ' +365 days'))
+		&& biz_q($db, 'SELECT note FROM pkg_payment WHERE id=?', array($done['id']))[0]['note'] === 'UPI ref 123456789012');
+	check('second tap records nothing', isset(upi_approve($db, $sent['id'], '900', 'SUPER')['error']));
+	check('a used reference is refused', upi_submit($db, $id, '123456789012')['error'] === 'used');
+	biz_cancel_payment($db, $done['id'], 'ADMIN');
+	upi_payment_cancelled($db, $done['id']);
+	check('cancelling frees the reference', upi_last_request($db, $id)['status'] === 'rejected' && isset(upi_submit($db, $id, '123456789012')['id']));
 	if (getenv('BIZ_KEEP_DB')) echo "test database kept\n";
 } finally {
 	if (!getenv('BIZ_KEEP_DB')) $db->query('DROP DATABASE ' . TEST_DB);

@@ -109,3 +109,9 @@ body.biz-page .biz input[type=checkbox] { z-index: auto !important; float: none 
 .pdf-page td { font-weight: 400 !important; }
 .pdf-page tr.biz-total td { font-weight: 700 !important; background: #efe9dd !important; }
 .pdf-page .pdf-foot { position: absolute; left: 0; right: 0; bottom: 1px; display: flex; justify-content: space-between; gap: 12px; padding-top: 4px; border-top: 1px solid #d8c9a8; font-size: 9px; color: #666; white-space: pre; }
+.biz .biz-remind { display: inline-block; margin: 4px 0; padding: 5px 10px; border: 1px solid #1f8f4e; border-radius: 8px; color: #1f8f4e; font-weight: 700; white-space: nowrap; text-decoration: none; }
+.biz-request { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 8px 0 2px; }
+.biz-request b { font-size: 22px; }
+.biz-request code { font-size: 17px; user-select: all; }
+.biz-upi { margin: 0 0 14px; padding: 12px; border: 1px dashed rgba(128,128,128,.5); border-radius: 10px; text-align: center; }
+.biz-upi #upiQr { display: flex; justify-content: center; margin: 10px 0; padding: 8px; background: #fff; }
