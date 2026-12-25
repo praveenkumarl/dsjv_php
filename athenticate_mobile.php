@@ -15,6 +15,19 @@ if(checkAdminKey($key)){
 $paid = 0;
 $name = "";
 
+// The app answers 202 by asking for a migration code, so it is only worth sending while
+// migration is open. If that cannot be read, keep asking, so that nobody loses the chance.
+function migrationClosed()
+{
+	try {
+		require_once __DIR__ . '/AI generated/device_migration/migration.php';
+		return !mig_is_open(mig_connect());
+	} catch (Throwable $error) {
+		error_log('database: migration setting unavailable: ' . $error->getMessage());
+		return false;
+	}
+}
+
 function athenticate_mobile()
 {
 	global $conn,$phone,$key,$user_type,$name;
@@ -61,7 +74,10 @@ function athenticate_mobile()
 						http_response_code(200);
 						echo $name . "|" . $phone  . "|" . $user_type;
 					}
-				}elseif($count==0) {									//________New user, register
+				}elseif($count==0 && migrationClosed()) {				//________New user: index.php sends them to register
+					http_response_code(201);
+					echo "||FREE";
+				}elseif($count==0) {									//________New user or one moving over from the old app
 					http_response_code(202);
 					echo "<BR>INFO: Please register your account";
 				}
