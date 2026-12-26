@@ -1,0 +1,44 @@
+/* The page assistant. Loaded inside its own shadow root by js/assistant.js, so only these rules apply. */
+:host { all: initial; font-family: 'Noto Sans Tamil', 'Noto Sans', Latha, 'Nirmala UI', system-ui, sans-serif; color: var(--client-text, #fff); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+button, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+svg { flex: none; width: 22px; height: 22px; fill: currentColor; }
+:is(button, a, textarea):focus-visible { outline: 3px solid var(--client-text, #fff); outline-offset: 2px; }
+
+/* above the bottom bar (60px) and the page's own row of actions (50px) */
+.launcher { position: fixed; right: 12px; bottom: calc(126px + env(safe-area-inset-bottom, 0px)); z-index: 110; display: flex; min-height: 48px; align-items: center; gap: 8px; margin: 0; padding: 0 16px 0 13px; border: 2px solid var(--client-surface, #211d19); border-radius: 24px; background: var(--client-accent, #c9a86a); box-shadow: 0 6px 20px rgba(0, 0, 0, .35); color: var(--client-on-accent, #1d1508); font-size: 14px; font-weight: 700; line-height: 1.3; }
+
+.backdrop { position: fixed; inset: 0; z-index: 2000; background: rgba(8, 6, 14, .6); }
+.panel { position: fixed; right: 0; bottom: 0; left: 0; z-index: 2001; display: flex; flex-direction: column; width: min(100%, 560px); height: 86vh; height: min(720px, 86dvh); margin: 0 auto; border: 1px solid var(--client-accent, #c9a86a); border-bottom: 0; border-radius: 20px 20px 0 0; outline: 0; background: var(--client-surface, #211d19); box-shadow: 0 -12px 40px rgba(0, 0, 0, .4); font-size: 16px; line-height: 1.6; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 8px 6px 18px; }
+h2 { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.4; }
+p { margin: 0; }
+.plain { display: flex; width: 48px; height: 48px; flex: none; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--client-text, #fff); }
+.plain.on { background: var(--client-accent, #c9a86a); color: var(--client-on-accent, #1d1508); }
+
+.log { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 6px 16px 12px; }
+.intro { margin-bottom: 14px; }
+.examples { display: grid; gap: 8px; margin-bottom: 18px; }
+.example { min-height: 48px; padding: 9px 14px; border: 1px solid var(--client-accent, #c9a86a); border-radius: 14px; background: var(--client-surface-alt, #2e2822); color: var(--client-text, #fff); font-size: 15px; line-height: 1.45; text-align: left; }
+.bubble { width: fit-content; max-width: 92%; margin: 0 0 12px; overflow-wrap: anywhere; }
+.bubble p { white-space: pre-line; }
+.question { max-width: 85%; margin-left: auto; padding: 9px 14px; border-radius: 18px 18px 4px 18px; background: var(--client-accent, #c9a86a); color: var(--client-on-accent, #1d1508); }
+.answer, .error { padding: 11px 14px; border-radius: 4px 18px 18px 18px; background: var(--client-surface-alt, #2e2822); }
+.error { border: 2px solid var(--client-accent, #c9a86a); }
+.waiting { padding: 6px 2px; animation: breathe 1.4s ease-in-out infinite alternate; }
+@keyframes breathe { from { opacity: 1; } to { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .waiting { animation: none; } }
+.action { display: inline-flex; min-height: 44px; align-items: center; gap: 7px; margin: 8px 8px 0 0; padding: 0 14px; border: 1px solid var(--client-accent, #c9a86a); border-radius: 22px; background: none; color: var(--client-text, #fff); font-size: 14px; font-weight: 700; text-decoration: none; }
+.action svg { width: 18px; height: 18px; }
+
+.status { padding: 0 18px; font-size: 14px; }
+.status:not(:empty) { padding-block: 4px; }
+form { display: flex; align-items: flex-end; gap: 6px; margin: 0; padding: 8px 12px 6px; }
+textarea { flex: 1; min-width: 0; min-height: 48px; padding: 11px 14px; resize: none; border: 1px solid var(--client-accent, #c9a86a); border-radius: 24px; background: var(--client-surface-alt, #2e2822); color: var(--client-text, #fff); font-size: 16px; line-height: 1.5; }
+textarea::placeholder { color: var(--client-text, #fff); opacity: .75; }
+.send { display: flex; width: 48px; height: 48px; flex: none; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; background: var(--client-accent, #c9a86a); color: var(--client-on-accent, #1d1508); }
+.privacy { padding: 0 18px calc(10px + env(safe-area-inset-bottom, 0px)); font-size: 12px; line-height: 1.5; }
+@media print { :host { display: none; } }

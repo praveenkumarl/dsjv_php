@@ -6653,6 +6653,11 @@ echo<<<EOL
 EOL;
 
 displayAllParigaaramDiv();
+
+// the exact figures for the page assistant; the totals exist only after the Ashtakavarga charts above
+$_SESSION["last_chart_summary"]["ashtakavarga"]["sarvashtaka"] = $g_astavargam_total_arr;
+require_once __DIR__ . '/includes/assistant.php';
+echo asst_facts_html(asst_birth_facts($_SESSION["last_chart_summary"], $language, 'map_display_text'));
 	
 /*$clubs = buildTriadClubsWithRetro($planet_starlord, $planetDeg_default);
 

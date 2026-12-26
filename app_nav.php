@@ -153,4 +153,6 @@ function renderApplicationNavigation($currentLanguage, $scriptName, $userType)
 	}
 	echo '</div>';
 	echo "<script src='js/app-nav.js?v=" . filemtime(__DIR__ . '/js/app-nav.js') . "'></script>";
+	require_once __DIR__ . '/includes/assistant.php';
+	asst_render($currentLanguage, $scriptName, $userType, $visible);
 }

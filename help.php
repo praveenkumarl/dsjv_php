@@ -114,7 +114,7 @@ $videos = array(
 	</nav>
 
 	<div data-panel="guide">
-		<details class="hp-card"<?php echo $userType === 'FREE' ? ' open' : ''; ?>>
+		<details data-assistant-skip class="hp-card"<?php echo $userType === 'FREE' ? ' open' : ''; ?>>
 			<summary><?php echo $e($t('Your device details (for support)', 'உங்கள் கைபேசி விவரங்கள் (உதவிக்கு)')); ?></summary>
 			<dl class="hp-device">
 				<?php foreach ($helpInfo as $heading => $value) { ?><dt><?php echo $e($heading); ?></dt><dd><?php echo $e($value); ?></dd><?php } ?>

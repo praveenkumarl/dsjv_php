@@ -487,7 +487,7 @@ $boot = array(
 <?php if ($birthSource === 'manual') { ?>
 				<span><?php echo $e($text['pickedByHand']); ?></span>
 <?php } else { ?>
-				<span><?php echo $e($text['bornLabel']); ?>: <?php echo $e(implode(' · ', array_filter(array($birthName, trim($birthDate . ' ' . substr($birthTime, 0, 5)), $birthPlace), 'strlen'))); ?></span>
+				<span data-assistant-skip><?php echo $e($text['bornLabel']); ?>: <?php echo $e(implode(' · ', array_filter(array($birthName, trim($birthDate . ' ' . substr($birthTime, 0, 5)), $birthPlace), 'strlen'))); ?></span>
 <?php } ?>
 			</div>
 			<div class="pp-default-row">
