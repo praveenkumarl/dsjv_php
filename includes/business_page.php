@@ -29,7 +29,8 @@ function biz_page_start($title, $active)
 	displayUserInfo($_SESSION['userinfo']);
 	echo '<main class="biz"><nav class="biz-tabs" aria-label="Business pages">';
 	$home = biz_actor_role() === 'ADMIN' ? 'admin.php' : 'maintenance.php';
-	$waiting = upi_ready(biz_db()) ? count(upi_pending(biz_db())) : 0;
+	require_once __DIR__ . '/signup.php';
+	$waiting = upi_ready(biz_db()) ? count(upi_pending(biz_db())) + count(signup_pending(biz_db())) : 0;
 	foreach (array('dashboard' => array('admin_dashboard.php', 'Dashboard', 'fa-bar-chart'), 'register' => array('admin_register.php', 'Register & pay', 'fa-user-plus'),
 		'approvals' => array('admin_approvals.php', 'Approvals' . ($waiting ? " ($waiting)" : ''), 'fa-check-circle'),
 		'packages' => array('admin_packages.php', 'Packages', 'fa-cubes'), 'reports' => array('admin_reports.php', 'Reports', 'fa-file-excel-o'),

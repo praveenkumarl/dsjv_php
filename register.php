@@ -1,6 +1,10 @@
 <?php
 require_once __DIR__ . '/webview_only.php';
 session_start();
+if (!isset($_GET['phone_no'])) {
+	header('Location: new_registration_mobile.php?key=' . rawurlencode(isset($_GET['key']) && is_string($_GET['key']) ? $_GET['key'] : ''));
+	exit;
+}
 include "db.php"; 
 ?>
 

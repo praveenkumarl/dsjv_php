@@ -1,6 +1,7 @@
 <?php
 include 'lib.php';
 require_once __DIR__ . '/includes/business_page.php';
+require_once __DIR__ . '/includes/signup.php';
 
 $store = biz_db();
 $message = '';
@@ -22,6 +23,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && upi_ready($store)) {
 		}
 	} elseif ($action === 'reject') {
 		if (upi_reject($store, $id, $_POST['reason'] ?? '', biz_actor_phone())) logActivity($store, biz_actor_phone(), 'Payment Reject|' . $id);
+		header('Location: admin_approvals.php', true, 303);
+		exit;
+	} elseif ($action === 'approve_new' && signup_ready($store)) {
+		$result = signup_approve($store, $id, biz_actor_phone(), biz_actor_role());
+		if (isset($result['error'])) {
+			$message = $result['error'];
+			$failed = true;
+		} else {
+			logActivity($store, biz_actor_phone(), 'Payment|' . $result['id']);
+			header('Location: admin_approvals.php?approved=' . (int)$result['id'], true, 303);
+			exit;
+		}
+	} elseif ($action === 'reject_new' && signup_ready($store)) {
+		if (signup_reject($store, $id, $_POST['reason'] ?? '', biz_actor_phone())) logActivity($store, biz_actor_phone(), 'Signup Reject|' . $id);
 		header('Location: admin_approvals.php', true, 303);
 		exit;
 	} elseif ($action === 'account' && biz_actor_role() === 'ADMIN') {
@@ -51,7 +66,16 @@ if ($upiId === '') biz_notice('No UPI ID yet, so members cannot pay. ' . (biz_ac
 
 $pending = upi_pending($store);
 echo '<p class="biz-hint">Open GPay, find the payment with the same transaction ID and amount, then approve. Do not approve from a screenshot alone.</p>';
-if (!$pending) echo '<div class="biz-card">Nothing is waiting.</div>';
+$signups = signup_pending($store);
+if (!signup_ready($store)) biz_notice('New members cannot sign up until migrations/20261226_signup_requests.sql is imported.', true);
+if (!$pending && !$signups) echo '<div class="biz-card">Nothing is waiting.</div>';
+foreach ($signups as $row) {
+	echo '<div class="biz-card"><strong>New member: ' . h($row['name']) . '</strong> <span class="biz-price">' . h($row['phone']) . ($row['place'] !== '' ? ' · ' . h($row['place']) : '') . '</span>';
+	echo '<div class="biz-request"><b>' . rupees($row['amount']) . '</b><code>' . h($row['utr']) . '</code></div>';
+	echo '<p class="biz-hint">' . h($row['package_name']) . ' · ' . h($row['category_code'] === 'STUDENT' ? 'says DSJV Student' : 'Outsider') . ' · sent ' . h(date('d-M H:i', strtotime($row['created_at']))) . '</p>';
+	echo '<form method="post" onsubmit="this.querySelector(\'button\').disabled=true">' . admin_csrf_field() . '<input type="hidden" name="action" value="approve_new"><input type="hidden" name="id" value="' . (int)$row['id'] . '"><button class="biz-primary">Register and approve ' . rupees($row['amount']) . '</button></form>';
+	echo '<form method="post" class="biz-inline">' . admin_csrf_field() . '<input type="hidden" name="action" value="reject_new"><input type="hidden" name="id" value="' . (int)$row['id'] . '"><input name="reason" placeholder="Reason the person will see" maxlength="200"><button class="biz-danger">Reject</button></form></div>';
+}
 foreach ($pending as $row) {
 	echo '<div class="biz-card"><strong>' . h($row['name']) . '</strong> <span class="biz-price">' . h($row['phone']) . ' · Row ' . (int)$row['user_rowid'] . '</span>';
 	echo '<div class="biz-request"><b>' . rupees($row['amount']) . '</b><code>' . h($row['utr']) . '</code></div>';

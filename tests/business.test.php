@@ -194,6 +194,29 @@ try {
 	biz_cancel_payment($db, $done['id'], 'ADMIN');
 	upi_payment_cancelled($db, $done['id']);
 	check('cancelling frees the reference', upi_last_request($db, $id)['status'] === 'rejected' && isset(upi_submit($db, $id, '123456789012')['id']));
+	// new member sign-up
+	require_once 'includes/signup.php';
+	check('sign-up is off until its table exists', !signup_open($db));
+	$db->multi_query(file_get_contents('migrations/20261226_signup_requests.sql'));
+	do { if ($result = $db->store_result()) $result->free(); } while ($db->more_results() && $db->next_result());
+	check('sign-up opens with a table and a UPI ID', signup_open($db));
+	check('committee and staff are not on offer', !isset(signup_offers($db)['ADMIN']) && !isset(signup_offers($db)['SUPER']['price']['SEVAI']));
+	$form = array('name' => 'New Person', 'phone' => '9000000055', 'place' => 'Chennai', 'category' => 'OUTSIDER', 'packages' => array('PAID'), 'utr' => '555555555555', 'amount' => '1');
+	check('bad device key refused', signup_submit($db, 'x', $form)['error'] === 'device');
+	check('committee category refused', signup_submit($db, 'newdevice0001', array('category' => 'SEVAI') + $form)['error'] === 'category');
+	check('admin package refused', signup_submit($db, 'newdevice0001', array('packages' => array('ADMIN')) + $form)['error'] === 'package');
+	check('registered number refused', signup_submit($db, 'newdevice0001', array('phone' => '9000000009') + $form)['error'] === 'registered');
+	check('used payment refused', signup_submit($db, 'newdevice0001', array('utr' => '123456789012') + $form)['error'] === 'used');
+	$new = signup_submit($db, 'newdevice0001', $form);
+	check('price comes from the server', isset($new['id']) && signup_last($db, 'newdevice0001')['amount'] == 4200);
+	check('no user before approval', !signup_registered($db, 'newdevice0001'));
+	check('one request per phone', signup_submit($db, 'newdevice0002', array('utr' => '666666666666') + $form)['error'] === 'waiting');
+	check('a renewal cannot reuse the reference', upi_submit($db, $id, '555555555555')['error'] !== null);
+	check('rejected sign-up can be sent again', signup_reject($db, $new['id'], 'not found', '900') && isset(($new = signup_submit($db, 'newdevice0001', $form))['id']));
+	$ok = signup_approve($db, $new['id'], '900', 'SUPER');
+	$joined = biz_q($db, "SELECT u.user_type, t.expiry_date FROM user u JOIN user_trial t ON t.imei=u.imei WHERE u.imei='newdevice0001'");
+	check('approval creates the member for a year', isset($ok['id']) && $joined[0]['user_type'] === 'PAID' && $joined[0]['expiry_date'] === date('Y-m-d', strtotime('+365 days')));
+	check('second tap creates nothing', isset(signup_approve($db, $new['id'], '900', 'SUPER')['error']));
 	if (getenv('BIZ_KEEP_DB')) echo "test database kept\n";
 } finally {
 	if (!getenv('BIZ_KEEP_DB')) $db->query('DROP DATABASE ' . TEST_DB);

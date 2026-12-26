@@ -86,6 +86,8 @@ function upi_submit($db, $rowid, $utr)
 	$last = upi_last_request($db, $rowid);
 	if ($last && in_array($last['status'], array('sent', 'working'), true)) return $fail('waiting');
 	if (biz_q($db, 'SELECT 1 FROM pkg_request WHERE utr_live=?', array($utr))) return $fail('used');
+	// a new member may already have sent the same payment
+	if ($db->query("SHOW TABLES LIKE 'pkg\\_signup'")->num_rows && biz_q($db, 'SELECT 1 FROM pkg_signup WHERE utr_live=?', array($utr))) return $fail('used');
 	$user = $offer['user'];
 	try {
 		biz_q($db, 'INSERT INTO pkg_request (user_rowid, phone, name, packages, addons, package_name, category_code, amount, utr, utr_live, created_at)
@@ -144,6 +146,9 @@ function upi_reject($db, $id, $reason, $actorPhone)
 // An approved payment that is later cancelled frees its reference again.
 function upi_payment_cancelled($db, $paymentId)
 {
+	if ($db->query("SHOW TABLES LIKE 'pkg\\_signup'")->num_rows) {
+		biz_q($db, "UPDATE pkg_signup SET status='rejected', utr_live=NULL, reason='Payment entry cancelled' WHERE payment_id=?", array((int)$paymentId));
+	}
 	if (upi_ready($db)) {
 		biz_q($db, "UPDATE pkg_request SET status='rejected', utr_live=NULL, reason='Payment entry cancelled' WHERE payment_id=?", array((int)$paymentId));
 	}

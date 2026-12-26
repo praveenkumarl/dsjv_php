@@ -4,6 +4,16 @@ include_once "lib.php";
 $key = isset($_GET['key']) ? $_GET['key'] : "-1";
 $_SESSION['menu_clicked'] = true;
 
+// a phone with no account signs up and pays here, once an admin has set up UPI
+require_once __DIR__ . '/includes/signup.php';
+if (!isset($_GET['closed']) && signup_valid_key($key)) {
+	$signupDb = biz_db();
+	if (signup_open($signupDb) && !signup_registered($signupDb, $key)) {
+		header('Location: signup.php?key=' . rawurlencode($key));
+		exit;
+	}
+}
+
 echo "<meta name='viewport' content='width=device-width, initial-scale=1.0'><title>DSJV</title>";
 displayRegistrationMsg();
 if (isset($_GET['notice']) && $_GET['notice'] === 'register') {
