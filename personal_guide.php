@@ -1,8 +1,10 @@
 <?php
 // The home page card asks for today's short summary only, as JSON.
 $summaryOnly = isset($_GET['summary']);
-if ($summaryOnly) ob_start(); // lib.php prints a page head as it loads
+$posted = $_SERVER['REQUEST_METHOD'] === 'POST';
+if ($summaryOnly || $posted) ob_start(); // lib.php prints a page head as it loads
 require_once __DIR__ . '/lib.php';
+require_once __DIR__ . '/app_nav.php';
 require_once __DIR__ . '/lang/lang.php';
 require_once __DIR__ . '/includes/personal_guide.php';
 require_once __DIR__ . '/includes/pancha_pakshi_service.php';
@@ -21,6 +23,16 @@ $english = $language === 'english';
 $t = function ($en, $ta) use ($english) { return $english ? $en : $ta; };
 $e = function ($text) { return htmlspecialchars((string)$text, ENT_QUOTES, 'UTF-8'); };
 
+// anyone with the guide may type in birth details, their own or a customer's; kept for the visit, never saved
+const PG_TYPED = -1; // the chart number they go by
+if (empty($_SESSION['guide_token'])) $_SESSION['guide_token'] = bin2hex(random_bytes(16));
+$birthErrors = array(
+	'sex' => $t('Choose male or female.', 'ஆண் அல்லது பெண் என்பதைத் தேர்ந்தெடுக்கவும்.'),
+	'date' => $t('Enter a valid date of birth.', 'சரியான பிறந்த தேதியை உள்ளிடவும்.'),
+	'time' => $t('Enter the time of birth.', 'பிறந்த நேரத்தை உள்ளிடவும்.'),
+	'place' => $t('Choose the birth place from the list.', 'பட்டியலிலிருந்து பிறந்த ஊரைத் தேர்ந்தெடுக்கவும்.'));
+$birthError = '';
+
 // Saved charts and the coordinates of the user's own place.
 $placeParts = explode('|', getUserProfilePlace('Chennai|Asia/Kolkata'));
 $city = $placeParts[0];
@@ -38,8 +50,18 @@ $connection = dbConnect('');
 ob_end_clean();
 if ($connection instanceof mysqli) {
 	try {
-		$statement = $connection->prepare('SELECT rowid, name, sex, place, birth_date, birth_time FROM birth_chart WHERE phone = ? ORDER BY rowid DESC');
 		$phone = (string)($userInfo['phone'] ?? '');
+		if ($posted && hash_equals($_SESSION['guide_token'], (string)($_POST['token'] ?? ''))) {
+			$typed = pg_typed_birth($connection, $_POST);
+			if (isset($typed['chart'])) {
+				$_SESSION['guide_birth'] = array('phone' => $phone, 'chart' => $typed['chart']);
+				ob_end_clean();
+				header('Location: personal_guide.php?chart=' . PG_TYPED, true, 303);
+				exit;
+			}
+			$birthError = $birthErrors[$typed['error']];
+		}
+		$statement = $connection->prepare('SELECT rowid, name, sex, place, birth_date, birth_time FROM birth_chart WHERE phone = ? ORDER BY rowid DESC');
 		$statement->bind_param('s', $phone);
 		$statement->execute();
 		$statement->bind_result($rowId, $name, $sex, $birthPlace, $birthDate, $birthTime);
@@ -47,6 +69,11 @@ if ($connection instanceof mysqli) {
 			$charts[(int)$rowId] = array('name' => (string)$name, 'sex' => (string)$sex, 'place' => (string)$birthPlace, 'date' => (string)$birthDate, 'time' => (string)$birthTime);
 		}
 		$statement->close();
+		if (($_SESSION['guide_birth']['phone'] ?? null) === $phone) {
+			$typedChart = $_SESSION['guide_birth']['chart'];
+			if ($typedChart['name'] === '') $typedChart['name'] = $t('Entered details', 'உள்ளிட்ட விவரங்கள்');
+			$charts = array(PG_TYPED => $typedChart) + $charts;
+		}
 
 		$statement = $connection->prepare('SELECT Latitude, Longitude FROM world_cities WHERE Place = ? AND TZ = ? LIMIT 1');
 		$statement->bind_param('ss', $city, $timezoneName);
@@ -158,7 +185,7 @@ try {
 			$problem = $t('This saved chart is missing birth details.', 'இந்தச் சேமித்த ஜாதகத்தில் பிறப்பு விவரங்கள் இல்லை.');
 		} else {
 			$birth = pg_birth_details($chart['date'], $chart['time'], $birthParts[1]);
-			if (!headers_sent()) setcookie('landingBirthChartId', (string)$chartId, time() + 86400 * 365, '/');
+			if ($chartId > 0 && !headers_sent()) setcookie('landingBirthChartId', (string)$chartId, time() + 86400 * 365, '/');
 
 			$moment = new DateTimeImmutable(trim($chart['date'] . ' ' . $chart['time']), new DateTimeZone($birthParts[1]));
 			$utc = $moment->getTimestamp();
@@ -444,6 +471,7 @@ if ($summaryOnly) {
 $link = function ($date) use ($chartId, $manualStar, $manualPada) {
 	return 'personal_guide.php?' . http_build_query(($chartId ? array('chart' => $chartId) : array('star' => $manualStar, 'pada' => $manualPada)) + array('date' => $date));
 };
+if ($posted) ob_end_flush();
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo $english ? 'en' : 'ta'; ?>">
@@ -464,6 +492,30 @@ $link = function ($date) use ($chartId, $manualStar, $manualPada) {
 <main class="pg">
 	<h1><?php echo $e($t('How is your time?', 'உங்கள் நேரம் எப்படி?')); ?></h1>
 		<p class="pg-subtitle"><?php echo $e($t('Muhurtham Guide', 'முகூர்த்த வழிகாட்டி')); ?></p>
+
+	<?php
+		$typed = $charts[PG_TYPED] ?? array('name' => '', 'sex' => '', 'place' => '', 'date' => '', 'time' => '');
+		if (!isset($_SESSION['guide_birth'])) $typed['name'] = '';
+		$value = function ($field) use ($typed, $posted) { return $posted && isset($_POST[$field]) && is_string($_POST[$field]) ? $_POST[$field] : $typed[$field]; }; ?>
+	<details class="pg-card pg-own"<?php echo (!$guide || $birthError !== '') ? ' open' : ''; ?>>
+		<summary><?php echo $e($t('Enter birth details', 'பிறப்பு விவரங்களை உள்ளிடவும்')); ?></summary>
+		<p><?php echo $e($t('These are used for this visit only and are not saved.', 'இவை இந்த முறை பார்ப்பதற்கு மட்டும்; சேமிக்கப்படாது.')); ?></p>
+		<?php if ($birthError !== '') { ?><p class="pg-problem" role="alert"><?php echo $e($birthError); ?></p><?php } ?>
+		<form method="post" action="personal_guide.php">
+			<input type="hidden" name="token" value="<?php echo $e($_SESSION['guide_token']); ?>">
+			<label><?php echo $e($t('Name (optional)', 'பெயர் (விருப்பம்)')); ?><input name="name" maxlength="30" value="<?php echo $e($value('name')); ?>"></label>
+			<label><?php echo $e($t('Gender', 'பாலினம்')); ?><select name="sex" required>
+				<option value=""></option>
+				<option value="Male"<?php echo $value('sex') === 'Male' ? ' selected' : ''; ?>><?php echo $e($t('Male', 'ஆண்')); ?></option>
+				<option value="Female"<?php echo $value('sex') === 'Female' ? ' selected' : ''; ?>><?php echo $e($t('Female', 'பெண்')); ?></option>
+			</select></label>
+			<label><?php echo $e($t('Date of birth', 'பிறந்த தேதி')); ?><input type="date" name="date" required min="1900-01-01" max="<?php echo date('Y-m-d'); ?>" value="<?php echo $e($value('date')); ?>"></label>
+			<label><?php echo $e($t('Time of birth', 'பிறந்த நேரம்')); ?><input type="time" name="time" required value="<?php echo $e(substr($value('time'), 0, 5)); ?>"></label>
+			<label for="pgPlace"><?php echo $e($t('Place of birth', 'பிறந்த ஊர்')); ?></label>
+			<div><input data-place-search type="text" id="pgPlace" name="place" autocomplete="off" placeholder="<?php echo $e($t('Search place...', 'ஊரைத் தேடவும்...')); ?>" value="<?php echo $e($value('place')); ?>"></div>
+			<button type="submit"><?php echo $e($t('Show', 'காட்டு')); ?></button>
+		</form>
+	</details>
 
 	<form class="pg-card pg-picker" method="get" action="personal_guide.php">
 		<?php if ($charts) { ?>

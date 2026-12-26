@@ -447,3 +447,33 @@ function pg_suitable_until($activity, $people, $timeline, $sunrise, $sunset)
 
 	return $until;
 }
+
+/*
+ * Birth details typed in by a member whose package has no Birth Chart. They are not saved:
+ * the guide reads them like a chart for this visit only.
+ * Returns array('chart' => ...) or array('error' => code).
+ */
+function pg_typed_birth($db, array $in)
+{
+	$fail = function ($code) { return array('error' => $code); };
+	$field = function ($name) use ($in) { return isset($in[$name]) && is_string($in[$name]) ? trim($in[$name]) : ''; };
+	$sex = $field('sex');
+	$date = $field('date');
+	$time = $field('time');
+	$place = explode('|', $field('place')) + array('', '', '');
+	if (!in_array($sex, array('Male', 'Female'), true)) return $fail('sex');
+	$day = DateTime::createFromFormat('!Y-m-d', $date);
+	if (!$day || $day->format('Y-m-d') !== $date || $date < '1900-01-01' || $date > date('Y-m-d')) return $fail('date');
+	if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $time)) return $fail('time');
+
+	// only a place from the list has the coordinates the ascendant needs
+	$statement = $db->prepare('SELECT 1 FROM world_cities WHERE Place = ? AND TZ = ? LIMIT 1');
+	$statement->bind_param('ss', $place[0], $place[1]);
+	$statement->execute();
+	$known = (bool)$statement->get_result()->fetch_row();
+	$statement->close();
+	if (!$known) return $fail('place');
+
+	return array('chart' => array('name' => mb_substr($field('name'), 0, 30), 'sex' => $sex, 'place' => implode('|', array_slice($place, 0, 3)),
+		'date' => $date, 'time' => $time . ':00'));
+}

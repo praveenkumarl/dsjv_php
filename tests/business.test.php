@@ -217,6 +217,15 @@ try {
 	$joined = biz_q($db, "SELECT u.user_type, t.expiry_date FROM user u JOIN user_trial t ON t.imei=u.imei WHERE u.imei='newdevice0001'");
 	check('approval creates the member for a year', isset($ok['id']) && $joined[0]['user_type'] === 'PAID' && $joined[0]['expiry_date'] === date('Y-m-d', strtotime('+365 days')));
 	check('second tap creates nothing', isset(signup_approve($db, $new['id'], '900', 'SUPER')['error']));
+	// birth details typed into the guide
+	require_once 'includes/personal_guide.php';
+	foreach (array('birth_chart', 'world_cities') as $table) $db->query("CREATE TABLE $table LIKE `$sourceName`.`$table`");
+	$db->query("INSERT INTO world_cities SELECT * FROM `$sourceName`.world_cities WHERE Place='Chennai' AND TZ='Asia/Kolkata' LIMIT 1");
+	$typed = array('sex' => 'Female', 'date' => '1990-04-15', 'time' => '06:30', 'place' => 'Chennai|Asia/Kolkata|India');
+	check('unlisted place refused', pg_typed_birth($db, array('place' => 'Nowhere|Asia/Kolkata') + $typed)['error'] === 'place');
+	check('future date refused', pg_typed_birth($db, array('date' => '2999-01-01') + $typed)['error'] === 'date');
+	check('typed details read like a chart', pg_typed_birth($db, $typed)['chart']['time'] === '06:30:00');
+	check('typed details are not saved', biz_q($db, 'SELECT COUNT(*) n FROM birth_chart')[0]['n'] == 0);
 	if (getenv('BIZ_KEEP_DB')) echo "test database kept\n";
 } finally {
 	if (!getenv('BIZ_KEEP_DB')) $db->query('DROP DATABASE ' . TEST_DB);

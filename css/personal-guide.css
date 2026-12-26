@@ -79,3 +79,9 @@ body.pg-page .pg .pg-tabs { padding-bottom: 10px !important; }
 body.pg-page .pg .pg-tabs button { position: relative; border: 1px solid color-mix(in srgb, var(--client-accent, #c9a86a) 45%, transparent) !important; background: transparent !important; box-shadow: none !important; color: var(--client-muted, #cbb) !important; -webkit-text-fill-color: var(--client-muted, #cbb) !important; }
 body.pg-page .pg .pg-tabs button[aria-selected="true"] { border: 2px solid var(--client-text, #fff) !important; background: var(--client-text, #fff) !important; color: var(--client-page, #171411) !important; -webkit-text-fill-color: var(--client-page, #171411) !important; font-weight: 800; }
 body.pg-page .pg .pg-tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 25%; right: 25%; bottom: -10px; height: 4px; border-radius: 4px; background: var(--client-accent, #c9a86a); }
+
+/* typed birth details, for packages without Birth Chart */
+.pg-own summary { cursor: pointer; font-weight: 700; }
+.pg-own form { display: grid; gap: 10px; }
+.pg-own label { display: grid; gap: 4px; margin: 0; }
+.pg-own input, .pg-own select { box-sizing: border-box; width: 100%; min-height: 44px; margin: 0; border-radius: 10px; }
