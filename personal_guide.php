@@ -211,15 +211,18 @@ try {
 		$zone = new DateTimeZone($timezoneName);
 		$today = (new DateTimeImmutable('@' . $now))->setTimezone($zone)->setTime(0, 0);
 		$selected = $today;
+		// the calendar runs to the end of the month that the 30th day falls in
+		$lastShown = $today->modify('+29 days')->modify('last day of this month');
+		$span = (int)$today->diff($lastShown)->days;
 		if (!$summaryOnly && isset($_GET['date']) && is_string($_GET['date'])) {
 			$asked = DateTimeImmutable::createFromFormat('!Y-m-d', $_GET['date'], $zone);
-			if ($asked && $asked >= $today && $asked <= $today->modify('+29 days')) $selected = $asked;
+			if ($asked && $asked >= $today && $asked <= $lastShown) $selected = $asked;
 		}
 		$isToday = $selected == $today;
 		$from = $today->getTimestamp();
 		$to = $today->modify('+62 days')->getTimestamp();
 		$timeline = pg_moon_timeline($from, $to);
-		$samples = tpe_ephemeris_samples($from, 33 * 8);
+		$samples = tpe_ephemeris_samples($from, ($span + 3) * 8);
 		$bird = $birth['paksha'] ? pp_birth_bird_from_number($config, $birth['star'], $birth['paksha']) : null;
 		$calendar = new PNKAstroCalendar();
 
@@ -262,7 +265,14 @@ try {
 
 		$days = array();
 		for ($i = 0; $i < ($summaryOnly ? 1 : 30); $i++) $days[] = $rate($today->modify("+$i days"));
-		$day = $days[(int)$today->diff($selected)->days];
+		// the lists below cover the next 30 days; the calendar also rates the rest of the last month
+		$monthDays = array();
+		foreach ($days as $item) $monthDays[$item['date']->format('Y-m-d')] = $item;
+		for ($i = 30; !$summaryOnly && $i <= $span; $i++) {
+			$item = $rate($today->modify("+$i days"));
+			$monthDays[$item['date']->format('Y-m-d')] = $item;
+		}
+		$day = $summaryOnly ? $days[0] : $monthDays[$selected->format('Y-m-d')];
 
 		// Time windows of the chosen day.
 		$weekday = (int)$selected->format('w');
@@ -633,23 +643,32 @@ if ($posted) ob_end_flush();
 	</div>
 
 	<div data-panel="month" hidden>
+		<?php $monthNames = $english
+			? array('January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December')
+			: array('ஜனவரி', 'பிப்ரவரி', 'மார்ச்', 'ஏப்ரல்', 'மே', 'ஜூன்', 'ஜூலை', 'ஆகஸ்ட்', 'செப்டம்பர்', 'அக்டோபர்', 'நவம்பர்', 'டிசம்பர்');
+		for ($month = $today->modify('first day of this month'); $month <= $lastShown; $month = $month->modify('first day of next month')) { ?>
 		<section class="pg-card">
-			<h2><?php echo $e($t('Next 30 days', 'அடுத்த 30 நாட்கள்')); ?></h2>
-			<small><?php echo $e($days[0]['date']->format('d-M-Y') . ' – ' . $days[count($days) - 1]['date']->format('d-M-Y')); ?></small>
+			<h2><?php echo $e($monthNames[(int)$month->format('n') - 1] . ' ' . $month->format('Y')); ?></h2>
 			<small><?php echo $e($t('Tap a day for its times.', 'நேரங்களைப் பார்க்க ஒரு நாளைத் தொடவும்.')); ?></small>
 			<div class="pg-grid">
-				<?php foreach ($weekdays as $name) { ?><b><?php echo $e(mb_substr($name, 0, $english ? 2 : 2)); ?></b><?php } ?>
-				<?php for ($i = 0; $i < (int)$today->format('w'); $i++) echo '<span></span>'; ?>
-				<?php foreach ($days as $item) { $grade = $item['rating']['grade']; ?>
-				<a class="is-<?php echo $grade . ($item['date'] == $selected ? ' is-picked' : ''); ?>" href="<?php echo $e($link($item['date']->format('Y-m-d'))); ?>" aria-label="<?php echo $e($item['date']->format('d-M') . ' ' . $verdicts[$grade]); ?>"><small><?php echo $e($monthShort($item['date'])); ?></small><strong><?php echo $item['date']->format('j'); ?></strong><span><?php echo $grade === 'good' ? '●' : ($grade === 'mixed' ? '◐' : '✕'); ?></span></a>
+				<?php foreach ($weekdays as $name) { ?><b><?php echo $e(mb_substr($name, 0, 2)); ?></b><?php } ?>
+				<?php for ($i = 0; $i < (int)$month->format('w'); $i++) echo '<span></span>'; ?>
+				<?php for ($date = $month; $date->format('n') === $month->format('n'); $date = $date->modify('+1 day')) {
+					if ($date < $today) { ?>
+				<span class="pg-past"><strong><?php echo $date->format('j'); ?></strong></span>
+				<?php continue; }
+					$item = $monthDays[$date->format('Y-m-d')];
+					$grade = $item['rating']['grade']; ?>
+				<a class="is-<?php echo $grade . ($date == $selected ? ' is-picked' : ''); ?>" href="<?php echo $e($link($date->format('Y-m-d'))); ?>" aria-label="<?php echo $e($date->format('d-M') . ' ' . $verdicts[$grade]); ?>"><strong><?php echo $date->format('j'); ?></strong><span><?php echo $grade === 'good' ? '●' : ($grade === 'mixed' ? '◐' : '✕'); ?></span></a>
 				<?php } ?>
 			</div>
 		</section>
+		<?php } ?>
 		<?php $top = array_filter($days, function ($item) { return $item['rating']['grade'] === 'good'; });
 		usort($top, function ($left, $right) { return $right['rating']['score'] <=> $left['rating']['score'] ?: $left['date'] <=> $right['date']; });
 		$top = array_slice($top, 0, 5);
 		$avoidDays = array_filter($days, function ($item) { return $item['facts']['chandrashtama'] || $item['facts']['kari'] || $item['facts']['thaniya']; }); ?>
-		<?php foreach (array(array($t('Best days', 'சிறந்த நாட்கள்'), $top), array($t('Days to avoid', 'தவிர்க்க வேண்டிய நாட்கள்'), $avoidDays)) as $group) { if (!$group[1]) continue; ?>
+		<?php foreach (array(array($t('Best days in the next 30 days', 'அடுத்த 30 நாட்களில் சிறந்த நாட்கள்'), $top), array($t('Days to avoid in the next 30 days', 'அடுத்த 30 நாட்களில் தவிர்க்க வேண்டிய நாட்கள்'), $avoidDays)) as $group) { if (!$group[1]) continue; ?>
 		<section class="pg-card">
 			<h2><?php echo $e($group[0]); ?></h2>
 			<ul class="pg-days">

@@ -356,6 +356,14 @@
 	cursor: pointer !important;
 }
 
+/* some pages paint every button's text with -webkit-text-fill-color, which beats "color":
+   the dropdown's own colours must win there too */
+.app-place:not(#_):not(#_) :is(button, button span, .app-place__status, .app-place__note) {
+	-webkit-text-fill-color: currentColor !important;
+	text-shadow: none !important;
+	opacity: 1 !important;
+}
+
 @media print {
 	.app-toast,
 	.app-dialog-overlay,

@@ -85,3 +85,10 @@ body.pg-page .pg .pg-tabs button[aria-selected="true"]::after { content: ""; pos
 .pg-own form { display: grid; gap: 10px; }
 .pg-own label { display: grid; gap: 4px; margin: 0; }
 .pg-own input, .pg-own select { box-sizing: border-box; width: 100%; min-height: 44px; margin: 0; border-radius: 10px; }
+
+/* "Show" buttons: keep the accent fill its dark text is chosen for; a site-wide rule
+   otherwise paints it in the primary colour, where that text is hard to read */
+body.pg-page .pg :is(.pg-own, .pg-picker) button[type="submit"] { background: var(--client-accent, #c9a86a) !important; color: var(--client-on-accent, #211d19) !important; -webkit-text-fill-color: var(--client-on-accent, #211d19) !important; }
+
+/* days of this month that have gone by */
+.pg-grid .pg-past { display: flex; align-items: center; justify-content: center; min-height: 60px; border: 1px solid color-mix(in srgb, var(--client-muted, #999) 30%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--client-muted, #999) 14%, transparent); color: var(--client-muted, #999); opacity: .6; }
