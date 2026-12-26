@@ -328,7 +328,7 @@ try {
 			header('Content-Type: application/json; charset=utf-8');
 			echo json_encode(array(
 				'grade' => $grade,
-				'verdict' => ($grade === 'good' ? '● ' : ($grade === 'mixed' ? '◐ ' : '✕ ')) . $verdicts[$grade],
+				'verdict' => ($grade === 'good' ? '✓ ' : ($grade === 'mixed' ? '– ' : '✕ ')) . $verdicts[$grade],
 				'why' => implode(', ', array_slice($why, 0, 2)),
 				'timeLabel' => $t('Good time', 'நல்ல நேரம்'),
 				'time' => $next ? $clock($next['start']) . ' – ' . $clock($next['end']) : $t('none left today', 'இன்று இனி இல்லை')
@@ -574,15 +574,15 @@ if ($posted) ob_end_flush();
 		<button type="button" role="tab" data-tab="me" aria-selected="false"><?php echo $e($t('Chart', 'ஜாதகம்')); ?></button>
 	</nav>
 	<ul class="pg-legend">
-		<li class="is-good">● <?php echo $e($verdicts['good']); ?></li>
-		<li class="is-mixed">◐ <?php echo $e($verdicts['mixed']); ?></li>
+		<li class="is-good">✓ <?php echo $e($verdicts['good']); ?></li>
+		<li class="is-mixed">– <?php echo $e($verdicts['mixed']); ?></li>
 		<li class="is-care">✕ <?php echo $e($verdicts['care']); ?></li>
 	</ul>
 
 	<div data-panel="day">
 		<section class="pg-card pg-today is-<?php echo $rating['grade']; ?>">
 			<small><?php echo $e(($isToday ? $t('Today', 'இன்று') . ' · ' : '') . $weekdays[$weekday] . ', ' . $selected->format('d-M-Y') . ' · ' . $day['tamil']['tamil_month'][$english ? 'en' : 'ta'] . ' ' . $day['tamil']['tamil_day']); ?></small>
-			<h2><?php echo $e(($rating['grade'] === 'good' ? '● ' : ($rating['grade'] === 'mixed' ? '◐ ' : '✕ ')) . $verdicts[$rating['grade']]); ?></h2>
+			<h2><?php echo $e(($rating['grade'] === 'good' ? '✓ ' : ($rating['grade'] === 'mixed' ? '– ' : '✕ ')) . $verdicts[$rating['grade']]); ?></h2>
 			<ul class="pg-chips"><?php $chips($rating['reasons']); ?></ul>
 			<p class="pg-meaning"><?php echo $e($day['tara']['name'] . ': ' . $day['tara']['meaning']); ?></p>
 			<?php if ($isToday) { ?>
@@ -659,7 +659,7 @@ if ($posted) ob_end_flush();
 				<?php continue; }
 					$item = $monthDays[$date->format('Y-m-d')];
 					$grade = $item['rating']['grade']; ?>
-				<a class="is-<?php echo $grade . ($date == $selected ? ' is-picked' : ''); ?>" href="<?php echo $e($link($date->format('Y-m-d'))); ?>" aria-label="<?php echo $e($date->format('d-M') . ' ' . $verdicts[$grade]); ?>"><strong><?php echo $date->format('j'); ?></strong><span><?php echo $grade === 'good' ? '●' : ($grade === 'mixed' ? '◐' : '✕'); ?></span></a>
+				<a class="is-<?php echo $grade . ($date == $selected ? ' is-picked' : ''); ?>" href="<?php echo $e($link($date->format('Y-m-d'))); ?>" aria-label="<?php echo $e($date->format('d-M') . ' ' . $verdicts[$grade]); ?>"><strong><?php echo $date->format('j'); ?></strong><span><?php echo $grade === 'good' ? '✓' : ($grade === 'mixed' ? '–' : '✕'); ?></span></a>
 				<?php } ?>
 			</div>
 		</section>
