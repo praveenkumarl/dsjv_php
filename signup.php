@@ -71,7 +71,6 @@ input:not([type=radio]):not([type=checkbox]) { box-sizing: border-box; width: 10
 .choice input { width: 20px; height: 20px; flex: none; }
 .choice span { flex: 1; }
 .button { display: block; box-sizing: border-box; width: 100%; padding: 13px; border: 0; border-radius: 10px; background: #7a2f55; color: #fff; font: 700 16px system-ui, sans-serif; text-align: center; text-decoration: none; }
-.button[aria-disabled=true] { opacity: .45; }
 .alert { background: #fdecec; border-color: #e7b4b4; }
 .done { background: #eaf6ec; border-color: #b9dcc0; }
 code { font-size: 15px; user-select: all; }
@@ -112,8 +111,7 @@ code { font-size: 15px; user-select: all; }
 </div>
 <div class="card">
 	<h2>3. பணம் செலுத்தவும் / Pay</h2>
-	<p><a class="button" id="pay" aria-disabled="true">GPay / UPI மூலம் செலுத்து</a></p>
-	<div class="muted">அல்லது இந்த UPI ID-க்கு / or pay to<br><code><?= h(upi_setting($store, 'upi_id')) ?></code><br><?= h(upi_setting($store, 'upi_name')) ?></div>
+	<?= upi_copy_block($store) ?>
 </div>
 <div class="card">
 	<h2>4. UPI transaction ID</h2>
@@ -124,8 +122,7 @@ code { font-size: 15px; user-select: all; }
 </form>
 <script>
 (function () {
-	var form = document.getElementById('signup'), pay = document.getElementById('pay');
-	var account = <?= json_encode(array('pa' => upi_setting($store, 'upi_id'), 'pn' => upi_setting($store, 'upi_name')), JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+	var form = document.getElementById('signup');
 	var boxes = Array.prototype.slice.call(form.querySelectorAll('input[name="packages[]"]'));
 	function update(event) {
 		var box = event && event.target;
@@ -141,11 +138,6 @@ code { font-size: 15px; user-select: all; }
 			if (price && item.checked) total += price;
 		});
 		document.getElementById('total').textContent = '₹' + total.toLocaleString('en-IN');
-		if (total) {
-			pay.href = 'upi://pay?pa=' + encodeURIComponent(account.pa).replace('%40', '@') + '&pn=' + encodeURIComponent(account.pn)
-				+ '&am=' + total.toFixed(2) + '&cu=INR&tn=' + encodeURIComponent('DSJV new ' + form.phone.value.slice(-4));
-		} else pay.removeAttribute('href');
-		pay.setAttribute('aria-disabled', total ? 'false' : 'true');
 	}
 	form.addEventListener('change', update);
 	form.addEventListener('submit', function () { form.querySelector('button').disabled = true; });

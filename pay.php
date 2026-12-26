@@ -81,9 +81,9 @@ code { font-size: 15px; user-select: all; }
 	<div class="muted"><?= h($offer['name']) ?> · 1 ஆண்டு / year</div>
 	<div class="amount">₹<?= h(number_format($offer['amount'])) ?></div>
 	<strong class="muted">1. பணம் செலுத்தவும் / Pay</strong>
-	<p><a class="button" href="<?= h($pay) ?>">GPay / UPI மூலம் செலுத்து</a></p>
+	<?= upi_copy_block($store) ?>
+	<p class="muted">அல்லது வேறு தொலைபேசியின் கேமராவில் ஸ்கேன் செய்யவும் / or scan with another phone's camera</p>
 	<div id="qr" data-pay="<?= h($pay) ?>"></div>
-	<div class="muted">அல்லது இந்த UPI ID-க்கு / or pay to<br><code><?= h($payee) ?></code><br><?= h(upi_setting($store, 'upi_name')) ?></div>
 </div>
 <form method="post" class="card" onsubmit="this.querySelector('button').disabled=true">
 	<strong>2. UPI transaction ID</strong>

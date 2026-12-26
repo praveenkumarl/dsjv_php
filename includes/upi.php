@@ -170,3 +170,31 @@ function upi_remind_url($db, $rowid, $pageUrl)
 		. "\nYour app subscription " . ($past ? 'ended' : 'ends') . " on $date. Renew here:\n$link";
 	return 'https://wa.me/' . $digits . '?text=' . rawurlencode($text);
 }
+
+// The account to pay, with a copy button. GPay refuses payments opened from a link to a personal
+// UPI ID (a false "limit" error), so the person pays from inside GPay.
+function upi_copy_block($db)
+{
+	$h = function ($value) { return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8'); };
+	return '<p class="muted">GPay-ஐத் திறந்து இந்த UPI ID-க்கு மேலே உள்ள தொகையைச் செலுத்தவும்.<br>Open GPay and pay the amount above to this UPI ID.</p>'
+		. '<p><code id="upiId">' . $h(upi_setting($db, 'upi_id')) . '</code><br><span class="muted">' . $h(upi_setting($db, 'upi_name')) . '</span></p>'
+		. '<button type="button" class="button" id="copyUpi">UPI ID நகலெடு / Copy UPI ID</button>'
+		. <<<'HTML'
+<script>
+document.getElementById('copyUpi').addEventListener('click', function () {
+	var button = this, id = document.getElementById('upiId').textContent;
+	function done() { button.textContent = '✓ நகலெடுக்கப்பட்டது / Copied'; }
+	function fallback() {
+		var box = document.createElement('textarea');
+		box.value = id;
+		document.body.appendChild(box);
+		box.select();
+		if (document.execCommand('copy')) done();
+		box.remove();
+	}
+	if (navigator.clipboard) navigator.clipboard.writeText(id).then(done, fallback);
+	else fallback();
+});
+</script>
+HTML;
+}
